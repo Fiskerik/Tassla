@@ -172,9 +172,8 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
     </View></Card> : null}
     {isEmpty ? <Card variant="home"><View style={styles.stateCard}>
       <Text accessibilityRole="header" style={styles.stateTitle}>{showingToday ? 'Inga aktiviteter idag' : showingUpcoming ? 'Inget planerat den närmaste veckan' : 'Inga sparade uppgifter i perioden'}</Text>
-      {showingToday ? <Text style={styles.body}>Lägg till en rutin eller ett träningssteg.</Text> : null}
       {showingToday && refreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens checklista uppdateras" size="small" color={tokens.colors.textSecondary} /> : null}
-      {showingToday ? <Button variant="tertiary" label="Hantera aktiviteter" accessibilityLabel="Hantera dagens aktiviteter" onPress={() => openManager()} /> : null}
+      {showingToday ? <Button label="Hantera dagens aktiviteter" accessibilityLabel="Hantera dagens aktiviteter" onPress={() => openManager()} /> : null}
     </View></Card> : null}
 
     {showingToday && state === 'ready' && activities.length > 0 ? <Card variant="home">

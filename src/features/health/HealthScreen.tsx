@@ -106,14 +106,14 @@ export function HealthScreen(props: Props) {
     meta={planMeta(row, dateLabel)} onPress={() => openPlan(row.id)} />;
 
   return <View>
-    <PageHeading title="Hälsa" description="Vikt, planerade och genomförda hälsohändelser." />
+    <PageHeading title="Hälsa" />
     <Tabs items={['Översikt', 'Vaccinationer', 'Veterinär', 'Vikt']} active={tab} onChange={setTab} variant="rev02-segmented" />
+    {props.onCreatePlannedHealth ? <Button variant="secondary" label="Planera en händelse" accessibilityLabel="Planera en hälsohändelse" iconName="calendar-outline" onPress={() => props.onCreatePlannedHealth?.(tab)} /> : null}
     {props.plannedLoadState === 'ready' && overdue.length ? <><SectionHeader title="Datum har passerat" /><View style={styles.rows}>{overdue.map((row) => renderPlan(row, `Planerad ${shortDate(row.due_on)}`))}</View></> : null}
     <SectionHeader title="Kommande" />
     {props.plannedLoadState === 'loading' ? <Skeleton shape="row" lines={2} /> : props.plannedLoadState === 'error' ? <Button variant="secondary" label="Hämta planer igen" accessibilityLabel="Hämta planer igen" disabled={!props.onRetryPlannedHealth} onPress={() => props.onRetryPlannedHealth?.()} /> : <View style={styles.rows}>
       {upcoming.length ? upcoming.map((row) => renderPlan(row, `${relativeDate(row.due_on)} · ${shortDate(row.due_on)}`)) : <Text style={styles.empty}>Inga kommande händelser.</Text>}
     </View>}
-    {props.onCreatePlannedHealth ? <Button variant="tertiary" label="Planera en händelse" accessibilityLabel="Planera en hälsohändelse" onPress={() => props.onCreatePlannedHealth?.(tab)} /> : null}
     <SectionHeader title="Genomfört" />
     {props.historyLoadState === 'loading' ? <Skeleton shape="row" lines={3} /> : props.historyLoadState === 'error' ? <Button variant="secondary" label="Hämta historiken igen" accessibilityLabel="Hämta historiken igen" onPress={() => props.onRetryHistory?.()} /> : <View style={styles.rows}>
       {history.length ? history.map((row) => <ListRow key={row.id} category={row.event_type === 'vaccination' ? 'vaccination' : 'veterinary'} title={row.event_type === 'vaccination' ? 'Vaccination' : 'Veterinärbesök'} time={row.occurred_time ?? undefined} meta={[shortDate(row.occurred_on), row.description].filter(Boolean).join(' · ')} complete onPress={() => openHistory(row.id, row.event_type)} />) : <Text style={styles.empty}>Inga händelser ännu. Lägg till när något har hänt.</Text>}

@@ -123,7 +123,7 @@ test('published guide versions retain explicit images and library cards use an e
   assert.match(screen, /const image = knowledgeImageForGuide\(item\) \?\? editorialImageForGuide\(item\)/);
   assert.match(screen, /const imageFocus = knowledgeImageFocusForGuide\(item, image\)/);
   assert.match(screen, /<KnowledgeImage source=\{image\} focus=\{imageFocus\} \/>/);
-  assert.match(screen, /<View testID="knowledge-article-hero" style=\{styles\.articleImageFrame\}>[\s\S]*?<KnowledgeImage source=\{selectedImage\} focus=\{selectedImageFocus\}/);
+  assert.match(screen, /<View testID="knowledge-article-hero" style=\{\[styles\.articleImageFrame, stackCategoryLinks && styles\.compactArticleImageFrame\]\}>[\s\S]*?<KnowledgeImage source=\{selectedImage\} focus=\{selectedImageFocus\}/);
 });
 
 test('article reader is unboxed and relates only other explicitly recommended article versions', async () => {

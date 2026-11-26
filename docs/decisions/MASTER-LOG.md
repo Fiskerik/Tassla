@@ -485,3 +485,9 @@ Dagens framsteg använder samma dagsdata i kompakt ring och listan **Klart idag*
 Ägarens godkända Träningsskiss anger det delade uttrycket och senare återkoppling placerar **Alla övningar** och **Min träning** överst. Bekräftade delmål visas som gula segment och rekommendationerna som korta bildrader. Kompakta Hem visar dagens uppgifter direkt. Smala huvud- och stödvyer låter text och filter radbrytas och bevarar de befintliga funktionerna. Större text provas utan att zooma hela webbytan.
 
 Avgränsad QA och oberoende Reviewer gav PASS. `pnpm check` passerade med 933 tester. RN Web renderade 21 vyer i två storlekar med syntetiska data. Särskilda browserprov täckte tio träningslägen, bilder och bildreserv, kompakt navigation, filter och planrubriker. Slutbilderna dokumenterar ägarens topplänkar, segment och den smala layouten. Arbetsytans bas är `d122622645eefb3f4c44ce488afea7105624d878`. Fysisk iPhone, publicerad data och TestFlight verifieras separat. [Task](../tasks/dev/EDITORIAL-UI-01.md) · [Bilder](../design/evidence/editorial-ui-01/README.md)
+
+### DAILY-UX-02 — lokal checkpoint 2026-11-26
+
+Erik beställde Hem A och Logga A och förbättringar av de närliggande stödvyerna. Dagens uppgifter ligger först på Hem. Logga visar dagens snabbval före historiken och sparar en manuellt vald tidigare dag och tid med befintlig hundavgränsad operation. Insikter, viktutveckling, hälsoplanering, påminnelseval och start- och detaljvyer har förenklats.
+
+Oberoende QA, Reviewer och Security granskade den lokala ändringen inom sina respektive avgränsningar. Loggas browserprov passerade 25 kontroller, inklusive datum, snabbval från historiken, framtida datum, dubbeltryck och ångra. Hem och Logga jämfördes med alternativ A med syntetiska data. Live Supabase, fysisk iPhone och TestFlight verifieras för sig. [Task och bevis](../tasks/dev/DAILY-UX-02.md) · [Skärmbilder](../design/evidence/daily-ux-02/README.md)

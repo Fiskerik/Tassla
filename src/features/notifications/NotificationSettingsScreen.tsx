@@ -90,11 +90,18 @@ export function NotificationSettingsScreen({
         <Ionicons name="notifications-outline" size={tokens.size.iconMd} color={tokens.colors.support.reminders.fg} />
       </View>
       <View style={styles.heroCopy}>
-        <Text style={styles.intro}>Lokala påminnelser</Text>
+        <Text style={styles.sectionTitle}>Telefonens notiser</Text>
+        <Text style={styles.intro} accessibilityLiveRegion="polite">{permissionState === 'granted' ? 'Tillåtna' : permissionState === 'denied' ? 'Avstängda i telefonen' : 'Tillstånd ej kontrollerat'}</Text>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Visa information om lokala påminnelser" onPress={() => setInfoVisible(true)} style={({ pressed }) => [styles.infoButton, pressed && styles.pressed]}>
         <Ionicons name="information-circle-outline" size={tokens.size.iconMd} color={tokens.colors.support.reminders.fg} />
       </Pressable>
+    </View>
+    <View style={styles.permissionCard}>
+      {permissionMessage ? <MessageCard tone={permissionState === 'denied' ? 'error' : 'neutral'}>{permissionMessage}</MessageCard> : null}
+      <Button variant="secondary" label={permissionBusy ? 'Kontrollerar…' : permissionState === 'granted' ? 'Kontrollera notistillstånd' : 'Tillåt påminnelser på telefonen'}
+        accessibilityLabel={permissionBusy ? 'Kontrollerar tillåtelse för notiser' : permissionState === 'granted' ? 'Kontrollera notistillstånd' : 'Tillåt påminnelser på telefonen'}
+        loading={permissionBusy} disabled={busy || permissionBusy} onPress={() => { void requestPermission(); }} />
     </View>
     <InfoModal visible={infoVisible} title="Om lokala påminnelser" onClose={() => setInfoVisible(false)}>
       <Text style={styles.infoBody}>Tasslas påminnelser är av från början. Dina val här styr vilka lokala påminnelser appen schemalägger.</Text>
@@ -104,7 +111,7 @@ export function NotificationSettingsScreen({
     </InfoModal>
 
     <View style={styles.settingsCard}>
-    <Text style={styles.sectionTitle} accessibilityRole="header">Dina val</Text>
+    <Text style={styles.sectionTitle} accessibilityRole="header">Dina val i Tassla</Text>
     <Choice selected={enabled} disabled={busy} label="Tillåt Tasslas påminnelser på den här enheten"
       accessibilityHint={enabled ? 'Stänger av Tasslas lokala påminnelser på den här enheten. Dina planval sparas.' : 'Slår på Tasslas lokala påminnelser på den här enheten.'}
       onPress={() => setEnabled((value) => !value)} />
@@ -137,15 +144,6 @@ export function NotificationSettingsScreen({
       loading={busy} disabled={busy} onPress={() => { void save(); }} />
     </View>
 
-    <View style={styles.permissionCard}>
-    <Text style={styles.sectionTitle} accessibilityRole="header">Enhetens behörighet</Text>
-    {permissionMessage ? <MessageCard tone={permissionState === 'denied' ? 'error' : 'neutral'}>{permissionMessage}</MessageCard> : null}
-    <Button variant="secondary" label={permissionBusy ? 'Kontrollerar…' : 'Tillåt påminnelser på telefonen'}
-      accessibilityLabel={permissionBusy ? 'Kontrollerar tillåtelse för notiser' : 'Tillåt påminnelser på telefonen'}
-      loading={permissionBusy} disabled={busy || permissionBusy} onPress={() => { void requestPermission(); }} />
-    {permissionState === 'granted' && <MessageCard>Enheten tillåter notiser. Det säger inte att varje påminnelse visas eller levereras.</MessageCard>}
-    {permissionState === 'denied' && <MessageCard tone="error">Enheten nekar notiser. Appen fungerar fortfarande.</MessageCard>}
-    </View>
     <Toast visible={toastVisible && showSavedToast && saved && !statusError && !isDirty} tone="success" confirmed message={toastMessage ?? undefined}
       autoDismissMs={2500} onAutoDismiss={() => { setToastVisible(false); setShowSavedToast(false); }} onExitComplete={() => setToastMessage(null)} />
   </View>;
@@ -181,7 +179,7 @@ const styles = StyleSheet.create({
   icon: { width: tokens.size.chipLg, height: tokens.size.chipLg, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.surface, alignItems: 'center', justifyContent: 'center' },
   heroCopy: { flex: 1 },
   settingsCard: { marginTop: tokens.spacing.md, padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface, gap: tokens.spacing.xs },
-  permissionCard: { marginTop: tokens.spacing.md, padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.home.card, gap: tokens.spacing.sm },
+  permissionCard: { marginTop: tokens.spacing.sm, gap: tokens.spacing.sm },
   sectionTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.xs },
   choice: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingHorizontal: 0, paddingVertical: tokens.spacing.xs },
   choiceSelected: { backgroundColor: tokens.colors.transparent },

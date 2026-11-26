@@ -37,12 +37,12 @@ test('Home offers one permanent checklist entry while keeping its compact summar
   assert.match(home, /dailyProgress\.activities\.slice\(0, HOME_DAILY_PREVIEW_LIMIT\)/);
   assert.equal((home.match(/testID="home-open-checklist"/g) ?? []).length, 1, 'the Home card exposes one full-checklist control');
   assert.match(home, /accessibilityLabel="Öppna Checklistor"/);
-  assert.match(home, /checklistInline/);
+  assert.match(home, /showChecklist/);
   const heading = home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError'));
   assert.doesNotMatch(heading, /Hantera|Checklista|Visa alla/);
   const checklistControl = home.slice(home.indexOf('function ChecklistControl'), home.indexOf('function ProgressControl'));
   assert.match(checklistControl, /accessibilityLabel="Öppna Checklistor"[\s\S]*?testID="home-open-checklist-chevron" name="chevron-forward"/);
-  assert.doesNotMatch(checklistControl, /<Text/);
+  assert.match(checklistControl, /<Text style=\{styles\.showChecklistText\}>Visa checklistan<\/Text>/);
   assert.match(home, /dailyProgress\.coverage === 'empty'/);
   assert.match(home, /dailyProgress\.coverage === 'unknown' \|\| dailyProgress\.coverage === 'partial'/);
   assert.match(home, /Dagens uppgifter är inte tillgängliga ännu\./);

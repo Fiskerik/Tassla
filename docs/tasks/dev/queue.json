@@ -15359,11 +15359,28 @@
     },
     {
       "id": "IOS-UX-LOG-BACKDATE-01",
-      "title": "Registrera en händelse på tidigare datum",
+      "title": "Logga A med snabbval och lokal efterhandsregistrering",
       "risk_class": "H",
       "mvp_requirement": "iOS-översynen, arbetsordning 1 och MVP panel 5",
-      "write_paths": [],
+      "write_paths": [
+        "src/features/puppy-log/LogScreen.tsx",
+        "src/features/puppy-log/LogDateCalendar.tsx",
+        "src/features/puppy-log/log-model.ts",
+        "src/features/puppy-log/README.md",
+        "src/features/home/ProductWorkspace.tsx",
+        "src/features/home/DevelopmentPreview.tsx",
+        "src/components/ui/QuickLogTile.tsx",
+        "src/components/ui/Toast.tsx",
+        "tests/log-screen-policy.test.mjs",
+        "tests/log-model.test.mjs",
+        "tests/toast-compact-policy.test.mjs",
+        "tools/visual-check/app.tsx",
+        "tools/visual-check/verify-flow-log.py",
+        "tests/first-use-tip-policy.test.mjs",
+        "tests/home-log-empty-feedback.test.mjs"
+      ],
       "acceptance": [
+        "Snabbval och Insikter nås före vald historikdag",
         "Tidigare datum och lokal tid väljs och valideras före skrivning",
         "Avbryt skriver ingenting",
         "Bekräftad post visas en gång på rätt dag efter återbesök och osäkra svar återhämtas på samma operation"
@@ -15371,9 +15388,46 @@
       "depends_on": [
         "IOS-UX-LOG-DATE-01"
       ],
-      "status": "planned",
-      "history": [],
-      "next_step": "Specificera datum, tid, skrivoperation och återgång i separat plan."
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE för v1 i separat teknisk granskning."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Implementer tilldelad v1 och UI-brief för alternativ A."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Logga A levererad. Lokal datumregistrering återanvänder oföränderlig operation och befintlig ägargräns. Redo för QA."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA: navigering till Insikter, avbryt utan skrivning och en lokal händelse på angiven tidigare dag. Chrome-svit 25 PASS och 320/140 korrigerad efter visuell granskning."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer och Security PASS för lokal ändring. UI Critic såg alla tre korrigerade fynd i slutrender. Live Supabase och native kvarstår separat."
+        }
+      ],
+      "next_step": "Oberoende Reviewer och Security PASS för lokal ändring. UI Critic såg alla tre korrigerade fynd i slutrender. Live Supabase och native kvarstår separat.",
+      "plan": "docs/tasks/dev/DAILY-UX-02.md v1",
+      "checks": [
+        "pnpm check",
+        "RN Web mot Logga A och lokal efterhandsregistrering",
+        "Säkerhetsgranskning av livstid och återförsök"
+      ]
     },
     {
       "id": "IOS-UX-DEVELOPMENT-01",
@@ -15863,6 +15917,133 @@
         }
       ],
       "next_step": "Oberoende Reviewer PASS på lokalt scope och sista planrubriken. pnpm check 933/933 och bevis i EDITORIAL-UI-01. Native separat."
+    },
+    {
+      "id": "DAILY-UX-02-HOME",
+      "title": "Dagens plan först på Hem",
+      "plan": "docs/tasks/dev/DAILY-UX-02.md v1",
+      "risk_class": "M",
+      "mvp_requirement": "Ägarens val Hem A och MVP panel 1",
+      "write_paths": [
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/README.md",
+        "src/components/ui/DestinationTile.tsx",
+        "tests/home-vision.test.mjs",
+        "tests/home-log-empty-feedback.test.mjs",
+        "tools/visual-check/verify-traction-home.py",
+        "tools/visual-check/verify-vision-r02-home-panels.py",
+        "tests/daily-activity-ui.test.mjs",
+        "tests/ui-library-policy.test.mjs"
+      ],
+      "acceptance": [
+        "Dagens uppgifter och framsteg före genvägar och bildtips",
+        "Befintliga rutiner, hund, utveckling och exakta destinationer fungerar"
+      ],
+      "checks": [
+        "pnpm check",
+        "RN Web mot Hem A vid 393 och 320 med 140 procent text"
+      ],
+      "depends_on": [],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE för v1 i separat teknisk granskning."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Implementer tilldelad v1 och UI-brief för alternativ A."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Skrivägaren levererade Hem A, 19/19 kontraktstest och diffkontroll. Börja oberoende QA."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "QA: rutinmarkering, guide, Utveckling och 393/320 med 140 procent PASS. Koordinatorns publika probe klickade checklistan. Uppdaterad assertion tillåter hela tipstiteln att radbrytas."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS för Hem A. Visuell jämförelse, rutin, rätt guide/övning, checklista och utveckling lokalt provade. Native kvarstår."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS för Hem A. Visuell jämförelse, rutin, rätt guide/övning, checklista och utveckling lokalt provade. Native kvarstår."
+    },
+    {
+      "id": "DAILY-UX-02-SUPPORT",
+      "title": "Tydligare översikter, förstastart och fördjupning",
+      "plan": "docs/tasks/dev/DAILY-UX-02.md v1",
+      "risk_class": "L",
+      "mvp_requirement": "Ägarens godkända förbättringar av stödvyer",
+      "write_paths": [
+        "src/features/puppy-log/InsightsScreen.tsx",
+        "src/features/account/SignInScreenView.tsx",
+        "src/features/onboarding/ProfileScreen.tsx",
+        "src/features/health/HealthScreen.tsx",
+        "src/features/health/WeightScreen.tsx",
+        "src/features/notifications/NotificationSettingsScreen.tsx",
+        "src/features/knowledge/KnowledgeScreen.tsx",
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/home/DailyChecklistScreen.tsx",
+        "tests/knowledge-search-screen.test.mjs"
+      ],
+      "acceptance": [
+        "Faktiska periodvärden först, vikter över tid och hälsoplanering",
+        "Första handlingen synlig i välkomst- och tomlägen",
+        "Notistillstånd skiljs från egna sparval",
+        "Kompakt detaljlayout bevarar innehåll och åtgärd"
+      ],
+      "checks": [
+        "pnpm check",
+        "RN Web 393 och 320 med större text, riktade supportresor"
+      ],
+      "depends_on": [
+        "DAILY-UX-02-HOME"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Befintligt render- och designkontrakt återanvänds för presentationsändringar. Critic godkände planen med oförändrad datatäckning."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Hem checkpointad. Koordinatorn äger avgränsade stödfiler enligt v1. Logga har separat skrivägare."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Stödvyer implementerade inom v1. Granskad 320-kollision i Insikter åtgärdad med två kolumner. Lokala stödflöden och bildjämförelse körda."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Syntetiska browserresor passerade för vikt, insikter, påminnelser, första profil, inloggning och tom checklista. 320/140 visar läsbara periodvärden efter korrigering."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS avgränsad presentation, installerat SVG-API, befintliga handlers och läsbara statusar. Identisk synlig och tillgänglig etikett i tom checklista."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS avgränsad presentation, installerat SVG-API, befintliga handlers och läsbara statusar. Identisk synlig och tillgänglig etikett i tom checklista."
     }
   ]
 }

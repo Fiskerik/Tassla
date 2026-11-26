@@ -917,7 +917,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     </>}
 
     <BottomSheet visible={Boolean(selectedProgram)} title={waitingForSelectedRefresh ? 'Träning' : selectedStep?.title ?? 'Om programmet'} scrollToTopKey={stepMotion?.key ?? 'stationary'}
-      headerContent={!waitingForSelectedRefresh && selectedStep && selectedProgram ? <View style={styles.exerciseBanner} testID="training-exercise-banner">
+      headerContent={!waitingForSelectedRefresh && selectedStep && selectedProgram ? <View style={[styles.exerciseBanner, compactOverview && styles.compactExerciseBanner]} testID="training-exercise-banner">
         <ProgramImage program={selectedProgram} />
       </View> : undefined}
       onRequestClose={() => { if (!busyStepKey) { setSelection(null); setAwaitingProgressionRefresh(null); } }}>
@@ -1170,6 +1170,7 @@ const styles = StyleSheet.create({
   savedSessionHeading: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   savedSessionCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
   exerciseBanner: { height: tokens.size.trainingBannerHeight, width: '100%', borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.training.card },
+  compactExerciseBanner: { height: 76 },
   exerciseProgress: { gap: tokens.spacing.xs },
   aiDisclosure: { alignSelf: 'flex-start', minHeight: tokens.size.touchMin - tokens.spacing.xs * 2, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.training.continueSurface },
   aiDisclosureText: { ...tokens.typography.smallCaption, color: tokens.colors.training.accent, fontWeight: '700' },

@@ -1,9 +1,8 @@
 import { EditorialImage as Image } from '../../components/ui/EditorialImage';
-import { ActivityIndicator, FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Card, DailyActivityItem, DestinationTile, Skeleton } from '../../components/ui';
-import { HorizontalGestureRegion } from '../../components/ui/MainSwipeNavigation';
 import { MotionPressable } from '../../components/ui/Motion';
 import type { HomeContent, OwnedDog } from '../../data/app-data';
 import type { HealthHistoryRecord, PlannedHealthRecord } from '../../data/workspace-data';
@@ -13,7 +12,6 @@ import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
 import { automaticDogAge, localDate } from '../onboarding/dog';
 import type { LogEvent } from '../puppy-log/log-model';
-import { homeAgeMarkerLabel, homeAgeStrip } from './home-today';
 import { homeGreetingAt } from './home-greeting';
 import { latestHomeReflection, type TrainingReflection } from './home-reflection';
 import { DailyActivityManagerSheet } from './DailyActivityManagerSheet';
@@ -116,7 +114,6 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
   const [managerVisible, setManagerVisible] = useState(() => Boolean(routineRecovery?.draft));
   const [focusRoutineId, setFocusRoutineId] = useState<string | null>(() => routineRecovery?.draft.routineId ?? null);
   const [reviewCompletion, setReviewCompletion] = useState<Record<string, boolean>>(() => Object.fromEntries((dailyFixture ?? []).map((item) => [item.id, item.completed])));
-  const [portraitFrame, setPortraitFrame] = useState<{ left: number; right: number } | null>(null);
   const [dogSwitcherVisible, setDogSwitcherVisible] = useState(openDogSwitcherInitially);
   const { width: viewportWidth, fontScale } = useWindowDimensions();
   const compactDailyHeading = viewportWidth <= 360 || fontScale >= 1.25;
@@ -184,47 +181,13 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
         accessibilityRole="button" accessibilityLabel={`Byt hund. ${dog.name} är vald`}
         accessibilityHint="Visar dina hundprofiler och möjligheten att lägga till en hund"
         onPress={() => setDogSwitcherVisible(true)} testID="home-dog-portrait"
-        onLayout={(event) => {
-          const { x, width } = event.nativeEvent.layout;
-          setPortraitFrame((current) => current?.left === x && current.right === x + width ? current : { left: x, right: x + width });
-        }}>
+        >
         <View style={styles.portraitPhotoClip}>
           <Image source={require('../../../assets/images/home-dog-portrait-placeholder.jpg')}
             style={styles.dogImage} resizeMode="cover" accessible={false} accessibilityElementsHidden importantForAccessibility="no" />
         </View>
       </MotionPressable>
-      {age ? <HomeAgeStrip key={`${dog.id}:${age.unit}`} birthDate={dog.birth_date} today={today} unit={age.unit} portraitFrame={portraitFrame} /> : null}
     </View>
-
-    <Card variant={hasJustNowAction ? 'feature' : 'home'}
-      onPress={contentState !== 'ready' ? undefined : relevantContent ? () => onOpenContent(relevantContent.id)
-        : suggestedTraining ? () => onOpenTrainingJourney?.(suggestedTraining.programId, suggestedTraining.stepId)
-          : showJustNowTraining ? () => onGo('training') : undefined}
-      accessibilityLabel={relevantContent ? `Just nu med ${dog.name}: ${relevantContent.title}`
-        : suggestedTraining ? `Öppna nästa övning: ${suggestedTraining.stepTitle} i ${suggestedTraining.programTitle}`
-          : showJustNowTraining ? 'Utforska träning' : `Just nu med ${dog.name}`}>
-      <View style={[styles.currentCard, hasJustNowAction && styles.featureRow]} testID="home-just-now">
-        <View style={styles.currentCardCopy}>
-          <View style={styles.currentCardEyebrow}>
-            <Ionicons name="bulb" size={tokens.size.iconSm} color={tokens.colors.home.bulb} accessibilityElementsHidden />
-            <Text style={[styles.currentCardEyebrowText, hasJustNowAction && styles.featureEyebrow]}>Just nu med {dog.name}</Text>
-          </View>
-          {relevantContent ? <Text style={styles.currentCardTitle}>{relevantContent.title}</Text>
-            : suggestedTraining ? <Text style={styles.currentCardTitle}>{suggestedTraining.stepTitle}</Text>
-              : showJustNowTraining ? <Text style={styles.currentCardTitle}>Utforska träning</Text>
-                : null}
-          {contentState === 'loading' ? <Skeleton shape="line" lines={2} /> : null}
-          {contentState === 'error' ? <Text style={styles.body}>Artiklarna kunde inte hämtas just nu.</Text> : null}
-          {!relevantContent && contentState === 'ready' && trainingState === 'loading' && !suggestedTraining ? <Skeleton shape="line" lines={2} /> : null}
-          {!relevantContent && contentState === 'ready' && trainingState === 'error' && !suggestedTraining ? <Text style={styles.body}>Träningen kunde inte hämtas just nu. Öppna Träna för att försöka igen.</Text> : null}
-          {!relevantContent && !suggestedTraining && contentState === 'ready' && trainingState === 'ready' && !showJustNowTraining ? <Text style={styles.body}>Inget nytt innehåll att visa just nu.</Text> : null}
-          {contentState === 'error' ? <Button variant="tertiary" label="Hämta guider igen" accessibilityLabel="Hämta guider igen" onPress={onRetryContent} /> : null}
-        </View>
-        {hasJustNowAction ? <View style={styles.featureAction} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Ionicons name="arrow-forward" size={tokens.size.iconSm} color={editorial.colors.ink} accessibilityElementsHidden />
-        </View> : null}
-      </View>
-    </Card>
 
     <Card variant="home" accessibilityLabel="Dagens att göra">
       <View style={styles.dailyCardContent}>
@@ -232,7 +195,6 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
           <Text style={[styles.dailyTitle, compactDailyHeading && styles.dailyTitleFull]} accessibilityRole="header">Dagens att göra</Text>
           <View style={styles.dailyHeadingActions}>
             <ProgressControl coverage={checklistCoverage} completed={checklistCompleted} total={checklistTotal} onPress={onOpenProgress} />
-            <ChecklistControl onPress={onOpenChecklist} />
           </View>
         </View>
         {dailyRefreshError && dailyState === 'ready' ? <View style={styles.dailyRefreshError} accessibilityLiveRegion="polite">
@@ -288,15 +250,41 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
           </View>
         </> : null}
       </View>
+      <ChecklistControl onPress={onOpenChecklist} />
     </Card>
 
     <View style={styles.actionsSection} accessibilityLabel="Vad vill du göra nu?">
-      <View style={styles.actions}>
+      <View style={[styles.actions, compactDailyHeading && styles.actionsWrapped]}>
         <DestinationTile destination="log" compact variant="home" onPress={() => onGo('log')} />
         <DestinationTile destination="training" compact variant="home" onPress={() => onGo('training')} />
         <DestinationTile destination="knowledge" compact variant="home" onPress={() => onGo('knowledge')} />
       </View>
     </View>
+
+    <Card variant="home" accessibilityLabel={`Tips för ${dog.name}`} onPress={contentState !== 'ready' ? undefined : relevantContent ? () => onOpenContent(relevantContent.id)
+      : suggestedTraining ? () => onOpenTrainingJourney?.(suggestedTraining.programId, suggestedTraining.stepId)
+        : showJustNowTraining ? () => onGo('training') : undefined}>
+      <View style={styles.currentTip} testID="home-just-now">
+        <Image source={require('../../../assets/images/dog-resting.jpg')} style={styles.tipImage} resizeMode="cover"
+          accessible={false} accessibilityElementsHidden importantForAccessibility="no" />
+        <View style={styles.tipCopy}>
+          <View style={styles.currentCardEyebrow}>
+            <Ionicons name="bulb" size={tokens.size.iconSm} color={tokens.colors.home.bulb} accessibilityElementsHidden />
+            <Text style={styles.currentCardEyebrowText}>Just nu med {dog.name}</Text>
+          </View>
+          {relevantContent ? <Text style={styles.tipTitle}>{relevantContent.title}</Text>
+            : suggestedTraining ? <Text style={styles.tipTitle} numberOfLines={2}>{suggestedTraining.stepTitle}</Text>
+              : showJustNowTraining ? <Text style={styles.tipTitle}>Utforska träning</Text> : null}
+          {contentState === 'loading' ? <Skeleton shape="line" lines={1} /> : null}
+          {contentState === 'error' ? <Text style={styles.body}>Artiklarna kunde inte hämtas just nu.</Text> : null}
+          {!relevantContent && contentState === 'ready' && trainingState === 'loading' && !suggestedTraining ? <Skeleton shape="line" lines={1} /> : null}
+          {!relevantContent && contentState === 'ready' && trainingState === 'error' && !suggestedTraining ? <Text style={styles.body}>Träningen kunde inte hämtas just nu. Öppna Träna för att försöka igen.</Text> : null}
+          {!relevantContent && !suggestedTraining && contentState === 'ready' && trainingState === 'ready' && !showJustNowTraining ? <Text style={styles.body}>Inget nytt innehåll att visa just nu.</Text> : null}
+          {contentState === 'error' ? <Button variant="tertiary" label="Hämta guider igen" accessibilityLabel="Hämta guider igen" onPress={onRetryContent} /> : null}
+        </View>
+        {hasJustNowAction ? <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden /> : null}
+      </View>
+    </Card>
 
     {availableTrainingSuggestion && !suggestedTraining ? <Card variant="home"
       onPress={() => onOpenTrainingJourney?.(availableTrainingSuggestion.programId, availableTrainingSuggestion.stepId)}
@@ -424,9 +412,10 @@ function ReviewDailyFixture({ items, completion, refreshing, onCompletionChange,
 function ChecklistControl({ onPress }: { onPress?: () => void }) {
   return <MotionPressable testID="home-open-checklist" accessibilityRole="button" accessibilityLabel="Öppna Checklistor"
     accessibilityHint="Visar hela dagens checklista."
-    onPress={onPress} style={({ pressed }) => [styles.checklistInline, pressed && styles.headingPressed]}>
+    onPress={onPress} style={({ pressed }) => [styles.showChecklist, pressed && styles.headingPressed]}>
+    <Text style={styles.showChecklistText}>Visa checklistan</Text>
     <Ionicons testID="home-open-checklist-chevron" name="chevron-forward" size={tokens.size.iconSm - tokens.spacing.xs}
-      color={tokens.colors.primary} accessibilityElementsHidden />
+      color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
   </MotionPressable>;
 }
 
@@ -443,7 +432,7 @@ function ProgressControl({ coverage, completed, total, onPress }: {
     accessibilityHint="Visar dagens sammanställning och hela aktivitetslistan."
     onPress={onPress} style={({ pressed }) => [styles.progressControl, pressed && styles.headingPressed]}>
     <Ionicons name="stats-chart-outline" size={tokens.spacing.md} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
-    <Text style={styles.progressControlText}>{complete ? `${completed}/${total} · Framsteg` : 'Se framsteg'}</Text>
+    <Text style={styles.progressControlText}>{complete ? `${completed} av ${total} · Framsteg` : 'Se framsteg'}</Text>
   </MotionPressable>;
 }
 
@@ -455,90 +444,7 @@ function milestonesLabel(count: number): string {
   return `${count} delmål ${count === 1 ? 'bekräftat' : 'bekräftade'} av dig`;
 }
 
-function HomeAgeStrip({ birthDate, today, unit, portraitFrame }: {
-  birthDate: string | null;
-  today: string;
-  unit: 'weeks' | 'months' | 'years';
-  portraitFrame: { left: number; right: number } | null;
-}) {
-  const [viewport, setViewport] = useState<{ left: number; width: number }>({ left: 0, width: 0 });
-  const [scrollOffset, setScrollOffset] = useState<number | null>(null);
-  const ageStrip = useMemo(() => homeAgeStrip(birthDate, today), [birthDate, today]);
-  const markers = ageStrip?.unit === unit ? ageStrip.markers : [];
-  const currentIndex = markers.findIndex((marker) => marker.current);
-  const initialScrollIndex = Math.max(0, currentIndex - 3);
-  const cellWidth = viewport.width > 0
-    ? Math.max(0, (viewport.width - WEEK_GAP * (VISIBLE_AGE_COUNT - 1)) / VISIBLE_AGE_COUNT)
-    : 0;
-  const itemExtent = cellWidth + WEEK_GAP;
-  const initialOffset = initialScrollIndex * itemExtent;
-  const fadeOffset = scrollOffset ?? initialOffset;
-
-  function renderAge({ item, index }: { item: (typeof markers)[number]; index: number }) {
-    const markerCenter = viewport.left + index * itemExtent + cellWidth / 2 - fadeOffset;
-    const fadeOpacity = !item.current && portraitFrame
-      ? homeAgeDecorationOpacity(portraitFrame.left, portraitFrame.right, markerCenter)
-      : null;
-    const washOpacity = fadeOpacity === null ? null : 1 - fadeOpacity;
-    const valueLabel = homeAgeMarkerLabel(item.value, unit);
-    const legacyWeekTestId = unit === 'weeks' ? item.value : null;
-    return <View style={[styles.weekItem, { width: cellWidth }]} testID={legacyWeekTestId === null ? `home-age-${unit}-${item.value}` : `home-week-${legacyWeekTestId}`}
-      accessible accessibilityRole="text" accessibilityLabel={`${valueLabel}${item.current ? ', aktuell ålder' : ''}`}>
-      {washOpacity !== null ? <View pointerEvents="none" testID={legacyWeekTestId === null ? `home-age-wash-${unit}-${item.value}` : `home-week-wash-${legacyWeekTestId}`}
-        style={[StyleSheet.absoluteFill, styles.weekWash, { backgroundColor: `rgba(245, 240, 232, ${washOpacity})` }]} /> : null}
-      <View testID={legacyWeekTestId === null ? `home-age-number-${unit}-${item.value}` : `home-week-number-${legacyWeekTestId}`} style={[styles.weekNumberWrap, fadeOpacity !== null && styles.weekNumberBacked, item.current && styles.currentWeekNumberWrap]}>
-        <Text testID={legacyWeekTestId === null ? `home-age-glyph-${unit}-${item.value}` : `home-week-glyph-${legacyWeekTestId}`} style={[styles.weekNumber, item.current && styles.currentWeekNumber]}>{item.value}</Text>
-      </View>
-      <View testID={legacyWeekTestId === null ? `home-age-dot-${unit}-${item.value}` : `home-week-dot-${legacyWeekTestId}`} style={[styles.weekDot, item.current && styles.currentWeekDot, fadeOpacity !== null && { opacity: fadeOpacity }]} />
-    </View>;
-  }
-
-  function onViewportLayout(event: { nativeEvent: { layout: { x: number; width: number } } }) {
-    const { x, width } = event.nativeEvent.layout;
-    setViewport((current) => current.left === x && current.width === width ? current : { left: x, width });
-  }
-
-  return <HorizontalGestureRegion>
-    <View style={styles.weekStrip} testID="home-week-strip" onLayout={onViewportLayout}>
-      {viewport.width > 0 && markers.length > 0 ? <FlatList
-        style={StyleSheet.absoluteFill}
-        data={markers}
-        horizontal
-        bounces={false}
-        showsHorizontalScrollIndicator={false}
-        initialScrollIndex={initialScrollIndex}
-        getItemLayout={(_, index) => ({ length: itemExtent, offset: itemExtent * index, index })}
-        keyExtractor={(item) => `${unit}-${item.value}`}
-        renderItem={renderAge}
-        ItemSeparatorComponent={AgeSeparator}
-        extraData={{ scrollOffset, portraitFrame }}
-        scrollEventThrottle={16}
-        onScroll={(event) => {
-          const nextOffset = event.nativeEvent.contentOffset.x;
-          setScrollOffset((current) => current !== null && Math.abs(current - nextOffset) < 0.5 ? current : nextOffset);
-        }}
-      /> : null}
-    </View>
-  </HorizontalGestureRegion>;
-}
-
-function AgeSeparator() {
-  return <View style={styles.weekSeparator} />;
-}
-
 const portraitSize = 76;
-const VISIBLE_AGE_COUNT = 7;
-const WEEK_GAP = tokens.spacing.xs;
-
-function homeAgeDecorationOpacity(left: number, right: number, markerCenter: number): number | null {
-  const fadeStart = left - 16;
-  if (markerCenter < fadeStart || markerCenter > right) return null;
-  const z = (markerCenter - fadeStart) / (right - fadeStart);
-  if (z < 1 / 3) return 0.78;
-  if (z < 2 / 3) return 0.56;
-  return 0.38;
-}
-
 const styles = StyleSheet.create({
   page: { gap: tokens.spacing.md, paddingBottom: tokens.spacing.lg, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
   identity: { position: 'relative' },
@@ -553,25 +459,13 @@ const styles = StyleSheet.create({
   portraitPressed: { opacity: 0.84, transform: [{ scale: 0.98 }] },
   portraitPhotoClip: { width: portraitSize, height: portraitSize, overflow: 'hidden', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.canvas },
   dogImage: { width: portraitSize, height: portraitSize, transform: [{ scale: 1.08 }] },
-  weekStrip: { position: 'relative', zIndex: 2, alignSelf: 'stretch', height: tokens.size.touchMin },
-  weekItem: { position: 'relative', height: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs / 2 },
-  weekSeparator: { width: WEEK_GAP },
-  weekWash: { borderRadius: tokens.radius.md },
-  weekNumberWrap: { width: tokens.size.chipMd, height: tokens.size.chipMd, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full },
-  weekNumberBacked: { backgroundColor: tokens.colors.home.canvas },
-  currentWeekNumberWrap: { backgroundColor: tokens.colors.home.greenStrong },
-  weekNumber: { ...tokens.typography.caption, color: tokens.colors.home.textMuted },
-  currentWeekNumber: { color: tokens.colors.onPrimary, fontWeight: '700' },
-  weekDot: { width: tokens.spacing.xs + 1, height: tokens.spacing.xs + 1, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.border },
-  currentWeekDot: { backgroundColor: tokens.colors.home.greenStrong },
   currentCard: { minWidth: 0 },
-  featureRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
-  currentCardCopy: { flexGrow: 1, flexShrink: 1, minWidth: 0, gap: tokens.spacing.xs },
+  currentTip: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  tipImage: { width: tokens.size.chipLg + tokens.spacing.xl, height: tokens.size.chipLg + tokens.spacing.xl, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.home.canvas },
+  tipCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs / 2 },
+  tipTitle: { ...editorial.typography.compactCardTitle, color: tokens.colors.home.text },
   currentCardEyebrow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   currentCardEyebrowText: { ...tokens.typography.smallCaption, color: tokens.colors.home.textMuted, flex: 1 },
-  currentCardTitle: { ...editorial.typography.compactCardTitle, color: editorial.colors.paper },
-  featureEyebrow: { color: editorial.colors.gold, fontWeight: '700' },
-  featureAction: { width: tokens.size.chipMd, height: tokens.size.chipMd, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold },
   trainingJourneyCard: { gap: tokens.spacing.xs },
   trainingJourneyProgram: { ...tokens.typography.label, color: tokens.colors.home.text },
   trainingJourneyCountsInline: { flexDirection: 'row', flexWrap: 'wrap', columnGap: tokens.spacing.sm, rowGap: tokens.spacing.xs },
@@ -597,7 +491,8 @@ const styles = StyleSheet.create({
   dailyCount: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, flexShrink: 0 },
   progressControl: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs / 2, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.selectedSurface, flexShrink: 0 },
   progressControlText: { ...tokens.typography.smallCaption, color: tokens.colors.home.greenStrong, fontWeight: '700' },
-  checklistInline: { width: tokens.size.touchMin, height: tokens.size.touchMin, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.sm },
+  showChecklist: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.sm },
+  showChecklistText: { ...tokens.typography.caption, color: tokens.colors.home.greenStrong, fontWeight: '700' },
   headingPressed: { backgroundColor: tokens.colors.selectedSurface },
   dailyList: { gap: tokens.spacing.xs },
   progressTrack: { height: tokens.size.progress, borderRadius: tokens.radius.full, overflow: 'hidden', backgroundColor: tokens.colors.home.progressTrack },
@@ -608,4 +503,5 @@ const styles = StyleSheet.create({
   emptyText: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, paddingVertical: tokens.spacing.xs },
   actionsSection: { gap: tokens.spacing.xs },
   actions: { flexDirection: 'row', gap: tokens.spacing.sm },
+  actionsWrapped: { flexWrap: 'wrap', justifyContent: 'flex-start' },
 });

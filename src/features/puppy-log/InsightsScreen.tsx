@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, Text, View, Pressable, ActivityIndicator } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, Pressable, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Card, Tabs } from '../../components/ui';
@@ -32,6 +32,12 @@ const PERIOD_OPTIONS: readonly { key: InsightsPeriod; label: string }[] = [
 ];
 
 type Series = { key: 'peeCount' | 'poopCount' | 'sleepCount' | 'awakeCount'; label: string; color: string };
+const PERIOD_COUNTS = [
+  { key: 'pee', label: 'Kiss', tone: tokens.colors.log.category.pee },
+  { key: 'poop', label: 'Bajs', tone: tokens.colors.log.category.poop },
+  { key: 'sleep', label: 'Sömn', tone: tokens.colors.category.sleep },
+  { key: 'awake', label: 'Vaken', tone: tokens.colors.category.pee },
+] as const;
 
 export function InsightsScreen({
   period,
@@ -68,6 +74,8 @@ export function InsightsScreen({
   onLoadMore?: () => void;
   loadedThrough: string | null;
 }) {
+  const { width, fontScale } = useWindowDimensions();
+  const wrapCounts = width <= 360 || fontScale >= 1.25;
   const [visibility, setVisibility] = useState({ period, count: 8 });
   const visibleCount = visibility.period === period ? visibility.count : 8;
   const data = state.status === 'ready' ? state.data : null;
@@ -115,6 +123,15 @@ export function InsightsScreen({
         <Text style={styles.rangeLabel}>{insightsDateRange(data)}</Text>
         <Text style={styles.coverageLabel}>Visar data till och med {formatInsightsDate(data.observedThroughLocal, true)} · {data.period === 'today' ? 'dagen pågår' : data.period === 'week' ? 'veckan pågår' : `${formatInsightsMonth(data.observedThroughLocal.slice(0, 7))} pågår`}</Text>
       </View>
+      {totals && data.days.length > 0 ? <View style={styles.countSummary}>
+        <Text accessibilityRole="header" style={styles.cardTitle}>Registreringar i perioden</Text>
+        <View style={styles.countGrid}>
+          {PERIOD_COUNTS.map(({ key, label, tone }) => <View key={key} style={[styles.countCell, wrapCounts && styles.countCellWide, { backgroundColor: tone.bg }]}>
+            <Text style={[styles.countValue, { color: tone.fg }]}>{totals[key]}</Text>
+            <Text style={styles.countLabel}>{label}</Text>
+          </View>)}
+        </View>
+      </View> : null}
 
       {data.period === 'since_first_log' && data.days.length === 0 ? <Card>
         <View style={styles.emptyIcon}><Ionicons name="bar-chart-outline" size={tokens.size.iconMd} color={tokens.colors.primary} /></View>
@@ -294,6 +311,12 @@ const styles = StyleSheet.create({
   periodSummary: { gap: tokens.spacing.xs, padding: tokens.spacing.md, backgroundColor: tokens.colors.selectedSurface, borderRadius: tokens.radius.md },
   rangeLabel: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
   coverageLabel: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
+  countSummary: { gap: tokens.spacing.sm },
+  countGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
+  countCell: { flexGrow: 1, flexBasis: '22%', minWidth: 65, padding: tokens.spacing.sm, borderRadius: tokens.radius.md, gap: tokens.spacing.xs },
+  countCellWide: { flexBasis: '45%' },
+  countValue: { ...editorial.typography.compactCardTitle },
+  countLabel: { ...tokens.typography.caption, color: editorial.colors.ink, flexShrink: 1 },
   loadingState: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
   body: { ...tokens.typography.body, color: tokens.colors.textSecondary },
   cardTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink },

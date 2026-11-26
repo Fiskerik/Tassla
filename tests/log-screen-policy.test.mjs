@@ -11,8 +11,8 @@ const toast = readFileSync('src/components/ui/Toast.tsx', 'utf8');
 test('quick log uses the approved page heading, date navigator, two column grid and more tile', () => {
   assert.match(screen, /<Text accessibilityRole="header" style=\{styles\.pageTitle\}>Logga<\/Text>/);
   assert.match(screen, /<View style=\{styles\.dateNavigator\}>/);
-  assert.match(screen, /dateCalendarIconWrap: \{ position: 'absolute', right: -tokens\.spacing\.lg,[^}]*width: tokens\.size\.touchMin/);
-  assert.match(screen, /dateLabelButton: \{[^}]*justifyContent: 'center', position: 'relative'/);
+  assert.match(screen, /dateCalendarIconWrap: \{ width: tokens\.size\.iconMd, height: tokens\.size\.touchMin/);
+  assert.match(screen, /dateLabelButton: \{[^}]*justifyContent: 'center', gap: tokens\.spacing\.md/);
   assert.match(screen, /accessibilityLabel="Visa föregående dag"/);
   assert.match(screen, /DEFAULT_QUICK_LOG_LAYOUT/);
   assert.match(screen, /layout\.primary/);
@@ -22,15 +22,19 @@ test('quick log uses the approved page heading, date navigator, two column grid 
   assert.match(screen, /accessibilityLabel="Fler loggtyper"/);
   assert.match(screen, /LayoutAnimation\.configureNext/);
   assert.doesNotMatch(screen, /<BottomSheet[^>]*title="Fler loggtyper"/);
-  assert.match(screen, /title=\{addEventTitle\}[\s\S]*?accessibilityLabel="Fler loggtyper"/);
-  assert.match(screen, /label=\{isHistoricalDate \? 'Fler · idag' : 'Fler'\}[\s\S]*?icon=\{/);
+  assert.match(screen, /title="Lägg till händelse"[\s\S]*?accessibilityLabel="Välj händelsetyp"/);
+  assert.match(screen, /accessibilityLabel="Lägg till händelse" accessibilityHint="Välj typ, datum och tid"/);
+  assert.match(screen, /parseLocalDateTime\(manualDraft\.date, manualDraft\.time\)/);
+  assert.match(screen, /label="Fler typer"[\s\S]*?icon=\{/);
+  assert.match(screen, /const stackActions = windowWidth < 360 \|\| fontScale >= 1\.25/);
+  assert.match(screen, /styles\.actionsRow, stackActions && styles\.actionsStacked/);
   assert.match(quickTile, /icon\?: ReactNode/);
   assert.match(screen, /<QuickLogTile/);
   assert.match(screen, /<ListRow/);
 });
 
 test('quick log has truthful loading, empty, failure, mutation and confirmed undo states', () => {
-  for (const copy of ['Loggen kunde inte hämtas.', 'Försök igen', 'Inga händelser den här dagen', 'Snabbval och fler loggtyper sparar en händelse för idag.', 'Välj ett snabbval ovan eller lägg till en händelse.', 'Sparar…', 'Kunde inte spara']) {
+  for (const copy of ['Loggen kunde inte hämtas.', 'Försök igen', 'Inga händelser den här dagen', 'Snabbval sparar idag. Lägg till kan sparas på valt datum.', 'Välj ett snabbval eller lägg till en händelse.', 'Sparar…', 'Kunde inte spara']) {
     assert.ok(screen.includes(copy), `missing state copy: ${copy}`);
   }
   assert.match(screen, /mutation\?\.status === 'unsure'/);
@@ -75,7 +79,7 @@ test('Logg uses the same opt-in kiss icon in the editor and a two-level pattern 
   assert.match(screen, /patternDivider: \{/);
   assert.match(screen, /accessibilityLabel=\{`Dina senaste mönster:/);
   assert.match(screen, /canEditHistoricalEvents = isHistoricalDate && dayReadComplete && selectedDateEvents\.length > 0 && Boolean\(onUpdate\) && !disabled/);
-  assert.match(screen, /SectionHeader title=\{selectedDate === todayDate \? 'Dagens logg' : 'Händelser'\} \/>[\s\S]*?canEditHistoricalEvents \? <Text style=\{styles\.historicalEditHelp\}>Öppna en händelse för att ändra datum\./);
+  assert.match(screen, /<Text accessibilityRole="header" style=\{styles\.historyTitle\}>Händelser<\/Text>[\s\S]*?canEditHistoricalEvents \? <Text style=\{styles\.historicalEditHelp\}>Öppna en händelse för att ändra datum\./);
 });
 
 test('legacy row editing and deletion remain reachable from workspace and preview', () => {

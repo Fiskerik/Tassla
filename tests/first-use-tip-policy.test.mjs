@@ -224,7 +224,7 @@ test('confirmed deletion serializes after an in-flight dismiss write and cannot 
 
 test('LogScreen ties tip visibility to a ready cloud log and dismisses only on explicit control activation', () => {
   assert.match(screenSource, /useFirstUseTip\(layoutOwnerId, 'log', mode === 'cloud' && !loading && !loadError\)/);
-  assert.match(screenSource, /firstUseTip\.visible \? <FirstUseTip text="Tryck på Fler för fler loggtyper\."/);
+  assert.match(screenSource, /firstUseTip\.visible \? <FirstUseTip text="Tryck på Fler typer för att se alla loggval\."/);
   assert.match(screenSource, /onPress=\{\(event\) => \{ firstUseTip\.dismiss\(\); selectType/);
   assert.match(screenSource, /onLongPress=\{\(\) => \{ firstUseTip\.dismiss\(\); startLayoutEdit/);
   assert.match(componentSource, /accessibilityLabel="Stäng tipset"/);

@@ -54,8 +54,12 @@ with sync_playwright() as playwright:
 
     for width in (360, 375, 430):
         open_log(page, width)
-        expect(page.get_by_text("Snabb logg", exact=True)).to_be_visible()
-        expect(page.get_by_text("Dagens logg", exact=True)).to_be_visible()
+        expect(page.get_by_text("Snabblogga idag", exact=True)).to_be_visible()
+        expect(page.get_by_text("Händelser", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Öppna insikter", exact=True).click()
+        expect(page.get_by_role("heading", name="Insikter", exact=True)).to_be_visible()
+        page.get_by_role("button", name="Tillbaka till Logga", exact=True).click()
+        expect(page.get_by_text("Snabblogga idag", exact=True)).to_be_visible()
         expect(page.get_by_role("button", name="Logga kiss", exact=True)).to_be_visible()
         expect(page.get_by_role("button", name="Logga vatten", exact=True)).to_have_count(0)
         expect(page.get_by_role("button", name=re.compile(r"^Vatten 13:00"))).to_be_visible()
@@ -67,9 +71,9 @@ with sync_playwright() as playwright:
         calendar_icon = page.get_by_test_id("log-calendar-date-glyph").bounding_box()
         assert date_text and calendar_icon
         gap = calendar_icon["x"] - (date_text["x"] + date_text["width"])
-        text_center = date_text["x"] + date_text["width"] / 2
+        group_center = (date_text["x"] + calendar_icon["x"] + calendar_icon["width"]) / 2
         control_center = box["x"] + box["width"] / 2
-        assert gap >= 16 and abs(text_center - control_center) <= 2, f"Calendar icon is crowded or date is off-center at {width}px: gap={gap:.2f}, text={date_text}, icon={calendar_icon}, control={box}"
+        assert gap >= 12 and abs(group_center - control_center) <= 3, f"Calendar icon is crowded or date group is off-center at {width}px: gap={gap:.2f}, text={date_text}, icon={calendar_icon}, control={box}"
         page.screenshot(path=str(output / f"log-main-{width}.png"))
         page.get_by_role("button", name="Visa fler loggtyper", exact=True).click()
         expect(page.get_by_role("button", name="Logga promenad", exact=True)).to_be_visible()
@@ -82,19 +86,37 @@ with sync_playwright() as playwright:
     page.get_by_role("button", name="Visa föregående dag", exact=True).click()
     expect(page.get_by_role("heading", name="Snabblogga idag", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="Logga kiss idag", exact=True)).to_be_visible()
-    expect(page.get_by_role("button", name="Lägg till händelse idag", exact=True)).to_be_visible()
-    expect(page.get_by_text("Snabbval och fler loggtyper sparar en händelse för idag.", exact=True)).to_be_visible()
-    page.get_by_role("button", name="Visa fler loggtyper för idag", exact=True).click()
+    expect(page.get_by_role("button", name="Lägg till händelse", exact=True)).to_be_visible()
+    expect(page.get_by_text("Snabbval sparar idag. Lägg till kan sparas på valt datum.", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Visa fler loggtyper", exact=True).click()
     expect(page.get_by_role("button", name="Logga promenad idag", exact=True)).to_be_visible()
-    page.get_by_role("button", name="Dölj fler loggtyper för idag", exact=True).click()
-    page.get_by_role("button", name="Lägg till händelse idag", exact=True).click()
+    page.get_by_role("button", name="Dölj fler loggtyper", exact=True).click()
+    page.get_by_role("button", name="Lägg till händelse", exact=True).click()
     add_sheet = page.get_by_test_id("center-modal-bottom-sheet")
-    expect(add_sheet.get_by_role("heading", name="Lägg till händelse idag", exact=True)).to_be_visible()
-    expect(page.get_by_text("Välj en typ som sparas för idag.", exact=True)).to_be_visible()
+    expect(add_sheet.get_by_role("heading", name="Lägg till händelse", exact=True)).to_be_visible()
+    expect(page.get_by_text("Välj vad du vill lägga till.", exact=True)).to_be_visible()
     add_sheet.get_by_role("button", name="Stäng", exact=True).click()
     expect(add_sheet).to_have_count(0)
     assert page.evaluate("window.__tasslaLogWrites ?? 0") == 0, "Opening and closing historical-day controls must not write"
     passed("Historical empty day says quick logs save today; Fler and add sheet open/close without writes")
+
+    page.get_by_role("button", name="Lägg till händelse", exact=True).click()
+    page.get_by_role("button", name="Välj kiss", exact=True).click()
+    manual_sheet = page.get_by_test_id("center-modal-bottom-sheet")
+    manual_date = manual_sheet.get_by_role("textbox", name="Datum, år-månad-dag")
+    manual_date.fill("2026-10-12")
+    manual_sheet.get_by_role("textbox", name="Tid, timmar och minuter").fill("08:30")
+    manual_save = manual_sheet.get_by_role("button", name="Spara händelse", exact=True)
+    manual_save.click()
+    expect(manual_sheet.get_by_text("Välj ett giltigt datum och en tid som inte ligger framåt.", exact=True)).to_be_visible()
+    assert page.evaluate("window.__tasslaLogWrites ?? 0") == 0, "A future date must not create a write"
+    manual_date.fill("2026-10-10")
+    manual_save.evaluate("button => { button.click(); button.click(); }")
+    expect(page.get_by_role("button", name=re.compile(r"^Valt datum Igår · .*Öppna kalender$"))).to_be_visible()
+    expect(page.get_by_role("button", name=re.compile(r"^Kiss 08:30"))).to_be_visible()
+    assert page.evaluate("window.__tasslaLogWrites ?? 0") == 1, "Manual backdated entry should start one write"
+    page.get_by_role("button", name="Ångra: Kiss loggat", exact=True).click()
+    passed("Manual entry rejects the future, saves the chosen local day and time once on rapid taps, and supports undo")
 
     open_log(page, 375)
     page.evaluate("window.__tasslaLogWrites = 0")

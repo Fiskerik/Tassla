@@ -9,6 +9,7 @@ import { createDog, fetchBreeds, fetchOwnedDogById, ownedDogAttributionMatches, 
 import { clearSecurePendingReferral, normalizeKennelCode, readSecurePendingReferral } from '../../onboarding-referral/referral-secure-storage';
 import { clearDogCreationRequest, getOrCreateDogCreationRequestId, readDogCreationRequestId } from './dog-creation-storage';
 import { tokens } from '../../theme/tokens';
+import { editorial } from '../../theme/editorial';
 import { ageInWeeks, localDate } from './dog';
 import { BreedPickerField } from './BreedPickerField';
 import { profileRecoveryRequestMatches } from './profile-exit';
@@ -386,7 +387,7 @@ export function ProfileScreen({ client, ownerId, accountGeneration, isCurrentAcc
         <View style={styles.welcomeIcon} accessible={false}><Ionicons name="paw" size={tokens.size.iconMd} color={tokens.colors.primary} /></View>
         <View style={styles.screenHeading}>
           <Text accessibilityRole="header" style={styles.screenTitle}>{mode === 'add' ? 'Lägg till hund' : 'Hundens profil'}</Text>
-          <Text style={styles.screenSubtitle}>{mode === 'add' ? 'Uppgifterna går att ändra senare.' : 'En personlig start för er tillsammans.'}</Text>
+          <Text style={styles.screenSubtitle}>{mode === 'add' ? 'Uppgifterna går att ändra senare.' : 'Födelsedatumet hjälper Tassla att visa rätt fas.'}</Text>
         </View>
         {mode === 'add' && onCancel && !requestRecoveryResume ? <Pressable accessibilityRole="button" accessibilityLabel="Avbryt och gå tillbaka"
           accessibilityState={{ disabled: busy || recoveryChecking }} disabled={busy || recoveryChecking} onPress={pressAddCancel} style={styles.headerAction}>
@@ -508,7 +509,7 @@ const styles = StyleSheet.create({
   screenHeader: { minHeight: tokens.size.buttonHeight, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, marginTop: tokens.spacing.sm, marginBottom: tokens.spacing.md },
   welcomeIcon: { width: tokens.size.touchMin, height: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.selectedSurface },
   screenHeading: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
-  screenTitle: { ...tokens.typography.title, color: tokens.colors.textPrimary },
+  screenTitle: { ...editorial.typography.section, color: editorial.colors.ink },
   screenSubtitle: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   headerAction: { width: tokens.size.touchMin, height: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.support.profile.bg },
   profileCard: { marginBottom: tokens.spacing.md, padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },

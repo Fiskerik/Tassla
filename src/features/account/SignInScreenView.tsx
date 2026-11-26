@@ -1,8 +1,11 @@
 import { useRef, useState } from 'react';
 import { Keyboard, Pressable, StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { Image } from 'expo-image';
 import { AppScreen, FormField, MessageCard, PrimaryButton } from '../../components/AppPrimitives';
+import { editorial } from '../../theme/editorial';
 import { tokens } from '../../theme/tokens';
+
+const welcomePhoto = require('../../../assets/images/dog-welcome.jpg');
 
 export function SignInScreenView({ cancelGoogleSignIn, googlePending, sendMagicLink, signInWithGoogle, signOutWarning, status }: {
   cancelGoogleSignIn: () => void;
@@ -52,12 +55,11 @@ export function SignInScreenView({ cancelGoogleSignIn, googlePending, sendMagicL
 
   return <AppScreen>
     <View style={styles.welcomeCard}>
-      <View style={styles.welcomeIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Ionicons name="paw-outline" size={tokens.size.iconMd} color={tokens.colors.support.account.fg} />
-      </View>
+      <Image source={welcomePhoto} contentFit="cover" contentPosition="top" style={styles.welcomePhoto}
+        accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
       <View style={styles.welcomeCopy}>
         <Text accessibilityRole="header" style={styles.welcomeTitle}>Välkommen till Tassla</Text>
-        <Text style={styles.welcomeDescription}>Logga in med Google eller få en säker inloggningslänk via e-post.</Text>
+        <Text style={styles.welcomeDescription}>Följ din hunds utveckling och samla vardagens rutiner.</Text>
       </View>
     </View>
     {signOutWarning && <MessageCard tone="error">{signOutWarning}</MessageCard>}
@@ -91,10 +93,10 @@ function SecondaryButton({ title, onPress, disabled = false }: { title: string; 
 }
 
 const styles = StyleSheet.create({
-  welcomeCard: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, padding: tokens.layout.cardPadding, marginBottom: tokens.spacing.md, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.support.account.bg },
-  welcomeIcon: { width: tokens.size.chipLg, minHeight: tokens.size.chipLg, borderRadius: tokens.radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.surface },
-  welcomeCopy: { flex: 1 },
-  welcomeTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
+  welcomeCard: { marginBottom: tokens.spacing.md, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: editorial.colors.line, backgroundColor: editorial.colors.paper, overflow: 'hidden' },
+  welcomePhoto: { width: '100%', height: 112, backgroundColor: tokens.colors.selectedSurface },
+  welcomeCopy: { padding: tokens.spacing.md },
+  welcomeTitle: { ...editorial.typography.section, color: editorial.colors.ink },
   welcomeDescription: { ...tokens.typography.body, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },
   emailCard: { marginTop: tokens.spacing.lg, padding: tokens.spacing.lg, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },
   divider: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, marginBottom: tokens.spacing.lg },

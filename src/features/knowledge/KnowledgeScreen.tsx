@@ -262,7 +262,7 @@ export function KnowledgeScreen({
       </View> : null}
 
       {selectedItem && contentState === 'ready' ? <View testID="knowledge-article-reader" style={styles.article}>
-        {selectedImage && selectedImageFocus ? <View testID="knowledge-article-hero" style={styles.articleImageFrame}>
+        {selectedImage && selectedImageFocus ? <View testID="knowledge-article-hero" style={[styles.articleImageFrame, stackCategoryLinks && styles.compactArticleImageFrame]}>
           <KnowledgeImage source={selectedImage} focus={selectedImageFocus} />
         </View> : null}
         <View style={styles.articleCopy}>
@@ -367,6 +367,7 @@ const styles = StyleSheet.create({
   guidePreview: { ...tokens.typography.caption, color: editorial.colors.paper },
   article: { alignSelf: 'stretch' },
   articleImageFrame: { alignSelf: 'stretch', aspectRatio: 16 / 9, marginTop: -tokens.spacing.md, marginHorizontal: -tokens.layout.pageInset, overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
+  compactArticleImageFrame: { aspectRatio: 2.6 },
   articleCopy: { paddingTop: tokens.spacing.md },
   articleIntro: { fontWeight: '700', marginTop: tokens.spacing.md, textAlign: 'left' },
   callout: { backgroundColor: 'transparent', borderLeftWidth: 3, borderLeftColor: tokens.colors.success, paddingVertical: tokens.spacing.sm, paddingLeft: tokens.spacing.md, marginTop: tokens.spacing.lg, gap: tokens.spacing.sm },

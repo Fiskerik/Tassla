@@ -12,11 +12,12 @@ const destinationTile = source('../src/components/ui/DestinationTile.tsx');
 const gallery = source('../src/components/ui/ComponentGalleryScreen.tsx');
 const tokens = source('../src/theme/tokens.ts');
 const manager = source('../src/features/home/DailyActivityManagerSheet.tsx');
+const development = source('../src/features/home/DevelopmentScreen.tsx');
 
 test('Home follows the rev02 content order without duplicate Today groups', () => {
   assert.match(home, /homeGreetingAt\(new Date\(\)\)/);
-  assert.match(home, /styles\.currentCardEyebrowText, hasJustNowAction && styles\.featureEyebrow\]\}>Just nu med \{dog\.name\}/);
-  assert.match(home, /currentCardTitle\}>\{relevantContent\.title\}/);
+  assert.match(home, /currentCardEyebrowText\}>Just nu med \{dog\.name\}/);
+  assert.match(home, /tipTitle\}>\{relevantContent\.title\}/, 'The whole tip title can wrap as text scales');
   assert.match(home, /Dagens att göra/);
   assert.match(home, /dailyHeading:[\s\S]*flexDirection: 'row'/);
   assert.match(home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError')), /<ProgressControl coverage=\{checklistCoverage\} completed=\{checklistCompleted\} total=\{checklistTotal\} onPress=\{onOpenProgress\} \/>/);
@@ -31,18 +32,23 @@ test('Home follows the rev02 content order without duplicate Today groups', () =
   assert.match(home, /DestinationTile destination="training" compact variant="home"/);
   assert.match(home, /DestinationTile destination="knowledge" compact variant="home"/);
   const identityPosition = home.indexOf('<View style={styles.identity}>');
-  const justNowPosition = home.indexOf('testID="home-just-now"');
   const dailyPosition = home.indexOf('<Card variant="home" accessibilityLabel="Dagens att göra">');
   const shortcutPosition = home.indexOf('accessibilityLabel="Vad vill du göra nu?"');
+  const justNowPosition = home.indexOf('testID="home-just-now"');
   const trainingJourneyPosition = home.indexOf('testID="home-training-journey"');
   const reflectionPosition = home.indexOf('testID="home-reflection"');
-  assert.ok(identityPosition < justNowPosition && justNowPosition < dailyPosition && dailyPosition < shortcutPosition);
-  assert.ok(shortcutPosition < trainingJourneyPosition && trainingJourneyPosition < reflectionPosition);
+  assert.ok(identityPosition < dailyPosition && dailyPosition < shortcutPosition && shortcutPosition < justNowPosition);
+  assert.ok(justNowPosition < trainingJourneyPosition && trainingJourneyPosition < reflectionPosition);
+  assert.ok(home.indexOf('testID="home-reflection"') < home.indexOf('<DailyActivityManagerSheet'));
+  assert.match(home, /ProgressControl[\s\S]*?\$\{completed\} av \$\{total\} · Framsteg/);
+  assert.match(home, /source=\{require\('\.\.\/\.\.\/\.\.\/assets\/images\/dog-resting\.jpg'\)\}/);
+  assert.match(home, /accessibilityLabel="Öppna Checklistor"[\s\S]*?Visa checklistan[\s\S]*?onPress=\{onPress\}/);
   assert.match(home, /const suggestedTraining = contentState === 'ready' && !relevantContent/);
   assert.match(home, /availableTrainingSuggestion && !suggestedTraining/);
-  assert.match(home, /testID="home-just-now"[\s\S]*styles\.featureAction/);
+  assert.match(home, /relevantContent \? \(\) => onOpenContent\(relevantContent\.id\)/);
+  assert.match(home, /<Image source=\{require\('\.\.\/\.\.\/\.\.\/assets\/images\/dog-resting\.jpg'\)\}[\s\S]*?accessible=\{false\}/);
   assert.doesNotMatch(home, /relevantContent\.body/, 'article details are available in the reader');
-  assert.match(home, /variant=\{hasJustNowAction \? 'feature' : 'home'\}/, 'the dark recommendation surface is reserved for an actionable item');
+  assert.match(home, /accessibilityLabel=\{`Tips för \$\{dog\.name\}`\}/);
   assert.match(home, /trainingReflection\?\.kind === 'milestone' \? 'Senaste delmål' : 'Senast tränat'/);
   for (const removedHeading of ['Idag', 'Loggat idag', 'Nästa träningssteg', 'Planerat idag', 'Vad vill du göra nu?']) {
     assert.doesNotMatch(home, new RegExp(`>${removedHeading}<`));
@@ -60,16 +66,9 @@ test('public and review Home share a generic portrait and expose the dog switche
   assert.match(home, /accessibilityHint="Visar dina hundprofiler och möjligheten att lägga till en hund"/);
   assert.match(home, /<Image source=\{require\('\.\.\/\.\.\/\.\.\/assets\/images\/home-dog-portrait-placeholder\.jpg'\)\}[\s\S]*?accessible=\{false\}/);
   assert.doesNotMatch(home, /home-portrait-standard-label|Standardbild|Granskningsdata/);
-  assert.match(home, /homeAgeDecorationOpacity\(portraitFrame\.left, portraitFrame\.right, markerCenter\)/);
-  assert.match(home, /const fadeStart = left - 16/);
-  assert.match(home, /const z = \(markerCenter - fadeStart\) \/ \(right - fadeStart\)/);
-  assert.match(home, /return 0\.78/);
-  assert.match(home, /return 0\.56/);
-  assert.match(home, /return 0\.38/);
-  assert.match(home, /weekStrip: \{ position: 'relative', zIndex: 2/);
+  assert.doesNotMatch(home, /HomeAgeStrip|home-week-strip|homeAgeStrip/);
+  assert.match(development, /<AgeTimeline progress=\{ageProgress\}/, 'the age journey stays on Development');
   assert.match(home, /dogPortrait: \{ position: 'absolute'.*zIndex: 1/);
-  assert.match(home, /styles\.weekNumberBacked/);
-  assert.match(home, /rgba\(245, 240, 232, \$\{washOpacity\}\)/);
   assert.match(home, /dailyFixture\s*\?\s*<>\s*<ReviewDailyFixture/);
   assert.match(harness, /reviewFixtureEnabled&&homeScenario==='ready'&&state==='ready'\?homeReviewFixture:undefined/);
   assert.doesNotMatch(harness, /testID="review-banner"/);
@@ -112,7 +111,7 @@ test('rev02 uses tokenized warm and blue green purple Home surfaces with opt-in 
 });
 
 test('destination tiles route to existing Home destinations and gallery keeps defaults available', () => {
-  assert.match(destinationTile, /log: \{ label: 'Logga', icon: 'paw-outline'/);
+  assert.match(destinationTile, /log: \{ label: 'Logga', icon: 'create-outline'/);
   assert.match(destinationTile, /training: \{ label: 'Träna', icon: 'school-outline'/);
   assert.match(destinationTile, /knowledge: \{ label: 'Kunskap', icon: 'book-outline'/);
   assert.match(home, /onPress=\{\(\) => onGo\('log'\)\}/);

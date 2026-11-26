@@ -8,7 +8,7 @@ import { HealthScreen } from '../health/HealthScreen';
 import { KnowledgeScreen } from '../knowledge/KnowledgeScreen';
 import { DraftContentPreview, DRAFT_PREVIEW_ENABLED } from '../knowledge/DraftContentPreview';
 import { LogScreen } from '../puppy-log/LogScreen';
-import { addLogEvent, createLogEvent, createSampleLogEvents, isCanonicalAccidentKinds, updateLogEvent, deleteLogEvent, type AccidentLogIntent, type LogEvent, type LogEventChanges, type LogEventType } from '../puppy-log/log-model';
+import { addLogEvent, createLogEvent, createSampleLogEvents, isCanonicalAccidentKinds, updateLogEvent, deleteLogEvent, type LogEventAddIntent, type LogEvent, type LogEventChanges, type LogEventType } from '../puppy-log/log-model';
 import { PassportScreen } from '../passport/PassportScreen';
 import { TrainingScreen } from '../training/TrainingScreen';
 import { completeNextStep, getCompletedStepIds, resetProgramProgress, TRAINING_PROGRAMS, type TrainingCompletion, type TrainingProgram } from '../training/training-model';
@@ -51,17 +51,17 @@ export function DevelopmentPreview() {
     return () => pageOpacity.stopAnimation();
   }, [pageOpacity, reduceMotion, screen]);
 
-  function addEvent(type: LogEventType, accidentIntent?: AccidentLogIntent) {
-    if (type === 'accident' && (!accidentIntent || !isCanonicalAccidentKinds(accidentIntent.accidentKinds))) return;
-    if (type !== 'accident' && accidentIntent) return;
-    const now = accidentIntent ? new Date(accidentIntent.occurredAt) : new Date();
+  function addEvent(type: LogEventType, intent?: LogEventAddIntent) {
+    if (type === 'accident' && (!intent || !isCanonicalAccidentKinds(intent.accidentKinds))) return;
+    if (type !== 'accident' && intent?.accidentKinds) return;
+    const now = intent ? new Date(intent.occurredAt) : new Date();
     const event = createLogEvent({
-      id: accidentIntent?.id ?? `${dog.id}-local-${++nextLogId.current}`,
+      id: intent?.id ?? `${dog.id}-local-${++nextLogId.current}`,
       dogId: dog.id,
       type,
       occurredAt: now.toISOString(),
       origin: 'local-test',
-      accidentKinds: accidentIntent?.accidentKinds ?? null,
+      accidentKinds: intent?.accidentKinds ?? null,
     }, now);
     setLogEvents((current) => addLogEvent(current, event));
   }

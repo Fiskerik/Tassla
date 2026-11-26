@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
+import Svg, { Circle, Line, Polyline } from 'react-native-svg';
 import { DatePickerField, MessageCard } from '../../components/AppPrimitives';
 import { AppBar, BottomSheet, Button, Dialog, IconChip, ListRow, SectionHeader, Toast } from '../../components/ui';
 import { isValidHealthWeightDate, isValidHealthWeightKg, type HealthHistoryRecord, type HealthHistoryType, type HealthWeightRecord } from '../../data/workspace-data';
 import { localDate } from '../onboarding/dog';
 import { tokens } from '../../theme/tokens';
+import { editorial } from '../../theme/editorial';
 
 type LoadState = 'loading' | 'ready' | 'error';
 export type WeightEditorDraft = { id: string | null; date: string; weight: string };
@@ -169,6 +171,7 @@ export function WeightScreen({
           <Button variant="icon" label="Öppna viktändring" accessibilityLabel="Öppna samma viktändring" iconName="create-outline" disabled={recoveryRecordMissing} onPress={openRecovery} />
         </View>
       </View> : null}
+      {cloudRecords.length > 1 ? <WeightTrend records={cloudRecords} /> : null}
       <SectionHeader title="Vikthistorik" />
       {cloudRecords.length === 0 ? <MessageCard>Ingen vikt har registrerats ännu.</MessageCard> : cloudRecords.map((record) =>
         <ListRow key={record.id} category="veterinary" title={`${formatWeight(record.weight_kg)} kg`} meta={record.occurred_on}
@@ -208,6 +211,33 @@ export function WeightScreen({
 
 function formatWeight(value: number): string { return value.toLocaleString('sv-SE', { maximumFractionDigits: 3 }); }
 
+function WeightTrend({ records }: { records: readonly HealthWeightRecord[] }) {
+  const ordered = [...records].sort((a, b) => a.occurred_on.localeCompare(b.occurred_on));
+  const first = ordered[0];
+  const last = ordered[ordered.length - 1];
+  const minimum = ordered.reduce((value, item) => Math.min(value, item.weight_kg), first.weight_kg);
+  const maximum = ordered.reduce((value, item) => Math.max(value, item.weight_kg), first.weight_kg);
+  const start = Date.parse(first.occurred_on);
+  const duration = Date.parse(last.occurred_on) - start;
+  const points = ordered.map((record) => ({
+    x: 6 + 288 * (Date.parse(record.occurred_on) - start) / Math.max(1, duration),
+    y: maximum > minimum ? 70 - 62 * (record.weight_kg - minimum) / (maximum - minimum) : 39,
+  }));
+  const sameDate = first.occurred_on === last.occurred_on;
+  return <View style={styles.trend}>
+    <Text accessibilityRole="header" style={styles.trendTitle}>Viktutveckling</Text>
+    <Text style={styles.trendDates}>{sameDate ? first.occurred_on : `${first.occurred_on} – ${last.occurred_on}`}</Text>
+    {!sameDate ? <View accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width="100%" height={78} viewBox="0 0 300 78" preserveAspectRatio="none">
+        <Line x1={6} y1={70} x2={294} y2={70} stroke={editorial.colors.line} />
+        <Polyline points={points.map(({ x, y }) => `${x},${y}`).join(' ')} fill="none" stroke={editorial.colors.moss} strokeWidth={2} />
+        {points.map(({ x, y }, index) => <Circle key={ordered[index].id} cx={x} cy={y} r={3} fill={editorial.colors.moss} />)}
+      </Svg>
+    </View> : null}
+    <Text style={styles.trendDates}>{`${records.length} vikter · ${formatWeight(minimum)}${minimum === maximum ? '' : `–${formatWeight(maximum)}`} kg`}</Text>
+  </View>;
+}
+
 const styles = StyleSheet.create({
   newAction: { marginTop: tokens.spacing.sm }, status: { gap: tokens.spacing.xs },
   recovery: { gap: tokens.spacing.xs, marginTop: tokens.spacing.sm }, recoveryActions: { flexDirection: 'row', gap: tokens.spacing.sm },
@@ -216,4 +246,7 @@ const styles = StyleSheet.create({
   field: { gap: tokens.spacing.xs }, label: { color: tokens.colors.textPrimary, ...tokens.typography.caption, fontWeight: '700' },
   input: { minHeight: tokens.size.touchMin + tokens.spacing.sm, paddingHorizontal: tokens.spacing.md, borderRadius: tokens.radius.md, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface, color: tokens.colors.textPrimary, ...tokens.typography.body },
   validation: { color: tokens.colors.textSecondary, ...tokens.typography.caption }, deleteAction: { alignItems: 'flex-end' },
+  trend: { marginTop: tokens.spacing.md, padding: tokens.spacing.md, gap: tokens.spacing.xs, borderRadius: tokens.radius.lg, backgroundColor: editorial.colors.paper, borderWidth: tokens.size.stroke, borderColor: editorial.colors.line },
+  trendTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
+  trendDates: { ...tokens.typography.caption, color: editorial.colors.muted },
 });

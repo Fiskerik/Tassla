@@ -11,6 +11,12 @@ export interface AccidentLogIntent {
   accidentKinds: AccidentKind[];
 }
 
+export interface LogEventAddIntent {
+  id: string;
+  occurredAt: string;
+  accidentKinds?: AccidentKind[];
+}
+
 export const LOG_EVENT_LABELS: Record<LogEventType, string> = {
   pee: 'Kiss',
   poop: 'Bajs',

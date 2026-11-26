@@ -154,7 +154,7 @@ import { LogScreen, type LogEditorRecovery, type QuickLogMutationView } from '..
 import type { LogEventFocus } from '../puppy-log/log-event-focus';
 import { insightsRequestIsCurrent, parseDogEventInsights, type InsightsPeriod, type InsightsRequestScope } from '../puppy-log/insights-model';
 import type { InsightsLoadState } from '../puppy-log/InsightsScreen';
-import { canStartLogMutation, checkInsertRetryOperation, finishLogMutationFlight, isCanonicalAccidentKinds, isLogMutationLifetimeCurrent, logMutationStatusForWriteOutcome, retainLogMutationFlightForLifetime, startLogMutationFlight, type AccidentKind, type AccidentLogIntent, type LogEvent, type LogEventChanges, type LogEventType, type LogMutationFlight } from '../puppy-log/log-model';
+import { canStartLogMutation, checkInsertRetryOperation, finishLogMutationFlight, isCanonicalAccidentKinds, isLogMutationLifetimeCurrent, logMutationStatusForWriteOutcome, retainLogMutationFlightForLifetime, startLogMutationFlight, type AccidentKind, type LogEventAddIntent, type LogEvent, type LogEventChanges, type LogEventType, type LogMutationFlight } from '../puppy-log/log-model';
 import { PassportScreen } from '../passport/PassportScreen';
 import { PublishedTrainingScreen } from '../training/PublishedTrainingScreen';
 import { useAuth } from '../account/AuthProvider';
@@ -2255,22 +2255,27 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     }
   }
 
-  function addEvent(type: LogEventType, accidentIntent?: AccidentLogIntent) {
-    if (!canStartLogMutation(Boolean(pendingLogMutation.current), Boolean(logMutationFlight.current))) return;
-    if (type === 'accident' && (!accidentIntent || !isCanonicalAccidentKinds(accidentIntent.accidentKinds))) return;
-    if (type !== 'accident' && accidentIntent) return;
+  function addEvent(type: LogEventType, intent?: LogEventAddIntent) {
+    if (!isLogMutationLifetimeCurrent(currentLogLifetime, logLifetime.current, mounted.current)) return false;
+    if (!canStartLogMutation(Boolean(pendingLogMutation.current), Boolean(logMutationFlight.current))) return false;
+    if (type === 'accident' && (!intent || !isCanonicalAccidentKinds(intent.accidentKinds))) return false;
+    if (type !== 'accident' && intent?.accidentKinds) return false;
+    if (intent && (!intent.id || !Number.isFinite(Date.parse(intent.occurredAt)))) return false;
+    if (intent && (new Date(intent.occurredAt).toISOString() !== intent.occurredAt
+      || Date.parse(intent.occurredAt) > Date.now())) return false;
     const operation: DogEventOperation = {
-      id: accidentIntent?.id ?? ExpoCrypto.randomUUID(),
+      id: intent?.id ?? ExpoCrypto.randomUUID(),
       dog_id: dog.id,
       event_type: type,
-      occurred_at: accidentIntent?.occurredAt ?? new Date().toISOString(),
+      occurred_at: intent?.occurredAt ?? new Date().toISOString(),
       duration_minutes: null,
       description: null,
-      accident_kinds: type === 'accident' ? accidentIntent?.accidentKinds ?? null : null,
+      accident_kinds: type === 'accident' ? intent?.accidentKinds ?? null : null,
     };
     const mutation: PendingLogMutation = { kind: 'insert', operation, lifetime: logLifetime.current };
     pendingLogMutation.current = mutation;
     void runLogMutation(mutation);
+    return true;
   }
 
   async function updateEvent(id: string, changes: LogEventChanges): Promise<boolean> {
@@ -3958,7 +3963,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       calendarMarkerMonth={calendarDataMonth} calendarMarkers={calendarDataIsCurrent ? logCalendarData.markers : []}
       calendarStatus={calendarDataIsCurrent ? logCalendarData.status : 'loading'}
       onLoadCalendarMonth={(month) => { void loadLogCalendarMarkers(month); }} onCancelCalendarRead={cancelLogCalendarRead}
-      layoutOwnerId={session?.user.id}
+      layoutOwnerId={session?.user.id} scopeKey={currentLogLifetime}
       loading={visibleLogState === 'loading'} refreshing={logRefreshing} loadError={visibleLogState === 'error'} refreshError={logRefreshError} onReload={() => { void retryEvents(); }}
       busy={logBusy} mutation={quickLogMutation} loadMoreError={loadMoreError} onRetry={retryLogMutation} onCancel={cancelLogMutation}
       onUndo={(id) => { void undoQuickLog(id); }} hasMore={hasMore} loadingMore={loadingMore} loadedThrough={logLoadedThrough}

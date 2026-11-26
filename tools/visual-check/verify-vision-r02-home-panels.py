@@ -1862,26 +1862,29 @@ with sync_playwright() as playwright:
         expect(page.get_by_test_id('home-open-checklist')).to_be_visible()
         checklist_control = page.get_by_test_id('home-open-checklist')
         expect(page.get_by_role('button', name='Öppna Checklistor', exact=True)).to_be_visible()
+        expect(page.get_by_text('Visa checklistan', exact=True)).to_have_count(1)
         checklist_chevron = page.get_by_test_id('home-open-checklist-chevron')
         expect(checklist_chevron).to_be_visible()
         control_box = checklist_control.bounding_box()
         chevron_box = checklist_chevron.bounding_box()
-        record(f'Home checklist action is a chevron-only touch target at {width}px',
+        record(f'Home checklist action is a text-link touch target at {width}px',
                control_box is not None and chevron_box is not None
                and control_box['width'] >= 44 and control_box['height'] >= 44
-               and abs(control_box['width'] - 44) <= 2
-               and abs(control_box['height'] - 44) <= 2
                and control_box['x'] <= chevron_box['x']
                and chevron_box['x'] + chevron_box['width'] <= control_box['x'] + control_box['width'],
                {'control': control_box, 'chevron': chevron_box})
-        record(f'Home header contains no checklist or manager text action at {width}px',
-               page.get_by_text('Checklista', exact=True).count() == 0
+        record(f'Home checklist link is visible and no manager text action appears at {width}px',
+               page.get_by_text('Visa checklistan', exact=True).count() == 1
                and page.get_by_text('Visa alla', exact=True).count() == 0
                and page.get_by_text('Hantera', exact=True).count() == 0)
         tiles = visible_destinations(page)
+        tiles_fit = all(tile['box'] is not None and tile['box']['x'] >= -1
+                        and tile['box']['x'] + tile['box']['width'] <= width + 1
+                        for tile in tiles)
+        record(f'Home destination shortcuts wrap without clipping at {width}px', tiles_fit, {'tiles': tiles})
         touch_targets = []
         for name, locator in (
-            ('Checklistor chevron', page.get_by_test_id('home-open-checklist')),
+            ('Checklistor link', page.get_by_test_id('home-open-checklist')),
             ('Logga', page.get_by_role('button', name='Öppna Logga', exact=True)),
             ('Träna', page.get_by_role('button', name='Öppna Träna', exact=True)),
             ('Kunskap', page.get_by_role('button', name='Öppna Kunskap', exact=True)),
