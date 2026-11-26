@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
-import { Linking, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Linking, ScrollView, StyleSheet, Text, TextInput, useWindowDimensions, View } from 'react-native';
 import { useFonts } from 'expo-font';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import type { HomeContent } from '../../data/app-data';
 import type { PublishedFaq } from '../../data/workspace-data';
 import { MessageCard, PrimaryButton, QuietButton } from '../../components/AppPrimitives';
-import { AppBar, Card, SectionHeader, Skeleton, Tabs } from '../../components/ui';
+import { AppBar, Skeleton, Tabs } from '../../components/ui';
 import { tokens } from '../../theme/tokens';
+import { editorial } from '../../theme/editorial';
 import { MotionPressable } from '../../components/ui/Motion';
 import { getSafeContentSourceUrl } from './source-links';
 import { getGuidePreviewText, parseGuideBody } from './guide-body';
@@ -66,6 +67,8 @@ export function KnowledgeScreen({
 }) {
   const [iconsLoaded] = useFonts(Ionicons.font);
   const [sourceMessage, setSourceMessage] = useState('');
+  const { width: viewportWidth, fontScale } = useWindowDimensions();
+  const stackCategoryLinks = viewportWidth < 350 || fontScale > 1.2;
   const [openedId, setOpenedId] = useState<string | null>(focusedContentId);
   const [tab, setTab] = useState<KnowledgeTab>(() => focusedContentId === CHECKLIST_DESTINATION_ID ? 'Checklistor' : focusedContentId === FAQ_DESTINATION_ID ? 'FAQ' : 'För dig');
   const [checklistDetailOpen, setChecklistDetailOpen] = useState(false);
@@ -127,22 +130,26 @@ export function KnowledgeScreen({
     const imageFocus = knowledgeImageFocusForGuide(item, image);
     return <MotionPressable
       key={item.id}
+      testID={featured ? 'knowledge-featured-guide' : undefined}
       accessibilityRole="button"
       accessibilityLabel={`Läs ${item.title}`}
       onPress={() => openArticle(item.id)}
       style={featured ? styles.featured : styles.smallCard}
     >
-      {image ? <View style={featured ? styles.featuredImageFrame : styles.smallImageFrame}>
+      {image ? <View testID="knowledge-guide-image-frame" style={featured ? [styles.featuredImageFrame, stackCategoryLinks && styles.compactFeaturedImageFrame] : styles.smallImageFrame}>
+        {iconsLoaded ? <Ionicons name="book-outline" size={featured ? tokens.size.iconLg : tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} accessibilityElementsHidden /> : null}
         <KnowledgeImage source={image} focus={imageFocus} />
       </View> : null}
       <View style={featured ? styles.cardCopy : styles.smallCardCopy}>
-        <Text style={featured ? styles.guideTitle : styles.smallGuideTitle} numberOfLines={featured ? undefined : 3}>{item.title}</Text>
-        <Text style={featured ? styles.guidePreview : styles.smallGuidePreview} numberOfLines={2}>{getGuidePreviewText(item.body, 120)}</Text>
+        <Text style={featured ? styles.guideTitle : styles.smallGuideTitle}>{item.title}</Text>
+        {featured && !stackCategoryLinks ? <Text style={styles.guidePreview} numberOfLines={2}>{getGuidePreviewText(item.body, 120)}</Text> : null}
         <View style={styles.metadataRow}>
-          <Text style={styles.metadataPill}>{readingMinutes(item.body)} min</Text>
-          <Text style={styles.metadataPill}>{item.contentType === 'checklist' ? 'Checklista' : item.contentType === 'guide' ? 'Guide' : 'Artikel'}</Text>
+          <Text style={[styles.metadataPill, featured && styles.featuredMetadata]}>{readingMinutes(item.body)} min</Text>
+          <Text style={[styles.metadataPill, featured && styles.featuredMetadata]}>{item.contentType === 'checklist' ? 'Checklista' : item.contentType === 'guide' ? 'Guide' : 'Artikel'}</Text>
+          {featured ? <Ionicons name="arrow-forward" size={tokens.size.iconSm} color={editorial.colors.gold} style={styles.featuredArrow} accessibilityElementsHidden /> : null}
         </View>
       </View>
+      {!featured && iconsLoaded ? <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
     </MotionPressable>;
   }
 
@@ -199,6 +206,21 @@ export function KnowledgeScreen({
         </View>
       </View> : null}
 
+      {tab === 'För dig' && !selectedItem ? <View style={styles.shortcuts}><View style={[styles.categoryLinks, stackCategoryLinks && styles.categoryLinksStacked]}>
+        <MotionPressable accessibilityRole="button" accessibilityLabel="Öppna Checklistor" onPress={() => changeTab('Checklistor')}
+          style={({ pressed }) => [styles.categoryLink, pressed && styles.categoryLinkPressed]}>
+          {iconsLoaded ? <Ionicons name="list-outline" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
+          <Text style={styles.categoryTitle}>Checklistor</Text>
+          {iconsLoaded ? <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
+        </MotionPressable>
+        <MotionPressable accessibilityRole="button" accessibilityLabel="Öppna Vanliga frågor" onPress={() => changeTab('FAQ')}
+          style={({ pressed }) => [styles.categoryLink, pressed && styles.categoryLinkPressed]}>
+          {iconsLoaded ? <Ionicons name="help-circle-outline" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
+          <Text style={styles.categoryTitle}>Vanliga frågor</Text>
+          {iconsLoaded ? <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
+        </MotionPressable>
+      </View></View> : null}
+
       {tab === 'För dig' && !selectedItem ? <Tabs
         items={['För dig', 'Biblioteket']}
         active={showAllGuides ? 'Biblioteket' : 'För dig'}
@@ -229,7 +251,7 @@ export function KnowledgeScreen({
         state={faqState} onRetry={onRetryFaq} onOpenSource={openSource} sourceMessage={sourceMessage} /> : null}
 
       {showGuideScreen && !selectedItem && contentState === 'ready' && visibleItems.length > 0 && displayedItems.length > 0 ? <View style={styles.guideList}>
-        {!hasSearchQuery && !showAllGuides ? <Text accessibilityRole="header" style={styles.recommendationHeading}>Rekommenderat för er just nu</Text> : null}
+        {!hasSearchQuery && !showAllGuides ? <Text accessibilityRole="header" style={styles.recommendationHeading}>{stackCategoryLinks ? 'För er just nu' : 'Rekommenderat för er just nu'}</Text> : null}
         {hasSearchQuery || showAllGuides
           ? <View style={styles.articleGrid}>{cardItems.map((item) => renderGuideCard(item, false))}</View>
           : <>
@@ -291,18 +313,6 @@ export function KnowledgeScreen({
         </ScrollView>
       </View> : null}
 
-      {tab === 'För dig' && !selectedItem ? <View style={styles.shortcuts}>
-        <SectionHeader title="Fler i Kunskap" />
-        <View style={styles.categoryLinks}>
-          <View style={styles.categoryCard}><Card onPress={() => changeTab('Checklistor')} accessibilityLabel="Öppna Checklistor">
-            <View style={styles.categoryLink}><View style={styles.categoryIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{iconsLoaded ? <Ionicons name="list-outline" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} /> : null}</View><Text style={styles.categoryTitle}>Checklistor</Text></View>
-          </Card></View>
-          <View style={styles.categoryCard}><Card onPress={() => changeTab('FAQ')} accessibilityLabel="Öppna Vanliga frågor">
-            <View style={styles.categoryLink}><View style={styles.categoryIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">{iconsLoaded ? <Ionicons name="help-circle-outline" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} /> : null}</View><Text style={styles.categoryTitle}>Vanliga frågor</Text></View>
-          </Card></View>
-        </View>
-      </View> : null}
-
       {client && dogId ? <View style={{ display: tab === 'Checklistor' ? 'flex' : 'none' }}>
         <PuppyChecklistScreen key={`${sessionKey}:${dogId}`} cacheScope={checklistScope} client={client} dogId={dogId} ageWeeks={ageWeeks} active={tab === 'Checklistor'} pendingState={checklistPending} onPendingStateChange={onChecklistPendingChange} onDetailChange={setChecklistDetailOpen} onBack={() => changeTab('För dig')} registerInvalidate={(invalidate) => { checklistInvalidate.current = invalidate; }} />
       </View> : null}
@@ -330,29 +340,31 @@ const styles = StyleSheet.create({
   clearSearchText: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   searchEmpty: { gap: tokens.spacing.xs },
   searchCount: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
-  pageTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
-  recommendationHeading: { ...tokens.typography.label, color: tokens.colors.textPrimary, textAlign: 'left' },
-  shortcuts: { gap: tokens.spacing.xs, marginTop: tokens.spacing.sm },
-  categoryLinks: { flexDirection: 'row', gap: tokens.spacing.sm },
-  categoryCard: { flex: 1, minWidth: 0 },
-  categoryLink: { flexDirection: 'column', alignItems: 'center', gap: tokens.spacing.xs },
-  categoryIcon: { width: tokens.size.chipMd, height: tokens.size.chipMd, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.destination.knowledge.surface, borderRadius: tokens.radius.full },
-  categoryTitle: { alignSelf: 'stretch', textAlign: 'center', ...tokens.typography.label, color: tokens.colors.textPrimary },
+  pageTitle: { ...editorial.typography.section, color: editorial.colors.ink },
+  recommendationHeading: { ...editorial.typography.cardTitle, color: editorial.colors.ink, textAlign: 'left' },
+  shortcuts: { gap: tokens.spacing.xs },
+  categoryLinks: { flexDirection: 'row', alignItems: 'stretch', gap: tokens.spacing.sm },
+  categoryLinksStacked: { flexDirection: 'column' },
+  categoryLink: { flex: 1, minWidth: 0, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.sm, paddingVertical: tokens.spacing.xs, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.home.card },
+  categoryLinkPressed: { opacity: 0.75 },
+  categoryTitle: { flex: 1, minWidth: 0, ...tokens.typography.caption, fontWeight: '700', color: tokens.colors.textPrimary },
   categoryCopy: { flex: 1, minWidth: 0, paddingVertical: tokens.spacing.sm, gap: tokens.spacing.xs },
-  featured: { backgroundColor: tokens.colors.home.card, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.lg, overflow: 'hidden' },
-  featuredImageFrame: { width: '100%', aspectRatio: 16 / 9, overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
+  featured: { backgroundColor: editorial.colors.moss, borderRadius: tokens.radius.lg, overflow: 'hidden' },
+  featuredImageFrame: { width: '100%', aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
+  compactFeaturedImageFrame: { height: 96, aspectRatio: undefined },
   cardCopy: { paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.sm, gap: tokens.spacing.xs },
-  smallCardCopy: { flex: 1, padding: tokens.spacing.sm, gap: tokens.spacing.xs },
+  smallCardCopy: { flex: 1, minWidth: 0, padding: tokens.spacing.sm, gap: tokens.spacing.xs },
   metadataRow: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
   metadataPill: { ...tokens.typography.caption, color: tokens.colors.textSecondary, backgroundColor: tokens.colors.background, borderRadius: tokens.radius.full, paddingHorizontal: tokens.spacing.sm, paddingVertical: tokens.spacing.xs },
-  articleGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.md },
-  smallCard: { flexGrow: 1, flexBasis: '45%', backgroundColor: tokens.colors.home.card, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.lg, overflow: 'hidden' },
-  smallImageFrame: { width: '100%', aspectRatio: 16 / 9, overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
+  featuredMetadata: { backgroundColor: tokens.colors.transparent, color: editorial.colors.gold, paddingHorizontal: 0, marginRight: tokens.spacing.xs },
+  featuredArrow: { marginLeft: 'auto', alignSelf: 'center' },
+  articleGrid: { flexDirection: 'column', alignItems: 'stretch', gap: tokens.spacing.sm },
+  smallCard: { width: '100%', minWidth: 0, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', backgroundColor: tokens.colors.home.card, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.md, overflow: 'hidden' },
+  smallImageFrame: { width: tokens.size.activityChoiceImage, height: tokens.size.activityChoiceImage, flexShrink: 0, alignItems: 'center', justifyContent: 'center', marginLeft: tokens.spacing.sm, borderRadius: tokens.radius.sm, overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
   guideList: { gap: tokens.spacing.md },
-  guideTitle: { ...tokens.typography.body, fontWeight: '700', color: tokens.colors.textPrimary },
+  guideTitle: { ...editorial.typography.cardTitle, color: editorial.colors.paper },
   smallGuideTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
-  guidePreview: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
-  smallGuidePreview: { ...tokens.typography.smallCaption, color: tokens.colors.textSecondary },
+  guidePreview: { ...tokens.typography.caption, color: editorial.colors.paper },
   article: { alignSelf: 'stretch' },
   articleImageFrame: { alignSelf: 'stretch', aspectRatio: 16 / 9, marginTop: -tokens.spacing.md, marginHorizontal: -tokens.layout.pageInset, overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
   articleCopy: { paddingTop: tokens.spacing.md },

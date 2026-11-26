@@ -6,12 +6,13 @@ const screen = await readFile(new URL('../src/features/training/PublishedTrainin
 const workspace = await readFile(new URL('../src/data/workspace-data.ts', import.meta.url), 'utf8');
 const model = await readFile(new URL('../src/features/training/training-overview.ts', import.meta.url), 'utf8');
 
-test('Training tabs expose selected state and have their own rendered destinations', () => {
-  assert.match(screen, /<Tabs items=\{\['Rekommenderat', 'Alla övningar', 'Mina'\]\}/);
-  assert.match(screen, /accessibilityLabel="Träningsvyer"/);
-  assert.match(screen, /if \(label === 'Rekommenderat'\) setSelectedView\('recommended'\)/);
-  assert.match(screen, /else if \(label === 'Alla övningar'\) setSelectedView\('all'\)/);
-  assert.match(screen, /else if \(label === 'Mina'\) setSelectedView\('mine'\)/);
+test('Training overview exposes compact secondary destinations and local return actions', () => {
+  assert.match(screen, /testID="training-program-links"/);
+  assert.match(screen, /testID="training-open-all"[^\n]+accessibilityLabel="Alla övningar"[^\n]+setSelectedView\('all'\)/);
+  assert.match(screen, /testID="training-open-mine"[^\n]+accessibilityLabel="Min träning"[^\n]+setSelectedView\('mine'\)/);
+  assert.match(screen, /actionLabel="Tillbaka till Träning" onAction=\{\(\) => setSelectedView\('recommended'\)\}/);
+  assert.ok(screen.indexOf('testID="training-program-links"') < screen.indexOf('testID="training-continue-card"'),
+    'the two shortcuts appear before the hero for immediate access');
   assert.match(screen, /testID="training-recommended-view"/);
   assert.match(screen, /testID="training-all-view"/);
   assert.match(screen, /testID="training-mine-view"/);
@@ -22,12 +23,25 @@ test('a recommendation is tied to the exact published age-and-breed-selected ver
   assert.match(model, /program\.currentAgeBreedMatch === true/);
   assert.match(model, /programStatus\(program\) === 'not_started'/);
   assert.match(screen, /const ageMatchedPrograms = recommendedPrograms\(visiblePrograms\)/);
+  assert.match(screen, /alternativePrograms = ageMatchedPrograms\.filter\(\(program\) => program\.id !== overviewProgram\?\.id\)/);
 });
 
-test('continuation is a single exact action for an incomplete saved step', () => {
+test('editorial hero opens the exact available exercise and speaks truthfully about progress', () => {
   assert.match(screen, /nextExercise\?\.kind === 'continue'/);
-  assert.match(screen, /setSelection\(\{ programId: continuationProgram\.id, stepId: continuationStep\.id \}\)/);
-  assert.match(screen, /exerciseProgressLabel\(continuationProgram\)/);
+  assert.match(screen, /testID="training-continue-card"/);
+  assert.match(screen, /setSelection\(\{ programId: overviewProgram\.id, stepId: overviewStep\.id \}\)/);
+  assert.match(screen, /overviewMustOpen \? 'Öppna träningen'/);
+  assert.match(screen, /overviewNextExercise\?\.kind === 'start' \? 'Börja träna' : 'Fortsätt träna'/);
+  assert.match(screen, /journeyStepProgressLabel\(overviewJourneyView\.confirmedMilestones, overviewProgram\.steps\.length\)/);
+  assert.match(screen, /overviewAccessibleStatus/);
+  assert.match(screen, /training-hero-progress-track/);
+  assert.match(screen, /overviewProgressSegmentCount = overviewProgram \? Math\.min\(6, overviewProgram\.steps\.length\) : 0/);
+  assert.match(screen, /overviewJourneyView \? <View testID="training-hero-progress-track"/,
+    'the segmented indicator is hidden if progress is pending or unavailable');
+  assert.ok(screen.indexOf('training-hero-progress-track') < screen.indexOf('style={styles.heroProgress}'),
+    'the visible progress segments appear above their concise count label');
+  assert.match(screen, /overviewConfirmedRatio \* overviewProgressSegmentCount - index/,
+    'long journeys use proportional partial fill rather than rounding ahead to fully complete');
 });
 
 test('paused older versions do not also show an empty-state claim', () => {
@@ -40,6 +54,9 @@ test('paused older versions do not also show an empty-state claim', () => {
 test('recommendation photos retain generic assets without temporary badges and unsupported metadata is absent', () => {
   assert.doesNotMatch(screen, /Standardbild|standardBadge/);
   assert.match(screen, /trainingProgramImage\(program\)/);
+  assert.match(screen, /OverviewImage source=\{trainingHeroImageSource\}/);
+  assert.match(screen, /training-recommendation-image-\$\{program\.id\}/);
+  assert.match(screen, /editorialRecommendationImage: \{ width: 56, height: 52/);
   assert.match(screen, /<ProgramImage program=\{program\} \/>/);
   assert.match(screen, /<ProgramImage program=\{selectedProgram\} \/>/);
   assert.doesNotMatch(screen, /5 min|10 min|Grundträning|Socialisering/);

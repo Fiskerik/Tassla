@@ -4,13 +4,14 @@ import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const bundlePath = new URL('../docs/content/knowledge-faq-v1.json', import.meta.url);
 const validator = new URL('../tools/validate_knowledge_faq.py', import.meta.url);
 const root = new URL('..', import.meta.url);
 
 function validate(...args) {
-  return spawnSync('python', ['-X', 'utf8', validator.pathname, ...args], { cwd: root, encoding: 'utf8' });
+  return spawnSync('python', ['-X', 'utf8', fileURLToPath(validator), ...args], { cwd: root, encoding: 'utf8' });
 }
 
 test('FAQ bundle preserves reviewed contexts, neutral copy, source claims, and conditional review metadata', async () => {

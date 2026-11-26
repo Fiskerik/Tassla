@@ -1,9 +1,8 @@
-import { EditorialImage as Image } from '../../components/ui/EditorialImage';
 import { startTransition, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { ComponentProps } from 'react';
-import { ActivityIndicator, Animated, Easing, Linking, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Animated, Easing, Image, Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { AppBar, BottomSheet, Button, Card, Dialog, Progress, SectionHeader, Tabs, Toast } from '../../components/ui';
+import { AppBar, BottomSheet, Button, Card, Dialog, Progress, SectionHeader, Toast } from '../../components/ui';
 import type { HistoricalTrainingStepDetail, PausedTrainingProgress, PublishedTrainingProgram } from '../../data/workspace-data';
 import {
   emptyTrainingProgression,
@@ -25,6 +24,7 @@ import { KnowledgeImage } from '../knowledge/KnowledgeImage';
 import { hasVisibleExerciseInstruction, useExerciseKeepAwake } from './exercise-keep-awake';
 import { presentTrainingInstruction } from './training-step-presentation';
 import { trainingProgramImage, type TrainingProgramImage } from './training-program-image';
+import { editorial } from '../../theme/editorial';
 
 const trainingImageSources: Record<TrainingProgramImage['key'], number> = {
   handling: require('../../../assets/images/puppy-training.jpg'),
@@ -32,10 +32,27 @@ const trainingImageSources: Record<TrainingProgramImage['key'], number> = {
   alone: require('../../../assets/images/dog-resting.jpg'),
   generic: require('../../../assets/images/training-recommendation-puppy-black-tan-park.jpg'),
 };
+const trainingHeroImageSource = require('../../../assets/images/puppy-training.jpg');
 
 function ProgramImage({ program }: { program: PublishedTrainingProgram }) {
   const image = trainingProgramImage(program);
   return <KnowledgeImage source={trainingImageSources[image.key]} focus={image.focus} />;
+}
+
+function OverviewImage({ source, icon, style, testID }: {
+  source: number;
+  icon: ComponentProps<typeof Ionicons>['name'];
+  style: ComponentProps<typeof View>['style'];
+  testID: string;
+}) {
+  const [failed, setFailed] = useState(false);
+  return <View testID={testID} style={[style, styles.overviewImageFrame]}>
+    <View style={styles.overviewImageFallback} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Ionicons name={icon} size={tokens.size.iconLg} color={editorial.colors.moss} />
+    </View>
+    {!failed ? <Image testID={`${testID}-image`} source={source} style={StyleSheet.absoluteFill} resizeMode="cover"
+      onError={() => setFailed(true)} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
+  </View>;
 }
 
 function exerciseProgressLabel(program: PublishedTrainingProgram): string {
@@ -91,6 +108,9 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       ? { programId: program.id, stepId: initialStepId } : null;
   });
   const [selectedView, setSelectedView] = useState<'recommended' | 'all' | 'mine'>('recommended');
+  const { width: viewportWidth, height: viewportHeight, fontScale } = useWindowDimensions();
+  const compactOverview = viewportWidth <= 360 || viewportHeight <= 710 || fontScale >= 1.25;
+  const heroTextBeforeImage = fontScale >= 1.5;
   const [legacyActivityOpen, setLegacyActivityOpen] = useState(false);
   const [successMessage, setSuccessMessage] = useState('');
   const [savedSession, setSavedSession] = useState<{ programId: string; stepId: string; feedback: TrainingSessionFeedback } | null>(null);
@@ -110,7 +130,6 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
   }, [selectionKey]);
   const [reviewCompleted, setReviewCompleted] = useState<Record<string, string[]>>({});
   const [resetTarget, setResetTarget] = useState<{ program: PublishedTrainingProgram; fingerprint: string } | null>(null);
-  const [recommendationCopyHeight, setRecommendationCopyHeight] = useState<{ key: string; height: number } | null>(null);
   const [animateCompleteTarget, setAnimateCompleteTarget] = useState<{ key: string; programId: string; stepId: string } | null>(null);
   const animationSequence = useRef(0);
   const resetFlight = useRef<{ programId: string; sawBusy: boolean } | null>(null);
@@ -171,8 +190,6 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
   const continuationJourney = latestJourney && journeyContinuationStep ? latestJourney : null;
   const continuationUnresolved = Boolean(continuationProgram && (pendingProgressions[continuationProgram.id]
     || busyStepKey === `journey:${continuationProgram.id}`));
-  const continuationSaving = Boolean(continuationProgram && (pendingProgressions[continuationProgram.id]?.status === 'pending'
-    || busyStepKey === `journey:${continuationProgram.id}`));
   const continuationView = continuationProgram && continuationJourney && !continuationUnresolved
     ? trainingProgressionPresentation(progression, continuationProgram.id, continuationProgram.steps) : null;
   const continuationStepsValid = Boolean(continuationProgram && continuationProgram.steps.length > 0
@@ -180,25 +197,41 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     && new Set(continuationProgram.steps.map((step) => step.id)).size === continuationProgram.steps.length);
   const continuationProgressUnavailable = Boolean(continuationJourney && !continuationUnresolved
     && (!continuationStepsValid || continuationView?.journey?.id !== continuationJourney.id));
-  const { width: viewportWidth, fontScale } = useWindowDimensions();
-  const stackRecommendations = viewportWidth < 350 || fontScale > 1.2;
-  const recommendationLayoutKey = JSON.stringify({
-    width: viewportWidth,
-    fontScale,
-    items: ageMatchedPrograms.slice(0, 2).map((program) => {
-      const next = pickNextExercise([program]);
-      const step = next && program.steps.find((candidate) => candidate.id === next.stepId);
-      return [program.id, program.title, step?.id, step?.title];
-    }),
-  });
-  const currentRecommendationCopyHeight = recommendationCopyHeight?.key === recommendationLayoutKey ? recommendationCopyHeight.height : undefined;
-  function recordRecommendationCopyHeight(height: number) {
-    setRecommendationCopyHeight((current) => {
-      const nextHeight = Math.ceil(height);
-      if (current?.key === recommendationLayoutKey && nextHeight <= current.height + 1) return current;
-      return { key: recommendationLayoutKey, height: nextHeight };
-    });
-  }
+  const overviewNextExercise = nextExercise?.kind === 'continue' ? nextExercise
+    : ageWeeks === null ? null : pickNextExercise(ageMatchedPrograms);
+  const overviewHeroProgram = overviewNextExercise ? visiblePrograms.find((program) => program.id === overviewNextExercise.programId) : undefined;
+  const overviewProgram = continuationProgram ?? overviewHeroProgram;
+  const overviewStep = continuationStep ?? overviewProgram?.steps.find((step) => step.id === overviewNextExercise?.stepId);
+  const overviewJourney = continuationJourney && continuationProgram?.id === overviewProgram?.id ? continuationJourney : null;
+  const overviewPending = Boolean(overviewProgram && (pendingProgressions[overviewProgram.id] || busyStepKey === `journey:${overviewProgram.id}`));
+  const overviewSaving = Boolean(overviewProgram && (pendingProgressions[overviewProgram.id]?.status === 'pending' || busyStepKey === `journey:${overviewProgram.id}`));
+  const overviewProgressUnavailable = Boolean(overviewProgram && (continuationProgressUnavailable
+    || (!reviewMode && progressionState !== 'ready' && overviewNextExercise?.kind === 'continue' && overviewNextExercise.programId === overviewProgram.id)));
+  const overviewPaused = overviewJourney?.state === 'paused';
+  const overviewMustOpen = overviewPending || overviewProgressUnavailable || overviewPaused;
+  const overviewJourneyView = overviewProgram && overviewJourney && !overviewPending && !overviewProgressUnavailable
+    ? trainingProgressionPresentation(progression, overviewProgram.id, overviewProgram.steps) : null;
+  const overviewProgressSegmentCount = overviewProgram ? Math.min(6, overviewProgram.steps.length) : 0;
+  const overviewConfirmedRatio = overviewJourneyView && overviewProgram?.steps.length
+    ? Math.max(0, Math.min(1, overviewJourneyView.confirmedMilestones / overviewProgram.steps.length)) : 0;
+  const overviewCountLabel = overviewJourneyView && overviewProgram
+    ? journeyStepProgressLabel(overviewJourneyView.confirmedMilestones, overviewProgram.steps.length)
+    : overviewProgram ? exerciseProgressLabel(overviewProgram) : '';
+  const overviewVisibleCount = overviewCountLabel.replace(' bekräftade', '');
+  const overviewStatus = overviewPending ? overviewSaving ? 'Sparar ändringen…' : 'Ändringen behöver kontrolleras'
+    : overviewProgressUnavailable ? 'Framstegen kunde inte visas'
+      : overviewPaused ? `Pausad · ${overviewVisibleCount}`
+        : overviewVisibleCount;
+  const overviewAccessibleStatus = overviewPending ? overviewSaving ? 'Sparar ändringen…' : 'Ändringen behöver kontrolleras'
+    : overviewProgressUnavailable ? 'Framstegen kunde inte visas'
+      : overviewPaused ? `Pausad · ${overviewCountLabel}` : overviewCountLabel;
+  const overviewActionLabel = overviewMustOpen ? 'Öppna träningen'
+    : !overviewStep ? 'Se övningar'
+      : !continuationProgram && overviewNextExercise?.kind === 'start' ? 'Börja träna' : 'Fortsätt träna';
+  const alternativePrograms = ageMatchedPrograms.filter((program) => program.id !== overviewProgram?.id);
+  const overviewAccessibilityLabel = overviewProgram && overviewStep
+    ? `${overviewActionLabel}: ${overviewStep.title}, ${overviewProgram.title}. ${overviewAccessibleStatus}${overviewJourneyView ? `, ${journeySessionCountLabel(overviewJourneyView.loggedSessions)}` : ''}`
+    : 'Öppna träningen. Inga övningar tillgängliga ännu.';
   const consumeCompletionAnimation = useCallback((key: string) => {
     setAnimateCompleteTarget((current) => current?.key === key ? null : current);
   }, []);
@@ -675,16 +708,31 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     </View>}
   </View>;
 
-  return <View>
+  return <View style={[styles.page, compactOverview && styles.compactPage]}>
     {initialStepUnavailable ? <View style={styles.emptyCard} accessibilityLiveRegion="polite">
       <Text style={styles.body}>Övningen är inte längre tillgänglig.</Text>
       <Button variant="tertiary" label="Stäng" accessibilityLabel="Stäng meddelandet om övningen" onPress={() => setInitialStepUnavailable(false)} />
     </View> : null}
     {openProgram
       ? <AppBar mode="Back" title={openProgram.title} onAction={() => { setResetTarget(null); setOpenProgramId(null); }} variant="compact" />
-      : <Text accessibilityRole="header" style={styles.screenTitle}>Träning</Text>}
+      : selectedView === 'recommended'
+        ? <Text accessibilityRole="header" style={[styles.screenTitle, compactOverview && styles.compactScreenTitle]}>Träning</Text>
+        : <AppBar mode="Back" title="Träning" actionLabel="Tillbaka till Träning" onAction={() => setSelectedView('recommended')} variant="compact" />}
     <Toast visible={Boolean(error) && !selectedProgram} tone="error" message={error || undefined} onRetry={onRetry} />
     <Toast visible={Boolean(successMessage) && !selectedProgram} tone="success" confirmed message={successMessage} autoDismissMs={2500} onAutoDismiss={() => setSuccessMessage('')} />
+
+    {selectedView === 'recommended' && !openProgram ? <View testID="training-program-links" style={[styles.editorialProgramLinks, compactOverview && styles.compactProgramLinks]}>
+      <MotionPressable testID="training-open-all" accessibilityRole="button" accessibilityLabel="Alla övningar" onPress={() => setSelectedView('all')}
+        style={({ pressed }) => [styles.editorialProgramLink, pressed && styles.pressed]}>
+        <Ionicons name="albums-outline" size={tokens.size.iconSm} color={editorial.colors.ink} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+        <Text style={styles.editorialProgramLinkText}>Alla övningar</Text>
+      </MotionPressable>
+      <MotionPressable testID="training-open-mine" accessibilityRole="button" accessibilityLabel="Min träning" onPress={() => setSelectedView('mine')}
+        style={({ pressed }) => [styles.editorialProgramLink, pressed && styles.pressed]}>
+        <Ionicons name="time-outline" size={tokens.size.iconSm} color={editorial.colors.ink} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+        <Text style={styles.editorialProgramLinkText}>Min träning</Text>
+      </MotionPressable>
+    </View> : null}
 
     {openProgram ? <>
       {renderSavedSession(openProgram)}
@@ -706,77 +754,82 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
         </MotionPressable> : null}
       </View>
     </> : <>
-      <View testID="training-view-tabs">
-        <Tabs items={['Rekommenderat', 'Alla övningar', 'Mina']} active={selectedView === 'recommended' ? 'Rekommenderat' : selectedView === 'all' ? 'Alla övningar' : 'Mina'}
-          accessibilityLabel="Träningsvyer" variant="rev02-segmented"
-          onChange={(label) => { if (label === 'Rekommenderat') setSelectedView('recommended'); else if (label === 'Alla övningar') setSelectedView('all'); else if (label === 'Mina') setSelectedView('mine'); }} />
-      </View>
+      {selectedView === 'recommended' ? <View style={[styles.editorialOverview, compactOverview && styles.compactEditorialOverview]} testID="training-recommended-view">
+        {overviewProgram && overviewStep ? <MotionPressable testID="training-continue-card" accessibilityRole="button" accessibilityLabel={overviewAccessibilityLabel}
+          accessibilityHint={overviewProgram && overviewStep && !overviewMustOpen ? `Öppnar ${overviewStep.title} i ${overviewProgram.title}.` : 'Öppnar träningsöversikten.'}
+          onPress={() => overviewProgram && overviewStep
+            ? overviewMustOpen ? setOpenProgramId(overviewProgram.id) : setSelection({ programId: overviewProgram.id, stepId: overviewStep.id })
+            : setSelectedView('all')}
+          style={({ pressed }) => [styles.heroCard, pressed && styles.pressed]}>
+          {!heroTextBeforeImage ? <OverviewImage source={trainingHeroImageSource} icon="school-outline" style={[styles.heroPhotoFrame, compactOverview && styles.compactHeroPhotoFrame]} testID="training-hero-image" /> : null}
+          <View style={[styles.heroContent, compactOverview && styles.compactHeroContent]}>
+            <Text style={styles.heroEyebrow}>{overviewPending || overviewProgressUnavailable ? 'TRÄNINGSRESA' : overviewPaused ? 'PAUSAD TRÄNING' : 'NÄSTA ÖVNING'}</Text>
+            <Text style={[styles.heroTitle, compactOverview && styles.compactHeroTitle]}>{overviewStep?.title ?? 'Inga övningar tillgängliga ännu'}</Text>
+            <Text style={[styles.heroDescription, compactOverview && styles.compactHeroDescription]}>{overviewStep
+              ? overviewProgram?.title
+              : progressionState === 'error' ? 'Träningsinnehållet kunde inte hämtas.' : 'Program visas här när de finns publicerade för hunden.'}</Text>
+            <View style={[styles.heroFooter, compactOverview && styles.compactHeroFooter]}>
+              <View testID="training-hero-action" style={styles.heroActionPill}>
+                <Ionicons name={overviewMustOpen || !overviewStep ? 'arrow-forward' : 'play'} size={tokens.size.iconSm} color={editorial.colors.moss} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+                <Text style={styles.heroActionText}>{overviewActionLabel}</Text>
+              </View>
+              {overviewStatus ? <View style={styles.heroProgressWrap}>
+                {overviewJourneyView ? <View testID="training-hero-progress-track" style={styles.heroProgressTrack} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+                  {Array.from({ length: overviewProgressSegmentCount }, (_, index) => {
+                    const segmentProgress = overviewProgram && overviewProgram.steps.length <= 6
+                      ? index < overviewJourneyView.confirmedMilestones ? 1 : 0
+                      : Math.max(0, Math.min(1, overviewConfirmedRatio * overviewProgressSegmentCount - index));
+                    return <View key={index} style={styles.heroProgressSegment}>
+                      <View style={[styles.heroProgressSegmentFill, { width: `${segmentProgress * 100}%` as `${number}%` }]} />
+                    </View>;
+                  })}
+                </View> : null}
+                <Text style={styles.heroProgress}>{overviewStatus}</Text>
+              </View> : null}
+            </View>
+          </View>
+          {heroTextBeforeImage ? <OverviewImage source={trainingHeroImageSource} icon="school-outline" style={[styles.heroPhotoFrame, styles.compactHeroPhotoFrame]} testID="training-hero-image" /> : null}
+        </MotionPressable> : null}
 
-      {selectedView === 'recommended' ? <View style={styles.viewBody} testID="training-recommended-view">
-        <View style={styles.recommendationHeading}>
-          <Text style={styles.sectionTitle}>{ageWeeks === null ? 'Rekommenderat för er' : `Passar just nu (${ageWeeks} ${ageWeeks === 1 ? 'vecka' : 'veckor'})`}</Text>
-          <MotionPressable accessibilityRole="button" accessibilityLabel="Visa alla träningsövningar" onPress={() => setSelectedView('all')} style={styles.showAllTarget}>
-            <Text style={styles.showAll}>Visa alla</Text>
-          </MotionPressable>
-        </View>
-        {ageWeeks === null ? <View style={styles.emptyCard}>
+        {alternativePrograms.length > 0 && ageWeeks !== null ? <Text accessibilityRole="header"
+          style={[styles.editorialSectionTitle, compactOverview && styles.compactEditorialSectionTitle]}>Prova något nytt</Text> : null}
+        {ageWeeks === null ? <View style={styles.editorialEmpty}>
           <Text style={styles.emptyTitle}>Lägg till hundens födelsedatum</Text>
           <Text style={styles.body}>Då kan vi visa vilka publicerade program som passar åldern.</Text>
           {onAddBirthDate ? <Button variant="secondary" label="Lägg till födelsedatum" accessibilityLabel="Lägg till födelsedatum" onPress={onAddBirthDate} /> : null}
-        </View> : ageMatchedPrograms.length > 0 ? <View style={[styles.recommendationGrid, stackRecommendations && styles.recommendationGridStacked]}>
-          {ageMatchedPrograms.slice(0, 2).map((program) => {
+        </View> : alternativePrograms.length > 0 ? <View testID="training-recommendation-list" style={styles.editorialRecommendationList}>
+          {alternativePrograms.slice(0, 2).map((program, index) => {
             const next = pickNextExercise([program]);
             const step = next && program.steps.find((candidate) => candidate.id === next.stepId);
             if (!next || !step) return null;
-            return <View key={program.id} style={styles.recommendationCell}>
-              <Card variant="home" onPress={() => setSelection({ programId: program.id, stepId: step.id })}
-                accessibilityLabel={`Öppna nästa övning ${step.title} i ${program.title}`}>
-                <View style={styles.recommendationCard}>
-                  <View style={styles.recommendationImageFrame}>
-                    <ProgramImage program={program} />
-                  </View>
-                  <View style={[styles.recommendationCopy, { minHeight: currentRecommendationCopyHeight }]}
-                    onLayout={(event) => recordRecommendationCopyHeight(event.nativeEvent.layout.height)}>
-                    <Text style={styles.recommendationProgramTitle} testID="training-recommendation-program-title">{program.title}</Text>
-                    <Text style={styles.recommendationTitle} testID="training-recommendation-step-title">{step.title}</Text>
-                  </View>
-                </View>
-              </Card>
-            </View>;
+            const image = trainingProgramImage(program);
+            return <MotionPressable key={program.id} testID={`training-recommendation-${program.id}`} accessibilityRole="button"
+              accessibilityLabel={`Öppna nästa övning ${step.title} i ${program.title}`}
+              accessibilityHint={`Öppnar ${step.title} i ${program.title}.`}
+              onPress={() => setSelection({ programId: program.id, stepId: step.id })}
+              style={({ pressed }) => [styles.editorialRecommendationRow, index > 0 && styles.editorialRecommendationDivider, pressed && styles.pressed]}>
+              <OverviewImage source={trainingImageSources[image.key]} icon="paw-outline"
+                style={styles.editorialRecommendationImage} testID={`training-recommendation-image-${program.id}`} />
+              <View style={styles.editorialRecommendationCopy}>
+                <Text style={styles.editorialRecommendationTitle} testID="training-recommendation-step-title">{step.title}</Text>
+                <Text style={styles.editorialRecommendationDescription}>{program.title}</Text>
+              </View>
+              <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={editorial.colors.moss} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+            </MotionPressable>;
           })}
-        </View> : <View style={styles.emptyCard}>
-          <Text style={styles.emptyTitle}>{allComplete ? 'Ni har gått igenom allt just nu' : 'Inga övningar tillgängliga ännu'}</Text>
-          <Text style={styles.body}>{allComplete
-            ? 'Sparade övningar finns under Mina. Nya rekommendationer visas när publicerade program passar åldern.'
-            : 'Nya rekommendationer visas när publicerade program finns för hundens ålder.'}</Text>
-          {onOpenKnowledge ? <Button variant="tertiary" label="Öppna Kunskap" accessibilityLabel="Öppna Kunskap" onPress={onOpenKnowledge} /> : null}
+        </View> : <View testID="training-overview-empty" style={styles.editorialEmpty}>
+          {progressionState === 'error' ? <>
+            <Text style={styles.emptyTitle}>Träningen kunde inte hämtas</Text>
+            <Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta träningsresan igen" onPress={onRetry} />
+          </> : <>
+            <Text style={styles.emptyTitle}>{overviewStep ? 'Inga fler rekommendationer' : allComplete ? 'Ni har gått igenom allt just nu' : 'Inga övningar tillgängliga ännu'}</Text>
+            <Text style={styles.body}>{allComplete && !overviewStep
+              ? 'Sparade övningar finns under Min träning.'
+              : 'Nya program visas när de finns för hundens ålder.'}</Text>
+            {onOpenKnowledge ? <Button variant="tertiary" label="Öppna Kunskap" accessibilityLabel="Öppna Kunskap" onPress={onOpenKnowledge} /> : null}
+          </>}
         </View>}
 
-        {continuationProgram && continuationStep && (continuationJourney || nextExercise?.kind === 'continue') ? <View style={styles.continuationSection}>
-          <SectionHeader title="Fortsätt där ni var" />
-          <Card variant="home" onPress={() => continuationJourney?.state === 'paused' || continuationUnresolved || continuationProgressUnavailable
-            ? setOpenProgramId(continuationProgram.id) : setSelection({ programId: continuationProgram.id, stepId: continuationStep.id })}
-            accessibilityLabel={continuationJourney
-              ? continuationUnresolved ? `Öppna träningsresan ${continuationProgram.title}, ${continuationSaving ? 'sparar ändringen' : 'ändringen behöver kontrolleras'}`
-                : continuationProgressUnavailable ? `Öppna träningsresan ${continuationProgram.title}, framstegen kunde inte visas`
-                  : `${continuationJourney.state === 'paused' ? 'Öppna' : 'Fortsätt'} träningsresan ${continuationProgram.title}, aktivt steg ${continuationStep.title}, ${journeyStepProgressLabel(continuationView?.confirmedMilestones ?? 0, continuationProgram.steps.length)}, ${journeySessionCountLabel(continuationView?.loggedSessions ?? 0)}`
-              : `Fortsätt ${continuationProgram.title}, nästa övning ${continuationStep.title}, ${exerciseProgressLabel(continuationProgram)}`}>
-            <View style={styles.continuationCard}>
-              <Image source={require('../../../assets/images/training-next-step-puppy-corgi-home.jpg')} style={styles.nextImage} resizeMode="cover" accessible={false} accessibilityElementsHidden importantForAccessibility="no" />
-              <View style={styles.nextCopy}>
-                <Text style={styles.programTitle}>{continuationProgram.title}</Text>
-                <Text style={styles.recommendationTitle}>{continuationStep.title}</Text>
-                {continuationUnresolved ? <Text style={styles.stepMeta}>{continuationSaving ? 'Sparar ändringen…' : 'Ändringen behöver kontrolleras'}</Text> : continuationProgressUnavailable ? <Text style={styles.stepMeta}>Framstegen kunde inte visas.</Text> : continuationView && continuationJourney ? <>
-                  <View aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-                    <Progress key={`${continuationProgram.id}:${continuationJourney.id}`} value={continuationView.confirmedMilestones / continuationProgram.steps.length * 100}
-                      label={journeyStepProgressLabel(continuationView.confirmedMilestones, continuationProgram.steps.length)} />
-                  </View>
-                  <Text style={styles.stepMeta}>{journeySessionCountLabel(continuationView.loggedSessions)}</Text>
-                </> : <Progress key={`activity:${continuationProgram.id}`} value={percentage(continuationProgram)} label={exerciseProgressLabel(continuationProgram)} />}
-              </View>
-            </View>
-          </Card>
-        </View> : null}
       </View> : null}
 
       {selectedView === 'all' ? <View style={styles.viewBody} testID="training-all-view">
@@ -1001,9 +1054,49 @@ function formatHistoricalDate(dateKey?: string): string {
 }
 
 const styles = StyleSheet.create({
+  page: { gap: tokens.spacing.md, paddingBottom: tokens.spacing.xl, backgroundColor: editorial.colors.canvas },
+  compactPage: { gap: tokens.spacing.xs, paddingBottom: tokens.spacing.md },
   focusedPage: { gap: tokens.spacing.md, paddingBottom: tokens.spacing.xl },
   focusedCard: { padding: tokens.spacing.lg, gap: tokens.spacing.sm, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.training.continueSurface, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
-  screenTitle: { ...tokens.typography.title, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.md },
+  screenTitle: { ...editorial.typography.screenTitle, color: editorial.colors.ink, marginBottom: tokens.spacing.xs },
+  compactScreenTitle: { ...editorial.typography.compactScreenTitle, marginBottom: 0 },
+  editorialOverview: { gap: tokens.spacing.md },
+  compactEditorialOverview: { gap: tokens.spacing.sm },
+  heroCard: { overflow: 'hidden', borderRadius: tokens.radius.lg, backgroundColor: editorial.colors.moss },
+  heroPhotoFrame: { width: '100%', aspectRatio: 16 / 9 },
+  compactHeroPhotoFrame: { width: '100%', height: 110, aspectRatio: undefined },
+  overviewImageFrame: { position: 'relative', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: editorial.colors.paper },
+  overviewImageFallback: { position: 'absolute', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%', backgroundColor: editorial.colors.gold },
+  heroContent: { gap: tokens.spacing.xs, padding: tokens.spacing.md, backgroundColor: editorial.colors.moss },
+  compactHeroContent: { gap: tokens.spacing.xs, padding: tokens.spacing.sm },
+  heroEyebrow: { ...editorial.typography.label, color: editorial.colors.gold },
+  heroTitle: { ...editorial.typography.heroTitle, color: editorial.colors.paper },
+  compactHeroTitle: { ...editorial.typography.compactHeroTitle },
+  heroDescription: { ...editorial.typography.compactBody, lineHeight: 18, color: editorial.colors.paper },
+  compactHeroDescription: { ...editorial.typography.compactBody },
+  heroFooter: { minHeight: tokens.size.touchMin, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm, marginTop: tokens.spacing.xs },
+  compactHeroFooter: { flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', gap: tokens.spacing.xs, marginTop: 0 },
+  heroActionPill: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.md, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold },
+  heroActionText: { ...editorial.typography.button, color: editorial.colors.moss },
+  heroProgressWrap: { flexShrink: 1, gap: tokens.spacing.xs / 2, minWidth: 74 },
+  heroProgress: { ...tokens.typography.caption, flexShrink: 1, color: editorial.colors.paper },
+  heroProgressTrack: { flexDirection: 'row', gap: 3, width: '100%', height: 5 },
+  heroProgressSegment: { flex: 1, overflow: 'hidden', borderRadius: tokens.radius.full, backgroundColor: 'rgba(255, 252, 246, 0.35)' },
+  heroProgressSegmentFill: { height: '100%', borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold },
+  editorialSectionTitle: { ...editorial.typography.section, color: editorial.colors.ink },
+  compactEditorialSectionTitle: { ...editorial.typography.compactSection },
+  editorialRecommendationList: { overflow: 'hidden', borderWidth: tokens.size.stroke, borderColor: editorial.colors.line, borderRadius: tokens.radius.md, backgroundColor: editorial.colors.paper },
+  editorialRecommendationRow: { minHeight: 65, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, padding: tokens.spacing.xs, backgroundColor: editorial.colors.paper },
+  editorialRecommendationDivider: { borderTopWidth: tokens.size.stroke, borderTopColor: editorial.colors.line },
+  editorialRecommendationImage: { width: 56, height: 52, flexShrink: 0, borderRadius: tokens.radius.sm },
+  editorialRecommendationCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs / 2 },
+  editorialRecommendationTitle: { ...tokens.typography.caption, color: editorial.colors.ink, fontWeight: '700' },
+  editorialRecommendationDescription: { ...editorial.typography.compactBody, color: editorial.colors.muted },
+  editorialEmpty: { gap: tokens.spacing.xs, padding: tokens.spacing.md, borderWidth: tokens.size.stroke, borderColor: editorial.colors.line, borderRadius: tokens.radius.md, backgroundColor: editorial.colors.paper },
+  editorialProgramLinks: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm, marginTop: tokens.spacing.xs },
+  compactProgramLinks: { gap: tokens.spacing.xs, marginTop: 0 },
+  editorialProgramLink: { flex: 1, minWidth: tokens.size.touchMin * 2, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.md },
+  editorialProgramLinkText: { ...editorial.typography.button, color: editorial.colors.ink },
   programActions: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, marginTop: tokens.spacing.xs },
   programInfoAction: { flex: 1, minWidth: 0, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.md },
   programInfoLabel: { ...tokens.typography.caption, color: tokens.colors.training.accent, fontWeight: '700', flexShrink: 1 },
@@ -1012,20 +1105,7 @@ const styles = StyleSheet.create({
   resetDialogBody: { ...tokens.typography.body, color: tokens.colors.textSecondary },
   pressed: { opacity: 0.75 },
   viewBody: { gap: tokens.spacing.md },
-  recommendationHeading: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm },
   sectionTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary, flexShrink: 1 },
-  showAllTarget: { minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, justifyContent: 'center', alignItems: 'flex-end', paddingLeft: tokens.spacing.sm },
-  showAll: { ...tokens.typography.caption, color: tokens.colors.training.accent, fontWeight: '700' },
-  recommendationGrid: { flexDirection: 'row', gap: tokens.spacing.md, alignItems: 'stretch' },
-  recommendationGridStacked: { flexDirection: 'column' },
-  recommendationCell: { flex: 1, minWidth: 0 },
-  recommendationCard: { gap: tokens.spacing.sm },
-  recommendationImageFrame: { width: '100%', aspectRatio: 4 / 3, borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.training.card },
-  recommendationCopy: { gap: tokens.spacing.xs },
-  recommendationProgramTitle: { ...tokens.typography.smallCaption, color: tokens.colors.textSecondary },
-  recommendationTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
-  continuationSection: { marginTop: tokens.spacing.md },
-  continuationCard: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
   timeline: { gap: 0, marginTop: tokens.spacing.sm },
   timelineRow: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'stretch', gap: tokens.spacing.sm, paddingVertical: tokens.spacing.sm, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.md },
   timelineActiveRow: { backgroundColor: tokens.colors.training.continueSurface, borderWidth: tokens.size.stroke * 2, borderColor: tokens.colors.primary, paddingHorizontal: tokens.spacing.sm },
@@ -1051,8 +1131,6 @@ const styles = StyleSheet.create({
   journeySummaryText: { ...tokens.typography.caption, color: tokens.colors.textPrimary, fontWeight: '700', flexShrink: 1 },
   readOnlyNotice: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, paddingVertical: tokens.spacing.xs },
   noteCompact: { ...tokens.typography.caption, color: tokens.colors.textSecondary, marginVertical: 0 },
-  nextImage: { width: tokens.size.trainingImage, height: tokens.size.trainingImage, borderRadius: tokens.radius.md, flexShrink: 0 },
-  nextCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.sm },
   stepMeta: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   programList: { gap: tokens.spacing.md },
   programInner: { gap: tokens.spacing.sm },

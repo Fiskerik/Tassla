@@ -1,0 +1,12 @@
+{
+  "results": [
+    "375px alternative 0: mapped photo decodes and matches the exact exercise detail",
+    "375px alternative 1: mapped photo decodes and matches the exact exercise detail",
+    "375px hero: bundled puppy-training image decodes; 2 mapped recommendations rendered",
+    "430px alternative 0: mapped photo decodes and matches the exact exercise detail",
+    "430px alternative 1: mapped photo decodes and matches the exact exercise detail",
+    "430px hero: bundled puppy-training image decodes; 2 mapped recommendations rendered"
+  ],
+  "page_errors": [],
+  "limits": "Synthetic RN Web confirms bundled assets render and match their exact exercise destination; it does not verify native image decoding or owner photos."
+}

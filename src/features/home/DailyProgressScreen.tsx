@@ -9,6 +9,7 @@ import type { DailyRoutineDay } from './daily-activity-data';
 import { dailyProgressRingFill, selectDailyProgress, type DailyProgressSourceState, type HomeDailyActivity } from './daily-activity-model';
 import { checklistDateLabel } from './DailyChecklistScreen';
 import { tokens } from '../../theme/tokens';
+import { editorial } from '../../theme/editorial';
 import { useReducedMotionPreference } from '../../components/ui/Motion';
 import { createDailyRingMotionIntent } from './daily-ring-motion';
 
@@ -38,14 +39,16 @@ export function DailyProgressScreen({ dogName, dateKey, scopeKey = '', state, ac
 }) {
   const progress = selectDailyProgress(activities, state);
   const readyWithActivities = progress.coverage === 'complete';
+  const completedActivities = progress.activities.filter((item) => item.completed);
+  const remainingActivities = progress.activities.filter((item) => !item.completed);
   const motionPreference = useReducedMotionPreference();
   const [motionIntent] = useState(createDailyRingMotionIntent);
   const [ringMotion, setRingMotion] = useState<{ id: number; from: number; to: number } | null>(null);
   const [motionPreferenceRevision, setMotionPreferenceRevision] = useState(0);
   const motionSequence = useRef(0);
-  const snapshot = useMemo(() => ({ scope: scopeKey, complete: state === 'ready' && readyWithActivities, activities: progress.activities,
+  const snapshot = useMemo(() => ({ scope: scopeKey, complete: state === 'ready' && readyWithActivities, activities,
     mutationKey, busy: mutationBusy, error: mutationError || refreshError, refreshing,
-    reduced: !motionPreference.ready || motionPreference.reduced }), [scopeKey, state, readyWithActivities, progress.activities,
+    reduced: !motionPreference.ready || motionPreference.reduced }), [scopeKey, state, readyWithActivities, activities,
     mutationKey, mutationBusy, mutationError, refreshError, refreshing, motionPreference.ready, motionPreference.reduced]);
   useLayoutEffect(() => {
     const next = motionIntent.observe(snapshot);
@@ -60,6 +63,37 @@ export function DailyProgressScreen({ dogName, dateKey, scopeKey = '', state, ac
   }, [motionIntent]);
   useEffect(() => () => motionIntent.reset(), [motionIntent]);
 
+  function renderActivity(item: HomeDailyActivity) {
+    const routineDay = item.routineDay;
+    const itemMutationKey = routineDay && item.routineItemId ? `complete-routine:${routineDay.id}:${item.routineItemId}` : '';
+    const itemMutation = Boolean(itemMutationKey && mutationKey === itemMutationKey);
+    const readbackError = itemMutation && mutationMessage.startsWith('Ändringen sparades, men dagens lista');
+    return <DailyActivityItem key={item.id} variant="home" kind={item.kind} label={item.label} routineLabel={item.routineLabel}
+      accessibilityLabel={item.kind === 'routine' ? `Rutin ${item.routineLabel ?? ''}, punkt ${item.label}` : `Träningsuppgift: ${item.label}`}
+      feedbackKey={routineDay ? `${routineDay.dog_id}:${routineDay.date_key}:${routineDay.id}:${item.routineItemId}` : undefined}
+      confirmed={state === 'ready' && !mutationBusy && !mutationError}
+      completed={item.completed} pending={itemMutation && mutationBusy}
+      statusMessage={itemMutation ? mutationMessage : ''} statusError={itemMutation && mutationError}
+      onToggle={routineDay && item.routineItemId ? () => {
+        motionIntent.request(snapshot, item.id, itemMutationKey, !item.completed);
+        onSetRoutineCompletion(routineDay, item.routineItemId!, !item.completed);
+      } : undefined}
+      onOpen={item.kind === 'training' && item.programId && item.stepId
+        ? () => onOpenTrainingStep(item.programId!, item.stepId!)
+        : onOpenChecklist}
+      onRetry={itemMutation ? (onRetryMutation ?? (readbackError ? onRetry : undefined)) : undefined} />;
+  }
+
+  const activityRows = [
+    <Text key="completed-heading" testID="daily-progress-group-complete" style={styles.completedSectionTitle} accessibilityRole="header">Klart idag</Text>,
+    ...(completedActivities.length > 0
+      ? completedActivities.map(renderActivity)
+      : [<Text key="completed-empty" style={styles.emptyCompleted}>Inget klart ännu.</Text>]),
+    ...(remainingActivities.length > 0
+      ? [<Text key="remaining-heading" testID="daily-progress-group-remaining" style={styles.sectionTitle} accessibilityRole="header">Kvar idag</Text>, ...remainingActivities.map(renderActivity)]
+      : []),
+  ];
+
   return <View style={styles.page} testID="daily-progress-screen">
     <AppBar mode="Back" title="Dagens framsteg" actionLabel="Tillbaka till Hem" onAction={onBack} variant="compact" />
     <Text style={styles.dateHeading}>{checklistDateLabel(dateKey)}</Text>
@@ -67,36 +101,17 @@ export function DailyProgressScreen({ dogName, dateKey, scopeKey = '', state, ac
     {refreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens framsteg uppdateras" size="small" color={tokens.colors.home.greenStrong} /> : null}
 
     {readyWithActivities ? <>
-      <View style={styles.heroCard}>
+      <View testID="daily-progress-summary" style={styles.summaryCard}>
         <ProgressRing completed={progress.completedCount} total={progress.totalCount} dogName={dogName}
           motion={ringMotion} reduced={!motionPreference.ready || motionPreference.reduced} preferenceRevision={motionPreferenceRevision} />
-      </View>
-      <View style={styles.sectionHeading}>
-        <Text style={styles.sectionTitle} accessibilityRole="header">Dagens aktiviteter</Text>
-        <Text style={styles.sectionCount}>{progress.completedCount} av {progress.totalCount} klara</Text>
+        <View style={styles.summaryCopy} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Text testID="daily-progress-count" style={styles.summaryCount}>{progress.completedCount} av {progress.totalCount}</Text>
+          <Text testID="daily-progress-summary-label" style={styles.summaryLabel}>klara idag med {dogName}</Text>
+        </View>
       </View>
       <Card variant="home">
         <View style={styles.activityList}>
-          {progress.activities.map((item) => {
-            const routineDay = item.routineDay;
-            const itemMutationKey = routineDay && item.routineItemId ? `complete-routine:${routineDay.id}:${item.routineItemId}` : '';
-            const itemMutation = Boolean(itemMutationKey && mutationKey === itemMutationKey);
-            const readbackError = itemMutation && mutationMessage.startsWith('Ändringen sparades, men dagens lista');
-            return <DailyActivityItem key={item.id} variant="home" kind={item.kind} label={item.label} routineLabel={item.routineLabel}
-              accessibilityLabel={item.kind === 'routine' ? `Rutin ${item.routineLabel ?? ''}, punkt ${item.label}` : `Träningsuppgift: ${item.label}`}
-              feedbackKey={routineDay ? `${routineDay.dog_id}:${routineDay.date_key}:${routineDay.id}:${item.routineItemId}` : undefined}
-                    confirmed={state === 'ready' && !mutationBusy && !mutationError}
-                    completed={item.completed} pending={itemMutation && mutationBusy}
-              statusMessage={itemMutation ? mutationMessage : ''} statusError={itemMutation && mutationError}
-              onToggle={routineDay && item.routineItemId ? () => {
-                motionIntent.request(snapshot, item.id, itemMutationKey, !item.completed);
-                onSetRoutineCompletion(routineDay, item.routineItemId!, !item.completed);
-              } : undefined}
-              onOpen={item.kind === 'training' && item.programId && item.stepId
-                ? () => onOpenTrainingStep(item.programId!, item.stepId!)
-                : onOpenChecklist}
-              onRetry={itemMutation ? (onRetryMutation ?? (readbackError ? onRetry : undefined)) : undefined} />;
-          })}
+          {activityRows}
         </View>
       </Card>
       {progress.completedCount === progress.totalCount ? <View testID="daily-progress-complete-note" style={styles.completeNote}>
@@ -163,16 +178,16 @@ function ProgressRing({ completed, total, dogName, motion, reduced, preferenceRe
     fraction.setValue(fill.fraction);
     return undefined;
   }, [fill.fraction, fraction, motion, reduced, preferenceRevision]);
-  return <View accessibilityRole="progressbar" accessibilityLabel={`${completed} av ${total} dagsuppgifter klara`}
+  return <View accessible accessibilityRole="progressbar" accessibilityLabel={`${completed} av ${total} dagsuppgifter klara`} accessibilityHint={`Dagens aktiviteter med ${dogName}`}
     accessibilityValue={{ min: 0, max: total, now: completed }} style={[styles.ring, { width: diameter, height: diameter }]}>
     <Svg accessible={false} importantForAccessibility="no-hide-descendants" pointerEvents="none" width={diameter} height={diameter} viewBox={`0 0 ${diameter} ${diameter}`} style={styles.ringSvg}>
       <Defs>
         <LinearGradient id="daily-progress-ring-gradient" x1="0%" y1="0%" x2="100%" y2="100%">
-          <Stop offset="0%" stopColor={tokens.colors.home.greenStrong} />
-          <Stop offset="100%" stopColor={tokens.colors.home.greenFill} />
+          <Stop offset="0%" stopColor={tokens.colors.warningSurface} />
+          <Stop offset="100%" stopColor={editorial.colors.gold} />
         </LinearGradient>
       </Defs>
-      <Circle cx={center} cy={center} r={radius} fill="none" stroke={tokens.colors.home.progressTrack} strokeWidth={stroke} />
+      <Circle cx={center} cy={center} r={radius} fill="none" stroke={editorial.colors.muted} strokeWidth={stroke} />
       {fill.fraction > 0 ? <AnimatedCircle testID="daily-progress-ring-progress" accessible={false} cx={center} cy={center} r={radius}
         fill="none" stroke="url(#daily-progress-ring-gradient)" strokeWidth={stroke}
         strokeDasharray={`${circumference} ${circumference}`} strokeDashoffset={fraction.interpolate({ inputRange: [0, 1], outputRange: [circumference, 0] })}
@@ -182,8 +197,6 @@ function ProgressRing({ completed, total, dogName, motion, reduced, preferenceRe
       <View style={styles.ringPortrait}>
         <Image source={require('../../../assets/images/daily-progress-hero-puppy-terrier.jpg')} style={styles.ringPhoto} resizeMode="cover" accessible={false} accessibilityElementsHidden importantForAccessibility="no" />
       </View>
-      <Text style={styles.ringCount}>{completed} av {total}</Text>
-      <Text style={styles.ringCaption}>klara idag med {dogName}</Text>
     </View>
   </View>;
 }
@@ -191,18 +204,19 @@ function ProgressRing({ completed, total, dogName, motion, reduced, preferenceRe
 const styles = StyleSheet.create({
   page: { gap: tokens.spacing.md, paddingBottom: tokens.spacing.xl, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
   dateHeading: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, textAlign: 'center', textTransform: 'capitalize' },
-  heroCard: { minHeight: tokens.size.homeProgressRingDiameter + tokens.spacing.md, alignItems: 'center', justifyContent: 'center', paddingVertical: tokens.spacing.xs },
   ring: { position: 'relative', alignItems: 'center', justifyContent: 'center' },
   ringSvg: { position: 'absolute' },
-  ringContent: { position: 'absolute', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs / 2 },
-  ringPortrait: { position: 'relative', width: tokens.size.homeProgressRingDiameter * 0.45, height: tokens.size.homeProgressRingDiameter * 0.45, marginBottom: tokens.spacing.xs / 2 },
+  ringContent: { position: 'absolute', alignItems: 'center', justifyContent: 'center' },
+  ringPortrait: { position: 'relative', width: tokens.size.homeProgressRingDiameter * 0.74, height: tokens.size.homeProgressRingDiameter * 0.74 },
   ringPhoto: { width: '100%', height: '100%', borderRadius: tokens.radius.full },
-  ringCount: { ...tokens.typography.heading, color: tokens.colors.home.text },
-  ringCaption: { ...tokens.typography.smallCaption, color: tokens.colors.home.textMuted },
-  sectionHeading: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
-  sectionTitle: { ...tokens.typography.label, color: tokens.colors.home.text, flex: 1 },
-  sectionCount: { ...tokens.typography.caption, color: tokens.colors.home.textMuted },
-  activityList: { gap: 0 },
+  summaryCard: { minHeight: tokens.size.homeProgressRingDiameter, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, padding: tokens.spacing.md, borderRadius: tokens.radius.lg, backgroundColor: editorial.colors.moss },
+  summaryCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
+  summaryCount: { ...editorial.typography.section, color: editorial.colors.paper },
+  summaryLabel: { ...tokens.typography.caption, color: editorial.colors.paper },
+  sectionTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink, flex: 1 },
+  completedSectionTitle: { ...editorial.typography.cardTitle, color: tokens.colors.home.greenStrong, flex: 1 },
+  emptyCompleted: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, paddingVertical: tokens.spacing.sm },
+  activityList: { gap: tokens.spacing.xs },
   completeNote: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, padding: tokens.spacing.md, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.warningSurface },
   completeNoteIcon: { width: tokens.size.chipLg, height: tokens.size.chipLg, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.md, backgroundColor: tokens.colors.home.card },
   completeNoteCopy: { flex: 1, gap: tokens.spacing.xs / 2 },

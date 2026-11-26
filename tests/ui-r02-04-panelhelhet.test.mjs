@@ -48,11 +48,12 @@ test('training reset is presentation-only, exact-program, single-flight and expl
   assert.match(training, /<Dialog visible=\{Boolean\(resetTarget && resetTargetIsCurrent\)\}/);
   assert.match(training, /onRequestClose=\{\(\) => setResetTarget\(null\)\} onConfirm=\{confirmReset\}/);
   assert.match(training, /accessibilityLabel=\{`Börja om med \$\{openProgram\.title\}`\}/);
-  assert.match(training, /<Tabs[\s\S]*accessibilityLabel="Träningsvyer"/);
-  assert.match(training, /recommendationProgramTitle[\s\S]*recommendationTitle/);
-  assert.match(training, /onLayout=\{\(event\) => recordRecommendationCopyHeight\(event\.nativeEvent\.layout\.height\)/);
-  assert.match(training, /minHeight: currentRecommendationCopyHeight/);
-  assert.match(training, /recommendationProgramTitle: \{ \.\.\.tokens\.typography\.smallCaption/);
+  assert.match(training, /testID="training-continue-card"/);
+  assert.match(training, /testID="training-recommendation-list"/);
+  assert.match(training, /testID="training-program-links"/);
+  assert.match(training, /editorialRecommendationTitle/);
+  assert.match(training, /editorialRecommendationImage: \{ width: 56, height: 52/);
+  assert.ok(training.indexOf('testID="training-program-links"') < training.indexOf('testID="training-continue-card"'));
   assert.doesNotMatch(training, /Tillfälligt exempel|Syntetisk övning för layoutgranskning/);
 });
 

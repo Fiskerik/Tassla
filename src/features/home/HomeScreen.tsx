@@ -1,5 +1,5 @@
 import { EditorialImage as Image } from '../../components/ui/EditorialImage';
-import { ActivityIndicator, FlatList, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useEffect, useMemo, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Card, DailyActivityItem, DestinationTile, Skeleton } from '../../components/ui';
@@ -10,6 +10,7 @@ import type { HealthHistoryRecord, PlannedHealthRecord } from '../../data/worksp
 import type { DailyRoutine, DailyRoutineChecklistItem, DailyRoutineCreateInput, DailyRoutineDay, DailyRoutineDaySkip, DailyRoutineRepeatValues, DailyRoutineWriteResult, DailyTrainingSelection } from './daily-activity-data';
 import { selectDailyProgress, type DailyProgressCoverage, type HomeDailyActivity } from './daily-activity-model';
 import { tokens } from '../../theme/tokens';
+import { editorial } from '../../theme/editorial';
 import { automaticDogAge, localDate } from '../onboarding/dog';
 import type { LogEvent } from '../puppy-log/log-model';
 import { homeAgeMarkerLabel, homeAgeStrip } from './home-today';
@@ -117,13 +118,14 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
   const [reviewCompletion, setReviewCompletion] = useState<Record<string, boolean>>(() => Object.fromEntries((dailyFixture ?? []).map((item) => [item.id, item.completed])));
   const [portraitFrame, setPortraitFrame] = useState<{ left: number; right: number } | null>(null);
   const [dogSwitcherVisible, setDogSwitcherVisible] = useState(openDogSwitcherInitially);
+  const { width: viewportWidth, fontScale } = useWindowDimensions();
+  const compactDailyHeading = viewportWidth <= 360 || fontScale >= 1.25;
   const today = todayValue ?? localDate();
   const age = automaticDogAge(dog.birth_date, today);
   const breedLabel = breed?.trim() || dog.breed_id;
   const relevantContent = contentState === 'ready'
     ? content.find((item) => item.contentType !== 'training_program')
     : undefined;
-  const preview = relevantContent ? previewText(relevantContent.body) : '';
   const pageLabel = 'Hem';
   const dailyProgress = selectDailyProgress(dailyActivities, dailyState === 'hidden' ? 'unknown' : dailyState);
   const fixtureProgress = dailyFixture
@@ -133,19 +135,24 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
   const checklistTotal = fixtureProgress?.totalCount ?? dailyProgress.totalCount;
   const checklistCompleted = fixtureProgress?.completedCount ?? dailyProgress.completedCount;
   const trainingJourneyDisplay = homeTrainingJourneyDisplay(trainingProgression ?? null, trainingProgressionState, pendingProgression ?? null);
-  const suggestedTraining = trainingState === 'ready' && trainingProgressionState === 'ready'
+  const availableTrainingSuggestion = trainingState === 'ready' && trainingProgressionState === 'ready'
     && !trainingJourneyDisplay.summary && !trainingJourneyDisplay.pending && onOpenTrainingJourney
     ? nextTrainingSuggestion : null;
+  const suggestedTraining = contentState === 'ready' && !relevantContent ? availableTrainingSuggestion : null;
   const compactJourney = trainingJourneyDisplay.summary && !trainingJourneyDisplay.pending
     && trainingJourneyDisplay.summary.journey.state !== 'paused'
     && trainingJourneyDisplay.summary.programTitle && trainingJourneyDisplay.summary.activeStepTitle && onOpenTrainingJourney
     ? trainingJourneyDisplay.summary : null;
-  const showJustNowTraining = Boolean(nextStep && trainingState === 'ready' && !suggestedTraining);
+  const pausedJourney = trainingJourneyDisplay.summary?.journey.state === 'paused'
+    && !trainingJourneyDisplay.pending && trainingJourneyDisplay.summary.programTitle && onOpenTrainingJourney
+    ? trainingJourneyDisplay.summary : null;
+  const showJustNowTraining = Boolean(contentState === 'ready' && nextStep && trainingState === 'ready' && !suggestedTraining);
+  const hasJustNowAction = contentState === 'ready' && Boolean(relevantContent || suggestedTraining || showJustNowTraining);
   const reflection = logState === 'ready' && !logPendingOrUnknown ? latestHomeReflection(events, dog.id) : null;
   const showTrainingReflection = Boolean(trainingReflection && onOpenTrainingJourney);
-  const reflectionMessage = showTrainingReflection && trainingReflection ? `${trainingReflection.kind === 'milestone' ? 'Bekräftat delmål' : 'Tränat'}: ${trainingReflection.label} · ${trainingReflection.date}` : logState === 'loading' ? 'Historiken hämtas.' : logState === 'error'
+  const reflectionMessage = showTrainingReflection && trainingReflection ? `${trainingReflection.kind === 'milestone' ? 'Delmål' : 'Tränat'} · ${trainingReflection.label} · ${trainingReflection.date}` : logState === 'loading' ? 'Historiken hämtas.' : logState === 'error'
     ? 'Historiken kunde inte hämtas just nu.' : logPendingOrUnknown ? 'En ändring i loggen behöver kontrolleras.' : reflection
-      ? `Senast loggat: ${reflection.label} · ${reflection.date}. ${onOpenLogEvent ? 'Öppna händelsen.' : 'Öppna Logga.'}` : 'Inget bekräftat att visa här just nu. Öppna Logga.';
+      ? `${reflection.label} · ${reflection.date}` : 'Inget bekräftat att visa här just nu. Öppna Logga.';
 
   useEffect(() => {
     if (openDogSwitcherInitially) onDogSwitcherInitiallyOpened?.();
@@ -162,15 +169,15 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
         <View style={styles.greetingCopy}>
           <View style={styles.greetingTitleRow}>
             <Text style={styles.greetingTitle} accessibilityRole="header">{homeGreetingAt(new Date())}</Text>
-            <Ionicons name="sunny" size={tokens.size.iconSm} color={tokens.colors.home.sun} accessibilityElementsHidden />
+            {viewportWidth > 360 ? <Ionicons name="sunny" size={tokens.size.iconSm} color={tokens.colors.home.sun} accessibilityElementsHidden /> : null}
           </View>
           <Text style={styles.dogMeta}>{dog.name}{age ? ` · ${age.label}` : ` · ${breedLabel}`}</Text>
-          {age ? <View style={styles.dogPhaseRow}><Text style={styles.dogPhaseLabel}>Ungefärlig fas</Text><MotionPressable testID="home-development-phase" accessibilityRole="button" accessibilityLabel={`Visa utveckling för ${dog.name}`}
-            accessibilityHint="Öppnar ålder och ungefärlig utvecklingsfas."
+          {age ? <MotionPressable testID="home-development-phase" accessibilityRole="button" accessibilityLabel={`Visa utveckling för ${dog.name}`}
+            accessibilityHint={`Ungefärlig fas: ${age.stage.toLocaleLowerCase('sv-SE')}. Öppnar utvecklingsvyn.`}
             onPress={onOpenDevelopment} style={({ pressed }) => [styles.dogPhaseAction, pressed && styles.headingPressed]}>
-            <View style={styles.dogPhasePill}><Text style={styles.dogPhase}>{age.stage.toLocaleLowerCase('sv-SE')}</Text>
+            <Text style={styles.dogPhase}>{age.stage.charAt(0) + age.stage.slice(1).toLocaleLowerCase('sv-SE')}</Text>
             <Ionicons name="chevron-forward" size={tokens.size.iconSm - tokens.spacing.xs} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
-          </View></MotionPressable></View> : null}
+          </MotionPressable> : null}
         </View>
       </View>
       <MotionPressable style={({ pressed }) => [styles.dogPortrait, pressed && styles.portraitPressed]}
@@ -189,108 +196,44 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
       {age ? <HomeAgeStrip key={`${dog.id}:${age.unit}`} birthDate={dog.birth_date} today={today} unit={age.unit} portraitFrame={portraitFrame} /> : null}
     </View>
 
-    <Card variant="home" onPress={relevantContent ? () => onOpenContent(relevantContent.id) : showJustNowTraining ? () => onGo('training') : undefined}
-      accessibilityLabel={`Just nu med ${dog.name}${age ? `, ${age.label}` : ''}${relevantContent ? `: ${relevantContent.title}` : showJustNowTraining ? `: ${nextStep}` : ''}`}>
-      <View style={styles.currentCard}>
-        <View style={styles.cardHeadingRow}>
-          <Ionicons name="bulb" size={tokens.size.iconSm} color={tokens.colors.home.bulb} accessibilityElementsHidden />
-          <Text style={styles.cardHeading}>Just nu med {dog.name}{age ? ` · ${age.label}` : ''}</Text>
-          {relevantContent || showJustNowTraining ? <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden /> : null}
-        </View>
-        {contentState === 'loading' ? <Skeleton shape="line" lines={2} /> : null}
-        {contentState === 'error' ? <Text style={styles.body}>Artiklarna kunde inte hämtas just nu.</Text> : null}
-        {relevantContent ? <Text numberOfLines={3} style={styles.body}>{preview}</Text> : null}
-        {!relevantContent && contentState === 'ready' && trainingState === 'loading' ? <Skeleton shape="line" lines={2} /> : null}
-        {!relevantContent && contentState === 'ready' && trainingState === 'error' ? <Text style={styles.body}>Träningen kunde inte hämtas just nu. Öppna Träna för att försöka igen.</Text> : null}
-        {!relevantContent && contentState === 'ready' && showJustNowTraining ? <>
-          <Text numberOfLines={2} style={styles.body}>{nextStep}</Text>
-        </> : null}
-        {!relevantContent && contentState === 'ready' && trainingState === 'ready' && !showJustNowTraining ? <Text style={styles.body}>Inget nytt innehåll att visa just nu.</Text> : null}
-        {contentState === 'error' ? <Button variant="tertiary" label="Hämta guider igen" accessibilityLabel="Hämta guider igen" onPress={onRetryContent} /> : null}
-      </View>
-    </Card>
-
-    {suggestedTraining ? <Card variant="home" onPress={() => onOpenTrainingJourney?.(suggestedTraining.programId, suggestedTraining.stepId)}
-      accessibilityLabel={`Visa träningen ${suggestedTraining.programTitle}, ${suggestedTraining.stepTitle}`}>
-      <View style={styles.reflectionCard}>
-        <View style={styles.cardHeadingRow}>
-          <Ionicons name="paw" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
-          <Text style={styles.cardHeading}>Förslag på nästa steg</Text>
-          <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
-        </View>
-        <Text style={styles.body}>{suggestedTraining.programTitle} · {suggestedTraining.stepTitle}</Text>
-      </View>
-    </Card> : null}
-
-    {compactJourney ? <Card variant="home"
-      onPress={() => onOpenTrainingJourney?.(compactJourney.journey.program_version_id, compactJourney.journey.active_step_id)}
-      accessibilityLabel={`Fortsätt träningsresan: ${compactJourney.programTitle}, ${compactJourney.activeStepTitle}. ${loggedSessionsLabel(compactJourney.loggedSessions)}, ${milestonesLabel(compactJourney.confirmedMilestones)}.`}>
-      <View style={styles.reflectionCard}>
-        <View style={styles.cardHeadingRow}>
-          <Ionicons name="paw" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
-          <Text style={styles.cardHeading}>Nästa steg i er resa</Text>
-          <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
-        </View>
-        <Text style={styles.body}>{compactJourney.programTitle} · {compactJourney.activeStepTitle}</Text>
-        <View style={styles.trainingJourneyCountsInline}>
-          <Text style={styles.trainingJourneyCount}>{loggedSessionsLabel(compactJourney.loggedSessions)}</Text>
-          <Text style={styles.trainingJourneyCount}>{milestonesLabel(compactJourney.confirmedMilestones)}</Text>
-        </View>
-      </View>
-    </Card> : null}
-
-    {!compactJourney && (trainingJourneyDisplay.summary || trainingJourneyDisplay.pending || trainingJourneyDisplay.readError && trainingState === 'ready') ? <Card variant="home" accessibilityLabel="Nästa steg i er resa">
-      <View style={styles.trainingJourneyCard}>
-        <View style={styles.trainingJourneyHeading}>
-          <Ionicons name="paw" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
-          <Text style={styles.cardHeading}>Nästa steg i er resa</Text>
-        </View>
-        {trainingJourneyDisplay.summary ? <>
-          {trainingJourneyDisplay.summary.programTitle ? <Text style={styles.trainingJourneyProgram}>{trainingJourneyDisplay.summary.programTitle}</Text> : null}
-          {trainingJourneyDisplay.summary.activeStepTitle && trainingJourneyDisplay.summary.journey.state !== 'paused' ? <Text style={styles.body}>Aktivt steg: {trainingJourneyDisplay.summary.activeStepTitle}</Text>
-            : trainingJourneyDisplay.summary.journey.state === 'paused' ? <Text style={styles.body}>Träningsresan är pausad.</Text>
-            : <Text style={styles.emptyText}>Det sparade programmet eller steget är inte tillgängligt. Instruktioner visas inte.</Text>}
-          <View style={styles.trainingJourneyCounts}>
-            <Text style={styles.trainingJourneyCount}>{loggedSessionsLabel(trainingJourneyDisplay.summary.loggedSessions)}</Text>
-            <Text style={styles.trainingJourneyCount}>{milestonesLabel(trainingJourneyDisplay.summary.confirmedMilestones)}</Text>
+    <Card variant={hasJustNowAction ? 'feature' : 'home'}
+      onPress={contentState !== 'ready' ? undefined : relevantContent ? () => onOpenContent(relevantContent.id)
+        : suggestedTraining ? () => onOpenTrainingJourney?.(suggestedTraining.programId, suggestedTraining.stepId)
+          : showJustNowTraining ? () => onGo('training') : undefined}
+      accessibilityLabel={relevantContent ? `Just nu med ${dog.name}: ${relevantContent.title}`
+        : suggestedTraining ? `Öppna nästa övning: ${suggestedTraining.stepTitle} i ${suggestedTraining.programTitle}`
+          : showJustNowTraining ? 'Utforska träning' : `Just nu med ${dog.name}`}>
+      <View style={[styles.currentCard, hasJustNowAction && styles.featureRow]} testID="home-just-now">
+        <View style={styles.currentCardCopy}>
+          <View style={styles.currentCardEyebrow}>
+            <Ionicons name="bulb" size={tokens.size.iconSm} color={tokens.colors.home.bulb} accessibilityElementsHidden />
+            <Text style={[styles.currentCardEyebrowText, hasJustNowAction && styles.featureEyebrow]}>Just nu med {dog.name}</Text>
           </View>
-          {trainingJourneyDisplay.summary.programTitle && trainingJourneyDisplay.summary.activeStepTitle ? <Button variant="secondary"
-            label={trainingJourneyDisplay.summary.journey.state === 'paused' ? 'Öppna träningen' : 'Fortsätt träningsresan'}
-            accessibilityLabel={`${trainingJourneyDisplay.summary.journey.state === 'paused' ? 'Öppna träningen' : 'Fortsätt träningsresan'}: ${trainingJourneyDisplay.summary.programTitle}, ${trainingJourneyDisplay.summary.activeStepTitle}`}
-            onPress={() => onOpenTrainingJourney?.(trainingJourneyDisplay.summary!.journey.program_version_id,
-              trainingJourneyDisplay.summary!.journey.state === 'paused' ? undefined : trainingJourneyDisplay.summary!.journey.active_step_id)} /> : null}
-        </> : trainingJourneyDisplay.readError && trainingState === 'ready' ? <>
-          <Text style={styles.emptyText}>Träningsresan kunde inte hämtas. Inga framsteg visas som sparade.</Text>
-          {onRetryTrainingProgressionRead ? <Button variant="tertiary" label="Kontrollera träningsresan igen"
-            accessibilityLabel="Kontrollera träningsresan igen" onPress={onRetryTrainingProgressionRead} /> : null}
-        </> : null}
-        {trainingJourneyDisplay.pending?.status === 'pending' ? <Text style={styles.emptyText} accessibilityLiveRegion="polite">Ändringen av träningsresan sparas.</Text> : null}
-        {trainingJourneyDisplay.pending?.status === 'unknown' ? <View style={styles.trainingJourneyPending}>
-          <Text style={styles.emptyText}>Den senaste ändringen behöver kontrolleras. Den räknas inte som sparad ännu.</Text>
-          {onRetryProgression ? <Button variant="tertiary" label="Kontrollera samma ändring igen"
-            accessibilityLabel="Kontrollera samma träningsändring igen"
-            onPress={() => onRetryProgression(trainingJourneyDisplay.pending!.action.programVersionId)} /> : null}
-        </View> : null}
-      </View>
-    </Card> : null}
-
-    <Card variant="home" onPress={() => { if (showTrainingReflection && trainingReflection) onOpenTrainingJourney?.(trainingReflection.programVersionId, trainingReflection.stepId); else if (reflection && onOpenLogEvent) onOpenLogEvent(reflection.eventId); else onGo('log'); }} accessibilityLabel={`Titta vad ni redan har gjort. ${reflectionMessage} ${showTrainingReflection ? 'Öppna träningssteget.' : ''}`}>
-      <View style={styles.reflectionCard} testID="home-reflection">
-        <View style={styles.cardHeadingRow}>
-          <Ionicons name="time-outline" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
-          <Text style={styles.cardHeading}>Titta vad ni redan har gjort</Text>
-          <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
+          {relevantContent ? <Text style={styles.currentCardTitle}>{relevantContent.title}</Text>
+            : suggestedTraining ? <Text style={styles.currentCardTitle}>{suggestedTraining.stepTitle}</Text>
+              : showJustNowTraining ? <Text style={styles.currentCardTitle}>Utforska träning</Text>
+                : null}
+          {contentState === 'loading' ? <Skeleton shape="line" lines={2} /> : null}
+          {contentState === 'error' ? <Text style={styles.body}>Artiklarna kunde inte hämtas just nu.</Text> : null}
+          {!relevantContent && contentState === 'ready' && trainingState === 'loading' && !suggestedTraining ? <Skeleton shape="line" lines={2} /> : null}
+          {!relevantContent && contentState === 'ready' && trainingState === 'error' && !suggestedTraining ? <Text style={styles.body}>Träningen kunde inte hämtas just nu. Öppna Träna för att försöka igen.</Text> : null}
+          {!relevantContent && !suggestedTraining && contentState === 'ready' && trainingState === 'ready' && !showJustNowTraining ? <Text style={styles.body}>Inget nytt innehåll att visa just nu.</Text> : null}
+          {contentState === 'error' ? <Button variant="tertiary" label="Hämta guider igen" accessibilityLabel="Hämta guider igen" onPress={onRetryContent} /> : null}
         </View>
-        {logState === 'loading' && !showTrainingReflection ? <Skeleton shape="line" lines={1} /> : <Text style={styles.body}>{reflectionMessage}</Text>}
+        {hasJustNowAction ? <View style={styles.featureAction} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Ionicons name="arrow-forward" size={tokens.size.iconSm} color={editorial.colors.ink} accessibilityElementsHidden />
+        </View> : null}
       </View>
     </Card>
 
     <Card variant="home" accessibilityLabel="Dagens att göra">
       <View style={styles.dailyCardContent}>
-        <View style={styles.dailyHeading}>
-          <Text style={styles.dailyTitle} accessibilityRole="header">Dagens att göra</Text>
-          <ProgressControl coverage={checklistCoverage} completed={checklistCompleted} total={checklistTotal} onPress={onOpenProgress} />
-          <ChecklistControl onPress={onOpenChecklist} />
+        <View style={[styles.dailyHeading, compactDailyHeading && styles.dailyHeadingStacked]}>
+          <Text style={[styles.dailyTitle, compactDailyHeading && styles.dailyTitleFull]} accessibilityRole="header">Dagens att göra</Text>
+          <View style={styles.dailyHeadingActions}>
+            <ProgressControl coverage={checklistCoverage} completed={checklistCompleted} total={checklistTotal} onPress={onOpenProgress} />
+            <ChecklistControl onPress={onOpenChecklist} />
+          </View>
         </View>
         {dailyRefreshError && dailyState === 'ready' ? <View style={styles.dailyRefreshError} accessibilityLiveRegion="polite">
           <Text style={styles.emptyText}>Uppdateringen kunde inte hämtas. Du ser senast hämtade uppgifter.</Text>
@@ -314,6 +257,7 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
           <View style={styles.dailyState}>
               {dailyRefreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.home.textMuted} /> : null}
               <Text style={styles.emptyText}>Skapa en rutin eller välj ett träningssteg att ha med idag.</Text>
+              {onCreateRoutine ? <Button variant="secondary" label="Hantera dagens aktiviteter" accessibilityLabel="Öppna hantering av dagens aktiviteter" onPress={() => openManager()} /> : null}
           </View>
         </> : dailyProgress.coverage === 'complete' ? <>
           <View accessibilityRole="progressbar" accessibilityLabel={`${dailyProgress.completedCount} av ${dailyProgress.totalCount} dagsuppgifter klara`}
@@ -353,6 +297,95 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
         <DestinationTile destination="knowledge" compact variant="home" onPress={() => onGo('knowledge')} />
       </View>
     </View>
+
+    {availableTrainingSuggestion && !suggestedTraining ? <Card variant="home"
+      onPress={() => onOpenTrainingJourney?.(availableTrainingSuggestion.programId, availableTrainingSuggestion.stepId)}
+      accessibilityLabel={`Öppna nästa övning: ${availableTrainingSuggestion.stepTitle} i ${availableTrainingSuggestion.programTitle}`}>
+      <View style={styles.compactJourneyRow} testID="home-training-suggestion">
+        <Ionicons name="school-outline" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
+        <View style={styles.compactJourneyCopy}>
+          <Text style={styles.compactJourneyTitle} numberOfLines={2}>{availableTrainingSuggestion.stepTitle}</Text>
+          <Text style={styles.compactJourneyMeta} numberOfLines={2}>Nästa övning · {availableTrainingSuggestion.programTitle}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
+      </View>
+    </Card> : null}
+
+    {compactJourney ? <Card variant="home"
+      onPress={() => onOpenTrainingJourney?.(compactJourney.journey.program_version_id, compactJourney.journey.active_step_id)}
+      accessibilityLabel={`Fortsätt träningsresan: ${compactJourney.programTitle}, ${compactJourney.activeStepTitle}. ${loggedSessionsLabel(compactJourney.loggedSessions)}, ${milestonesLabel(compactJourney.confirmedMilestones)}.`}>
+      <View style={styles.compactJourneyRow} testID="home-training-journey">
+        <Ionicons name="paw" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
+        <View style={styles.compactJourneyCopy}>
+          <Text style={styles.compactJourneyTitle} numberOfLines={2}>{compactJourney.activeStepTitle}</Text>
+          <Text style={styles.compactJourneyMeta} numberOfLines={2}>{compactJourney.programTitle} · {loggedSessionsLabel(compactJourney.loggedSessions)} · {milestonesLabel(compactJourney.confirmedMilestones)}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
+      </View>
+    </Card> : null}
+
+    {!compactJourney && !pausedJourney
+      && (trainingJourneyDisplay.summary || trainingJourneyDisplay.pending || trainingJourneyDisplay.readError && trainingState === 'ready') ? <Card variant="home">
+      <View style={styles.trainingJourneyCard} testID="home-training-journey">
+      {trainingJourneyDisplay.summary ? <>
+        {trainingJourneyDisplay.summary.programTitle ? <Text style={styles.trainingJourneyProgram}>{trainingJourneyDisplay.summary.programTitle}</Text> : null}
+        {trainingJourneyDisplay.summary.activeStepTitle && trainingJourneyDisplay.summary.journey.state !== 'paused'
+          ? <Text style={styles.body}>Aktivt steg: {trainingJourneyDisplay.summary.activeStepTitle}</Text>
+          : trainingJourneyDisplay.summary.journey.state === 'paused'
+            ? <Text style={styles.body}>Träningsresan är pausad.</Text>
+            : <Text style={styles.emptyText}>Det sparade programmet eller steget är inte tillgängligt. Instruktioner visas inte.</Text>}
+        <View style={styles.trainingJourneyCountsInline}>
+          <Text style={styles.trainingJourneyCount}>{loggedSessionsLabel(trainingJourneyDisplay.summary.loggedSessions)}</Text>
+          <Text style={styles.trainingJourneyCount}>{milestonesLabel(trainingJourneyDisplay.summary.confirmedMilestones)}</Text>
+        </View>
+        {trainingJourneyDisplay.summary.programTitle && trainingJourneyDisplay.summary.activeStepTitle ? <Button variant="tertiary"
+          label={trainingJourneyDisplay.summary.journey.state === 'paused' ? 'Öppna träningen' : 'Fortsätt träningsresan'}
+          accessibilityLabel={`${trainingJourneyDisplay.summary.journey.state === 'paused' ? 'Öppna träningen' : 'Fortsätt träningsresan'}: ${trainingJourneyDisplay.summary.programTitle}, ${trainingJourneyDisplay.summary.activeStepTitle}`}
+          onPress={() => onOpenTrainingJourney?.(trainingJourneyDisplay.summary!.journey.program_version_id,
+            trainingJourneyDisplay.summary!.journey.state === 'paused' ? undefined : trainingJourneyDisplay.summary!.journey.active_step_id)} /> : null}
+      </> : trainingJourneyDisplay.readError && trainingState === 'ready' ? <>
+        <Text style={styles.emptyText}>Träningsresan kunde inte hämtas. Inga framsteg visas som sparade.</Text>
+        {onRetryTrainingProgressionRead ? <Button variant="tertiary" label="Kontrollera träningsresan igen"
+          accessibilityLabel="Kontrollera träningsresan igen" onPress={onRetryTrainingProgressionRead} /> : null}
+      </> : null}
+      {trainingJourneyDisplay.pending?.status === 'pending' ? <Text style={styles.emptyText} accessibilityLiveRegion="polite">Ändringen av träningsresan sparas.</Text> : null}
+      {trainingJourneyDisplay.pending?.status === 'unknown' ? <View style={styles.trainingJourneyPending}>
+        <Text style={styles.emptyText}>Den senaste ändringen behöver kontrolleras. Den räknas inte som sparad ännu.</Text>
+        {onRetryProgression ? <Button variant="tertiary" label="Kontrollera samma ändring igen"
+          accessibilityLabel="Kontrollera samma träningsändring igen"
+          onPress={() => onRetryProgression(trainingJourneyDisplay.pending!.action.programVersionId)} /> : null}
+      </View> : null}
+      </View>
+    </Card> : null}
+
+    {pausedJourney
+      ? <MotionPressable accessibilityRole="button" accessibilityLabel={`Öppna pausad träningsresa: ${pausedJourney.programTitle}`}
+        onPress={() => onOpenTrainingJourney?.(pausedJourney.journey.program_version_id)}
+        style={({ pressed }) => [styles.compactJourneyRow, styles.pausedJourneyRow, pressed && styles.headingPressed]}>
+        <Ionicons name="pause-circle-outline" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
+        <View style={styles.compactJourneyCopy}>
+          <Text style={styles.compactJourneyTitle} numberOfLines={2}>{pausedJourney.programTitle}</Text>
+          <Text style={styles.compactJourneyMeta} numberOfLines={2}>Pausad träningsresa · {loggedSessionsLabel(pausedJourney.loggedSessions)}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
+      </MotionPressable> : null}
+
+    <MotionPressable onPress={() => {
+      if (showTrainingReflection && trainingReflection) onOpenTrainingJourney?.(trainingReflection.programVersionId, trainingReflection.stepId);
+      else if (reflection && onOpenLogEvent) onOpenLogEvent(reflection.eventId);
+      else onGo('log');
+    }} accessibilityRole="button"
+      accessibilityLabel={`${showTrainingReflection ? trainingReflection?.kind === 'milestone' ? 'Senaste delmål' : 'Senast tränat' : 'Senast loggat'}: ${reflectionMessage}. Öppna ${showTrainingReflection ? 'Träning' : 'Logga'}.`}
+      style={({ pressed }) => [styles.historyRow, pressed && styles.headingPressed]}>
+      <Ionicons name={showTrainingReflection ? 'school-outline' : 'time-outline'} size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
+      <View style={styles.historyCopy} testID="home-reflection">
+        <Text style={styles.historyHeading}>{showTrainingReflection ? trainingReflection?.kind === 'milestone' ? 'Senaste delmål' : 'Senast tränat' : 'Senast loggat'}</Text>
+        {logState === 'loading' && !showTrainingReflection
+          ? <Skeleton shape="line" lines={1} />
+          : <Text style={styles.historyText}>{reflectionMessage}</Text>}
+      </View>
+      <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
+    </MotionPressable>
 
     <DailyActivityManagerSheet key={`${dailyScopeKey ?? ''}:${dailyDateKey}:${focusRoutineId ?? 'all'}:${managerVisible}`}
       visible={managerVisible} dailyScopeKey={dailyScopeKey} onClose={() => setManagerVisible(false)} focusRoutineId={focusRoutineId}
@@ -420,12 +453,6 @@ function loggedSessionsLabel(count: number): string {
 
 function milestonesLabel(count: number): string {
   return `${count} delmål ${count === 1 ? 'bekräftat' : 'bekräftade'} av dig`;
-}
-
-function previewText(body: string): string {
-  const paragraph = body.split(/\n\s*\n/).find((part) => part.trim() && !/^\s*#{1,6}\s/.test(part));
-  const text = (paragraph ?? body).replace(/^\s*[-*]\s+/gm, '').trim();
-  return text.length > 150 ? `${text.slice(0, 147).trimEnd()}…` : text;
 }
 
 function HomeAgeStrip({ birthDate, today, unit, portraitFrame }: {
@@ -499,7 +526,7 @@ function AgeSeparator() {
   return <View style={styles.weekSeparator} />;
 }
 
-const portraitSize = tokens.size.heroHeight * 0.56;
+const portraitSize = 76;
 const VISIBLE_AGE_COUNT = 7;
 const WEEK_GAP = tokens.spacing.xs;
 
@@ -514,18 +541,14 @@ function homeAgeDecorationOpacity(left: number, right: number, markerCenter: num
 
 const styles = StyleSheet.create({
   page: { gap: tokens.spacing.md, paddingBottom: tokens.spacing.lg, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
-  identity: { position: 'relative', gap: tokens.spacing.sm, minHeight: 118 },
+  identity: { position: 'relative' },
   greeting: { minHeight: tokens.size.quickLogCompactHeight, flexDirection: 'row', alignItems: 'center' },
-  greetingCopy: { flex: 1, gap: tokens.spacing.xs, paddingRight: portraitSize + tokens.spacing.sm },
+  greetingCopy: { flex: 1, paddingRight: portraitSize + tokens.spacing.sm },
   greetingTitleRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
-  greetingTitle: { ...tokens.typography.heading, color: tokens.colors.home.text, fontWeight: '600' },
+  greetingTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink, flexShrink: 1 },
   dogMeta: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700' },
-  dogAge: { ...tokens.typography.caption, color: tokens.colors.home.textMuted },
-  dogPhaseRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
-  dogPhaseLabel: { ...tokens.typography.smallCaption, color: tokens.colors.home.textMuted, flexShrink: 1 },
-  dogPhaseAction: { minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center' },
-  dogPhasePill: { minHeight: tokens.size.chipMd, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.sm, borderWidth: tokens.size.stroke, borderColor: tokens.colors.home.greenStrong, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.card },
-  dogPhase: { ...tokens.typography.caption, color: tokens.colors.home.greenStrong, fontWeight: '700', flexShrink: 1, flexWrap: 'wrap' },
+  dogPhaseAction: { minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', gap: tokens.spacing.xs, borderRadius: tokens.radius.sm },
+  dogPhase: { ...tokens.typography.caption, color: tokens.colors.home.greenStrong, fontWeight: '700', flexShrink: 1 },
   dogPortrait: { position: 'absolute', top: 0, right: 0, zIndex: 1, width: portraitSize, height: portraitSize, borderRadius: tokens.radius.full },
   portraitPressed: { opacity: 0.84, transform: [{ scale: 0.98 }] },
   portraitPhotoClip: { width: portraitSize, height: portraitSize, overflow: 'hidden', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.canvas },
@@ -541,21 +564,36 @@ const styles = StyleSheet.create({
   currentWeekNumber: { color: tokens.colors.onPrimary, fontWeight: '700' },
   weekDot: { width: tokens.spacing.xs + 1, height: tokens.spacing.xs + 1, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.border },
   currentWeekDot: { backgroundColor: tokens.colors.home.greenStrong },
-  currentCard: { gap: 0 },
-  trainingJourneyCard: { gap: tokens.spacing.sm },
-  trainingJourneyHeading: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  currentCard: { minWidth: 0 },
+  featureRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
+  currentCardCopy: { flexGrow: 1, flexShrink: 1, minWidth: 0, gap: tokens.spacing.xs },
+  currentCardEyebrow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  currentCardEyebrowText: { ...tokens.typography.smallCaption, color: tokens.colors.home.textMuted, flex: 1 },
+  currentCardTitle: { ...editorial.typography.compactCardTitle, color: editorial.colors.paper },
+  featureEyebrow: { color: editorial.colors.gold, fontWeight: '700' },
+  featureAction: { width: tokens.size.chipMd, height: tokens.size.chipMd, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold },
+  trainingJourneyCard: { gap: tokens.spacing.xs },
   trainingJourneyProgram: { ...tokens.typography.label, color: tokens.colors.home.text },
-  trainingJourneyCounts: { gap: tokens.spacing.xs },
   trainingJourneyCountsInline: { flexDirection: 'row', flexWrap: 'wrap', columnGap: tokens.spacing.sm, rowGap: tokens.spacing.xs },
   trainingJourneyCount: { ...tokens.typography.caption, color: tokens.colors.home.greenStrong, fontWeight: '700' },
   trainingJourneyPending: { gap: tokens.spacing.xs, paddingTop: tokens.spacing.xs },
-  reflectionCard: { gap: tokens.spacing.xs },
-  cardHeadingRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  compactJourneyRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  compactJourneyCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs / 2 },
+  compactJourneyTitle: { ...tokens.typography.label, color: tokens.colors.home.text, fontWeight: '700' },
+  compactJourneyMeta: { ...tokens.typography.smallCaption, color: tokens.colors.home.textMuted },
+  pausedJourneyRow: { minHeight: tokens.size.touchMin, paddingHorizontal: tokens.spacing.md, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.home.card },
+  historyRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.sm, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.home.card },
+  historyCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs / 2 },
+  historyHeading: { ...tokens.typography.smallCaption, color: tokens.colors.home.textMuted },
+  historyText: { ...tokens.typography.caption, color: tokens.colors.home.text },
   cardHeading: { ...tokens.typography.label, color: tokens.colors.home.text, flex: 1 },
   body: { ...tokens.typography.caption, color: tokens.colors.home.text, flexShrink: 1 },
   dailyCardContent: { gap: tokens.spacing.xs },
   dailyHeading: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs / 2 },
-  dailyTitle: { ...tokens.typography.label, color: tokens.colors.home.text, flex: 1 },
+  dailyHeadingStacked: { alignItems: 'stretch', flexDirection: 'column', gap: tokens.spacing.xs / 2 },
+  dailyTitleFull: { flex: 0, alignSelf: 'stretch' },
+  dailyHeadingActions: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: tokens.spacing.xs / 2 },
+  dailyTitle: { ...editorial.typography.compactCardTitle, color: editorial.colors.ink, flex: 1 },
   dailyCount: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, flexShrink: 0 },
   progressControl: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs / 2, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.selectedSurface, flexShrink: 0 },
   progressControlText: { ...tokens.typography.smallCaption, color: tokens.colors.home.greenStrong, fontWeight: '700' },

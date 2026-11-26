@@ -4,6 +4,8 @@ Datum: 2026-10-13, uppdaterad 2026-10-14. Status: v11:s porträtt-/veckoremskomp
 
 Detta är den preciserade Hem-specifikationen under [designregelverket](../design-rules.md). Den ersätter äldre generella Hem-mått och motstridiga presentationsråd. Produktens regler för datakällor och slutförande består. Bilderna visar olika skala och bildformat; nedanstående pt-värden är byggmål, inte påstått uppmätta originalpixlar.
 
+Ägarens senare återkoppling om trängsel ger företräde åt [den kompaktare Hem-kompositionen](../tasks/dev/EDITORIAL-UI-01.md) för berörda presentationsmått. Fas visas som kort länk under åldern. Guidekortet visar titel med läsning i fördjupningen, och hundporträttet lämnar plats åt hälsning och vardagsuppgifter. Systemets textstorlek ska fortfarande slå igenom.
+
 ## 1. Vad som faktiskt skiljer vyerna
 
 | Del | Nuvarande implementation/bild | Krav från visionen |

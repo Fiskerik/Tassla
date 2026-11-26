@@ -29,7 +29,7 @@ test('all visible and exiting toasts use the shared tokenized vertical margin an
 test('LogScreen puts every confirmed mutation result after the normal grid and before Fler', () => {
   const gridEnd = logScreen.indexOf('</View>\n      {successToast}');
   const feedback = logScreen.indexOf('{successToast}', gridEnd);
-  const more = logScreen.indexOf('label="Fler"', feedback);
+  const more = logScreen.indexOf('<View style={styles.moreRow}', feedback);
   assert.ok(gridEnd >= 0 && feedback > gridEnd && more > feedback, 'confirmation follows the primary grid and precedes Fler');
   const expandedTiles = logScreen.indexOf('{!layoutEditing && moreVisible ? <View style={styles.grid} accessibilityLabel="Fler loggtyper"', more);
   assert.ok(expandedTiles > more, 'expanded quick-log choices follow the success feedback');

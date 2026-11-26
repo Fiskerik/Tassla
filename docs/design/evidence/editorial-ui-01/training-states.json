@@ -1,0 +1,16 @@
+{
+  "results": [
+    "active: honest CTA, compact confirmed count and accessible session count",
+    "confirmed: honest CTA, compact confirmed count and accessible session count",
+    "complete: honest CTA, compact confirmed count and accessible session count",
+    "paused: honest CTA, compact confirmed count and accessible session count",
+    "pending: opens exact training program and does not claim a continuation is ready",
+    "unknown: opens exact training program and does not claim a continuation is ready",
+    "unstarted: begins a real step, names its program and excludes it from alternatives",
+    "single program: no contradictory empty claim when the hero offers a real exercise",
+    "empty/error: no false continue action and catalog remains reachable",
+    "320x667 at 140% text: shortcuts remain above hero and the yellow action stays above navigation"
+  ],
+  "errors": [],
+  "limits": "Synthetic RN Web verifies copy and routes, not native VoiceOver or live progression."
+}

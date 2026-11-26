@@ -22,15 +22,15 @@ test('quick log uses the approved page heading, date navigator, two column grid 
   assert.match(screen, /accessibilityLabel="Fler loggtyper"/);
   assert.match(screen, /LayoutAnimation\.configureNext/);
   assert.doesNotMatch(screen, /<BottomSheet[^>]*title="Fler loggtyper"/);
-  assert.match(screen, /title="Lägg till händelse"[\s\S]*?accessibilityLabel="Fler loggtyper"/);
-  assert.match(screen, /label="Fler"[\s\S]*?icon=\{/);
+  assert.match(screen, /title=\{addEventTitle\}[\s\S]*?accessibilityLabel="Fler loggtyper"/);
+  assert.match(screen, /label=\{isHistoricalDate \? 'Fler · idag' : 'Fler'\}[\s\S]*?icon=\{/);
   assert.match(quickTile, /icon\?: ReactNode/);
   assert.match(screen, /<QuickLogTile/);
   assert.match(screen, /<ListRow/);
 });
 
 test('quick log has truthful loading, empty, failure, mutation and confirmed undo states', () => {
-  for (const copy of ['Loggen kunde inte hämtas.', 'Försök igen', 'Inga händelser den här dagen', 'Tryck på Lägg till händelse nedan för fler val, eller välj en ruta ovan för att logga idag.', 'Sparar…', 'Kunde inte spara']) {
+  for (const copy of ['Loggen kunde inte hämtas.', 'Försök igen', 'Inga händelser den här dagen', 'Snabbval och fler loggtyper sparar en händelse för idag.', 'Välj ett snabbval ovan eller lägg till en händelse.', 'Sparar…', 'Kunde inte spara']) {
     assert.ok(screen.includes(copy), `missing state copy: ${copy}`);
   }
   assert.match(screen, /mutation\?\.status === 'unsure'/);
@@ -67,13 +67,15 @@ test('Logg uses the same opt-in kiss icon in the editor and a two-level pattern 
   assert.match(screen, /<IconChip category=\{item\.type\} variant="rev02-log"\s*\/>/);
   assert.match(screen, /<IconChip category=\{type\} size="medium" variant="rev02-log"\s*\/>/);
   assert.match(screen, /<IconChip category=\{option\} size="medium" variant="rev02-log"\s*\/>/);
-  assert.match(screen, /accessibilityLabel=\{`Logga \$\{LOG_EVENT_LABELS\[type\]\.toLocaleLowerCase\('sv-SE'\)\}`\}/);
+  assert.match(screen, /accessibilityLabel=\{`Logga \$\{LOG_EVENT_LABELS\[type\]\.toLocaleLowerCase\('sv-SE'\)\}\$\{isHistoricalDate \? ' idag' : ''\}`\}/);
   assert.match(screen, /patternCategory: \{[^}]*textPrimary/);
   assert.match(screen, /patternCount: \{[^}]*typography\.caption/);
   assert.match(screen, /patternInterval: \{[^}]*textSecondary/);
   assert.match(screen, /item\.medianIntervalMinutes === null \? null : <Text style=\{styles\.patternInterval\}>Ungefär \{formatInterval/);
   assert.match(screen, /patternDivider: \{/);
   assert.match(screen, /accessibilityLabel=\{`Dina senaste mönster:/);
+  assert.match(screen, /canEditHistoricalEvents = isHistoricalDate && dayReadComplete && selectedDateEvents\.length > 0 && Boolean\(onUpdate\) && !disabled/);
+  assert.match(screen, /SectionHeader title=\{selectedDate === todayDate \? 'Dagens logg' : 'Händelser'\} \/>[\s\S]*?canEditHistoricalEvents \? <Text style=\{styles\.historicalEditHelp\}>Öppna en händelse för att ändra datum\./);
 });
 
 test('legacy row editing and deletion remain reachable from workspace and preview', () => {
@@ -114,7 +116,7 @@ test('duplicate dialog uses the approved full copy', () => {
 });
 
 test('quick add labels, rapid-tap guard, retry propagation and Swedish decimal format stay explicit', () => {
-  assert.equal((screen.match(/accessibilityLabel=\{`Logga \$\{LOG_EVENT_LABELS\[type\]\.toLocaleLowerCase\('sv-SE'\)\}`\}/g) ?? []).length, 1);
+  assert.equal((screen.match(/accessibilityLabel=\{`Logga \$\{LOG_EVENT_LABELS\[type\]\.toLocaleLowerCase\('sv-SE'\)\}\$\{isHistoricalDate \? ' idag' : ''\}`\}/g) ?? []).length, 1);
   assert.match(screen, /const lastSubmitAt = useRef<number \| null>\(null\)/);
   assert.match(screen, /lastSubmitAt\.current = timestamp/);
   assert.match(workspace, /onRetry=\{retryLogMutation\}/);

@@ -55,7 +55,7 @@ export function FAQScreen({
 
   return <View style={styles.container}>
     <SectionHeader title="Vanliga frågor" />
-    <Tabs items={contexts.map((value) => contextTitles[value])} active={activeContext} accessibilityLabel="Sammanhang för vanliga frågor" variant="rev02-segmented" scrollable
+    <Tabs items={contexts.map((value) => contextTitles[value])} active={activeContext} accessibilityLabel="Sammanhang för vanliga frågor" variant="rev02-segmented" scrollable stackOnCompact
       onChange={(label) => {
         const value = contexts.find((candidate) => contextTitles[candidate] === label);
         if (value) { setSelectedContext(value); setOpened(null); }

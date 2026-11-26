@@ -36,14 +36,16 @@ test('guide metadata comes from published fields and secondary destinations stay
   const imageComponent = await readFile(imageComponentPath, 'utf8');
   assert.match(screen, /readingMinutes\(item\.body\)/);
   assert.match(screen, /item\.contentType === 'checklist' \? 'Checklista' : item\.contentType === 'guide' \? 'Guide' : 'Artikel'/);
-  assert.match(screen, /featuredImageFrame: \{ width: '100%', aspectRatio: 16 \/ 9, overflow: 'hidden'/);
-  assert.match(screen, /smallImageFrame: \{ width: '100%', aspectRatio: 16 \/ 9, overflow: 'hidden'/);
+  assert.match(screen, /featuredImageFrame: \{ width: '100%', aspectRatio: 16 \/ 9,[^}]*overflow: 'hidden'/);
+  assert.match(screen, /smallImageFrame: \{ width: tokens\.size\.activityChoiceImage, height: tokens\.size\.activityChoiceImage/);
   assert.match(screen, /<KnowledgeImage source=\{image\} focus=\{imageFocus\} \/>/);
   assert.match(imageComponent, /knowledgeImageLayout\(frame\.width, frame\.height, focus\.aspectRatio, 1, focus\)/);
   assert.match(imageComponent, /resizeMode=\{crop \? 'stretch' : 'cover'\}/);
   assert.match(screen, /accessibilityLabel="Öppna Checklistor"/);
   assert.match(screen, /accessibilityLabel="Öppna Vanliga frågor"/);
-  assert.match(screen, /categoryLink: \{ flexDirection: 'column', alignItems: 'center'/);
+  assert.match(screen, /categoryLink: \{ flex: 1, minWidth: 0, minHeight: tokens\.size\.touchMin, flexDirection: 'row'/);
+  assert.equal(screen.match(/style=\{\(\{ pressed \}\) => \[styles\.categoryLink, pressed && styles\.categoryLinkPressed\]\}/g)?.length, 2,
+    'FAQ and Checklistor use equal neutral surfaces and touch targets');
 });
 
 test('scope changes clear the prior query and expanded guide view', async () => {
@@ -62,11 +64,29 @@ test('recommendations are labeled, library view and search include unmatched con
   assert.match(screen, /title="Visa biblioteket"/);
   assert.match(screen, /displayedItems\.length === 1 \? '1 träff' : `\$\{displayedItems\.length\} träffar`/);
   assert.match(screen, /<Tabs[\s\S]*items=\{\['För dig', 'Biblioteket'\]\}[\s\S]*accessibilityLabel="Visa biblioteket"/);
-  assert.match(screen, /!hasSearchQuery && !showAllGuides \? <Text accessibilityRole="header" style=\{styles\.recommendationHeading\}>Rekommenderat för er just nu/);
-  assert.match(screen, /recommendationHeading: \{ \.\.\.tokens\.typography\.label, color: tokens\.colors\.textPrimary/);
+  assert.match(screen, /!hasSearchQuery && !showAllGuides \? <Text accessibilityRole="header" style=\{styles\.recommendationHeading\}>\{stackCategoryLinks \? 'För er just nu' : 'Rekommenderat för er just nu'\}/);
+  assert.match(screen, /recommendationHeading: \{ \.\.\.editorial\.typography\.cardTitle, color: editorial\.colors\.ink/);
   assert.match(screen, /hasSearchQuery \|\| showAllGuides\s*\? <View style=\{styles\.articleGrid\}>/);
   assert.match(screen, /getGuidePreviewText\(item\.body, 120\)/);
   assert.doesNotMatch(screen, /getGuidePreviewText\(item\.body\)/);
+});
+
+test('knowledge shortcuts follow search, and the guide feed uses one featured card then compact full-title rows', async () => {
+  const screen = await readFile(screenPath, 'utf8');
+  const search = screen.indexOf('style={styles.searchSection}');
+  const shortcuts = screen.indexOf('accessibilityLabel="Öppna Checklistor"');
+  const tabs = screen.indexOf("items={['För dig', 'Biblioteket']}");
+  const featured = screen.indexOf('testID={featured ? \'knowledge-featured-guide\' : undefined}');
+  assert.ok(search >= 0 && search < shortcuts && shortcuts < tabs,
+    'FAQ and checklist shortcuts sit immediately after search and before the guide tabs');
+  assert.match(screen, /const stackCategoryLinks = viewportWidth < 350 \|\| fontScale > 1\.2/);
+  assert.match(screen, /stackCategoryLinks && styles\.categoryLinksStacked/,
+    'shortcut labels get full width when the viewport or text scale is narrow');
+  assert.ok(featured >= 0);
+  assert.doesNotMatch(screen, /Fler i Kunskap/);
+  assert.match(screen, /styles\.smallCard\s*\}\s*>[\s\S]*?smallImageFrame[\s\S]*?smallCardCopy[\s\S]*?chevron-forward/,
+    'library/search rows retain their image and metadata, show an open affordance, and do not clamp the title');
+  assert.doesNotMatch(screen, /smallGuideTitle[^\n]*numberOfLines|numberOfLines=\{featured \? undefined : 3\}/);
 });
 
 test('published guide versions retain explicit images and library cards use an editorial fallback', async () => {

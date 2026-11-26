@@ -49,8 +49,18 @@ test('ring and full list render from the same complete daily selector', () => {
   assert.match(screen, /const readyWithActivities = progress\.coverage === 'complete'/);
   assert.match(screen, /complete: state === 'ready' && readyWithActivities/);
   assert.match(screen, /<ProgressRing completed=\{progress\.completedCount\} total=\{progress\.totalCount\}/);
-  assert.match(screen, /progress\.activities\.map\(/);
+  assert.match(screen, /const activityRows = \[/);
+  assert.match(screen, /completedActivities\.map\(renderActivity\)/);
+  assert.match(screen, /remainingActivities\.map\(renderActivity\)/);
+  assert.match(screen, /<View style=\{styles\.activityList\}>\s*\{activityRows\}/);
+  assert.match(screen, /<Text key=\"completed-heading\" testID=\"daily-progress-group-complete\"[\s\S]*?Klart idag/);
+  assert.match(screen, /key=\"remaining-heading\" testID=\"daily-progress-group-remaining\"[\s\S]*?Kvar idag/);
+  assert.match(screen, /completedActivities\.length > 0[\s\S]*?Inget klart ännu\./);
+  assert.doesNotMatch(screen, /sectionCount|Dagens aktiviteter<\/Text>/);
+  assert.match(screen, /accessibilityLabel=\{`\$\{completed\} av \$\{total\} dagsuppgifter klara`\} accessibilityHint=\{`Dagens aktiviteter med \$\{dogName\}`\}/);
+  assert.match(screen, /styles\.summaryCopy\} aria-hidden accessibilityElementsHidden importantForAccessibility=\"no-hide-descendants\"/);
   assert.match(screen, /dailyProgressRingFill\(completed, total\)/);
+  assert.match(screen, /<View accessible accessibilityRole="progressbar" accessibilityLabel=/);
   assert.match(screen, /<Svg accessible={false}/);
   assert.match(screen, /strokeDasharray={`\$\{circumference\} \$\{circumference\}`\}/);
   assert.match(screen, /strokeDashoffset=\{fraction\.interpolate/);
@@ -92,5 +102,5 @@ test('training returns to Progress after opening the exact selected step', async
 test('progress portrait is the panel-specific standard image and ring has a useful size', async () => {
   const tokens = await readFile(new URL('../src/theme/tokens.ts', import.meta.url), 'utf8');
   assert.match(screen, /daily-progress-hero-puppy-terrier\.jpg/);
-  assert.match(tokens, /homeProgressRingDiameter: 248, homeProgressRingStroke: 12/);
+  assert.match(tokens, /homeProgressRingDiameter: 124, homeProgressRingStroke: 8/);
 });

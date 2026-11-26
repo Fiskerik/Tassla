@@ -79,12 +79,50 @@ test('exercise counts and progress labels use correct Swedish singular, plural, 
   assert.equal(o.exerciseProgressLabel(prog('empty', [])), 'Inga övningar');
 });
 
-test('the screen presents the three target views with distinct, honest source semantics', () => {
-  assert.match(screen, /Rekommenderat/);
+test('the editorial overview presents the next exercise, alternatives, and clear destinations', () => {
+  assert.match(screen, /Nästa övning/);
   assert.match(screen, /Alla övningar/);
-  assert.match(screen, /Mina/);
+  assert.match(screen, /Min träning/);
   assert.match(screen, /currentAgeBreedMatch/);
-  assert.match(screen, /Fortsätt där ni var/);
+  assert.match(screen, /Fortsätt träna/);
+  assert.match(screen, /Prova något nytt/);
+  assert.match(screen, /trainingHeroImageSource/);
+  assert.match(screen, /trainingProgramImage\(program\)/);
+  assert.match(screen, /trainingImageSources\[image\.key\]/);
+  assert.match(screen, /overviewNextExercise = nextExercise\?\.kind === 'continue' \? nextExercise\s*: ageWeeks === null \? null : pickNextExercise\(ageMatchedPrograms\)/,
+    'a new exercise requires a known age while an existing exercise stays reachable');
+  assert.match(screen, /alternativePrograms = ageMatchedPrograms\.filter\(\(program\) => program\.id !== overviewProgram\?\.id\)/);
+  assert.match(screen, /overviewStep\s*\? overviewProgram\?\.title/,
+    'the short program name stays below the hero step title without a long instruction preview');
+  assert.match(screen, /<Text style=\{styles\.editorialRecommendationDescription\}>\{program\.title\}<\/Text>/,
+    'alternative rows show the program name and avoid a second paragraph of instruction copy');
+  assert.match(screen, /training-hero-image/);
+  assert.match(screen, /overviewProgram && overviewStep \? <MotionPressable testID="training-continue-card"/,
+    'the photographic hero only appears when an exact exercise is available');
+  assert.match(screen, /testID="training-overview-empty"/,
+    'missing exercise uses a compact honest empty or retry state instead of a false continuation card');
+  assert.match(screen, /overviewStep \? 'Inga fler rekommendationer'/,
+    'an only available exercise stays in the hero without a contradictory empty claim');
+  assert.match(screen, /training-recommendation-list/);
+  assert.match(screen, /training-program-links/);
+  assert.match(screen, /training-open-all/);
+  assert.match(screen, /training-open-mine/);
+  const heroIndex = screen.indexOf('testID="training-continue-card"');
+  const shortcutsIndex = screen.indexOf('testID="training-program-links"');
+  const pageTitleIndex = screen.indexOf('style={[styles.screenTitle, compactOverview');
+  const continuationIndex = screen.indexOf('testID="training-recommended-view"');
+  const recommendationIndex = screen.indexOf('Prova något nytt');
+  assert.ok(pageTitleIndex >= 0 && shortcutsIndex >= 0 && continuationIndex >= 0 && pageTitleIndex < shortcutsIndex && shortcutsIndex < continuationIndex && heroIndex < recommendationIndex,
+    'secondary destinations sit just below the page title, before the hero and recommendations');
+  assert.match(screen, /accessibilityLabel=\{overviewAccessibilityLabel\}/,
+    'hero action exposes the truthful status and confirmed progress');
+  assert.match(screen, /overviewMustOpen \? setOpenProgramId\(overviewProgram\.id\) : setSelection\(\{ programId: overviewProgram\.id, stepId: overviewStep\.id \}\)/,
+    'normal hero opens the exact step while paused or unresolved progress opens the training overview');
+  assert.match(screen, /onPress=\{\(\) => setSelection\(\{ programId: program\.id, stepId: step\.id \}\)\}/,
+    'alternative rows open their exact program version and next step');
+  assert.match(screen, /selectedView === 'all' \? <View style=\{styles\.viewBody\} testID="training-all-view">/);
+  assert.match(screen, /selectedView === 'mine' \? <View style=\{styles\.viewBody\} testID="training-mine-view">/);
+  assert.match(screen, /Tillbaka till Träning/);
   assert.doesNotMatch(screen, /Standardbild|standardBadge/);
   assert.doesNotMatch(screen, /5 min|10 min|Grundträning|Socialisering/,
     'the workspace has no reviewed duration or topic metadata');
@@ -113,13 +151,14 @@ test('every program and exercise is reachable: overview opens a program, a progr
   assert.match(screen, /<AppBar mode="Back" title=\{openProgram\.title\} onAction=\{\(\) => \{ setResetTarget\(null\); setOpenProgramId\(null\); \}\}/);
   assert.match(screen, /accessibilityLabel=\{`Läs om \$\{openProgram\.title\} och dess källor`\}/);
   assert.equal(screen.match(/setSelection\(\{ programId: program\.id, stepId: step\.id \}\)/g)?.length, 3,
-    'recommendation card, current exercise card, and upcoming rows open their exact exercise');
+    'recommendation rows and upcoming rows open their exact exercise');
 });
 
-test('recommendation card opens its exact next exercise and full list remains separately reachable', () => {
+test('hero opens its exact next exercise and full list remains separately reachable', () => {
   assert.match(screen, /setSelection\(\{ programId: program\.id, stepId: step\.id \}\)/);
   assert.match(screen, /setSelectedView\('all'\)/);
-  assert.match(screen, /nextExercise\?\.kind === 'continue'/);
+  assert.match(screen, /overviewMustOpen \? setOpenProgramId\(overviewProgram\.id\) : setSelection\(\{ programId: overviewProgram\.id, stepId: overviewStep\.id \}\)/);
+  assert.match(screen, /overviewActionLabel = overviewMustOpen \? 'Öppna träningen'[\s\S]*?!continuationProgram && overviewNextExercise\?\.kind === 'start' \? 'Börja träna' : 'Fortsätt träna'/);
 });
 
 test('progress is only reset from inside a program, behind the existing confirmation', () => {

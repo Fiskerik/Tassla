@@ -6,6 +6,7 @@ import { ActivityIndicator, Animated, Easing, LayoutAnimation, StyleSheet, Text,
 import { BottomSheet, Button, Card, CheckboxCard, Dialog, FirstUseTip, HorizontalGestureRegion, IconChip, ListRow, QuickLogTile, SectionHeader, Skeleton, Toast, useFirstUseTip } from '../../components/ui';
 import { DatePickerField, MessageCard, TimePickerField } from '../../components/AppPrimitives';
 import { tokens } from '../../theme/tokens';
+import { editorial } from '../../theme/editorial';
 import { localDate } from '../onboarding/dog';
 import { canonicalAccidentKinds, decideQuickLogPress, hasRecentCategoryLog, isCanonicalAccidentKinds, localDateTimeParts, LOG_ENTRY_TYPES, LOG_EVENT_LABELS, parseLocalDateTime, summarizePottyPatterns, type AccidentKind, type AccidentLogIntent, type LogEvent, type LogEventChanges, type LogEventType } from './log-model';
 import { loadQuickLogLayout, saveQuickLogLayout } from './quick-log-layout-storage';
@@ -328,11 +329,15 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
   }
 
   const disabled = busy || Boolean(mutation && mutation.status !== 'saved');
+  const isHistoricalDate = selectedDate !== todayDate;
+  const canEditHistoricalEvents = isHistoricalDate && dayReadComplete && selectedDateEvents.length > 0 && Boolean(onUpdate) && !disabled;
+  const quickLogTitle = isHistoricalDate ? 'Snabblogga idag' : 'Snabb logg';
+  const addEventTitle = isHistoricalDate ? 'Lägg till händelse idag' : 'Lägg till händelse';
   const renderQuickTile = (type: QuickLogLayoutType) => <QuickLogTile
     key={type}
     variant="rev02-log"
     label={LOG_EVENT_LABELS[type]}
-    accessibilityLabel={`Logga ${LOG_EVENT_LABELS[type].toLocaleLowerCase('sv-SE')}`}
+    accessibilityLabel={`Logga ${LOG_EVENT_LABELS[type].toLocaleLowerCase('sv-SE')}${isHistoricalDate ? ' idag' : ''}`}
     accessibilityHint="Håll inne för att ändra vilka snabbval som visas först"
     category={type}
     compact
@@ -389,7 +394,6 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
 
   if (view === 'overview' && insightsState) {
     return <View style={styles.screen}>
-      <Text accessibilityRole="header" style={styles.pageTitle}>Logga</Text>
       <LogViewTabs view={view} onChange={(next) => onViewChange?.(next)} />
       <InsightsScreen period={insightsPeriod} onPeriodChange={(period) => onInsightsPeriodChange?.(period)}
         state={insightsState} onRefresh={() => onRefreshInsights?.()}
@@ -424,7 +428,7 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
     <Toast visible={!editingEvent && mutation?.status === 'unsure'} tone="uncertain" onRetry={() => { firstUseTip.dismiss(); return retryMutation(); }} />
     <View style={styles.dateNavigator}>
       <MotionPressable accessibilityRole="button" accessibilityLabel="Visa föregående dag" onPress={() => setSelectedDate((date) => shiftLocalDate(date, -1))} style={({ pressed }) => [styles.dateButton, pressed && styles.datePressed]}>
-        <Ionicons name="chevron-back" size={tokens.size.iconMd} color={tokens.colors.textPrimary} />
+        <Ionicons name="chevron-back" size={tokens.size.iconMd} color={editorial.colors.paper} />
       </MotionPressable>
       <MotionPressable accessibilityRole="button" accessibilityLabel={`Valt datum ${formatSelectedDate(selectedDate, todayDate)}. Öppna kalender`} accessibilityHint="Välj en dag och se vilka dagar som har loggar" onPress={() => {
         const month = localMonthKey(new Date(`${selectedDate}T12:00:00`));
@@ -434,11 +438,11 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
       }} style={styles.dateLabelButton}>
         <Text testID="log-selected-date" accessibilityLiveRegion="polite" style={styles.selectedDate}>{formatSelectedDate(selectedDate, todayDate)}</Text>
         <View testID="log-calendar-date-icon" pointerEvents="none" style={styles.dateCalendarIconWrap}>
-          <Ionicons testID="log-calendar-date-glyph" name="calendar-outline" size={tokens.size.iconSm} color={tokens.colors.primary} />
+          <Ionicons testID="log-calendar-date-glyph" name="calendar-outline" size={tokens.size.iconSm} color={editorial.colors.gold} />
         </View>
       </MotionPressable>
       <MotionPressable accessibilityRole="button" accessibilityLabel="Visa nästa dag" accessibilityState={{ disabled: selectedDate >= todayDate }} disabled={selectedDate >= todayDate} onPress={() => setSelectedDate((date) => shiftLocalDate(date, 1))} style={({ pressed }) => [styles.dateButton, pressed && styles.datePressed]}>
-        <Ionicons name="chevron-forward" size={tokens.size.iconMd} color={selectedDate >= todayDate ? tokens.colors.textSecondary : tokens.colors.textPrimary} />
+        <Ionicons name="chevron-forward" size={tokens.size.iconMd} color={editorial.colors.paper} style={selectedDate >= todayDate && styles.dateUnavailable} />
       </MotionPressable>
     </View>
     <BottomSheet visible={calendarOpen} title="Välj datum" onRequestClose={closeCalendar}>
@@ -450,7 +454,7 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
       onRetry={() => onLoadCalendarMonth?.(calendarMonth)} />
     </BottomSheet>
     {loading ? <>
-      <SectionHeader title="Snabb logg" />
+      <SectionHeader title={quickLogTitle} />
       <Skeleton shape="card" lines={3} />
       <Skeleton shape="row" lines={2} />
     </> : loadError ? <View style={styles.errorState}>
@@ -461,12 +465,12 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
         <MessageCard tone="error">Loggen kunde inte uppdateras. Dina visade händelser är kvar.</MessageCard>
         <Button variant="tertiary" label="Försök igen" accessibilityLabel="Försök uppdatera loggen igen" onPress={() => { firstUseTip.dismiss(); onReload?.(); }} />
       </View> : null}
-      <SectionHeader title="Snabb logg" />
+      <SectionHeader title={quickLogTitle} />
       <View style={styles.grid}>
         {layoutEditing ? <LayoutEditor layout={layout} onMove={moveLayoutType} onDone={() => setLayoutEditing(false)} error={layoutError} /> : renderRows(layout.primary)}
       </View>
       {successToast}
-      {!layoutEditing && <View style={styles.moreRow}><QuickLogTile subtle label="Fler" accessibilityLabel={moreVisible ? 'Dölj fler loggtyper' : 'Visa fler loggtyper'} accessibilityHint="Håll inne för att ändra snabbvalens layout" icon={<View style={styles.moreIcon}><Ionicons name={moreVisible ? 'close-outline' : 'grid-outline'} size={tokens.size.iconMd} color={tokens.colors.textPrimary} /></View>} disabled={disabled} onLongPress={() => { firstUseTip.dismiss(); startLayoutEdit(); }} onPress={() => { firstUseTip.dismiss(); toggleMore(); }} /></View>}
+      {!layoutEditing && <View style={styles.moreRow}><QuickLogTile subtle label={isHistoricalDate ? 'Fler · idag' : 'Fler'} accessibilityLabel={moreVisible ? (isHistoricalDate ? 'Dölj fler loggtyper för idag' : 'Dölj fler loggtyper') : (isHistoricalDate ? 'Visa fler loggtyper för idag' : 'Visa fler loggtyper')} accessibilityHint="Håll inne för att ändra snabbvalens layout" icon={<View style={styles.moreIcon}><Ionicons name={moreVisible ? 'close-outline' : 'grid-outline'} size={tokens.size.iconMd} color={tokens.colors.textPrimary} /></View>} disabled={disabled} onLongPress={() => { firstUseTip.dismiss(); startLayoutEdit(); }} onPress={() => { firstUseTip.dismiss(); toggleMore(); }} /></View>}
       {!layoutEditing && moreVisible ? <View style={styles.grid} accessibilityLabel="Fler loggtyper">{renderRows(layout.more)}</View> : null}
 
       {accidentDraft ? <BottomSheet visible={!duplicate?.accidentIntent} title="Logga olycka" onRequestClose={closeAccidentSelector}>
@@ -502,6 +506,7 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
       </View> : null}
 
       <SectionHeader title={selectedDate === todayDate ? 'Dagens logg' : 'Händelser'} />
+      {canEditHistoricalEvents ? <Text style={styles.historicalEditHelp}>Öppna en händelse för att ändra datum.</Text> : null}
       {timelineItems.map((item, index) => {
         if (item.kind === 'pending') {
           const parts = localDateTimeParts(item.event.occurredAt);
@@ -519,13 +524,13 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
           return <View key={event.id}>{row}</View>;
       })}
       {!dayReadComplete && !loadMoreError ? <View style={styles.loadingOlder} accessibilityLiveRegion="polite"><ActivityIndicator color={tokens.colors.primary} size="small" /><Text style={styles.loadingOlderText}>{loadingMore ? 'Hämtar fler händelser…' : 'Söker efter fler händelser…'}</Text></View> : null}
-      {dayReadComplete && timelineItems.length === 0 ? <View style={styles.empty}><Text style={styles.emptyTitle}>Inga händelser den här dagen</Text><Text style={styles.emptyBody}>Tryck på Lägg till händelse nedan för fler val, eller välj en ruta ovan för att logga idag.</Text></View> : null}
-      <MotionPressable accessibilityRole="button" accessibilityLabel="Lägg till händelse" accessibilityHint="Öppnar fler loggtyper" accessibilityState={{ disabled }} disabled={disabled} onPress={() => { firstUseTip.dismiss(); setAddEventVisible(true); }} style={({ pressed }) => [styles.addEventButton, pressed && !disabled && styles.addEventPressed, disabled && styles.addEventDisabled]}>
-        <Ionicons name="add" size={tokens.size.iconMd} color={tokens.colors.onPrimary} />
-        <Text style={styles.addEventLabel}>Lägg till händelse</Text>
+      {dayReadComplete && timelineItems.length === 0 ? <View style={styles.empty}><Text style={styles.emptyTitle}>Inga händelser den här dagen</Text><Text style={styles.emptyBody}>{isHistoricalDate ? 'Snabbval och fler loggtyper sparar en händelse för idag.' : 'Välj ett snabbval ovan eller lägg till en händelse.'}</Text></View> : null}
+      <MotionPressable accessibilityRole="button" accessibilityLabel={addEventTitle} accessibilityHint={isHistoricalDate ? 'Välj en loggtyp som sparas för idag' : 'Öppnar fler loggtyper'} accessibilityState={{ disabled }} disabled={disabled} onPress={() => { firstUseTip.dismiss(); setAddEventVisible(true); }} style={({ pressed }) => [styles.addEventButton, pressed && !disabled && styles.addEventPressed, disabled && styles.addEventDisabled]}>
+        <Ionicons name="add" size={tokens.size.iconMd} color={editorial.colors.ink} accessibilityElementsHidden />
+        <Text style={styles.addEventLabel}>{addEventTitle}</Text>
       </MotionPressable>
-      <BottomSheet visible={addEventVisible} title="Lägg till händelse" onRequestClose={() => setAddEventVisible(false)}>
-        <Text style={styles.addEventHelp}>Välj vilken typ av händelse du vill registrera.</Text>
+      <BottomSheet visible={addEventVisible} title={addEventTitle} onRequestClose={() => setAddEventVisible(false)}>
+        <Text style={styles.addEventHelp}>{isHistoricalDate ? 'Välj en typ som sparas för idag.' : 'Välj vilken typ av händelse du vill registrera.'}</Text>
         <View style={styles.grid} accessibilityLabel="Fler loggtyper">{renderRows(layout.more)}</View>
       </BottomSheet>
       {patterns.length > 0 ? <>
@@ -772,7 +777,7 @@ function formatSelectedDate(dateKey: string, today: string): string {
 }
 
 const styles = StyleSheet.create({
-  screen: { gap: tokens.spacing.xs }, pageTitle: { ...tokens.typography.title, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.xs },
+  screen: { gap: tokens.spacing.xs }, pageTitle: { ...editorial.typography.section, color: editorial.colors.ink, marginBottom: tokens.spacing.xs },
   viewTabs: { flexDirection: 'row', minHeight: tokens.size.buttonHeight, padding: tokens.spacing.xs, gap: tokens.spacing.xs, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.training.segmentedSurface },
   viewTab: { minHeight: tokens.size.touchMin, flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.full },
   viewTabSelected: { backgroundColor: tokens.colors.surface },
@@ -782,14 +787,15 @@ const styles = StyleSheet.create({
   accidentHelp: { ...tokens.typography.body, color: tokens.colors.textSecondary },
   accidentValidation: { ...tokens.typography.caption, color: tokens.colors.danger },
   accidentActions: { flexDirection: 'row', gap: tokens.spacing.sm }, accidentAction: { flex: 1 },
-  dateNavigator: { minHeight: tokens.size.buttonHeight, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.surface },
+  dateNavigator: { minHeight: tokens.size.buttonHeight, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.lg, backgroundColor: editorial.colors.moss },
   dateButton: { width: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full },
-  datePressed: { backgroundColor: tokens.colors.selectedSurface },
+  datePressed: { backgroundColor: tokens.colors.primaryPressed },
+  dateUnavailable: { opacity: 0.45 },
   dateLabelButton: { flex: 1, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', position: 'relative' },
   dateCalendarIconWrap: { position: 'absolute', right: -tokens.spacing.lg, width: tokens.size.touchMin, height: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center' },
-  selectedDate: { ...tokens.typography.label, flexShrink: 1, color: tokens.colors.textPrimary, textAlign: 'center' },
+  selectedDate: { ...editorial.typography.dateTitle, flexShrink: 1, color: editorial.colors.paper, textAlign: 'center' },
   grid: { gap: tokens.spacing.sm }, gridRow: { flexDirection: 'row', gap: tokens.spacing.sm }, moreRow: { marginTop: tokens.spacing.sm }, moreIcon: { width: tokens.size.chipLg, minHeight: tokens.size.chipLg, borderRadius: tokens.radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.selectedSurface },
-  addEventButton: { minHeight: tokens.size.buttonHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.primary, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.primary }, addEventPressed: { backgroundColor: tokens.colors.primaryPressed, borderColor: tokens.colors.primaryPressed }, addEventDisabled: { opacity: 0.55 }, addEventLabel: { ...tokens.typography.label, color: tokens.colors.onPrimary }, addEventHelp: { ...tokens.typography.body, color: tokens.colors.textSecondary },
+  addEventButton: { minHeight: tokens.size.buttonHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.warning, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold }, addEventPressed: { opacity: 0.85, borderColor: editorial.colors.ink }, addEventDisabled: { opacity: 0.55 }, addEventLabel: { ...tokens.typography.label, color: editorial.colors.ink, flexShrink: 1 }, addEventHelp: { ...tokens.typography.body, color: tokens.colors.textSecondary },
   loadingOlder: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm }, loadingOlderText: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   patternList: { gap: tokens.spacing.xs },
   patternRow: { gap: tokens.spacing.xs, paddingVertical: tokens.spacing.xs },
@@ -798,6 +804,7 @@ const styles = StyleSheet.create({
   patternCount: { ...tokens.typography.caption, color: tokens.colors.textPrimary, marginLeft: 'auto' },
   patternInterval: { ...tokens.typography.caption, color: tokens.colors.textSecondary, paddingLeft: tokens.size.chipMd + tokens.spacing.sm },
   patternDivider: { height: tokens.size.stroke, backgroundColor: tokens.colors.border, marginTop: tokens.spacing.xs },
+  historicalEditHelp: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   empty: { padding: tokens.spacing.lg, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.surface, gap: tokens.spacing.xs },
   emptyTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary }, emptyBody: { ...tokens.typography.body, color: tokens.colors.textSecondary },
   refreshErrorState: { gap: tokens.spacing.xs },

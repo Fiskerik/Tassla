@@ -4,6 +4,7 @@ import os
 import re
 
 from playwright.sync_api import expect, sync_playwright
+from text_scale import set_text_scale
 
 review = os.environ.get("TASSLA_UI_REVIEW", "false").lower() == "true"
 mode = "review" if review else "public"
@@ -17,7 +18,7 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
         headless=True,
         executable_path=os.environ.get("TASSLA_UI_CHROMIUM", "/usr/bin/chromium"),
-        args=["--no-sandbox", "--disable-crash-reporter", "--disable-breakpad"],
+        args=["--no-sandbox", "--disable-crash-reporter", "--disable-breakpad", "--allow-file-access-from-files"],
     )
     page = browser.new_page(viewport={"width": 375, "height": 844}, device_scale_factor=1)
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -27,7 +28,7 @@ with sync_playwright() as playwright:
         page.goto(f"{base}?screen={screen}")
         page.wait_for_timeout(250)
         if scale:
-            page.evaluate("document.documentElement.style.zoom='1.4'")
+            set_text_scale(page)
         return page
 
     def capture(name):
@@ -45,7 +46,7 @@ with sync_playwright() as playwright:
         capture(f"{screen}-text-140")
         passed.append(f"{screen}: 375×844, 430×844, 375×667 and 140% CSS text proxy; no horizontal overflow")
 
-    # Magnify leaf text directly: CSS zoom alone also enlarges the tab width.
+    # Check navigation labels separately at each viewport width.
     for width in [320, 375, 430]:
         for magnified in [False, True]:
             open_screen("knowledge", width)
@@ -75,23 +76,19 @@ with sync_playwright() as playwright:
         for magnified in [False, True]:
             open_screen('training' + ('&trainingTitles=long' if long_titles else ''))
             if magnified:
-                page.evaluate("""() => document.querySelectorAll('[data-testid^=training-recommendation-]').forEach(el => {
-                    const style = getComputedStyle(el);
-                    el.style.fontSize = `${parseFloat(style.fontSize) * 1.4}px`;
-                    el.style.lineHeight = `${parseFloat(style.lineHeight) * 1.4}px`;
-                })""")
+                set_text_scale(page)
             page.wait_for_timeout(500)
             cards = page.get_by_role('button', name=re.compile('Öppna nästa övning'))
             boxes = cards.evaluate_all('nodes => nodes.map(el => ({width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height}))')
-            assert len(boxes) == 2 and abs(boxes[0]['height'] - boxes[1]['height']) <= 1 and abs(boxes[0]['width'] - boxes[1]['width']) <= 1, f'unequal training cards: {boxes}'
-            program = page.get_by_test_id('training-recommendation-program-title').first
+            assert boxes and all(abs(box['width'] - boxes[0]['width']) <= 1 and box['height'] >= 44 for box in boxes), f'misaligned training rows: {boxes}'
             step = page.get_by_test_id('training-recommendation-step-title').first
+            program = step.locator('xpath=following-sibling::*').first
             typography = lambda el: el.evaluate('el => ({size: parseFloat(getComputedStyle(el).fontSize), weight: parseFloat(getComputedStyle(el).fontWeight), height: el.clientHeight, scroll: el.scrollHeight})')
             p, t = typography(program), typography(step)
             assert p['size'] < t['size'] and p['weight'] < t['weight'], 'program label must be smaller and lighter than exercise title'
             assert p['scroll'] <= p['height'] + 1 and t['scroll'] <= t['height'] + 1, 'title clipping'
             capture('training-cards-' + ('long' if long_titles else 'short') + ('-text-140' if magnified else '-normal'))
-    passed.append('short and long training titles retain equal card dimensions, full text and smaller/lighter program labels at normal/direct140% text')
+    passed.append('short and long training titles use aligned rows, readable exercise names and lighter program labels at normal and 140% text')
 
     if review:
         open_screen("knowledge")
@@ -111,11 +108,11 @@ with sync_playwright() as playwright:
     if review:
         expect(page.get_by_text("När passar en valpkurs?", exact=True)).to_be_visible()
         expect(page.get_by_text("Granskningsdata", exact=False)).to_have_count(0)
-        page.get_by_role("tab", name="Första dagarna hemma").click()
+        page.get_by_role("tab", name="Första dagarna", exact=True).click()
         expect(page.get_by_text("Hur kan första natten bli lugnare?", exact=True)).to_be_visible()
     else:
         expect(page.get_by_text("Inga frågor publicerade ännu.", exact=True)).to_be_visible()
-        page.get_by_role("tab", name="Första dagarna hemma").click()
+        page.get_by_role("tab", name="Första dagarna", exact=True).click()
         expect(page.get_by_text("Inga frågor publicerade ännu.", exact=True)).to_be_visible()
     expect(page.get_by_text("Tassla", exact=True)).to_have_count(0)
     expect(page.get_by_text(re.compile("Tillfälligt exempel|Syntetisk text för layoutgranskning"), exact=False)).to_have_count(0)
@@ -146,19 +143,22 @@ with sync_playwright() as playwright:
     passed.append("guide detail keeps its source content and compact back bar")
 
     open_screen("training")
-    training_tabs = page.get_by_role("tablist", name="Träningsvyer")
-    expect(training_tabs).to_be_visible()
-    expect(page.get_by_role("tab", name="Rekommenderat")).to_have_attribute("aria-selected", "true")
+    training_links = page.get_by_test_id("training-program-links")
+    expect(training_links.get_by_role("button", name="Alla övningar", exact=True)).to_be_visible()
+    expect(training_links.get_by_role("button", name="Min träning", exact=True)).to_be_visible()
+    links_box = training_links.bounding_box()
+    hero_box = page.get_by_test_id("training-continue-card").bounding_box()
+    assert links_box and hero_box and links_box["y"] + links_box["height"] <= hero_box["y"]
     recommendation_cards = page.get_by_role("button", name=re.compile("Öppna nästa övning"))
     expect(recommendation_cards).to_have_count(2)
     card_sizes = recommendation_cards.evaluate_all("nodes => nodes.map(node => { const box = node.getBoundingClientRect(); return {width: box.width, height: box.height}; })")
-    assert abs(card_sizes[0]["width"] - card_sizes[1]["width"]) <= 1 and abs(card_sizes[0]["height"] - card_sizes[1]["height"]) <= 1, "recommendation cards must share dimensions"
+    assert abs(card_sizes[0]["width"] - card_sizes[1]["width"]) <= 1 and all(size["height"] >= 44 for size in card_sizes), "recommendations must align and keep tappable rows"
     image_sizes = recommendation_cards.locator("img").evaluate_all("nodes => nodes.map(node => { const box = node.getBoundingClientRect(); return {width: box.width, height: box.height}; })")
     assert len(image_sizes) == 2 and abs(image_sizes[0]["width"] - image_sizes[1]["width"]) <= 1 and abs(image_sizes[0]["height"] - image_sizes[1]["height"]) <= 1, "recommendation images must share dimensions"
     expect(page.get_by_text(re.compile("Syntetisk övning|layoutgranskning"), exact=False)).to_have_count(0)
     if review:
         expect(page.get_by_text("Granskningsdata", exact=False)).to_have_count(0)
-    page.get_by_role("tab", name="Mina").click()
+    page.get_by_role("button", name="Min träning", exact=True).click()
     program_name = "Kontakt och namn" if review else "Kontakt i vardagen"
     page.get_by_role("button", name=re.compile(program_name)).click()
     reset_action = page.get_by_role("button", name=re.compile("Börja om med"))
@@ -174,13 +174,15 @@ with sync_playwright() as playwright:
     passed.append("reset cancel closes dialog without changing selected program progress")
     reset_action.click()
     page.get_by_role("button", name="Börja om", exact=True).click()
-    expect(page.get_by_role("progressbar", name="0 av 2 övningar klara")).to_be_visible()
+    timeline = page.get_by_test_id("training-journey-timeline")
+    expect(timeline.get_by_text(re.compile(r"^Nästa övning · 1/2$"))).to_be_visible()
+    expect(timeline.get_by_role("button", name=re.compile(r"^Delmål bekräftat:"))).to_have_count(0)
     expect(page.get_by_role("button", name=re.compile("Börja om med"))).to_have_count(0)
     capture("training-reset-confirmed")
     passed.append("reset confirmation applies to one selected public/review program")
 
     open_screen("training")
-    page.get_by_role("tab", name="Mina").click()
+    page.get_by_role("button", name="Min träning", exact=True).click()
     page.get_by_role("button", name=re.compile(program_name)).click()
     page.get_by_role("button", name=re.compile("Börja om med")).click()
     page.evaluate("id => window.__ui04RemoveTrainingProgram(id)", "review-v1:training:kontakt" if review else "fixture:contact")
@@ -197,7 +199,7 @@ with sync_playwright() as playwright:
 
     for invalidation in ['version', 'focus']:
         open_screen('training')
-        page.get_by_role('tab', name='Mina').click()
+        page.get_by_role('button', name='Min träning', exact=True).click()
         page.get_by_role('button', name=re.compile(program_name)).click()
         page.get_by_role('button', name=re.compile('Börja om med')).click()
         expect(page.get_by_role('alert')).to_be_visible()

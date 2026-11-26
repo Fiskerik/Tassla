@@ -24,8 +24,8 @@ test('Home training errors point to the existing Träna destination and its same
 test('Home daily empty state keeps its arrow to Checklistor and successful selections are confirmed by a scoped reread', () => {
   assert.match(home, /accessibilityLabel="Öppna Checklistor"[\s\S]*?onPress=\{onPress\}/);
   assert.doesNotMatch(home, /accessibilityLabel="Hantera rutiner och dagens aktiviteter"/);
-  assert.doesNotMatch(home, /label="Hantera dagens aktiviteter"/);
   assert.match(home, /dailyProgress\.coverage === 'empty'[\s\S]*?Skapa en rutin eller välj ett träningssteg att ha med idag\./);
+  assert.match(home, /\{onCreateRoutine \? <Button variant="secondary" label="Hantera dagens aktiviteter" accessibilityLabel="Öppna hantering av dagens aktiviteter" onPress=\{\(\) => openManager\(\)\} \/> : null\}/);
   assert.match(home, /activities=\{dailyActivities\}/);
   assert.match(workspace, /onRetryDaily=\{\(\) => \{ void reloadDailyActivity\(true\); \}\}/);
   assert.match(workspace, /if \(outcome\.status === 'saved'\)[\s\S]*?const refreshed = await reloadDailyActivity\(true, true\)/);
@@ -33,8 +33,8 @@ test('Home daily empty state keeps its arrow to Checklistor and successful selec
 });
 
 test('Log empty feedback points to the add-event sheet while partial paging keeps its own state', () => {
-  assert.match(log, /dayReadComplete && timelineItems\.length === 0[\s\S]*?Tryck på Lägg till händelse nedan för fler val/);
-  assert.match(log, /accessibilityLabel="Lägg till händelse"[^\n]*setAddEventVisible\(true\)/);
+  assert.match(log, /dayReadComplete && timelineItems\.length === 0[\s\S]*?Snabbval och fler loggtyper sparar en händelse för idag\./);
+  assert.match(log, /accessibilityLabel=\{addEventTitle\}[^\n]*setAddEventVisible\(true\)/);
   assert.match(log, /const dayReadComplete = !hasMore \|\| hasOlderDateBoundary/);
   assert.match(log, /!dayReadComplete && !loadMoreError[\s\S]*?Söker efter fler händelser/);
   assert.match(log, /visible=\{loadMoreError\} tone="error" message="Äldre poster kunde inte hämtas" onRetry=\{onLoadMore/);

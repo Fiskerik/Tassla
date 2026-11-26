@@ -15,20 +15,35 @@ const manager = source('../src/features/home/DailyActivityManagerSheet.tsx');
 
 test('Home follows the rev02 content order without duplicate Today groups', () => {
   assert.match(home, /homeGreetingAt\(new Date\(\)\)/);
-  assert.match(home, /Just nu med \{dog\.name\}/);
+  assert.match(home, /styles\.currentCardEyebrowText, hasJustNowAction && styles\.featureEyebrow\]\}>Just nu med \{dog\.name\}/);
+  assert.match(home, /currentCardTitle\}>\{relevantContent\.title\}/);
   assert.match(home, /Dagens att göra/);
   assert.match(home, /dailyHeading:[\s\S]*flexDirection: 'row'/);
-  assert.match(home.slice(home.indexOf('<View style=\{styles\.dailyHeading\}'), home.indexOf('{dailyRefreshError')), /<ProgressControl coverage=\{checklistCoverage\} completed=\{checklistCompleted\} total=\{checklistTotal\} onPress=\{onOpenProgress\} \/>/);
+  assert.match(home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError')), /<ProgressControl coverage=\{checklistCoverage\} completed=\{checklistCompleted\} total=\{checklistTotal\} onPress=\{onOpenProgress\} \/>/);
   assert.match(home, /selectDailyProgress\(dailyActivities, dailyState === 'hidden' \? 'unknown' : dailyState\)/);
   assert.match(home, /const HOME_DAILY_PREVIEW_LIMIT = 3/);
   assert.match(home, /dailyProgress\.activities\.slice\(0, HOME_DAILY_PREVIEW_LIMIT\)/);
   assert.match(home, /accessibilityLabel=\{`\$\{dailyProgress\.completedCount\} av \$\{dailyProgress\.totalCount\} dagsuppgifter klara`\}/);
   assert.match(home, /accessibilityLabel="Öppna Checklistor"/);
-  const dailyHeading = home.slice(home.indexOf('<View style={styles.dailyHeading}'), home.indexOf('{dailyRefreshError'));
+  const dailyHeading = home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError'));
   assert.doesNotMatch(dailyHeading, /Hantera|Checklista|Visa alla/);
   assert.match(home, /DestinationTile destination="log" compact variant="home"/);
   assert.match(home, /DestinationTile destination="training" compact variant="home"/);
   assert.match(home, /DestinationTile destination="knowledge" compact variant="home"/);
+  const identityPosition = home.indexOf('<View style={styles.identity}>');
+  const justNowPosition = home.indexOf('testID="home-just-now"');
+  const dailyPosition = home.indexOf('<Card variant="home" accessibilityLabel="Dagens att göra">');
+  const shortcutPosition = home.indexOf('accessibilityLabel="Vad vill du göra nu?"');
+  const trainingJourneyPosition = home.indexOf('testID="home-training-journey"');
+  const reflectionPosition = home.indexOf('testID="home-reflection"');
+  assert.ok(identityPosition < justNowPosition && justNowPosition < dailyPosition && dailyPosition < shortcutPosition);
+  assert.ok(shortcutPosition < trainingJourneyPosition && trainingJourneyPosition < reflectionPosition);
+  assert.match(home, /const suggestedTraining = contentState === 'ready' && !relevantContent/);
+  assert.match(home, /availableTrainingSuggestion && !suggestedTraining/);
+  assert.match(home, /testID="home-just-now"[\s\S]*styles\.featureAction/);
+  assert.doesNotMatch(home, /relevantContent\.body/, 'article details are available in the reader');
+  assert.match(home, /variant=\{hasJustNowAction \? 'feature' : 'home'\}/, 'the dark recommendation surface is reserved for an actionable item');
+  assert.match(home, /trainingReflection\?\.kind === 'milestone' \? 'Senaste delmål' : 'Senast tränat'/);
   for (const removedHeading of ['Idag', 'Loggat idag', 'Nästa träningssteg', 'Planerat idag', 'Vad vill du göra nu?']) {
     assert.doesNotMatch(home, new RegExp(`>${removedHeading}<`));
   }
@@ -89,7 +104,8 @@ test('Home routines use a checkbox, training rows open training, and the manager
 });
 
 test('rev02 uses tokenized warm and blue green purple Home surfaces with opt-in component variants', () => {
-  for (const color of ['#F5F0E8', '#FFFCF7', '#35875A', '#217448', '#E9F0FB', '#E8F2E7', '#F1EAF7']) assert.ok(tokens.includes(color));
+  for (const color of ['#35875A', '#217448', '#E9F0FB', '#E8F2E7', '#F1EAF7']) assert.ok(tokens.includes(color));
+  assert.match(tokens, /canvas: editorial\.colors\.canvas,\s+card: editorial\.colors\.paper/);
   assert.match(activityItem, /variant === 'home'/);
   assert.match(destinationTile, /variant === 'home'/);
   assert.match(home, /variant="home"/);

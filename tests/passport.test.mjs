@@ -572,13 +572,13 @@ function buildScreenHandler({ source, operationInFlight, snapshot, current, stat
     createAndSharePassportPdf, exportMessage);
 }
 
-test('Passport responsive layout stacks the header and wraps selected data without changing consent controls', () => {
+test('Passport responsive layout keeps the title and close action side by side and gives selected data room to wrap', () => {
   assert.match(passportScreenSource, /useWindowDimensions/);
   assert.match(passportScreenSource, /const compactLayout = width < 360 \|\| fontScale >= 1\.25/);
-  assert.match(passportScreenSource, /compactLayout && styles\.headerRowStacked/);
-  assert.match(passportScreenSource, /compactLayout && styles\.headerCopyStacked/);
-  assert.match(passportScreenSource, /headerCopyStacked: \{ flex: 0 \}/);
-  assert.match(passportScreenSource, /headerCopy: \{ flex: 1, minWidth: 0 \}/);
+  assert.match(passportScreenSource, /headerRow: \{ flexDirection: 'row', alignItems: 'center'/);
+  assert.match(passportScreenSource, /title: \{ \.\.\.tokens\.typography\.title, flex: 1, minWidth: 0/);
+  assert.match(passportScreenSource, /<SnapshotPreview snapshot=\{visibleSnapshot\} compact=\{compactLayout\}/);
+  assert.match(passportScreenSource, /<DogCard compact=\{compact\}/);
   assert.match(passportScreenSource, /selectionCopy: \{ flex: 1, minWidth: 0 \}/);
   assert.match(passportScreenSource, /selectionIcon: \{[^}]*flexShrink: 0/);
   assert.match(passportScreenSource, /checkbox: \{[^}]*flexShrink: 0/);

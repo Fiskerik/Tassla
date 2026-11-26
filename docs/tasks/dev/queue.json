@@ -15289,6 +15289,580 @@
         }
       ],
       "next_step": "Reviewer and Security approve v7; UIcritic scoped review, untested 140% CTA and native limits recorded."
+    },
+    {
+      "id": "IOS-UX-LOG-DATE-01",
+      "title": "Förtydliga datumet vid snabb loggning",
+      "plan": "docs/tasks/dev/IOS-UX-LOG-DATE-01.md v3",
+      "risk_class": "L",
+      "mvp_requirement": "iOS-översynen, arbetsordning 1 och MVP panel 5",
+      "write_paths": [
+        "src/features/puppy-log/LogScreen.tsx",
+        "src/features/puppy-log/README.md",
+        "tests/log-screen-policy.test.mjs",
+        "tests/home-log-empty-feedback.test.mjs",
+        "tests/toast-compact-policy.test.mjs",
+        "tools/visual-check/verify-flow-log.py",
+        "docs/tasks/dev/IOS-UX-LOG-DATE-01.md",
+        "docs/tasks/dev/queue.json",
+        "docs/decisions/MASTER-LOG.md",
+        "docs/design/evidence/ios-ux-log-date-01/before.png",
+        "docs/design/evidence/ios-ux-log-date-01/after.png",
+        "docs/design/evidence/ios-ux-log-date-01/comparison.png"
+      ],
+      "acceptance": [
+        "Idagkontext i historik innan snabbregistrering, Fler eller tilläggspanel",
+        "Redigeringshjälp endast vid redigerbar post, med bevarad etttrycksregistrering och ångra",
+        "Samma fixture före och efter, RN Web 375 × 667, 375 × 844 och 140 procent"
+      ],
+      "checks": [
+        "pnpm check",
+        "python tools/visual-check/verify-flow-log.py",
+        "python tools/dev_flow.py validate",
+        "git diff --check"
+      ],
+      "depends_on": [],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE och Critic PROCEED v2. UI Critic BRIEF sparad, endast lokal copy och tillgänglighet."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Implementer äger fem dokumenterade skrivvägar. Koordinatorn sparar jämförelse och separata Windows-kontroller."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "v3 implementerad. Architect APPROVE, Critic PROCEED, riktade Node 34/34, uppdaterad UI Critic-bild granskad. Full Logg- och pnpm-körning pågår."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS för den deklarerade ändringsytan. pnpm 932/932, RN Web 24, 32 px slutmarginal. Full panel, native och live redovisas separat."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS för v3. Dokumenterad lokal checkpoint med 932 Node-tester, 24 RN Web-kontroller och iOS JS-export. Nästa är IOS-UX-LOG-BACKDATE-01."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS för v3. Dokumenterad lokal checkpoint med 932 Node-tester, 24 RN Web-kontroller och iOS JS-export. Nästa är IOS-UX-LOG-BACKDATE-01."
+    },
+    {
+      "id": "IOS-UX-LOG-BACKDATE-01",
+      "title": "Registrera en händelse på tidigare datum",
+      "risk_class": "H",
+      "mvp_requirement": "iOS-översynen, arbetsordning 1 och MVP panel 5",
+      "write_paths": [],
+      "acceptance": [
+        "Tidigare datum och lokal tid väljs och valideras före skrivning",
+        "Avbryt skriver ingenting",
+        "Bekräftad post visas en gång på rätt dag efter återbesök och osäkra svar återhämtas på samma operation"
+      ],
+      "depends_on": [
+        "IOS-UX-LOG-DATE-01"
+      ],
+      "status": "planned",
+      "history": [],
+      "next_step": "Specificera datum, tid, skrivoperation och återgång i separat plan."
+    },
+    {
+      "id": "IOS-UX-DEVELOPMENT-01",
+      "title": "Luftigare Utveckling med ålder på bilden och dolda fasval",
+      "plan": "docs/tasks/dev/IOS-UX-DEVELOPMENT-01.md v1",
+      "risk_class": "L",
+      "mvp_requirement": "Eriks beställning 2026-11-24 och funktionell panel 2",
+      "write_paths": [
+        "src/features/home/DevelopmentScreen.tsx",
+        "src/theme/tokens.ts",
+        "src/theme/README.md",
+        "src/features/home/README.md",
+        "tests/development-screen-model.test.mjs",
+        "tools/visual-check/verify-development-content.py",
+        "tools/visual-check/verify-vision-r02-home-panels.py",
+        "docs/tasks/dev/IOS-UX-DEVELOPMENT-01.md",
+        "docs/design/vision-rev02-screen-contracts.md",
+        "docs/tasks/dev/queue.json",
+        "docs/decisions/MASTER-LOG.md",
+        "docs/design/evidence/ios-ux-development-01/before-adult.png",
+        "docs/design/evidence/ios-ux-development-01/after-adult.png",
+        "docs/design/evidence/ios-ux-development-01/after-puppy.png",
+        "docs/design/evidence/ios-ux-development-01/after-expanded.png",
+        "docs/design/evidence/ios-ux-development-01/comparison.png"
+      ],
+      "acceptance": [
+        "Ålder och fas en gång på fotot, vuxen utan tidslinje eller eget block",
+        "Rak tidslinje för valp och unghund med fungerande markör och tillgängliga tillstånd",
+        "Läs vidare först och fasval i stängd öppningsrad med bibehållna källor, kontext och återförsök"
+      ],
+      "checks": [
+        "pnpm check",
+        "verify-development-content.py",
+        "verify-vision-r02-home-panels.py development",
+        "RN Web före och efter 320/375/430 och 140 procent",
+        "python tools/dev_flow.py validate",
+        "git diff --check"
+      ],
+      "depends_on": [],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE, oberoende Critic PROCEED v1 och UI Critic BRIEF. Scope är hela Utvecklingsvyns lokala presentation, bevarade källor/route."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Implementer har börjat med deklarerade produktfiler. Koordinatorn förvaltar skärmkontrakt och före/efter-evidens."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Produktvyn implementerad. UI Critic såg valp och vuxen, katalogprovet och sexårig tre-guide-fixture passerade. Full slutkörning pågår."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA av omtaget PASS i review-fixture, 72/72 kontroller och 9/9 katalogprov. Sen åldersmarkör verifierad vid 375 och 430 pt. Native och live-data separat."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer och QA avgränsat PASS. UI Critic såg korrigerad jämförelse. pnpm check 932/932, RN Web review 72/72, public 64/64, katalog 9/9 och public iOS JS-export passerade. Se taskens checkpoint för scope, native och live."
+        }
+      ],
+      "next_step": "Oberoende Reviewer och QA avgränsat PASS. UI Critic såg korrigerad jämförelse. pnpm check 932/932, RN Web review 72/72, public 64/64, katalog 9/9 och public iOS JS-export passerade. Se taskens checkpoint för scope, native och live."
+    },
+    {
+      "id": "IOS-UX-DAILY-HOME",
+      "title": "Hem med en relevant rekommendation och dagen direkt därpå",
+      "plan": "docs/tasks/dev/IOS-UX-DAILY-01.md v1",
+      "risk_class": "L",
+      "mvp_requirement": "Ägarens godkända iOS-översyn och vision rev02",
+      "write_paths": [
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/README.md",
+        "tests/home-vision.test.mjs",
+        "tests/home-log-empty-feedback.test.mjs",
+        "tests/daily-activity-ui.test.mjs",
+        "tools/visual-check/verify-home-log-source.py",
+        "tools/visual-check/verify-home-memory.py",
+        "tools/visual-check/verify-traction-home.py",
+        "tools/visual-check/verify-vision-r02-home-panels.py",
+        "docs/tasks/dev/IOS-UX-DAILY-01.md",
+        "docs/tasks/dev/queue.json",
+        "docs/design/vision-rev02-screen-contracts.md",
+        "docs/decisions/MASTER-LOG.md",
+        "docs/design/evidence/ios-ux-daily-01/home.png"
+      ],
+      "acceptance": [
+        "Just nu visar en titel och dagens aktiviteter ligger direkt efter",
+        "Kompakt bekräftad historik och fungerande tom dag"
+      ],
+      "checks": [
+        "pnpm check",
+        "RN Web och visuell jämförelse",
+        "git diff --check"
+      ],
+      "depends_on": [],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE v1, Critic PROCEED och UI Critic BRIEF. Befintliga datakällor, inga nyheter i router eller schema."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Avgränsad Hem-presentation med separat lokal verifiering och deklarerade skrivvägar."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Befintlig implementation återupptagen och färdig. Fyrbreddsrender och tre RN Web-flöden tidigare PASS. Slutanrop för neutral träningsgenväg pågår."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS för aktuell diff efter pausad pending och neutral träningsgenväg. UI Critic Ja på sex dimensioner för ändringsytan."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS. Efter slutlig neutrala väg: 932/932, fyra RN Web-bredder, tre flödessviter, diff PASS. Checkpoint sparad."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS. Efter slutlig neutrala väg: 932/932, fyra RN Web-bredder, tre flödessviter, diff PASS. Checkpoint sparad."
+    },
+    {
+      "id": "IOS-UX-DAILY-TRAINING",
+      "title": "Träning med pågående övning först",
+      "plan": "docs/tasks/dev/IOS-UX-DAILY-01.md v1",
+      "risk_class": "L",
+      "mvp_requirement": "Ägarens godkända iOS-översyn och vision rev02",
+      "write_paths": [
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/training/README.md",
+        "tests/training-overview.test.mjs",
+        "docs/tasks/dev/IOS-UX-DAILY-01.md",
+        "docs/tasks/dev/queue.json",
+        "docs/design/vision-rev02-screen-contracts.md",
+        "docs/decisions/MASTER-LOG.md",
+        "docs/design/evidence/ios-ux-daily-01/training.png"
+      ],
+      "acceptance": [
+        "Pågående övning hittas före katalogen",
+        "Samma versionsbundna öppning, progress och filter"
+      ],
+      "checks": [
+        "pnpm check",
+        "RN Web och visuell jämförelse",
+        "git diff --check"
+      ],
+      "depends_on": [
+        "IOS-UX-DAILY-HOME"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE och Critic PROCEED för plan v1. UI Critic såg jämförelse före. Utförs i ägarens ordning efter föregående checkpoint."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Hem checkpoint avklarad. Flytta Fortsätt före rekommendationerna inom godkänt kontrakt."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Render och riktade testfall för aktiv, pausad, okänd och tom katalog. Fyra RN Web-storlekar."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS. UI Critic sex Ja efter layoutfix."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Reviewer och QA PASS. Fyra slutrender inkl. aktiv, pausad, väntande, tom. pnpm check 932/932 och diffkontroll. Checkpoint sparad."
+        }
+      ],
+      "next_step": "Reviewer och QA PASS. Fyra slutrender inkl. aktiv, pausad, väntande, tom. pnpm check 932/932 och diffkontroll. Checkpoint sparad."
+    },
+    {
+      "id": "IOS-UX-DAILY-KNOWLEDGE",
+      "title": "Kunskap med sökgenvägar och en huvudguide",
+      "plan": "docs/tasks/dev/IOS-UX-DAILY-01.md v1",
+      "risk_class": "L",
+      "mvp_requirement": "Ägarens godkända iOS-översyn och vision rev02",
+      "write_paths": [
+        "src/features/knowledge/KnowledgeScreen.tsx",
+        "src/features/knowledge/README.md",
+        "tests/knowledge-search-screen.test.mjs",
+        "tests/knowledge-training-empty-feedback.test.mjs",
+        "tools/visual-check/verify-vision-r02-home-panels.py",
+        "docs/tasks/dev/IOS-UX-DAILY-01.md",
+        "docs/tasks/dev/queue.json",
+        "docs/design/vision-rev02-screen-contracts.md",
+        "docs/decisions/MASTER-LOG.md",
+        "docs/design/evidence/ios-ux-daily-01/knowledge.png"
+      ],
+      "acceptance": [
+        "Checklistor och Vanliga frågor intill sök",
+        "En huvudguide och en skannbar lista med samma riktiga guider"
+      ],
+      "checks": [
+        "pnpm check",
+        "RN Web och visuell jämförelse",
+        "git diff --check"
+      ],
+      "depends_on": [
+        "IOS-UX-DAILY-TRAINING"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE och Critic PROCEED för plan v1. UI Critic såg jämförelse före. Utförs i ägarens ordning efter föregående checkpoint."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Träning checkpoint avklarad. Placera kunskapsingångar före huvudguide och komprimera guidelistan."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Fyra breddprov, bibehållen sökretur och genvägsdestinationer. Bildprov 23/23 review och 4/4 public. pnpm check 933/933."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS. UI Critic Ja för sex visuella dimensioner efter responsiv korrigering."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer och QA PASS. UI Critic sex Ja. Fyra breddprov, review 23/23 och public 4/4, pnpm check 933/933, diffkontroll."
+        }
+      ],
+      "next_step": "Oberoende Reviewer och QA PASS. UI Critic sex Ja. Fyra breddprov, review 23/23 och public 4/4, pnpm check 933/933, diffkontroll."
+    },
+    {
+      "id": "IOS-UX-DAILY-PROGRESS",
+      "title": "Dagens framsteg med klart före kvar",
+      "plan": "docs/tasks/dev/IOS-UX-DAILY-01.md v1",
+      "risk_class": "L",
+      "mvp_requirement": "Ägarens godkända iOS-översyn och vision rev02",
+      "write_paths": [
+        "src/features/home/DailyProgressScreen.tsx",
+        "src/features/home/README.md",
+        "src/theme/tokens.ts",
+        "tests/daily-progress-screen.test.mjs",
+        "tools/visual-check/verify-vision-r02-home-panels.py",
+        "docs/tasks/dev/IOS-UX-DAILY-01.md",
+        "docs/tasks/dev/queue.json",
+        "docs/design/vision-rev02-screen-contracts.md",
+        "docs/decisions/MASTER-LOG.md",
+        "docs/design/evidence/ios-ux-daily-01/progress.png"
+      ],
+      "acceptance": [
+        "Klart idag före Kvar idag",
+        "Ring, lista, öppning och skrivstatus fortsätter dela bekräftad källa"
+      ],
+      "checks": [
+        "pnpm check",
+        "RN Web och visuell jämförelse",
+        "git diff --check"
+      ],
+      "depends_on": [
+        "IOS-UX-DAILY-KNOWLEDGE"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE och Critic PROCEED för plan v1. UI Critic såg jämförelse före. Utförs i ägarens ordning efter föregående checkpoint."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Kunskap checkpoint avklarad. Gruppera samma dagsmängd och gör befintliga ringen kompakt."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Fyra RN Web-storlekar, bock/ångra och 15/15 review plus 2/2 public. Slutkontroll efter lint- och a11y-korrigering pågår."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS för grupper, ring, samma aktivitet och källbaserad status. UI Critic sex Ja. Reviewer senare verifierade accessible."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer och QA PASS. UI Critic sex Ja. pnpm check 933/933, samlat RN Web 16/16, progress review 16/16 och public 2/2, lokal public iOS JS-export. Slutcheckpoint för fyra vyer."
+        }
+      ],
+      "next_step": "Oberoende Reviewer och QA PASS. UI Critic sex Ja. pnpm check 933/933, samlat RN Web 16/16, progress review 16/16 och public 2/2, lokal public iOS JS-export. Slutcheckpoint för fyra vyer."
+    },
+    {
+      "id": "EDITORIAL-TRAINING-01",
+      "title": "Bygg fotodriven Träning enligt ägarens skiss",
+      "plan": "docs/tasks/dev/EDITORIAL-UI-01.md v1",
+      "risk_class": "M",
+      "mvp_requirement": "Ägarens träningsskiss och panel 6",
+      "write_paths": [
+        "src/theme/editorial.ts",
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/training/README.md",
+        "tests/training-overview.test.mjs",
+        "tests/training-screen-policy.test.mjs",
+        "tests/knowledge-training-empty-feedback.test.mjs",
+        "tests/ui-r02-04-panelhelhet.test.mjs",
+        "tools/visual-check/verify-training-continue-progress.py",
+        "tools/visual-check/verify-flow-training.py",
+        "tools/visual-check/verify-training-program-images.py",
+        "tools/visual-check/verify-vision-r02-home-panels.py",
+        "docs/tasks/dev/EDITORIAL-UI-01.md",
+        "docs/tasks/dev/queue.json",
+        "docs/design/vision-rev02-screen-contracts.md",
+        "docs/decisions/MASTER-LOG.md",
+        "docs/design/evidence/editorial-ui-01"
+      ],
+      "acceptance": [
+        "Stort foto och tydlig åtgärd för exakt övning",
+        "Kompakta rekommendationer, robust bildreserv och sekundära katalogingångar",
+        "Pausad och osäker status ger rätt resa och återgång"
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "RN Web och visuell jämförelse"
+      ],
+      "depends_on": [],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE v1, Critic PROCEED och tidigare UI Critic BRIEF med ägarens bild. Befintliga återgångar och status bevaras."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Ägarens skiss är ändringens visuella mål. Startar avgränsad träningsresa."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Fotokort, kataloggenvägar överst, segment för bekräftade delmål och lägre rekommendationer. Lokal appvy sparad."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS. Tio träningslägen, 320–430 och 140 procent, bildavkodning och reserv verifierade."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS på lokalt scope efter tomtext och radbrytning. pnpm check 933/933. Native och produktionsdata separat."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS på lokalt scope efter tomtext och radbrytning. pnpm check 933/933. Native och produktionsdata separat."
+    },
+    {
+      "id": "EDITORIAL-APP-01",
+      "title": "För över den nya visuella stilen till appens övriga skärmar",
+      "plan": "docs/tasks/dev/EDITORIAL-UI-01.md v1",
+      "risk_class": "L",
+      "mvp_requirement": "Ägarens beställning av sammanhängande UI över hela appen",
+      "write_paths": [
+        "src/theme/tokens.ts",
+        "src/theme/README.md",
+        "src/components/AppPrimitives.tsx",
+        "src/components/ui/AppBar.tsx",
+        "src/components/ui/BottomNav.tsx",
+        "src/components/ui/Button.tsx",
+        "src/components/ui/Card.tsx",
+        "src/components/ui/SectionHeader.tsx",
+        "src/components/ui/Tabs.tsx",
+        "src/components/ui/DogCard.tsx",
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/DailyProgressScreen.tsx",
+        "src/features/home/DevelopmentScreen.tsx",
+        "src/features/home/DailyChecklistScreen.tsx",
+        "src/features/puppy-log/LogScreen.tsx",
+        "src/features/puppy-log/InsightsScreen.tsx",
+        "src/features/knowledge/KnowledgeScreen.tsx",
+        "src/features/knowledge/FAQScreen.tsx",
+        "src/features/more/MoreScreen.tsx",
+        "src/features/health/PlannedHealthScreen.tsx",
+        "src/features/passport/PassportScreen.tsx",
+        "tests/daily-activity-ui.test.mjs",
+        "tests/daily-checklist-filters.test.mjs",
+        "tests/passport.test.mjs",
+        "docs/plans/HOME-REV02-visual-ux-spec.md",
+        "tools/visual-check/text_scale.py",
+        "tools/visual-check/verify-compact-layout.py",
+        "tools/visual-check/verify-checklist-toggle-affordance.py",
+        "tools/visual-check/verify-ui-r02-04.py",
+        "tests/home-log-empty-feedback.test.mjs",
+        "tests/home-vision.test.mjs",
+        "tests/knowledge-search-screen.test.mjs"
+      ],
+      "acceptance": [
+        "Delade rubriker, paneler, knappar och navigation följer samma visuella språk",
+        "Huvud-, dags- och innehållsytorna förstärker en tydlig primär handling",
+        "Delade stödvyer samt bevarade formulär, läsvägar och tillgänglighet kontrolleras"
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "RN Web för huvud-, detalj- och stödytor"
+      ],
+      "depends_on": [],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE v1. Två disjunkta skrivytor. Tema-API sparat i src/theme/editorial.ts."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Koordinatorn har exklusiv skrivyta för appens del. Träningsagenten äger enbart träningsdelen."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Delad redaktionell stil och läsbar kompakt layout. 21 vyer renderade."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS för kompakt renderurval. Fyra filtergrupper, båda dagsresorna, guide och planrubriker verifierade."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS på lokalt scope och sista planrubriken. pnpm check 933/933 och bevis i EDITORIAL-UI-01. Native separat."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS på lokalt scope och sista planrubriken. pnpm check 933/933 och bevis i EDITORIAL-UI-01. Native separat."
     }
   ]
 }

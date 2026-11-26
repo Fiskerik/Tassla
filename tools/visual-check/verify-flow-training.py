@@ -5,6 +5,7 @@ import re
 from datetime import datetime, timezone
 
 from playwright.sync_api import expect, sync_playwright
+from text_scale import set_text_scale
 
 out = Path(os.environ.get("TASSLA_UI_EVIDENCE", "docs/design/evidence/flow-training-01/public"))
 out.mkdir(parents=True, exist_ok=True)
@@ -20,7 +21,7 @@ with sync_playwright() as playwright:
     browser = playwright.chromium.launch(
         headless=True,
         executable_path=os.environ.get("TASSLA_UI_CHROMIUM", "/usr/bin/chromium"),
-        args=["--no-sandbox", "--disable-crash-reporter", "--disable-breakpad"],
+        args=["--no-sandbox", "--disable-crash-reporter", "--disable-breakpad", "--allow-file-access-from-files"],
     )
     page = browser.new_page(viewport={"width": 375, "height": 844}, device_scale_factor=1)
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -30,6 +31,36 @@ with sync_playwright() as playwright:
         page.wait_for_timeout(250)
         expect(page.get_by_text("Träning", exact=True).first).to_be_visible()
 
+    def go_all():
+        if page.get_by_test_id("training-all-view").is_visible():
+            return
+        if page.get_by_test_id("training-open-all").is_visible():
+            page.get_by_test_id("training-open-all").click()
+            return
+        if page.get_by_role("button", name="Tillbaka till Träning").is_visible():
+            page.get_by_role("button", name="Tillbaka till Träning").click()
+            page.get_by_test_id("training-open-all").click()
+            return
+        page.get_by_role("button", name="Tillbaka").first.click()
+        if not page.get_by_test_id("training-all-view").is_visible():
+            page.get_by_role("button", name="Tillbaka till Träning").click()
+            page.get_by_test_id("training-open-all").click()
+
+    def go_mine():
+        if page.get_by_test_id("training-mine-view").is_visible():
+            return
+        if page.get_by_test_id("training-open-mine").is_visible():
+            page.get_by_test_id("training-open-mine").click()
+            return
+        if page.get_by_role("button", name="Tillbaka till Träning").is_visible():
+            page.get_by_role("button", name="Tillbaka till Träning").click()
+            page.get_by_test_id("training-open-mine").click()
+            return
+        page.get_by_role("button", name="Tillbaka").first.click()
+        if not page.get_by_test_id("training-mine-view").is_visible():
+            page.get_by_role("button", name="Tillbaka till Träning").click()
+            page.get_by_test_id("training-open-mine").click()
+
     def capture(name):
         page.wait_for_timeout(400)
         visible_copy = page.locator("body").inner_text()
@@ -37,15 +68,15 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(out / f"{name}.png"), full_page=True)
 
     def visible_primary_button_count():
-        return page.get_by_role("button").evaluate_all("nodes => nodes.filter(node => { const box = node.getBoundingClientRect(); return box.width > 0 && getComputedStyle(node).backgroundColor === 'rgb(24, 106, 77)'; }).length")
+        return page.get_by_role("button").evaluate_all("nodes => nodes.filter(node => { const box = node.getBoundingClientRect(); return box.width > 0 && getComputedStyle(node).backgroundColor === 'rgb(255, 221, 137)'; }).length")
 
     def open_session_feedback(write_mode):
         open_page(f"&trainingScenario=unstarted&progression=empty&progressionWrite={write_mode}")
-        page.get_by_role("tab", name="Alla övningar").click()
+        go_all()
         page.get_by_test_id("training-all-view").get_by_role("button").first.click()
         page.get_by_role("button", name=re.compile("Starta träningsresa för")).click()
         expect(page.get_by_text(re.compile("^Aktivt steg ·"))).to_have_count(1)
-        page.get_by_role("button", name=re.compile("Öppna aktivt steg:")).click()
+        expect(page.get_by_test_id("center-modal-bottom-sheet")).to_be_visible()
         page.get_by_role("button", name=re.compile("Logga ett träningspass för")).last.click()
         expect(page.get_by_test_id("training-session-feedback")).to_be_visible()
 
@@ -54,14 +85,12 @@ with sync_playwright() as playwright:
     if review:
         expect(page.get_by_text("Granskningsdata", exact=False)).to_have_count(0)
         expect(page.get_by_text("Vardagsro och hantering", exact=True)).to_be_visible()
-    expect(page.get_by_role("tab", name="Rekommenderat")).to_have_attribute("aria-selected", "true")
-    expect(page.get_by_text("Passar just nu", exact=False)).to_be_visible()
-    if not review:
-        expect(page.get_by_text("Fortsätt där ni var", exact=True)).to_be_visible()
+    expect(page.get_by_test_id("training-continue-card")).to_be_visible()
+    expect(page.get_by_text("Prova något nytt", exact=True)).to_be_visible()
     expect(page.get_by_text("Standardbild", exact=True)).to_have_count(0)
     expect(page.get_by_text("5 min", exact=False)).to_have_count(0)
     capture("default-375x844")
-    results.append("default 375×844: two distinct recommendations, one confirmed continuation, no invented duration")
+    results.append("default 375×844: editorial hero and recommendations, no invented duration")
 
     page.set_viewport_size({"width": 430, "height": 844})
     open_page(f"&trainingScenario={initial_scenario}")
@@ -75,22 +104,22 @@ with sync_playwright() as playwright:
 
     page.set_viewport_size({"width": 375, "height": 844})
     open_page("&trainingScenario=long-title")
-    long_title = page.get_by_test_id("training-recommendation-program-title").first
-    expect(long_title).to_have_text("Trygg vardagsstart med lugna steg för nya situationer")
+    long_title = page.get_by_test_id("training-recommendation-step-title").first
     expect(long_title).to_be_visible()
     assert long_title.evaluate("element => element.scrollHeight <= element.clientHeight + 1"), "long program title is clipped"
     recommendation_cards = page.get_by_role("button", name=re.compile("Öppna nästa övning"))
     card_sizes = recommendation_cards.evaluate_all("nodes => nodes.map(node => { const box = node.getBoundingClientRect(); return {width: box.width, height: box.height}; })")
-    assert len(card_sizes) == 2 and abs(card_sizes[0]["width"] - card_sizes[1]["width"]) <= 1 and abs(card_sizes[0]["height"] - card_sizes[1]["height"]) <= 1, "long recommendation content must not make sibling cards diverge in size"
+    assert card_sizes and all(abs(size["width"] - card_sizes[0]["width"]) <= 1 and size["height"] >= 44 for size in card_sizes), "recommendation rows must stay aligned and grow for long text"
     capture("long-title-recommendation-375x844")
-    results.append("long localized program title remains visible and recommendation cards stay equal at 375 px")
-    page.get_by_role("tab", name="Alla övningar").click()
+    results.append("long localized program title wraps inside aligned, tappable recommendation rows at 375 px")
+    page.get_by_test_id("training-open-all").click()
     expect(page.get_by_test_id("training-all-view")).to_be_visible()
     expect(page.get_by_text("Alla övningar", exact=True).first).to_be_visible()
-    page.get_by_role("tab", name="Mina").click()
+    page.get_by_role("button", name="Tillbaka till Träning").click()
+    page.get_by_test_id("training-open-mine").click()
     expect(page.get_by_test_id("training-mine-view")).to_be_visible()
     expect(page.get_by_text("Mina program", exact=True)).to_be_visible()
-    page.get_by_role("tab", name="Rekommenderat").click()
+    page.get_by_role("button", name="Tillbaka till Träning").click()
     card = page.get_by_role("button", name=re.compile("Öppna nästa övning")).first
     expect(card).to_be_visible()
     card.click()
@@ -98,26 +127,25 @@ with sync_playwright() as playwright:
     page.get_by_role("button", name="Aktivitetsmarkeringar i programmet").click()
     expect(page.get_by_text("Logga utförd aktivitet", exact=True)).to_be_visible()
     capture("long-title-exact-exercise-sheet-375x844")
-    results.append("tab switching and recommendation open the exact next exercise")
+    results.append("secondary destinations return locally and recommendation opens its exact next exercise")
 
     open_page("&trainingScenario=unknown-age")
     expect(page.get_by_text("Lägg till hundens födelsedatum", exact=True)).to_be_visible()
-    expect(page.get_by_text("Fortsätt där ni var", exact=True)).to_be_visible()
-    page.get_by_role("tab", name="Mina").click()
+    page.get_by_test_id("training-open-mine").click()
     expect(page.get_by_test_id("training-mine-view")).to_be_visible()
     capture("unknown-age-saved-progress-375x844")
     results.append("unknown age hides recommendations while saved progress remains reachable")
 
     open_page("&trainingScenario=no-recommendations")
     expect(page.get_by_text("Inga övningar tillgängliga ännu", exact=True)).to_be_visible()
-    expect(page.get_by_text("Fortsätt där ni var", exact=True)).to_have_count(0)
+    expect(page.get_by_test_id("training-continue-card")).to_have_count(0)
     capture("no-age-matched-programs-375x844")
-    page.get_by_role("button", name="Visa alla träningsövningar").click()
+    page.get_by_test_id("training-open-all").click()
     expect(page.get_by_test_id("training-all-view")).to_be_visible()
     results.append("no matching recommendations shows an honest empty state and reaches all exercises")
 
     open_page("&trainingScenario=paused")
-    page.get_by_role("tab", name="Mina").click()
+    go_mine()
     expect(page.get_by_text("Vardagsro och hantering · version 1 · pausad", exact=True)).to_be_visible()
     expect(page.get_by_text("2 genomförda övningar finns kvar.", exact=True)).to_be_visible()
     expect(page.get_by_text("Ni har inte markerat någon övning ännu", exact=True)).to_have_count(0)
@@ -125,7 +153,7 @@ with sync_playwright() as playwright:
     results.append("paused older-version progress stays visible without a contradictory empty state")
 
     open_page("&trainingScenario=paused-unavailable")
-    page.get_by_role("tab", name="Mina").click()
+    go_mine()
     unavailable_progress = page.get_by_test_id("training-unavailable-progress")
     expect(unavailable_progress).to_be_visible()
     expect(unavailable_progress.get_by_text("Tidigare program", exact=True)).to_be_visible()
@@ -140,7 +168,7 @@ with sync_playwright() as playwright:
     results.append("read error retry clears the truthful error state")
 
     open_page("&trainingScenario=complete")
-    page.get_by_role("tab", name="Mina").click()
+    go_mine()
     expect(page.get_by_text("Klar", exact=True)).to_be_visible()
     capture("completed-program-under-mine-375x844")
     completed_title = "Kontakt och namn" if review else "Kontakt i vardagen"
@@ -169,15 +197,14 @@ with sync_playwright() as playwright:
 
     open_page("&trainingScenario=unstarted&progression=empty")
     if review:
-        page.get_by_role("tab", name="Alla övningar").click()
+        go_all()
         page.get_by_test_id("training-all-view").get_by_role("button").first.click()
     else:
         page.get_by_role("button", name=re.compile("Öppna nästa övning")).first.click()
     start_action = page.get_by_role("button", name=re.compile("Starta träningsresa för"))
     expect(start_action).to_have_count(1)
     start_action.click()
-    if review:
-        page.get_by_role("button", name=re.compile("Öppna aktivt steg:")).click()
+    expect(page.get_by_test_id("center-modal-bottom-sheet")).to_be_visible()
     expect(page.get_by_role("button", name=re.compile("Logga ett träningspass för")).last).to_be_visible()
     expect(page.get_by_text(re.compile("0 pass · 0 delmål" if review else "0 loggade pass · 0 delmål")).first).to_be_visible()
     capture("recommendation-start-opens-saved-active-step-375x844")
@@ -185,7 +212,7 @@ with sync_playwright() as playwright:
                    else "all-exercises opens a published program, starts one journey, and waits for the confirmed active step")
 
     open_page("&trainingScenario=unstarted&progression=empty")
-    page.get_by_role("tab", name="Alla övningar").click()
+    go_all()
     first_program = page.get_by_test_id("training-all-view").get_by_role("button").first
     first_program.click()
     expect(page.get_by_test_id("training-journey-timeline")).to_be_visible()
@@ -197,7 +224,7 @@ with sync_playwright() as playwright:
     capture("journey-started-375x844")
     results.append("start creates one saved journey and preserves its exact active step")
 
-    page.get_by_role("button", name=re.compile("Öppna aktivt steg: Utforska i egen takt")).click()
+    expect(page.get_by_test_id("center-modal-bottom-sheet").get_by_role("heading", name="Utforska i egen takt", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name=re.compile("Logga ett träningspass för")).last).to_be_visible()
     page.get_by_role("button", name=re.compile("Logga ett träningspass för")).last.click()
     expect(page.get_by_test_id("training-session-feedback")).to_be_visible()
@@ -210,9 +237,14 @@ with sync_playwright() as playwright:
     expect(page.get_by_text(re.compile("1 pass · 0 delmål")).first).to_be_visible()
     expect(page.get_by_test_id("training-milestone-ready")).to_have_count(0)
     expect(page.get_by_role("button", name="Fortsätt till nästa träningssteg")).to_have_count(0)
-    page.get_by_role("button", name="Logga ett träningspass för Utforska i egen takt").click()
+    expect(page.get_by_test_id("training-saved-session")).to_be_visible()
+    page.get_by_role("button", name="Öppna aktivt steg: Utforska i egen takt", exact=True).click()
+    page.get_by_role("button", name="Logga ett träningspass för Utforska i egen takt", exact=True).last.click()
     page.get_by_role("radio", name="Gick som planerat").click()
     page.get_by_role("button", name="Spara träningspass").click()
+    expect(page.get_by_test_id("training-saved-session").get_by_role("button", name="Bekräfta delmålet för Utforska i egen takt", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Stäng passbekräftelsen", exact=True).click()
+    page.get_by_role("button", name="Öppna aktivt steg: Utforska i egen takt", exact=True).click()
     expect(page.get_by_test_id("training-milestone-ready")).to_be_visible()
     expect(page.get_by_role("button", name="Bekräfta delmålet för Utforska i egen takt")).to_be_visible()
     expect(page.get_by_text("Aktivitetsmarkeringar i programmet", exact=True)).to_have_count(0)
@@ -232,7 +264,7 @@ with sync_playwright() as playwright:
     results.append("a saved session is separate from owner confirmation and explicit next step")
 
     open_page("&trainingScenario=modal-detail&progression=confirmable&progressionWrite=failed-confirm-once")
-    page.get_by_role("tab", name="Alla övningar").click()
+    go_all()
     page.get_by_test_id("training-all-view").get_by_role("button").first.click()
     page.get_by_role("button", name=re.compile(f"Öppna aktivt steg: {second_journey_step}")).click()
     confirm_prompt = page.get_by_test_id("training-milestone-ready")
@@ -248,7 +280,7 @@ with sync_playwright() as playwright:
     capture("active-exercise-modal-375x844")
     confirm_action = confirm_prompt.get_by_role("button", name=f"Bekräfta delmålet för {second_journey_step}")
     confirm_action.click()
-    expect(confirm_prompt.get_by_text("Ändringen kunde inte sparas. Försök igen.", exact=True)).to_be_visible()
+    expect(page.get_by_test_id("center-modal-bottom-sheet").get_by_text("Ändringen kunde inte sparas. Försök igen.", exact=True)).to_be_visible()
     expect(confirm_action).to_be_visible()
     capture("failed-confirm-remains-actionable-375x844")
     failed_confirm_operations = page.evaluate("window.__tasslaTrainingProgressionOperations")
@@ -281,7 +313,7 @@ with sync_playwright() as playwright:
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"confirmed exercise overflows at {width}x{height}"
         capture(f"confirmed-current-exercise-{suffix}")
     page.set_viewport_size({"width": 375, "height": 844})
-    page.evaluate("document.documentElement.style.zoom='1.4'")
+    set_text_scale(page)
     expect(page.get_by_text("Klart", exact=True)).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "confirmed exercise overflows at 140% text proxy"
     capture("confirmed-current-exercise-text-140-375x844")
@@ -301,12 +333,12 @@ with sync_playwright() as playwright:
     for action_box in [scrolled_next_box, scrolled_previous_box]:
         assert action_box["y"] >= sheet_box["y"] and action_box["y"] + action_box["height"] <= sheet_box["y"] + sheet_box["height"] + 1, f"navigation action escapes the modal after scroll: sheet={sheet_box}, action={action_box}"
     capture("confirmed-current-exercise-text-140-scrolled-375x844")
-    page.evaluate("document.documentElement.style.zoom='1'")
+    set_text_scale(page, 1)
     page.set_viewport_size({"width": 375, "height": 844})
     results.append(f"failed confirmation stays visible and retryable; saved confirmation appears once, Previous target is {previous_box['height']:.1f}pt, and 140% scroll reveals both actions")
 
     open_page("&trainingScenario=modal-detail&progression=confirmable&progressionWrite=unknown-once")
-    page.get_by_role("tab", name="Alla övningar").click()
+    go_all()
     page.get_by_test_id("training-all-view").get_by_role("button").first.click()
     page.get_by_role("button", name=re.compile(f"Öppna aktivt steg: {second_journey_step}")).click()
     page.get_by_role("button", name=f"Bekräfta delmålet för {second_journey_step}").click()
@@ -343,9 +375,10 @@ with sync_playwright() as playwright:
     uncertain_operation_id = uncertain_operations[-1]["operationId"]
     capture("unknown-session-awaits-same-operation-375x844")
     page.get_by_test_id("center-modal-bottom-sheet").get_by_role("button", name="Kontrollera samma träningsändring igen").click()
-    expect(page.get_by_text("Träningspasset är loggat.", exact=True)).to_be_visible()
+    saved_pass = page.get_by_test_id("training-saved-session")
+    expect(saved_pass.get_by_text("Passet sparat", exact=True)).to_be_visible()
     expect(page.get_by_text(re.compile("1 pass · 0 delmål")).first).to_be_visible()
-    expect(page.get_by_test_id("training-milestone-ready")).to_be_visible()
+    expect(saved_pass.get_by_role("button", name="Bekräfta delmålet för Utforska i egen takt", exact=True)).to_be_visible()
     expect(page.get_by_text("Aktivitetsmarkeringar i programmet", exact=True)).to_have_count(0)
     resolved_operations = page.evaluate("window.__tasslaTrainingProgressionOperations")
     assert len(resolved_operations) == 3 and resolved_operations[-1]["operationId"] == uncertain_operation_id, "unknown pass retry must reuse its operation ID"
@@ -353,7 +386,7 @@ with sync_playwright() as playwright:
     results.append("unknown pass write retries the same operation, records one session, and leaves milestone confirmation explicit")
 
     open_page("&trainingScenario=unstarted&progression=confirmed")
-    page.get_by_role("tab", name="Alla övningar").click()
+    go_all()
     page.get_by_test_id("training-all-view").get_by_role("button").first.click()
     page.get_by_role("button", name=re.compile("Öppna aktivt steg: Utforska i egen takt")).click()
     page.get_by_role("button", name="Fortsätt till nästa träningssteg").click()
@@ -376,7 +409,9 @@ with sync_playwright() as playwright:
     page.get_by_role("button", name=re.compile("Logga ett träningspass för")).last.click()
     page.get_by_role("radio", name="Gick som planerat").click()
     page.get_by_role("button", name="Spara träningspass").click()
-    page.get_by_role("button", name=f"Bekräfta delmålet för {second_journey_step}").click()
+    page.get_by_test_id("training-saved-session").get_by_role("button", name=f"Bekräfta delmålet för {second_journey_step}").click()
+    expect(page.get_by_test_id("training-saved-session")).to_have_count(0)
+    page.get_by_role("button", name=f"Öppna aktivt steg: {second_journey_step}", exact=True).click()
     page.set_viewport_size({"width": 375, "height": 667})
     if review:
         expect(page.get_by_role("button", name="Fortsätt till nästa träningssteg")).to_have_count(0)
@@ -405,7 +440,7 @@ with sync_playwright() as playwright:
         results.append("the final step remains available for practice and has no invented next step")
 
     open_page("&trainingScenario=confirmed&progression=confirmed")
-    page.get_by_role("tab", name="Alla övningar").click()
+    go_all()
     progress_card = page.get_by_test_id("training-all-view").get_by_role("button").first
     expect(progress_card.get_by_role("progressbar", name="1 av 2 delmål bekräftade" if review else "1 av 3 delmål bekräftade")).to_be_visible()
     expect(progress_card.get_by_text("1 pass loggat", exact=True)).to_be_visible()
@@ -415,7 +450,7 @@ with sync_playwright() as playwright:
     results.append("program card shows 1/3 owner-confirmed milestones separately from one logged session")
 
     open_page("&progression=paused")
-    page.get_by_role("tab", name="Alla övningar").click()
+    go_all()
     page.get_by_test_id("training-all-view").get_by_role("button").first.click()
     expect(page.get_by_role("button", name="Fortsätt med nästa övning")).to_be_visible()
     expect(page.get_by_text("Återupptas vid: Utforska i egen takt.", exact=True).last).to_be_visible()
@@ -434,7 +469,7 @@ with sync_playwright() as playwright:
     results.append("active journeys have no pause or maintenance actions; a paused journey clearly resumes on the same exercise")
 
     open_page("&trainingScenario=unstarted&progression=empty&progressionWrite=unknown-once")
-    page.get_by_role("tab", name="Alla övningar").click()
+    go_all()
     page.get_by_test_id("training-all-view").get_by_role("button").first.click()
     page.get_by_role("button", name=re.compile("Starta träningsresa för")).click()
     expect(page.get_by_role("button", name="Kontrollera samma träningsändring igen")).to_be_visible()
@@ -447,7 +482,7 @@ with sync_playwright() as playwright:
     results.append("unknown start is retried with the same operation ID and exact action")
 
     open_page("&trainingScenario=unstarted&progression=confirmed&progressionWrite=unknown-once")
-    page.get_by_role("tab", name="Alla övningar").click()
+    go_all()
     page.get_by_test_id("training-all-view").get_by_role("button").first.click()
     page.get_by_role("button", name="Öppna aktivt steg: Utforska i egen takt").click()
     page.get_by_role("button", name="Ångra färdigmarkering för Utforska i egen takt").click()
@@ -462,17 +497,17 @@ with sync_playwright() as playwright:
     results.append("unknown undo retries the exact confirmation and operation without advancing")
 
     page.goto(f"{base}?screen=home&progression=confirmed")
-    expect(page.get_by_text("1 loggat pass", exact=True)).to_be_visible()
-    expect(page.get_by_text("1 delmål bekräftat av dig", exact=True)).to_be_visible()
+    saved_journey = page.get_by_test_id("home-training-journey")
+    expect(saved_journey).to_contain_text("1 loggat pass")
+    expect(saved_journey).to_contain_text("1 delmål bekräftat av dig")
     page.get_by_role("button", name=re.compile(f"Fortsätt träningsresan: {home_journey_program}")).click()
-    expect(page.get_by_role("heading", name=home_journey_program)).to_be_visible()
-    expect(page.get_by_text(re.compile("^Aktivt steg ·")).first).to_be_visible()
+    expect(page.get_by_test_id("center-modal-bottom-sheet").get_by_role("heading", name="Utforska i egen takt", exact=True)).to_be_visible()
     capture("home-opens-exact-version-430x844")
     results.append("Home shows separate confirmed totals and opens the same saved program version")
 
     page.goto(f"{base}?screen=home&progression=unavailable")
     expect(page.get_by_text("1 loggat pass", exact=True)).to_be_visible()
-    expect(page.get_by_text("Det sparade programmet eller steget är inte tillgängligt. Instruktioner visas inte.", exact=True)).to_be_visible()
+    expect(page.get_by_test_id("home-training-journey").get_by_text("Träningsresan är pausad.", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="Fortsätt träningsresan")).to_have_count(0)
     expect(page.get_by_text("withdrawn-fixture-step", exact=True)).to_have_count(0)
     capture("home-unavailable-source-no-instructions-430x844")
@@ -480,15 +515,15 @@ with sync_playwright() as playwright:
 
     page.goto(f"{base}?screen=home&progression=confirmed&progressionRead=error")
     expect(page.get_by_text("Träningsresan kunde inte hämtas. Inga framsteg visas som sparade.", exact=True)).to_be_visible()
-    expect(page.get_by_text("1 loggat pass", exact=True)).to_have_count(0)
+    expect(page.get_by_text("1 loggat pass", exact=False)).to_have_count(0)
     page.get_by_role("button", name="Kontrollera träningsresan igen").click()
-    expect(page.get_by_text("1 loggat pass", exact=True)).to_be_visible()
+    expect(page.get_by_test_id("home-training-journey")).to_contain_text("1 loggat pass")
     results.append("Home read failure does not display cached journey numbers as confirmed")
 
-    page.goto(f"{base}?screen=training&trainingScenario={initial_scenario}&textScale=140")
+    page.goto(f"{base}?screen=training&trainingScenario={initial_scenario}")
     page.wait_for_timeout(250)
-    page.evaluate("document.documentElement.style.zoom='1.4'")
-    expect(page.get_by_role("tab", name="Rekommenderat")).to_be_visible()
+    set_text_scale(page)
+    expect(page.get_by_test_id("training-continue-card")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "140% text proxy introduces horizontal overflow"
     capture("text-140-375x844")
     results.append("140% browser text proxy has no horizontal overflow")
@@ -503,7 +538,7 @@ with sync_playwright() as playwright:
         page.set_viewport_size({"width": width, "height": height})
         page.goto(f"{base}?screen=training&trainingScenario=timeline&progression=timeline")
         page.wait_for_timeout(150)
-        page.get_by_role("tab", name="Alla övningar").click()
+        go_all()
         page.get_by_role("button", name=home_journey_program, exact=False).click()
         page.get_by_test_id("training-journey-timeline").wait_for()
         if large_text:

@@ -455,3 +455,33 @@ Framtida beslut, inte aktivering: widgets efter MVP med integritets-/kostnadsbed
 ### SDK57: genomförd utvärdering av @expo/ui DatePicker — 2026-11-05
 
 Expo 57 anger `@expo/ui ~57.0.21`, som finns transitivt men inte är en direkt appdependency. Källgranskning av 57.0.21 visar att community-väljaren saknar webbimplementation, att iOS och Android har olika bekräftelseflöden och att Android-adaptern serialiserar med ISO-tid. Tasslas fält har lokal datumsemantik och manuell inmatning; datumändringar tillämpas direkt medan tidsmodalen har utkast med bekräfta/avbryt och tillåter tom tid. Ett byte kräver plattformsadapter, fungerande webbfallback samt nativeprov av tidszon/DST, interaktion och tillgänglighet. Rekommendationen är att behålla nuvarande väljare tills sådan verifiering kan göras; ingen dependency eller ny tjänst införs. Detta kompletterar genomgången i `docs/tasks/dev/EXPO-DATEPICKER-EVALUATION-01.md`, utan att ändra Eriks registrerade beslut. Nativebeteende är inte verifierat.
+
+### IOS-UX-LOG-DATE-01 — lokal checkpoint 2026-11-24
+
+I historik säger rubriken **Snabblogga idag**, och **Fler** och tilläggsåtgärden förtydligar datumet före tryck. En redigerbar historikrad får en kort datumhjälp. Critic v3 PROCEED, Architect v3 APPROVE, UI Critic såg slutjämförelsen och oberoende QA samt Reviewer gav avgränsat PASS. Full Windows-check 932/932, public RN Web 24 kontroller med noll sidfel, lokal iOS JS-export 1 637 moduler och diff-/kövalidering passerade. Full rev02-panel, native och live återstår. Nästa uppgift är direkt efterhandsregistrering med eget datum- och skrivkontrakt. [Task och verifiering](../tasks/dev/IOS-UX-LOG-DATE-01.md)
+
+### IOS-UX-DEVELOPMENT-01 — lokal checkpoint 2026-11-24
+
+I Utveckling visas ålder och fas en gång på bilden. Valp och unghund har en tunn tidslinje. Vuxen går direkt från fotot till läsningen. Guiderna ligger i en samlad lista, och **Förslag för fasen** öppnas vid behov. Critic v1 PROCEED, Architect v1 APPROVE, UI Critic såg korrigerad slutrender och oberoende QA samt Reviewer gav avgränsat PASS. Windows-check 932/932, RN Web review 72/72 och public 64/64, katalogprobe 9/9 samt lokal iOS JavaScript-export passerade. Native, live-data och full rev02-panel kvarstår separat. [Task och verifiering](../tasks/dev/IOS-UX-DEVELOPMENT-01.md)
+
+### IOS-UX-DAILY-HOME — lokal checkpoint 2026-11-25
+
+Hem prioriterar en relevant rekommendation och dagens lista före tränings- och historikrader. Tom dag når aktivitetshanteringen direkt. Exakta destinations-ID:n och okänd pausad träningsändring verifierade. UI Critic, QA och Reviewer gav avgränsat PASS. `pnpm check` 932/932, fyra text/breddprov, tre riktade RN Web-sviter och diffkontroll passerade. Nästa del är Träning. [Task och verifiering](../tasks/dev/IOS-UX-DAILY-01.md#hem)
+
+### IOS-UX-DAILY-TRAINING — lokal checkpoint 2026-11-25
+
+Träning lyfter fortsättkortet före katalogen. Exakt steg, paus till program och osäker status är provade. Fyra RN Web-layouter, `pnpm check` 932/932 och diffkontroll passerade. UI Critic, QA och Reviewer gav avgränsat PASS. Nästa del är Kunskap. [Task och verifiering](../tasks/dev/IOS-UX-DAILY-01.md#träning)
+
+### IOS-UX-DAILY-KNOWLEDGE — lokal checkpoint 2026-11-25
+
+Kunskap placerar Checklistor och Vanliga frågor vid söket och skiljer huvudguide från övrig läsning. Genvägar, sök-/läsretur och verkliga versions-ID:n bevarade. RN Web fyra storlekar, review 23/23, public 4/4, `pnpm check` 933/933 och diffkontroll passerade. UI Critic, QA och Reviewer gav avgränsat PASS. Nästa del är Dagens framsteg. [Task och verifiering](../tasks/dev/IOS-UX-DAILY-01.md#kunskap)
+
+### IOS-UX-DAILY-PROGRESS — lokal checkpoint 2026-11-25
+
+Dagens framsteg använder samma dagsdata i kompakt ring och listan **Klart idag** följd av **Kvar idag**. Bekräftad bockning och ångring flyttar samma rad. UI Critic, QA och Reviewer gav avgränsat PASS. Slutlig `pnpm check` 933/933, samlat RN Web-prov för alla fyra delarna 16/16, progress review 16/16 och public 2/2 samt lokal public iOS JavaScript-export passerade. Native och live-data står kvar som separata kontroller. [Task och verifiering](../tasks/dev/IOS-UX-DAILY-01.md#dagens-framsteg)
+
+### EDITORIAL-TRAINING-01 och EDITORIAL-APP-01 — lokal checkpoint 2026-11-26
+
+Ägarens godkända Träningsskiss anger det delade uttrycket och senare återkoppling placerar **Alla övningar** och **Min träning** överst. Bekräftade delmål visas som gula segment och rekommendationerna som korta bildrader. Kompakta Hem visar dagens uppgifter direkt. Smala huvud- och stödvyer låter text och filter radbrytas och bevarar de befintliga funktionerna. Större text provas utan att zooma hela webbytan.
+
+Avgränsad QA och oberoende Reviewer gav PASS. `pnpm check` passerade med 933 tester. RN Web renderade 21 vyer i två storlekar med syntetiska data. Särskilda browserprov täckte tio träningslägen, bilder och bildreserv, kompakt navigation, filter och planrubriker. Slutbilderna dokumenterar ägarens topplänkar, segment och den smala layouten. Arbetsytans bas är `d122622645eefb3f4c44ce488afea7105624d878`. Fysisk iPhone, publicerad data och TestFlight verifieras separat. [Task](../tasks/dev/EDITORIAL-UI-01.md) · [Bilder](../design/evidence/editorial-ui-01/README.md)

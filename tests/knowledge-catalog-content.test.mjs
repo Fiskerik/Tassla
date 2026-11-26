@@ -4,13 +4,14 @@ import { spawnSync } from 'node:child_process';
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 const bundlePath = new URL('../docs/content/knowledge-phase-checklists-v1.json', import.meta.url);
-const validator = new URL('../tools/validate_knowledge_catalog.py', import.meta.url);
+const validator = fileURLToPath(new URL('../tools/validate_knowledge_catalog.py', import.meta.url));
 const root = new URL('..', import.meta.url);
 
 function validate(path) {
-  return spawnSync('python', ['-X', 'utf8', validator.pathname, path], {
+  return spawnSync('python', ['-X', 'utf8', validator, path], {
     cwd: root,
     encoding: 'utf8',
   });
@@ -30,7 +31,7 @@ test('reviewed phase catalog preserves six contexts and all eighteen stable item
   assert.equal(bundle.templates.reduce((count, template) => count + template.items.length, 0), 18);
   assert.ok(bundle.templates.every((template) => template.status === 'draft' && template.is_ai_generated));
 
-  const result = validate(bundlePath.pathname);
+  const result = validate(fileURLToPath(bundlePath));
   assert.equal(result.status, 0, result.stderr || result.stdout);
   assert.match(result.stdout, /6 phases, 18 items, 7 sources/);
 });
@@ -59,14 +60,14 @@ test('both SQL payloads match the reviewed JSON and a modified generated row is 
     const publishSql = await readFile(new URL('../supabase/content/publish-knowledge-phase-checklists-v1.sql', import.meta.url), 'utf8');
     await writeFile(importPath, importSql, 'utf8');
     await writeFile(publishPath, publishSql, 'utf8');
-    const valid = spawnSync('python', ['-X', 'utf8', validator.pathname, bundlePath.pathname, '--import-sql', importPath, '--publish-sql', publishPath], {
+    const valid = spawnSync('python', ['-X', 'utf8', validator, fileURLToPath(bundlePath), '--import-sql', importPath, '--publish-sql', publishPath], {
       cwd: root,
       encoding: 'utf8',
     });
     assert.equal(valid.status, 0, valid.stderr || valid.stdout);
 
     await writeFile(importPath, importSql.replace('Ordna en lugn, ostörd viloplats.', 'Ändrad och ogranskad text.'), 'utf8');
-    const changed = spawnSync('python', ['-X', 'utf8', validator.pathname, bundlePath.pathname, '--import-sql', importPath, '--publish-sql', publishPath], {
+    const changed = spawnSync('python', ['-X', 'utf8', validator, fileURLToPath(bundlePath), '--import-sql', importPath, '--publish-sql', publishPath], {
       cwd: root,
       encoding: 'utf8',
     });

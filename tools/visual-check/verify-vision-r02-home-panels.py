@@ -220,7 +220,16 @@ def verify_development_views(browser) -> None:
         page.get_by_role('button', name='Visa utveckling för Luna', exact=True).click()
         expect(page.get_by_test_id('development-screen')).to_be_visible()
         expect(page.get_by_text('11 veckor · Valp', exact=True)).to_be_visible()
-        expect(page.get_by_text('Förslag för fasen', exact=True)).to_be_visible()
+        phase_toggle = page.get_by_test_id('development-phase-toggle')
+        expect(phase_toggle).to_be_visible()
+        expect(phase_toggle).to_have_attribute('aria-expanded', 'false')
+        expect(page.get_by_role('tab', name='Utifrån ålder', exact=True)).to_have_count(0)
+        expect(page.get_by_text('Läs vidare', exact=True)).to_be_visible()
+        guides_box = page.get_by_test_id('development-guides').bounding_box()
+        phase_box = page.get_by_test_id('development-phase-suggestions').bounding_box()
+        record(f'Development prioritizes reading before optional phase settings at {width}px',
+               guides_box is not None and phase_box is not None and guides_box['y'] < phase_box['y'])
+        phase_toggle.click()
         expect(page.get_by_role('tab', name='Utifrån ålder', exact=True)).to_have_attribute('aria-selected', 'true')
         expect(page.get_by_text('Standardbild', exact=True)).to_have_count(0)
         phase_rows = page.locator('[data-testid^="development-phase-item-"]')
@@ -276,7 +285,7 @@ def verify_development_views(browser) -> None:
             expect(guide).to_be_visible()
             record(f'Development guide returns directly to Development at {width}px', True)
         else:
-            expect(page.get_by_text('Det finns ingen rekommenderad läsning just nu.', exact=True)).to_be_visible()
+            expect(page.get_by_text('Ingen läsning rekommenderas just nu.', exact=True)).to_be_visible()
             page.screenshot(path=str(OUT / f'development-{width}.png'), full_page=True)
             page.get_by_role('button', name='Tillbaka till Hem', exact=True).click()
             expect(page.get_by_text('Dagens att göra', exact=True)).to_be_visible()
@@ -307,13 +316,14 @@ def verify_development_views(browser) -> None:
 
     last_row_page = browser.new_page(viewport={'width': 375, 'height': 844})
     last_row_page.goto(development_url(), wait_until='networkidle')
+    last_row_page.get_by_test_id('development-phase-toggle').click()
     last_row = last_row_page.get_by_test_id('development-phase-item-alone')
     last_row.scroll_into_view_if_needed()
     last_row_box = last_row.bounding_box()
     bottom_nav_box = last_row_page.get_by_role('tablist', name='Huvudmeny').bounding_box()
     row_reachable = last_row_box is not None and bottom_nav_box is not None and last_row_box['height'] >= 44 \
         and last_row_box['y'] + last_row_box['height'] <= bottom_nav_box['y']
-    record('Last milestone link remains fully reachable above fixed navigation after scrolling', row_reachable,
+    record('Last phase suggestion remains fully reachable above fixed navigation after scrolling', row_reachable,
            {'row': last_row_box, 'bottom_nav': bottom_nav_box})
     last_row_page.screenshot(path=str(OUT / 'development-last-milestone-reachable-375.png'), full_page=True)
     last_row_page.close()
@@ -325,7 +335,7 @@ def verify_development_views(browser) -> None:
     # Rendered three-route scroll-memory scenario at a short viewport. The fixture
     # changes only its memory-scope token; ProductWorkspace's real scope fields are
     # separately asserted by the Node route test.
-    page = browser.new_page(viewport={'width': 375, 'height': 699})
+    page = browser.new_page(viewport={'width': 375, 'height': 540})
     page.goto(home_url('seven'), wait_until='networkidle')
     expect(page.get_by_test_id('review-app-viewport')).to_be_visible()
     set_vertical_scroll(page, 82)
@@ -338,7 +348,7 @@ def verify_development_views(browser) -> None:
     guide = page.get_by_role('button', name='Öppna: Så bygger ni lugna rutiner', exact=True)
     guide.scroll_into_view_if_needed()
     dev_before = vertical_scroll_state(page)
-    assert dev_before is not None, 'Development should have a scrollable route at the short viewport.'
+    assert dev_before is not None and float(dev_before['top']) > 0, 'Development should scroll at the short viewport.'
     guide.click()
     expect(page.get_by_role('button', name='Tillbaka till Utveckling', exact=True)).to_be_visible()
     page.get_by_role('button', name='Tillbaka till Utveckling', exact=True).click()
@@ -416,8 +426,9 @@ def verify_development_views(browser) -> None:
       const heroRight = root?.querySelector('[data-testid="development-hero"]')?.getBoundingClientRect().right ?? 0;
       const range = [...(root?.querySelectorAll('*') ?? [])].find((element) => element.textContent?.trim() === '6–24 mån');
       const rangeRight = range?.getBoundingClientRect().right ?? Infinity;
-      const ageText = [...(root?.querySelectorAll('*') ?? [])].filter((element) => element.textContent?.trim() === '11 veckor')
-        .sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height)[0];
+      const agePill = root?.querySelector('[data-testid="development-age-pill"]');
+      const ageText = [...(agePill?.querySelectorAll('*') ?? [])].find((element) =>
+        element.childElementCount === 0 && element.textContent?.trim() === '11 veckor · Valp');
       const ageTextBox = ageText?.getBoundingClientRect();
       return { no_document_overflow: document.documentElement.scrollWidth <= innerWidth,
         phase_range_within_screen: rangeRight <= heroRight + 1, range_right: rangeRight, hero_right: heroRight,
@@ -427,8 +438,7 @@ def verify_development_views(browser) -> None:
            text_fit['no_document_overflow'] and text_fit['phase_range_within_screen'] and text_fit['age_label_single_line'],
            text_fit)
     page.screenshot(path=str(OUT / 'development-text-140-375.png'), full_page=True)
-    large_text_target = page.get_by_role('button', name='Öppna: Så bygger ni lugna rutiner', exact=True) if REVIEW \
-        else page.get_by_text('Det finns ingen rekommenderad läsning just nu.', exact=True)
+    large_text_target = page.get_by_role('button', name='Öppna: Så bygger ni lugna rutiner', exact=True)
     large_text_target.scroll_into_view_if_needed()
     target_box = large_text_target.bounding_box()
     bottom_nav = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
@@ -462,10 +472,10 @@ def verify_development_states(browser) -> None:
     for scenario in ('missing', 'invalid', 'future'):
         page = browser.new_page(viewport={'width': 375, 'height': 844 + 0})
         page.goto(development_url(age_scenario=scenario), wait_until='networkidle')
-        expect(page.get_by_text('Ålder och fas', exact=True)).to_be_visible()
-        expect(page.get_by_text('Åldersresan visas när ett giltigt födelsedatum finns.', exact=True)).to_be_visible()
+        expect(page.get_by_text('Ålder visas när ett giltigt födelsedatum finns.', exact=True)).to_be_visible()
         expect(page.get_by_test_id('development-age-pill')).to_have_count(0)
-        expect(page.get_by_text('Välj sammanhang för att se förslag.', exact=True)).to_be_visible()
+        expect(page.get_by_test_id('development-age-timeline')).to_have_count(0)
+        expect(page.get_by_role('tab', name='Utifrån ålder', exact=True)).to_have_count(0)
         page.screenshot(path=str(OUT / f'development-age-{scenario}-375.png'), full_page=True)
         page.close()
         record(f'Development {scenario} birth date uses the neutral unknown-age state', True)
@@ -474,34 +484,33 @@ def verify_development_states(browser) -> None:
 def verify_development_progress(browser) -> None:
     progress_lengths: dict[str, float] = {}
     for width in (375, 430):
-        for scenario in ('early', 'normal', 'midpoint'):
+        for scenario in ('early', 'normal', 'midpoint', 'late'):
             page = browser.new_page(viewport={'width': width, 'height': 844})
             page.goto(development_url(age_scenario=scenario), wait_until='networkidle')
             progress = page.get_by_test_id('development-age-progress')
-            track = page.get_by_test_id('development-age-arc-track')
-            arc_clip = page.get_by_test_id('development-age-arc-clip')
+            track = page.get_by_test_id('development-age-timeline-track')
             marker = page.get_by_test_id('development-age-marker')
             expect(progress).to_be_visible()
             expect(track).to_be_visible()
-            progress_attributes = progress.evaluate("element => ({ stroke: element.getAttribute('stroke'), linecap: element.getAttribute('stroke-linecap'), d: element.getAttribute('d'), length: element.getTotalLength() })")
-            track_attributes = track.evaluate("element => ({ stroke: element.getAttribute('stroke'), d: element.getAttribute('d') })")
-            endpoint = progress.evaluate("element => { const values = element.getAttribute('d').match(/[-+]?(?:\\d*\\.)?\\d+(?:e[-+]?\\d+)?/gi).map(Number); return values.slice(-2); }")
-            clip_box = arc_clip.bounding_box()
+            progress_attributes = progress.evaluate("element => ({ width: parseFloat(element.style.width), background: getComputedStyle(element).backgroundColor })")
+            track_attributes = track.evaluate("element => ({ background: getComputedStyle(element).backgroundColor, width: element.getBoundingClientRect().width })")
+            progress_box = progress.bounding_box()
+            track_box = track.bounding_box()
             marker_box = marker.bounding_box()
-            marker_center = [marker_box['x'] + marker_box['width'] / 2 - clip_box['x'], marker_box['y'] + marker_box['height'] / 2 - clip_box['y']] if clip_box and marker_box else None
-            marker_error = max(abs(endpoint[index] - marker_center[index]) for index in (0, 1)) if marker_center else None
-            record(f'{scenario} age renders a green progress arc over a neutral track at {width}px',
-                   progress_attributes['stroke'] in ('#217448', 'rgb(33, 116, 72)')
-                   and track_attributes['stroke'] in ('#536257', 'rgb(83, 98, 87)')
-                   and progress_attributes['d'] != track_attributes['d']
-                   and progress_attributes['linecap'] == 'round'
-                   and marker_error is not None and marker_error < 1.5,
-                   {'progress': progress_attributes, 'track': track_attributes, 'progress_endpoint': endpoint,
-                    'marker_center_in_arc': marker_center, 'endpoint_error_pt': marker_error})
+            marker_center_x = marker_box['x'] + marker_box['width'] / 2 if marker_box else None
+            progress_endpoint_x = progress_box['x'] + progress_box['width'] if progress_box else None
+            marker_error = abs(progress_endpoint_x - marker_center_x) if marker_center_x is not None and progress_endpoint_x is not None else None
+            record(f'{scenario} age renders a straight green progress line over a neutral track at {width}px',
+                   progress_attributes['background'] == 'rgb(33, 116, 72)'
+                   and track_attributes['background'] == 'rgb(83, 98, 87)'
+                   and progress_box is not None and track_box is not None
+                   and progress_box['y'] == track_box['y'] and marker_error is not None and marker_error < 2,
+                   {'progress': progress_attributes, 'track': track_attributes, 'progress_box': progress_box,
+                    'marker_box': marker_box, 'endpoint_error_pt': marker_error})
             if width == 375:
-                progress_lengths[scenario] = float(progress_attributes['length'])
+                progress_lengths[scenario] = float(progress_box['width']) if progress_box else 0
             page.screenshot(path=str(OUT / f'development-progress-{scenario}-{width}.png'), full_page=True)
-            if scenario == 'normal':
+            if scenario in ('normal', 'late'):
                 age_label = page.get_by_test_id('development-age-pill')
                 age_label_box = age_label.bounding_box()
                 record(f'Age label remains a 44pt control at {width}px',
@@ -510,13 +519,20 @@ def verify_development_progress(browser) -> None:
                 age_label.click()
                 expect(page.get_by_test_id('development-age-progress')).to_be_visible()
                 marker = page.get_by_test_id('development-age-marker-toggle')
+                marker_box = marker.bounding_box()
+                area_box = page.get_by_test_id('development-age-timeline').bounding_box()
+                record(f'{scenario} age marker stays inside its timeline with a 44pt touch target at {width}px',
+                       marker_box is not None and area_box is not None and marker_box['width'] >= 44
+                       and marker_box['height'] >= 44 and marker_box['x'] >= area_box['x'] - 1
+                       and marker_box['x'] + marker_box['width'] <= area_box['x'] + area_box['width'] + 1,
+                       {'marker': marker_box, 'timeline': area_box})
                 marker.click()
                 expect(page.get_by_test_id('development-age-pill')).to_be_visible()
-                record(f'Age progress remains visible when the age label is hidden and restored at {width}px', True)
+                record(f'{scenario} age progress remains visible when the age label is hidden and restored at {width}px', True)
             page.close()
 
-    record('Age arc length increases monotonically from early puppy to normal puppy to midpoint',
-           progress_lengths.get('early', 0) < progress_lengths.get('normal', 0) < progress_lengths.get('midpoint', 0),
+    record('Age progress length increases monotonically from early puppy to late adolescence',
+           0 < progress_lengths['early'] < progress_lengths['normal'] < progress_lengths['midpoint'] < progress_lengths['late'],
            {'lengths': progress_lengths})
 
     for width in (375, 430):
@@ -524,12 +540,16 @@ def verify_development_progress(browser) -> None:
             page = browser.new_page(viewport={'width': width, 'height': 844})
             page.goto(development_url(age_scenario=scenario), wait_until='networkidle')
             expect(page.get_by_test_id('development-age-progress')).to_have_count(0)
-            expect(page.get_by_test_id('development-age-arc-track')).to_have_count(0)
+            expect(page.get_by_test_id('development-age-timeline-track')).to_have_count(0)
             if scenario == 'adult':
-                expect(page.get_by_text('Vuxen', exact=True)).to_be_visible()
+                expect(page.get_by_test_id('development-age-label')).to_have_count(1)
+                expect(page.get_by_test_id('development-age-label')).to_contain_text('Vuxen')
+                expect(page.get_by_text('2 år', exact=True)).to_have_count(0)
+            else:
+                expect(page.get_by_test_id('development-age-label')).to_have_count(0)
             page.screenshot(path=str(OUT / f'development-age-{scenario}-{width}.png'), full_page=True)
             page.close()
-            record(f'{scenario} age state does not show an inapplicable age arc at {width}px', True)
+            record(f'{scenario} age state does not show an inapplicable age timeline at {width}px', True)
 
     for width in (375, 430):
         page = browser.new_page(viewport={'width': width, 'height': 844})
@@ -546,19 +566,14 @@ def verify_development_progress(browser) -> None:
         phase_button = page.get_by_test_id('home-development-phase')
         expect(phase_button).to_be_visible()
         expect(phase_button).to_have_attribute('aria-label', 'Visa utveckling för Luna')
-        phase_label = page.get_by_text('Ungefärlig fas', exact=True)
-        expect(phase_label).to_be_visible()
-        expect(phase_button.get_by_text('unghund', exact=True)).to_be_visible()
+        expect(phase_button).to_have_attribute('aria-description', re.compile('Ungefärlig fas: unghund'))
+        expect(phase_button.get_by_text('Unghund', exact=True)).to_be_visible()
         button_box = phase_button.bounding_box()
         portrait_box = page.get_by_test_id('home-dog-portrait').bounding_box()
-        button_style = phase_button.evaluate("element => { const style = getComputedStyle(element.firstElementChild); const label = getComputedStyle(element.querySelector('[dir=auto]')); return { background: style.backgroundColor, borderColor: style.borderColor, borderWidth: style.borderWidth, radius: style.borderRadius, labelColor: label.color, labelWeight: label.fontWeight }; }")
+        button_style = phase_button.evaluate("element => { const label = getComputedStyle(element.querySelector('[dir=auto]')); return { labelColor: label.color, labelWeight: label.fontWeight }; }")
         portrait_clearance = button_box is not None and portrait_box is not None and button_box['x'] + button_box['width'] <= portrait_box['x']
         record(f'Home phase action reads as a button and clears the portrait at {width}px',
                button_box is not None and button_box['height'] >= 44 and portrait_clearance
-               and button_style['background'] == 'rgb(255, 252, 247)'
-               and button_style['borderColor'] == 'rgb(33, 116, 72)'
-               and button_style['borderWidth'] == '1px'
-               and float(button_style['radius'].replace('px', '')) >= 14
                and button_style['labelColor'] == 'rgb(33, 116, 72)'
                and button_style['labelWeight'] == '700'
                and page.evaluate('document.documentElement.scrollWidth <= innerWidth'),
@@ -1045,7 +1060,7 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
             image = guide.locator('img').first
             image_sources.append(image.get_attribute('src'))
             image_boxes.append(image.bounding_box())
-            image_frame_boxes.append(image.locator('xpath=../..').bounding_box())
+            image_frame_boxes.append(guide.get_by_test_id('knowledge-guide-image-frame').bounding_box())
         record(f'Knowledge maps three stable guide identities to three different visible photos at {width}px',
                all(image_sources) and len(set(image_sources)) == 3,
                {'image_sources': image_sources, 'image_boxes': image_boxes, 'image_frame_boxes': image_frame_boxes})
@@ -1063,8 +1078,11 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
                tabs_to_heading is not None and 18 <= tabs_to_heading <= 30
                and heading_to_feature is not None and 6 <= heading_to_feature <= 18,
                {'tabs_to_heading': tabs_to_heading, 'heading_to_feature': heading_to_feature})
-        record(f'Knowledge image crops use the 16:9 editorial ratio for hero and smaller cards at {width}px',
-               all(box is not None and abs(box['width'] / box['height'] - 16 / 9) <= 0.02 for box in image_frame_boxes),
+        expected_ratios = [16 / 9 if guide.get_attribute('data-testid') == 'knowledge-featured-guide' else 1 for guide in guide_cards]
+        record(f'Knowledge uses one 16:9 feature and compact square thumbnails at {width}px',
+               expected_ratios.count(16 / 9) == 1
+               and all(box is not None and abs(box['width'] / box['height'] - ratio) <= 0.02
+                       for box, ratio in zip(image_frame_boxes, expected_ratios)),
                {'image_frame_boxes': image_frame_boxes})
         record(f'Knowledge focal crops cover their full image frames at {width}px',
                all(image_box is not None and frame_box is not None
@@ -1098,9 +1116,10 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
         page.get_by_role('tablist', name='Visa biblioteket').get_by_role('tab', name='För dig', exact=True).click()
         guide_cards[0].click()
         expect(page.get_by_role('heading', name='Trygg start hemma', exact=True)).to_be_visible()
-        article_image = page.locator('img').first
+        article_frame = page.get_by_test_id('knowledge-article-hero')
+        article_image = article_frame.locator('img')
         article_image_box = article_image.bounding_box()
-        article_frame_box = article_image.locator('xpath=../..').bounding_box()
+        article_frame_box = article_frame.bounding_box()
         record(f'Knowledge article image covers its 16:9 frame at {width}px',
                article_image_box is not None and article_frame_box is not None
                and abs(article_frame_box['width'] / article_frame_box['height'] - 16 / 9) <= 0.02
@@ -1166,7 +1185,7 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
     page_errors: list[str] = []
     page.on('pageerror', lambda error: page_errors.append(str(error)))
     page.goto(home_url(image_fixture='knowledge'), wait_until='networkidle')
-    home_knowledge = page.get_by_role('button', name='Just nu med Luna, 11 veckor: Trygg start hemma', exact=True)
+    home_knowledge = page.get_by_role('button', name='Just nu med Luna: Trygg start hemma', exact=True)
     home_knowledge.scroll_into_view_if_needed()
     page.screenshot(path=str(OUT / 'home-knowledge-card-375.png'), full_page=True)
     home_knowledge.click()
@@ -1178,27 +1197,28 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
 
 
 
-    # Home's current exercise recommendation opens the exact Training continuation card.
+    # The generic Home shortcut reaches the editorial hero and its exact current exercise.
     page = browser.new_page(viewport={'width': 375, 'height': 844})
     page_errors = []
     page.on('pageerror', lambda error: page_errors.append(str(error)))
     page.goto(home_url(image_fixture='training'), wait_until='networkidle')
-    home_training = page.get_by_role('button', name='Just nu med Luna, 11 veckor: Vila nära', exact=True)
+    home_training = page.get_by_role('button', name='Utforska träning', exact=True)
     home_training.scroll_into_view_if_needed()
     page.screenshot(path=str(OUT / 'home-training-card-375.png'), full_page=True)
     home_training.click()
     expect(page.get_by_role('heading', name='Träning', exact=True)).to_be_visible()
-    continue_card = page.get_by_role('button', name='Fortsätt Trygg start hemma, nästa övning Vila nära, 1 av 2 övningar klara', exact=True)
+    continue_card = page.get_by_test_id('training-continue-card')
     continue_card.scroll_into_view_if_needed()
-    training_image = continue_card.locator('img').first
+    training_image = continue_card.locator('[data-testid="training-hero-image-image"]')
     training_source = training_image.get_attribute('src')
     training_box = training_image.bounding_box()
     page.screenshot(path=str(OUT / 'training-continuation-375.png'), full_page=True)
-    record('Training continuation uses the Corgi photo and planned 88pt crop',
+    record('Training hero uses the bundled puppy photo in a wide crop',
            training_box is not None
-           and abs(training_box['width'] - 88) <= 1 and abs(training_box['height'] - 88) <= 1,
+           and abs(training_box['width'] / training_box['height'] - 16 / 9) < 0.03
+           and training_image.evaluate('(element) => element.complete && element.naturalWidth > 0'),
            {'training_source': training_source, 'training_image': training_box})
-    record('Home recommendation and Training continuation use the same next-exercise title',
+    record('Training retains the exact next exercise after opening the generic Home shortcut',
            'Vila nära' in continue_card.inner_text())
     continue_card.click()
     expect(page.get_by_role('dialog')).to_be_visible()
@@ -1213,13 +1233,12 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
         page.on('pageerror', lambda error: page_errors.append(str(error)))
         page.goto(image_fixture_url('training'), wait_until='networkidle')
         expect(page.get_by_role('heading', name='Träning', exact=True)).to_be_visible()
-        continuation = page.get_by_role('button', name='Fortsätt Trygg start hemma, nästa övning Vila nära, 1 av 2 övningar klara', exact=True)
+        continuation = page.get_by_test_id('training-continue-card')
         continuation.scroll_into_view_if_needed()
-        image_box = continuation.locator('img').first.bounding_box()
+        image_box = continuation.locator('[data-testid="training-hero-image-image"]').bounding_box()
         nav_box = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
-        record(f'Training continuation has a square 88pt image and clear navigation at {width}px',
-               image_box is not None and abs(image_box['width'] - 88) <= 1
-               and abs(image_box['height'] - 88) <= 1
+        record(f'Training hero has a wide photo and clear navigation at {width}px',
+               image_box is not None and abs(image_box['width'] / image_box['height'] - 16 / 9) < 0.03
                and nav_box is not None and image_box['y'] + image_box['height'] <= nav_box['y'] and not page_errors,
                {'image': image_box, 'bottom_nav': nav_box, 'page_errors': page_errors})
         page.screenshot(path=str(OUT / f'training-overview-{width}.png'), full_page=True)
@@ -1233,9 +1252,9 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
             page.get_by_role('button', name='Läs Vardagsro och hantering', exact=True).scroll_into_view_if_needed()
             target = page.get_by_role('button', name='Läs Vardagsro och hantering', exact=True).locator('img').first
         else:
-            continuation = page.get_by_role('button', name='Fortsätt Trygg start hemma, nästa övning Vila nära, 1 av 2 övningar klara', exact=True)
+            continuation = page.get_by_test_id('training-continue-card')
             continuation.scroll_into_view_if_needed()
-            target = continuation.locator('img').first
+            target = continuation.locator('[data-testid="training-hero-image-image"]')
         image_box = target.bounding_box()
         nav_box = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
         record(f'{screen.title()} crop is reachable without covering the bottom menu at 375×667',
@@ -1429,19 +1448,26 @@ def verify_progress_views(browser) -> None:
         page.on('pageerror', lambda error: page_errors.append(str(error)))
         page.goto(progress_url(completed=2), wait_until='networkidle')
         expect(page.get_by_test_id('daily-progress-screen')).to_be_visible()
-        expect(page.get_by_role('heading', name='Dagens aktiviteter', exact=True)).to_be_visible()
+        completed_heading = page.get_by_test_id('daily-progress-group-complete')
+        remaining_heading = page.get_by_test_id('daily-progress-group-remaining')
+        expect(completed_heading).to_have_text('Klart idag')
+        expect(remaining_heading).to_have_text('Kvar idag')
         ring = page.get_by_role('progressbar', name='2 av 5 dagsuppgifter klara', exact=True)
         expect(ring).to_be_visible()
         box = ring.bounding_box()
         ring_stroke_count = page.get_by_test_id('daily-progress-ring-progress').count()
+        summary_count = page.get_by_test_id('daily-progress-count')
+        expect(summary_count).to_have_text('2 av 5')
+        completed_y = completed_heading.bounding_box()['y']
+        remaining_y = remaining_heading.bounding_box()['y']
         training_status = page.get_by_test_id('daily-training-status-checkbox')
         training_status_box = training_status.bounding_box()
-        expect(page.get_by_text('2 av 5 klara', exact=True)).to_be_visible()
         expect(page.get_by_text('Dagens lista är klar', exact=True)).to_have_count(0)
         record(f'Progress uses a continuous 40% ring and shared 2/5 list at {width}px',
-               box is not None and abs(box['width'] - 248) <= 1 and abs(box['height'] - 248) <= 1
-               and ring_stroke_count == 1 and page.get_by_text('Kissa', exact=True).is_visible(),
-               {'ring': box, 'vector_strokes': ring_stroke_count})
+               box is not None and abs(box['width'] - 124) <= 1 and abs(box['height'] - 124) <= 1
+               and ring_stroke_count == 1 and completed_y < remaining_y
+               and page.get_by_text('Kissa', exact=True).is_visible(),
+               {'ring': box, 'vector_strokes': ring_stroke_count, 'completed_y': completed_y, 'remaining_y': remaining_y})
         record(f'Environment-training status is a round 28pt checkbox at {width}px',
                training_status_box is not None and abs(training_status_box['width'] - 28) <= 1
                and abs(training_status_box['height'] - 28) <= 1
@@ -1456,11 +1482,39 @@ def verify_progress_views(browser) -> None:
             page.screenshot(path=str(OUT / 'progress-375.png'), full_page=True)
         page.close()
 
+    page = browser.new_page(viewport={'width': 320, 'height': 667})
+    page.goto(progress_url(completed=2), wait_until='networkidle')
+    scaled_text_count = page.evaluate("""() => {
+      const text = [...document.querySelectorAll('[dir="auto"]')];
+      text.forEach((element) => {
+        const style = getComputedStyle(element);
+        const fontSize = parseFloat(style.fontSize);
+        const lineHeight = parseFloat(style.lineHeight);
+        if (Number.isFinite(fontSize)) element.style.fontSize = `${fontSize * 1.4}px`;
+        if (Number.isFinite(lineHeight)) element.style.lineHeight = `${lineHeight * 1.4}px`;
+      });
+      return text.length;
+    }""")
+    summary = page.get_by_test_id('daily-progress-summary').bounding_box()
+    count = page.get_by_test_id('daily-progress-count').bounding_box()
+    label = page.get_by_test_id('daily-progress-summary-label').bounding_box()
+    page_width = page.evaluate('document.documentElement.scrollWidth')
+    record('Progress count and summary copy fit inside the warm summary at 320×667 with 140% text proxy',
+           scaled_text_count > 0 and summary is not None and count is not None and label is not None
+           and page_width <= 320 and count['x'] >= summary['x'] and count['x'] + count['width'] <= summary['x'] + summary['width'] + 1
+           and label['x'] >= summary['x'] and label['x'] + label['width'] <= summary['x'] + summary['width'] + 1
+           and count['y'] + count['height'] <= summary['y'] + summary['height'] + 1
+           and label['y'] + label['height'] <= summary['y'] + summary['height'] + 1,
+           {'scaled_text_count': scaled_text_count, 'summary': summary, 'count': count, 'label': label, 'document_width': page_width})
+    page.screenshot(path=str(OUT / 'progress-text-140-320x667.png'), full_page=True)
+    page.close()
+
     page = browser.new_page(viewport={'width': 375, 'height': 876})
     page.goto(progress_url(completed=5), wait_until='networkidle')
     ring = page.get_by_role('progressbar', name='5 av 5 dagsuppgifter klara', exact=True)
     expect(ring).to_be_visible()
     expect(page.get_by_test_id('daily-progress-complete-note')).to_be_visible()
+    expect(page.get_by_test_id('daily-progress-group-remaining')).to_have_count(0)
     expect(page.get_by_text('5 aktiviteter markerade som klara idag.', exact=True)).to_be_visible()
     training_check = page.get_by_test_id('daily-training-status-checkmark')
     expect(page.get_by_text('Miljöträning – nya ljud', exact=True)).to_be_visible()
@@ -1651,7 +1705,7 @@ if os.environ.get('TASSLA_UI_PANEL') == 'development':
         verify_development_progress(browser)
         browser.close()
     report = {'mode': 'review' if REVIEW else 'public', 'panel': 'development', 'evidence_dir': str(OUT), 'results': results, 'failures': failures}
-    (OUT / 'RESULTS.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+    (OUT / 'RESULTS.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(f'RESULTS {len(results) - len(failures)}/{len(results)} PASS; evidence={OUT}')
     raise SystemExit(1 if failures else 0)
 

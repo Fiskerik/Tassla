@@ -5,6 +5,7 @@ import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
+from text_scale import set_text_scale
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(os.environ.get("TASSLA_UI_EVIDENCE", ROOT / "docs/design/evidence/checklist-toggle-affordance-2026-10-25"))
@@ -44,12 +45,12 @@ def marker_state(row):
 
 
 with sync_playwright() as playwright:
-    browser = playwright.chromium.launch(executable_path=os.environ.get("TASSLA_UI_CHROMIUM", "/usr/bin/chromium"), headless=True, args=["--no-sandbox", "--disable-dev-shm-usage"])
+    browser = playwright.chromium.launch(executable_path=os.environ.get("TASSLA_UI_CHROMIUM", "/usr/bin/chromium"), headless=True, args=["--no-sandbox", "--disable-dev-shm-usage", "--allow-file-access-from-files"])
     for width, height, suffix, large_text in [
         (375, 844, "375x844", False),
         (430, 844, "430x844", False),
         (375, 667, "375x667", False),
-        (375, 667, "375x667-css-zoom140", True),
+        (375, 667, "375x667-text140", True),
     ]:
         page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
         page.set_default_timeout(7000)
@@ -62,9 +63,8 @@ with sync_playwright() as playwright:
         target = first.bounding_box()
         check(target is not None and target["width"] >= 44 and target["height"] >= 44, f"Checkbox row remains a >=44x44 CSS-px RN Web target at {suffix}", target)
         if large_text:
-            page.evaluate("document.documentElement.style.zoom = '1.4'")
-            zoom = page.evaluate("getComputedStyle(document.documentElement).zoom")
-            check(zoom == "1.4", f"RN Web CSS zoom/text-layout proxy is 1.4 at {suffix}", {"computedZoom": zoom})
+            resized = set_text_scale(page)
+            check(resized > 0, f"RN Web larger-text proxy adjusts text elements at {suffix}", {"resized": resized})
         check(first.get_attribute("aria-checked") == "false", f"Initial first item is unchecked at {suffix}")
         check(first.get_attribute("aria-label") == "Om ni vill öva på namnet: belöna när hunden söker kontakt.", f"First item retains its accessible label at {suffix}")
         unchecked = marker_state(first)
@@ -93,11 +93,11 @@ with sync_playwright() as playwright:
     browser.close()
 
 report = {
-    "mode": "public synthetic published phase catalog; RN Web CSS zoom 1.4 layout/text proxy in marked case",
+    "mode": "public synthetic published phase catalog with a larger-text layout check",
     "passes": PASSES,
     "failures": FAILURES,
     "pageErrors": PAGE_ERRORS,
-    "scope": "Local React Native Web rendering. The 375x667-css-zoom140 case asserts computed documentElement zoom=1.4 and captures the scaled layout. The >=44x44 target is measured before zoom in CSS px. This is not native Dynamic Type, VoiceOver, live Supabase/RLS, or physical touch behavior.",
+    "scope": "Local React Native Web rendering. The 375x667-text140 case scales text to 140% inside an unchanged viewport. Native Dynamic Type, VoiceOver, live Supabase/RLS, and physical touch require separate checks.",
 }
 (OUT / "toggle-results.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
 check(not PAGE_ERRORS, "No browser page errors")

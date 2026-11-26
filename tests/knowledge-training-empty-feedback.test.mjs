@@ -14,8 +14,8 @@ test('Knowledge distinguishes no published guides from a search with no matches 
   assert.ok(knowledge.includes("contentState === 'ready' && displayedItems.length === 0 && !hasSearchQuery && <MessageCard>"));
   assert.ok(knowledge.includes('Inget rekommenderat innehåll för'));
   assert.ok(knowledge.includes("visibleItems.length > 0 && hasSearchQuery && displayedItems.length === 0"));
-  assert.ok(knowledge.includes("Card onPress={() => changeTab('Checklistor')} accessibilityLabel=\"Öppna Checklistor\""));
-  assert.ok(knowledge.includes("Card onPress={() => changeTab('FAQ')} accessibilityLabel=\"Öppna Vanliga frågor\""));
+  assert.ok(knowledge.includes('accessibilityRole="button" accessibilityLabel="Öppna Checklistor" onPress={() => changeTab(\'Checklistor\')}'));
+  assert.ok(knowledge.includes('accessibilityRole="button" accessibilityLabel="Öppna Vanliga frågor" onPress={() => changeTab(\'FAQ\')}'));
 });
 
 test('FAQ and Checklistor return to the guide view through their compact back actions', () => {
@@ -40,7 +40,7 @@ test('unknown Training age opens the existing profile editor and returns only af
 });
 
 test('a successful age-filtered empty Training selection opens Knowledge with a Training return action', () => {
-  assert.ok(training.includes('ageMatchedPrograms.length > 0 ? <View'));
+  assert.ok(training.includes('alternativePrograms.length > 0 ? <View'));
   assert.ok(training.includes('<Button variant="tertiary" label="Öppna Kunskap"'));
   assert.ok(workspace.includes("returnPage: 'training'"));
   assert.ok(workspace.includes("returnToTraining={knowledgeFocus?.selectionKey === currentSelectionKey && knowledgeFocus.returnPage === 'training'}"));

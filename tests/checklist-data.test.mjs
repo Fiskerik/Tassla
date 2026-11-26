@@ -100,7 +100,7 @@ test('custom item icon migration matches the shared 20-icon allowlist and has an
   const hook = registerHooks({ resolve(specifier, context, nextResolve) { return specifier.startsWith('.') && !/\.[a-z0-9]+$/i.test(specifier) ? nextResolve(`${specifier}.ts`, context) : nextResolve(specifier); } });
   const icons = await import('../src/features/checklists/checklist-icons.ts');
   hook.deregister();
-  const match = iconMigration.match(/icon is null or icon in \(([\s\S]*?)\n\s*\)\n\s*\);/);
+  const match = iconMigration.match(/icon is null or icon in \(([\s\S]*?)\r?\n\s*\)\r?\n\s*\);/);
   assert.ok(match, 'nullable column has a CHECK allowlist');
   assert.deepEqual([...match[1].matchAll(/'([^']+)'/g)].map(([, icon]) => icon), [...icons.CHECKLIST_ICONS]);
   assert.match(iconMigration, /grant insert \(id, dog_id, template_id, title, completed, icon\).*to authenticated/s);

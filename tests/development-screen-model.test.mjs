@@ -21,6 +21,9 @@ test('development uses the chronological age and broad phase from the dog profil
   assert.deepEqual(automaticDogAge('2026-01-01', '2028-01-01'), {
     unit: 'years', unitLabel: 'år', value: 2, label: '2 år', stage: 'VUXEN',
   });
+  assert.deepEqual(automaticDogAge('2020-01-01', '2026-01-01'), {
+    unit: 'years', unitLabel: 'år', value: 6, label: '6 år', stage: 'VUXEN',
+  });
 });
 
 test('missing, invalid and future birth dates do not produce a development age', () => {
@@ -29,11 +32,18 @@ test('missing, invalid and future birth dates do not produce a development age',
   assert.equal(automaticDogAge('2026-03-20', '2026-03-19'), null);
 });
 
-test('development groups voluntary published phase suggestions with separate sources', () => {
+test('development shows age once and keeps optional phase suggestions behind a closed disclosure', () => {
   assert.match(developmentScreen, /titleVariant="screen"/);
-  assert.match(developmentScreen, /testID="development-age-journey"/);
+  assert.match(developmentScreen, /testID="development-age-label"/);
+  assert.match(developmentScreen, /testID="development-age-timeline"/);
+  assert.match(developmentScreen, /accessibilityState=\{\{ expanded: phaseSuggestionsExpanded \}\}/);
+  assert.match(developmentScreen, /aria-expanded=\{phaseSuggestionsExpanded\}/);
+  assert.match(developmentScreen, /useState\(false\)/);
+  assert.doesNotMatch(developmentScreen, /AgeArc|development-age-arc|development-age-journey|DU ÄR HÄR/);
+  assert.ok(developmentScreen.indexOf('testID="development-guides"') < developmentScreen.indexOf('testID="development-phase-suggestions"'));
   assert.match(developmentScreen, /testID="development-phase-suggestions"/);
   assert.match(developmentScreen, /Förslag för fasen/);
+  assert.match(developmentScreen, /onOpenGuide\(guide\.id\)/);
   assert.match(developmentScreen, /<ContentSources sources=\{phase\.sources/);
   assert.doesNotMatch(developmentScreen, /Nästa milstolpar|generalDevelopmentMilestones/);
 });

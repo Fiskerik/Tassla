@@ -7,6 +7,7 @@ import { BottomSheet, Button, Dialog } from '../../components/ui';
 import { Toast } from '../../components/ui/Toast';
 import { IconChip } from '../../components/ui/IconChip';
 import { tokens } from '../../theme/tokens';
+import { editorial } from '../../theme/editorial';
 import {
   isValidPlannedHealthDate,
   normalizePlannedHealthDescription,
@@ -311,13 +312,12 @@ export function PlannedHealthScreen({
   }
 
   return <View>
-    <Pressable accessibilityRole="button" accessibilityLabel={`Tillbaka till ${backLabel}`} accessibilityState={{ disabled: busy }} disabled={busy}
-      onPress={onBack} style={({ pressed }) => [styles.backAction, pressed && !busy && styles.actionPressed]}>
-      <Ionicons name="chevron-back" size={tokens.size.iconMd} color={tokens.colors.textPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-      <Text style={styles.backLabel}>{backLabel}</Text>
-    </Pressable>
-    <View style={styles.pageHeading}>
-      <Text accessibilityRole="header" style={styles.pageTitle}>Planerade hälsohändelser</Text>
+    <View style={styles.topActions}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`Tillbaka till ${backLabel}`} accessibilityState={{ disabled: busy }} disabled={busy}
+        onPress={onBack} style={({ pressed }) => [styles.backAction, pressed && !busy && styles.actionPressed]}>
+        <Ionicons name="chevron-back" size={tokens.size.iconMd} color={tokens.colors.textPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+        <Text style={styles.backLabel}>{backLabel}</Text>
+      </Pressable>
       <Pressable ref={infoButtonRef} accessibilityRole="button" accessibilityLabel="Visa information om planerade hälsohändelser" onPress={() => {
         dispatchFeedback({ type: 'info-opened' });
         setInfoVisible(true);
@@ -325,6 +325,7 @@ export function PlannedHealthScreen({
         <Ionicons name="information-circle-outline" size={tokens.size.iconMd} color={tokens.colors.primary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
       </Pressable>
     </View>
+    <Text accessibilityRole="header" style={styles.pageTitle}>Planerade hälsohändelser</Text>
     <Text style={styles.pageCaption}>Planerad – inte genomförd.</Text>
     <InfoModal visible={infoVisible} title="Om planerade hälsohändelser" onClose={closeInfo} onDismiss={finishInfoDismissal}>
       <Text style={styles.infoBody}>Egna planer för vaccinationer och veterinärbesök.</Text>
@@ -452,8 +453,8 @@ const styles = StyleSheet.create({
   backAction: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: tokens.spacing.xs, marginLeft: -tokens.spacing.sm, paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.md },
   backLabel: { ...tokens.typography.caption, color: tokens.colors.textPrimary, fontWeight: '700' },
   actionPressed: { backgroundColor: tokens.colors.selectedSurface },
-  pageHeading: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, marginTop: tokens.spacing.sm },
-  pageTitle: { flex: 1, minWidth: 0, color: tokens.colors.textPrimary, ...tokens.typography.heading },
+  topActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm },
+  pageTitle: { color: editorial.colors.ink, ...editorial.typography.cardTitle, marginTop: tokens.spacing.sm },
   pageCaption: { color: tokens.colors.textSecondary, ...tokens.typography.caption, marginTop: tokens.spacing.xs },
   focusMessage: { gap: tokens.spacing.xs },
   sourceContext: { color: tokens.colors.primary, ...tokens.typography.caption, fontWeight: '700', marginBottom: tokens.spacing.sm },
@@ -479,7 +480,7 @@ const styles = StyleSheet.create({
   dateInput: { flex: 1, color: tokens.colors.textPrimary, ...tokens.typography.body, paddingVertical: tokens.spacing.sm },
   noteInput: { minHeight: tokens.size.touchMin * 2, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.md, borderRadius: tokens.radius.md, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface, color: tokens.colors.textPrimary, ...tokens.typography.body, textAlignVertical: 'top' },
   characterHint: { color: tokens.colors.textSecondary, ...tokens.typography.caption, textAlign: 'right', marginTop: tokens.spacing.xs },
-  listTitle: { color: tokens.colors.textPrimary, ...tokens.typography.heading, marginTop: tokens.layout.sectionGap },
+  listTitle: { color: editorial.colors.ink, ...editorial.typography.cardTitle, marginTop: tokens.layout.sectionGap },
   conflictCard: { marginTop: tokens.spacing.md, padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.warning, backgroundColor: tokens.colors.warningSurface },
   conflictTitle: { color: tokens.colors.textPrimary, ...tokens.typography.label },
   conflictText: { color: tokens.colors.textPrimary, ...tokens.typography.caption, fontWeight: '700', marginTop: tokens.spacing.sm },
@@ -491,8 +492,8 @@ const styles = StyleSheet.create({
   emptyBody: { color: tokens.colors.textSecondary, ...tokens.typography.caption, marginTop: tokens.spacing.xs },
   recordCard: { marginTop: tokens.spacing.md, padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },
   recordHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm },
-  recordType: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
-  recordTitle: { color: tokens.colors.textPrimary, ...tokens.typography.label },
+  recordType: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, maxWidth: '100%', flexShrink: 1 },
+  recordTitle: { flex: 1, minWidth: 0, color: tokens.colors.textPrimary, ...tokens.typography.label },
   timingLabel: { color: tokens.colors.support.plannedHealth.fg, ...tokens.typography.caption, fontWeight: '800' },
   overdueLabel: { color: tokens.colors.warning },
   recordDate: { color: tokens.colors.textPrimary, ...tokens.typography.label, marginTop: tokens.spacing.sm },

@@ -76,6 +76,44 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(output / f"log-more-{width}.png"))
         passed(f"Logga quick actions and Fler at {width}px; calendar gap {gap:.1f}px and centered date")
 
+    # Historical-day affordances clarify today's date before any add operation.
+    open_log(page, 375, scenario="empty")
+    page.evaluate("window.__tasslaLogWrites = 0")
+    page.get_by_role("button", name="Visa föregående dag", exact=True).click()
+    expect(page.get_by_role("heading", name="Snabblogga idag", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Logga kiss idag", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Lägg till händelse idag", exact=True)).to_be_visible()
+    expect(page.get_by_text("Snabbval och fler loggtyper sparar en händelse för idag.", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Visa fler loggtyper för idag", exact=True).click()
+    expect(page.get_by_role("button", name="Logga promenad idag", exact=True)).to_be_visible()
+    page.get_by_role("button", name="Dölj fler loggtyper för idag", exact=True).click()
+    page.get_by_role("button", name="Lägg till händelse idag", exact=True).click()
+    add_sheet = page.get_by_test_id("center-modal-bottom-sheet")
+    expect(add_sheet.get_by_role("heading", name="Lägg till händelse idag", exact=True)).to_be_visible()
+    expect(page.get_by_text("Välj en typ som sparas för idag.", exact=True)).to_be_visible()
+    add_sheet.get_by_role("button", name="Stäng", exact=True).click()
+    expect(add_sheet).to_have_count(0)
+    assert page.evaluate("window.__tasslaLogWrites ?? 0") == 0, "Opening and closing historical-day controls must not write"
+    passed("Historical empty day says quick logs save today; Fler and add sheet open/close without writes")
+
+    open_log(page, 375)
+    page.evaluate("window.__tasslaLogWrites = 0")
+    page.get_by_role("button", name="Visa föregående dag", exact=True).click()
+    expect(page.get_by_role("heading", name="Snabblogga idag", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Logga kiss idag", exact=True)).to_be_visible()
+    expect(page.get_by_text("Öppna en händelse för att ändra datum.", exact=True)).to_be_visible()
+    expected_local_time = page.evaluate("new Intl.DateTimeFormat('sv-SE', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date())")
+    page.get_by_role("button", name="Logga kiss idag", exact=True).click()
+    expect(page.get_by_role("button", name=re.compile(r"^Valt datum Idag · .*Öppna kalender$"))).to_be_visible()
+    kiss_row = page.get_by_role("button", name=re.compile(rf"^Kiss {re.escape(expected_local_time)}"))
+    expect(kiss_row).to_be_visible()
+    assert page.evaluate("window.__tasslaLogWrites ?? 0") == 1, "One historical quick Kiss should start exactly one write"
+    page.screenshot(path=str(output / "log-historical-quick-kiss-today-375.png"))
+    page.get_by_role("button", name="Ångra: Kiss loggat", exact=True).click()
+    expect(kiss_row).to_have_count(0)
+    assert page.evaluate("window.__tasslaLogWrites ?? 0") == 1, "Undo removes the confirmed fixture row without a second add write"
+    passed("One historical quick Kiss switches to today, writes once, and confirmed undo removes its row")
+
     # The retrospective pattern card handles both categories at supported widths and sparse data.
     for width, height in ((375, 844), (430, 844), (375, 667)):
         page.set_viewport_size({"width": width, "height": height})

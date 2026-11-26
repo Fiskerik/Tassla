@@ -61,7 +61,8 @@ const dog: OwnedDog = {
   breed_id: 'golden',
   birth_date: ageScenario === 'missing' ? null : ageScenario === 'invalid' ? '2026-02-30'
     : ageScenario === 'future' ? dateOffset(today, 30) : ageScenario === 'early' ? dateOffset(today, -30)
-      : ageScenario === 'midpoint' ? dateOffset(today, -365) : ageScenario === 'adult' ? dateOffset(today, -900) : dateOffset(today, -77),
+      : ageScenario === 'midpoint' ? dateOffset(today, -365) : ageScenario === 'late' ? dateOffset(today, -715)
+        : ageScenario === 'adult' ? dateOffset(today, -900) : dateOffset(today, -77),
   age_display_unit: 'weeks',
 };
 const profileDog: OwnedDog = profileBreedScenario === 'legacy' ? { ...dog, breed_id: 'retired-test-breed' } : dog;

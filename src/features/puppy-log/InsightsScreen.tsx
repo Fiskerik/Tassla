@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Card, Tabs } from '../../components/ui';
 import { MessageCard, PrimaryButton } from '../../components/AppPrimitives';
 import { tokens } from '../../theme/tokens';
+import { editorial } from '../../theme/editorial';
 import { LOG_EVENT_LABELS, type LogEvent } from './log-model';
 import { insightPeriodLoaded, loadedInsightEvents } from './insights-events';
 import {
@@ -95,7 +96,7 @@ export function InsightsScreen({
     <Text style={styles.subtitle}>Registreringar över tid med {dogName}.</Text>
 
     <Tabs items={PERIOD_OPTIONS.map((option) => option.label)} active={PERIOD_OPTIONS.find((option) => option.key === period)?.label ?? PERIOD_OPTIONS[0].label}
-      accessibilityLabel="Period för insikter" variant="rev02-segmented" layout="horizontal-scroll"
+      accessibilityLabel="Period för insikter" variant="rev02-segmented" layout="horizontal-scroll" stackOnCompact
       onChange={(label) => { const selected = PERIOD_OPTIONS.find((option) => option.label === label); if (selected) onPeriodChange(selected.key); }} />
 
     {state.status === 'loading' ? <Card accessibilityLabel="Hämtar insikter">
@@ -285,17 +286,17 @@ const styles = StyleSheet.create({
   navigationRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm },
   backButton: { minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, maxWidth: '38%' },
   backLabel: { ...tokens.typography.caption, color: tokens.colors.primary, flexShrink: 1 },
-  title: { ...tokens.typography.heading, color: tokens.colors.textPrimary, textAlign: 'center', flex: 1 },
+  title: { ...editorial.typography.cardTitle, color: editorial.colors.ink, textAlign: 'center', flex: 1 },
   refreshButton: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.selectedSurface },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.6 },
   subtitle: { ...tokens.typography.body, color: tokens.colors.textSecondary, marginTop: -tokens.spacing.sm },
-  periodSummary: { gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.xs },
-  rangeLabel: { ...tokens.typography.label, color: tokens.colors.textPrimary },
+  periodSummary: { gap: tokens.spacing.xs, padding: tokens.spacing.md, backgroundColor: tokens.colors.selectedSurface, borderRadius: tokens.radius.md },
+  rangeLabel: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
   coverageLabel: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   loadingState: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
   body: { ...tokens.typography.body, color: tokens.colors.textSecondary },
-  cardTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
+  cardTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
   cardSubtitle: { ...tokens.typography.caption, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },
   legend: { flexDirection: 'row', flexWrap: 'wrap', columnGap: tokens.spacing.md, rowGap: tokens.spacing.xs, marginTop: tokens.spacing.md },
   legendItem: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },

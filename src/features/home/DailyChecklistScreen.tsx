@@ -1,4 +1,4 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppBar } from '../../components/ui/AppBar';
@@ -12,6 +12,7 @@ import { Tabs } from '../../components/ui/Tabs';
 import { MessageCard } from '../../components/AppPrimitives';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { tokens } from '../../theme/tokens';
+import { editorial } from '../../theme/editorial';
 import type { DailyRoutine, DailyRoutineChecklistItem, DailyRoutineCreateInput, DailyRoutineDay, DailyRoutineDaySkip, DailyRoutineRepeatValues, DailyRoutineWriteResult, DailyTrainingSelection } from './daily-activity-data';
 import type { ChecklistFilter, HomeDailyActivity } from './daily-activity-model';
 import { dailyRoutineChecklistIconTone } from './daily-routine-checklist-icons';
@@ -67,6 +68,8 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
   routineRecovery?: RoutineDraftRecovery | null;
   onRoutineRecoveryChange?: (draft: RoutineDraft | null, conflict: RoutineDraftConflict | null) => void;
 }) {
+  const { width, fontScale } = useWindowDimensions();
+  const compactRows = width <= 360 || fontScale >= 1.25;
   const [managerVisible, setManagerVisible] = useState(() => openManagerInitially || Boolean(routineRecovery?.draft));
   const [focusRoutineId, setFocusRoutineId] = useState<string | null>(() => routineRecovery?.draft.routineId ?? null);
   const [focusRoutineItemId, setFocusRoutineItemId] = useState<string | null>(null);
@@ -138,7 +141,7 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
 
   return <View testID="daily-checklist-screen" style={styles.page}>
     <AppBar mode="Back" title="Checklistor" actionLabel="Tillbaka till Hem" onAction={onBack} variant="compact" />
-    <Tabs items={CHECKLIST_FILTERS} active={filter} variant="rev02-segmented" activeTone="home" layout="horizontal-scroll" accessibilityLabel="Filtrera checklistor" onChange={(value) => {
+    <Tabs items={CHECKLIST_FILTERS} active={filter} variant="rev02-segmented" activeTone="home" layout="horizontal-scroll" accessibilityLabel="Filtrera checklistor" stackOnCompact onChange={(value) => {
       if (isChecklistFilter(value)) {
         upcomingRoutineRequest.current += 1;
         setRoutineSourceLoadingId(null);
@@ -196,7 +199,7 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
           const itemMutation = Boolean(itemMutationKey && mutationKey === itemMutationKey);
           const readbackError = itemMutation && mutationMessage.startsWith('Ändringen sparades, men dagens lista');
           return <DailyActivityItem key={item.id} variant="home" kind={item.kind} label={item.label} routineLabel={item.routineLabel}
-            icon={item.icon} showRoutineIcon={item.kind === 'routine'}
+            icon={item.icon} showRoutineIcon={item.kind === 'routine' && !compactRows}
             accessibilityLabel={item.kind === 'routine' ? `Rutin ${item.routineLabel ?? ''}, punkt ${item.label}` : `Träningsuppgift: ${item.label}`}
             accessibilityHint={item.kind === 'routine' && routineDay?.routine_id ? 'Håll inne på en rutinpunkt för att öppna redigeringen.' : undefined}
             feedbackKey={routineDay ? `${routineDay.dog_id}:${routineDay.date_key}:${routineDay.id}:${item.routineItemId}` : undefined}
@@ -220,7 +223,7 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
         {groupActivitiesByDate(rangeActivities).map((group, groupIndex) => <View key={group.dateKey}>
           <Text accessibilityRole="header" style={[styles.dateGroupHeading, groupIndex > 0 && styles.laterDateGroup]}>{rangeDateLabel(group.dateKey, dateKey)}</Text>
           {group.items.map((item, index) => <ChecklistActivityRow key={item.id} item={item}
-            first={groupIndex === 0 && index === 0} accessibilityLabel={activityAccessibilityLabel(item)}
+            first={groupIndex === 0 && index === 0} showSourceIcon={!compactRows} accessibilityLabel={activityAccessibilityLabel(item)}
             completed={item.completed} statusMessage={item.skipped ? 'Överhoppad' : ''}
             statusError={false}
             disabled={Boolean(routineSourceLoadingId)}
@@ -247,6 +250,7 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
 type ChecklistActivityRowProps = {
   item: HomeDailyActivity;
   first: boolean;
+  showSourceIcon: boolean;
   accessibilityLabel: string;
   completed: boolean;
   pending?: boolean;
@@ -258,7 +262,7 @@ type ChecklistActivityRowProps = {
   onRetry?: () => void;
 };
 
-function ChecklistActivityRow({ item, first, accessibilityLabel, completed, pending = false, statusMessage = '', statusError = false, disabled = false, onToggle, onOpen, onRetry }: ChecklistActivityRowProps) {
+function ChecklistActivityRow({ item, first, showSourceIcon, accessibilityLabel, completed, pending = false, statusMessage = '', statusError = false, disabled = false, onToggle, onOpen, onRetry }: ChecklistActivityRowProps) {
   const status = pending ? 'Sparar…' : item.planned ? 'Planerad' : statusMessage;
   const checkedBox = <View accessibilityElementsHidden style={[styles.checkbox, completed && styles.checkboxChecked]}>
     {completed ? <Ionicons name="checkmark" size={tokens.size.iconSm} color={tokens.colors.onPrimary} /> : null}
@@ -270,7 +274,7 @@ function ChecklistActivityRow({ item, first, accessibilityLabel, completed, pend
       accessibilityState={{ checked: completed, disabled: pending }} disabled={pending} onPress={onToggle}
       style={({ pressed }) => [styles.checkboxTarget, pressed && styles.pressed]}>{checkedBox}</MotionPressable>
       : <View accessibilityElementsHidden style={styles.checkboxTarget}>{checkedBox}</View>}
-    <ActivitySourceIcon item={item} />
+    {showSourceIcon ? <ActivitySourceIcon item={item} /> : null}
     {onOpen ? <MotionPressable accessibilityRole="button" accessibilityLabel={item.planned
       ? item.healthPlanId ? `Öppna planerad ${item.label.toLocaleLowerCase('sv-SE')} ${item.dateKey ?? ''}` : `Öppna planerad rutin ${item.routineLabel ?? item.label} ${item.dateKey ?? ''}`
       : item.kind === 'training' ? 'Öppna sparat träningssteg ' + item.label : 'Öppna rutin ' + (item.routineLabel ?? item.label)}
@@ -359,10 +363,10 @@ const styles = StyleSheet.create({
   rangeContext: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, marginTop: -tokens.spacing.sm },
   stateCard: { gap: tokens.spacing.sm, paddingVertical: tokens.spacing.md },
   partialFeedback: { gap: tokens.spacing.xs },
-  stateTitle: { ...tokens.typography.label, color: tokens.colors.home.text },
+  stateTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
   body: { ...tokens.typography.body, color: tokens.colors.home.textMuted },
   summary: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, marginBottom: tokens.spacing.sm },
-  cardHeading: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700', flex: 1 },
+  cardHeading: { ...editorial.typography.cardTitle, color: editorial.colors.ink, flex: 1 },
   count: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700', flexShrink: 0 },
   manageAction: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs / 2, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.sm },
   pressed: { backgroundColor: tokens.colors.selectedSurface },

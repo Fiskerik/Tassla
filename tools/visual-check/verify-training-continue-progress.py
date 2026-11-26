@@ -1,4 +1,4 @@
-"""Synthetic browser checks for the training continuation card."""
+"""Synthetic browser checks for the editorial training hero and its truthful progress."""
 import json
 import os
 import re
@@ -6,103 +6,104 @@ from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 
 base = os.environ['TASSLA_UI_BASE_URL'].rstrip('/')
-out = Path('docs/design/evidence/training-continue-progress-01')
+base += '' if base.endswith('.html') else '/'
+out = Path(os.environ.get('TASSLA_UI_EVIDENCE', 'docs/design/evidence/training-continue-progress-01'))
 out.mkdir(parents=True, exist_ok=True)
 results, errors = [], []
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox', '--disable-dev-shm-usage'])
+    browser = p.chromium.launch(executable_path=os.environ.get('TASSLA_UI_CHROMIUM', '/usr/bin/chromium'), args=['--no-sandbox', '--disable-dev-shm-usage', '--allow-file-access-from-files'])
     cases = [
-        ('active', '0 av 3 delmål bekräftade', '0 pass loggade'),
-        ('confirmed', '1 av 3 delmål bekräftade', '1 pass loggat'),
-        ('complete', '3 av 3 delmål bekräftade', '0 pass loggade'),
-        ('paused', '0 av 3 delmål bekräftade', '0 pass loggade'),
+        ('active', '0 av 3 delmål', 'Fortsätt träna', '0 pass loggade', 0),
+        ('confirmed', '1 av 3 delmål', 'Fortsätt träna', '1 pass loggat', 1),
+        ('complete', '3 av 3 delmål', 'Fortsätt träna', '0 pass loggade', 3),
+        ('paused', '0 av 3 delmål', 'Öppna träningen', '0 pass loggade', 0),
     ]
-    for scenario, progress, sessions in cases:
-        page = browser.new_page(viewport={'width':375, 'height':844})
+    for scenario, visible_progress, action, sessions, confirmed_segments in cases:
+        page = browser.new_page(viewport={'width': 375, 'height': 844})
         page.on('pageerror', lambda error: errors.append(str(error)))
-        page.goto(base + f'/?screen=training&trainingScenario=unstarted&progression={scenario}')
-        card = page.get_by_role('button', name=re.compile('^(Fortsätt|Öppna) träningsresan Trygg vardagsstart'))
-        expect(card).to_have_count(1)
-        expect(card).to_have_attribute('aria-label', re.compile(re.escape(progress) + '.*' + re.escape(sessions)))
-        bar = card.locator('[role="progressbar"]')
-        expect(bar).to_be_attached()
-        assert bar.evaluate("e => Boolean(e.closest('[aria-hidden=\"true\"]'))")
-        expect(card.get_by_role('progressbar')).to_have_count(0)
-        expected_value = {'active':0, 'confirmed':100/3, 'complete':100, 'paused':0}[scenario]
-        aria_value = bar.get_attribute('aria-valuenow')
-        if aria_value is not None:
-            assert abs(float(aria_value)-expected_value) < 0.01
-        ratio = bar.evaluate('''e => {const track=e.firstElementChild, fill=track.firstElementChild;
-          return fill.getBoundingClientRect().width / track.getBoundingClientRect().width}''')
-        assert abs(ratio-expected_value/100) < 0.02, (scenario, ratio)
-        if scenario == 'paused': expect(card).to_have_attribute('aria-label', re.compile('^Öppna'))
+        page.goto(base + f'?screen=training&trainingScenario=feedback&progression={scenario}', wait_until='networkidle')
+        card = page.get_by_test_id('training-continue-card')
+        expect(card).to_be_visible()
+        expect(card).to_contain_text(action)
+        expect(card).to_contain_text(visible_progress)
+        expect(card).to_have_attribute('aria-label', re.compile(re.escape(visible_progress.replace(' delmål', ' delmål bekräftade')) + '.*' + re.escape(sessions)))
+        track = card.get_by_test_id('training-hero-progress-track')
+        expect(track).to_be_visible()
+        segments = track.locator(':scope > div')
+        expect(segments).to_have_count(3)
+        filled_segments = track.evaluate('(element) => [...element.children].filter(segment => segment.firstElementChild.getBoundingClientRect().width > 0.5).length')
+        assert filled_segments == confirmed_segments, (scenario, filled_segments)
+        actual_image = card.get_by_test_id('training-hero-image-image').locator('img').first
+        expect(actual_image).to_have_count(1)
+        assert actual_image.evaluate('(element) => element.complete && element.naturalWidth > 0'), 'hero photograph did not decode'
         card.scroll_into_view_if_needed()
-        page.wait_for_timeout(300)
-        page.screenshot(path=str(out/f'{scenario}-375.png'))
+        page.screenshot(path=str(out / f'{scenario}-375.png'))
         if scenario == 'paused':
             card.click()
-            expect(page.get_by_test_id('center-modal-bottom-sheet')).to_have_count(0)
-            expect(page.get_by_role('button',name='Fortsätt med nästa övning i Trygg vardagsstart')).to_be_visible()
-        results.append(f'{scenario}: confirmed milestones and sessions shown separately')
+            expect(page.get_by_role('heading', name='Trygg hantering i små steg', exact=True)).to_be_visible()
+        results.append(f'{scenario}: honest CTA, compact confirmed count and accessible session count')
         page.close()
-    page=browser.new_page(viewport={'width':375,'height':844})
-    page.goto(base+'/?screen=training&trainingScenario=unstarted&progression=complete')
-    expect(page.locator('[role="progressbar"][aria-label="3 av 3 delmål bekräftade"]')).to_be_attached()
-    page.evaluate('window.__tasslaSwitchContinuation(1)')
-    new_card=page.get_by_role('button',name=re.compile('^Fortsätt träningsresan Kontakt i vardagen'))
-    bar=new_card.locator('[role="progressbar"][aria-label="0 av 2 delmål bekräftade"]')
-    expect(bar).to_be_attached()
-    aria_value = bar.get_attribute('aria-valuenow')
-    if aria_value is not None: assert float(aria_value) == 0
-    ratio=bar.evaluate('e => e.firstElementChild.firstElementChild.getBoundingClientRect().width / e.firstElementChild.getBoundingClientRect().width')
-    assert ratio == 0, f'New journey inherited old progress: {ratio}'
-    results.append('journey switch: new bar begins at its own verified value')
+
+    for pending, status in [('pending', 'Sparar ändringen…'), ('unknown', 'Ändringen behöver kontrolleras')]:
+        page = browser.new_page(viewport={'width': 375, 'height': 844})
+        page.goto(base + f'?screen=training&trainingScenario=feedback&progression=confirmed&completionPending={pending}')
+        card = page.get_by_test_id('training-continue-card')
+        expect(card).to_contain_text('Öppna träningen')
+        expect(card).to_contain_text(status)
+        expect(card.get_by_test_id('training-hero-progress-track')).to_have_count(0)
+        card.click()
+        expect(page.get_by_role('heading', name='Trygg hantering i små steg', exact=True)).to_be_visible()
+        results.append(f'{pending}: opens exact training program and does not claim a continuation is ready')
+        page.close()
+
+    page = browser.new_page(viewport={'width': 375, 'height': 844})
+    page.goto(base + '?screen=training&trainingScenario=feedback')
+    expect(page.get_by_test_id('training-continue-card')).to_contain_text('Börja träna')
+    hero_program = page.get_by_test_id('training-continue-card').get_attribute('aria-label').split(', ', 1)[1].split('. ', 1)[0]
+    expect(page.get_by_test_id('training-continue-card')).to_contain_text(hero_program)
+    expect(page.get_by_test_id('training-recommendation-list')).to_be_visible()
+    expect(page.get_by_test_id('training-recommendation-list')).not_to_contain_text(hero_program)
+    results.append('unstarted: begins a real step, names its program and excludes it from alternatives')
     page.close()
-    for pending, expected in [('pending','Sparar ändringen'),('unknown','Ändringen behöver kontrolleras')]:
-        page=browser.new_page(viewport={'width':375,'height':844})
-        page.goto(base+f'/?screen=training&trainingScenario=unstarted&progression=confirmed&completionPending={pending}')
-        card=page.get_by_role('button',name=re.compile('^Öppna träningsresan Trygg vardagsstart'))
-        expect(card).to_contain_text(expected)
-        expect(card.get_by_role('progressbar')).to_have_count(0)
-        card.scroll_into_view_if_needed()
-        page.screenshot(path=str(out/f'{pending}-375.png'))
-        results.append(f'{pending}: no stale progress')
-        page.close()
-    for query in ('trainingScenario=duplicate-steps&progression=confirmed', 'trainingScenario=unstarted&progression=confirmed&duplicateJourney=true'):
-        page=browser.new_page(viewport={'width':375,'height':844})
-        page.goto(base+'/?screen=training&'+query)
-        card=page.get_by_role('button',name=re.compile('^Öppna träningsresan Trygg vardagsstart'))
-        expect(card).to_contain_text('Framstegen kunde inte visas.')
-        expect(card.get_by_role('progressbar')).to_have_count(0)
-        results.append('invalid identity: no misleading progress')
-        page.close()
-    page=browser.new_page(viewport={'width':375,'height':844})
-    page.goto(base+'/?screen=training&trainingScenario=unstarted&progression=complete&progressionRead=error')
-    expect(page.get_by_text('Fortsätt där ni var',exact=True)).to_have_count(0)
-    results.append('read error: no continuation progress')
+
+    page = browser.new_page(viewport={'width': 375, 'height': 844})
+    page.goto(base + '?screen=training&trainingScenario=recall-draft')
+    expect(page.get_by_test_id('training-continue-card')).to_contain_text('Börja träna')
+    expect(page.get_by_text('Inga fler rekommendationer', exact=True)).to_be_visible()
+    expect(page.get_by_text('Inga övningar tillgängliga ännu', exact=True)).to_have_count(0)
+    results.append('single program: no contradictory empty claim when the hero offers a real exercise')
     page.close()
-    page=browser.new_page(viewport={'width':375,'height':844})
-    page.goto(base+'/?screen=training&trainingScenario=half')
-    card=page.get_by_role('button',name=re.compile('^Fortsätt .*Aktivitetsmarkeringar:'))
-    expect(card.get_by_text(re.compile('Aktivitetsmarkeringar:'))).to_be_visible()
-    expect(card).not_to_contain_text('delmål')
-    results.append('legacy: activity markings remain distinct')
+
+    page = browser.new_page(viewport={'width': 375, 'height': 844})
+    page.goto(base + '?screen=training&trainingScenario=no-recommendations&progressionRead=error')
+    expect(page.get_by_test_id('training-continue-card')).to_have_count(0)
+    expect(page.get_by_test_id('training-overview-empty')).to_be_visible()
+    expect(page.get_by_test_id('training-open-all')).to_be_visible()
+    results.append('empty/error: no false continue action and catalog remains reachable')
     page.close()
-    for width,height,enlarged in [(320,667,False),(375,667,True),(430,844,False)]:
-        page=browser.new_page(viewport={'width':width,'height':height})
-        page.goto(base+'/?screen=training&trainingScenario=unstarted&progression=confirmed')
-        if enlarged:
-            page.evaluate("""() => document.querySelectorAll('[dir=auto]').forEach(e => {const s=getComputedStyle(e);e.style.fontSize=parseFloat(s.fontSize)*1.4+'px';if(s.lineHeight!=='normal')e.style.lineHeight=parseFloat(s.lineHeight)*1.4+'px'})""")
-        card=page.get_by_role('button',name=re.compile('^Fortsätt träningsresan Trygg vardagsstart'))
-        card.scroll_into_view_if_needed()
-        box=card.bounding_box()
-        assert box and box['width']>=44 and box['height']>=44 and box['x']>=0 and box['x']+box['width']<=width,box
-        page.screenshot(path=str(out/(f'layout-{width}x{height}'+('-text140' if enlarged else '')+'.png')))
-        results.append(f'{width}x{height}'+(' text140' if enlarged else '')+': card fits and remains tappable')
-        page.close()
+
+    page = browser.new_page(viewport={'width': 320, 'height': 667})
+    page.goto(base + '?screen=training&trainingScenario=feedback&progression=confirmed')
+    page.evaluate("""() => document.querySelectorAll('[dir=auto]').forEach(element => {
+      const style = getComputedStyle(element);
+      element.style.fontSize = `${parseFloat(style.fontSize) * 1.4}px`;
+      if (style.lineHeight !== 'normal') element.style.lineHeight = `${parseFloat(style.lineHeight) * 1.4}px`;
+    })""")
+    action = page.get_by_test_id('training-hero-action')
+    action_box = action.bounding_box()
+    nav_box = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
+    shortcuts_box = page.get_by_test_id('training-program-links').bounding_box()
+    hero_box = page.get_by_test_id('training-continue-card').bounding_box()
+    assert action_box and nav_box and shortcuts_box and hero_box
+    assert action_box['y'] + action_box['height'] <= nav_box['y'], (action_box, nav_box)
+    assert shortcuts_box['y'] + shortcuts_box['height'] <= hero_box['y'], (shortcuts_box, hero_box)
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.screenshot(path=str(out / 'layout-320x667-text140.png'), full_page=True)
+    results.append('320x667 at 140% text: shortcuts remain above hero and the yellow action stays above navigation')
+    page.close()
     browser.close()
 
 assert not errors, errors
-(out/'results.json').write_text(json.dumps({'results':results,'errors':errors,'limits':'Synthetic RN Web does not map the native accessibilityValue object to aria-valuenow; labels and visual fill are checked. CSS text scaling is not native Dynamic Type; live data not tested.'},ensure_ascii=False,indent=2)+'\n')
+(out / 'results.json').write_text(json.dumps({'results': results, 'errors': errors, 'limits': 'Synthetic RN Web verifies copy and routes, not native VoiceOver or live progression.'}, ensure_ascii=False, indent=2) + '\n')
 print('\n'.join(results))

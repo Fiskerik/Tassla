@@ -25,7 +25,7 @@ export function MoreScreen({ onNavigate, signOutError, signingOut, onSignOut }: 
   onSignOut: () => void;
 }) {
   return <View>
-    <PageHeading title="Mer" description="Hantera din hund och appinställningar." />
+    <PageHeading title="Mer" />
     <SectionHeader title="Din hund" />
     <View style={styles.group}>
       {destinationRows.slice(0, 3).map((row, index) => <DestinationRow key={row.id} {...row} last={index === 2} onPress={() => onNavigate(row.id)} />)}

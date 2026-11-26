@@ -154,16 +154,14 @@ export function PassportScreen(props: PassportScreenProps) {
 
   return (
     <View>
-      <View style={[styles.headerRow, compactLayout && styles.headerRowStacked]}>
-        <View style={[styles.headerCopy, compactLayout && styles.headerCopyStacked]}>
-          <Text accessibilityRole="header" style={styles.title}>Tassla-pass</Text>
-          <Text style={styles.intro}>Hundens uppgifter som du väljer att dela.</Text>
-        </View>
+      <View style={styles.headerRow}>
+        <Text accessibilityRole="header" style={styles.title}>Tassla-pass</Text>
         <Pressable accessibilityRole="button" accessibilityLabel="Tillbaka till Mer" accessibilityState={{ disabled: busy }} disabled={busy}
-          onPress={props.onBack} style={({ pressed }) => [styles.closeButton, compactLayout && styles.closeButtonStacked, pressed && !busy && styles.closePressed]}>
+          onPress={props.onBack} style={({ pressed }) => [styles.closeButton, pressed && !busy && styles.closePressed]}>
           <Ionicons name="close" size={tokens.size.iconMd} color={tokens.colors.textPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
         </Pressable>
       </View>
+      <Text style={styles.intro}>Hundens uppgifter som du väljer att dela.</Text>
 
       {!props.client || !dog ? <MessageCard>Hunduppgifter är inte tillgängliga. Ingen PDF kan skapas.</MessageCard> : <>
 
@@ -181,7 +179,7 @@ export function PassportScreen(props: PassportScreenProps) {
         {selection.healthHistory && props.historyPending && <MessageCard tone="error">Vi kunde inte kontrollera om hälsoposten sparades. Kontrollera den i Hälsa innan du tar med posterna.</MessageCard>}
 
         <View style={styles.previewCard}>
-          {visibleSnapshot ? <SnapshotPreview snapshot={visibleSnapshot} /> : (
+          {visibleSnapshot ? <SnapshotPreview snapshot={visibleSnapshot} compact={compactLayout} /> : (
           <Text style={styles.body}>{selectedAny ? 'Dokumentet visas när valda uppgifter har hämtats och inga ändringar väntar på kontroll.' : 'Välj minst ett avsnitt för att se dokumentet.'}</Text>
           )}
           {selection.healthHistory && history.length >= 50 && <Text style={styles.limitNotice}>Visar högst 50 av de senast hämtade händelserna. Äldre uppgifter kan saknas.</Text>}
@@ -217,10 +215,10 @@ function SelectionRow({ iconsLoaded, icon, title, detail, checked, disabled, onP
   </Pressable>;
 }
 
-function SnapshotPreview({ snapshot }: { snapshot: PassportSnapshot }) {
+function SnapshotPreview({ snapshot, compact }: { snapshot: PassportSnapshot; compact: boolean }) {
   return <View>
     {snapshot.selected.profile && <View>
-      {snapshot.dog ? <DogCard name={snapshot.dog.name} breed={snapshot.dog.breed} age={`${snapshot.dog.ageLabel} · Född ${snapshot.dog.birthDate}`} /> : <Text style={styles.body}>Hunduppgifter saknas.</Text>}
+      {snapshot.dog ? <DogCard compact={compact} name={snapshot.dog.name} breed={snapshot.dog.breed} age={`${snapshot.dog.ageLabel} · Född ${snapshot.dog.birthDate}`} /> : <Text style={styles.body}>Hunduppgifter saknas.</Text>}
     </View>}
     {snapshot.selected.latestWeight && <View style={styles.snapshotSection}>
       <Text style={styles.snapshotHeading}>Senaste vikten</Text>
@@ -244,14 +242,10 @@ function exportMessage(result: PassportExportResult): { text: string; error: boo
 }
 
 const styles = StyleSheet.create({
-  headerRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, marginBottom: tokens.spacing.md },
-  headerRowStacked: { flexDirection: 'column', alignItems: 'stretch' },
-  headerCopy: { flex: 1, minWidth: 0 },
-  headerCopyStacked: { flex: 0 },
-  title: { ...tokens.typography.title, color: tokens.colors.textPrimary },
-  intro: { ...tokens.typography.caption, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },
+  headerRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  title: { ...tokens.typography.title, flex: 1, minWidth: 0, color: tokens.colors.textPrimary },
+  intro: { ...tokens.typography.caption, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs, marginBottom: tokens.spacing.md },
   closeButton: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },
-  closeButtonStacked: { alignSelf: 'flex-end' },
   closePressed: { backgroundColor: tokens.colors.selectedSurface },
   body: { color: tokens.colors.textSecondary, ...tokens.typography.caption, minWidth: 0, flexShrink: 1, marginTop: tokens.spacing.xs },
   fallback: { color: tokens.colors.support.passport.fg, ...tokens.typography.label },

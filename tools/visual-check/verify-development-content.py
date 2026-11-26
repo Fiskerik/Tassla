@@ -8,10 +8,12 @@ out = Path(os.environ.get('TASSLA_UI_EVIDENCE', 'docs/design/evidence/developmen
 out.mkdir(parents=True, exist_ok=True)
 results, errors = [], []
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox', '--disable-dev-shm-usage'])
+    browser = p.chromium.launch(executable_path=os.environ.get('TASSLA_UI_CHROMIUM', '/usr/bin/chromium'), args=['--no-sandbox', '--disable-dev-shm-usage'])
     page = browser.new_page(viewport={'width': 375, 'height': 844})
     page.on('pageerror', lambda error: errors.append(str(error)))
     page.goto(base + '/probe/')
+    page.get_by_test_id('development-phase-toggle').click()
+    expect(page.get_by_test_id('development-phase-toggle')).to_have_attribute('aria-expanded', 'true')
     row = page.get_by_test_id('development-phase-item-name')
     expect(row).to_contain_text('· A')
     expect(page.get_by_role('link', name=re.compile('Öppna källa:'))).not_to_have_count(0)
@@ -59,12 +61,14 @@ with sync_playwright() as p:
 
     page.get_by_role('button', name='Ladda långsamt', exact=True).click()
     page.get_by_role('button', name='Byt hund', exact=True).click()
+    page.get_by_test_id('development-phase-toggle').click()
     expect(row).to_contain_text('· B')
     page.get_by_role('button', name='Släpp sena svar', exact=True).click()
     page.wait_for_timeout(100)
     expect(row).to_contain_text('· B')
     page.get_by_role('button', name='Ladda långsamt', exact=True).click()
     page.get_by_role('button', name='Byt konto', exact=True).click()
+    page.get_by_test_id('development-phase-toggle').click()
     expect(row).to_contain_text('· owner-B')
     page.get_by_role('button', name='Släpp sena svar', exact=True).click()
     page.wait_for_timeout(100)
@@ -77,9 +81,11 @@ with sync_playwright() as p:
     page.get_by_role('button', name='Släpp sena svar', exact=True).click()
     page.get_by_role('button', name='Byt klient', exact=True).click()
     page.get_by_role('button', name='Visa eller stäng vy', exact=True).click()
+    page.get_by_test_id('development-phase-toggle').click()
     expect(row).to_contain_text('· B-new')
     page.get_by_role('button', name='Öppna: En lugn start', exact=True).click()
     page.get_by_role('button', name='Tillbaka från published-v1', exact=True).click()
+    page.get_by_test_id('development-phase-toggle').click()
     expect(row).to_contain_text('· B-new')
     results.append('Leaving/unmounting ignores late catalog; published-version reading can return')
     page.close()
@@ -89,6 +95,7 @@ with sync_playwright() as p:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(base + '/app/?screen=development')
         page.wait_for_timeout(500)
+        page.get_by_test_id('development-phase-toggle').click()
         if large:
             page.evaluate("""() => document.querySelectorAll('[dir=auto]').forEach(el => {
               const s = getComputedStyle(el), f = parseFloat(s.fontSize), l = parseFloat(s.lineHeight);

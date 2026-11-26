@@ -38,7 +38,7 @@ test('Home offers one permanent checklist entry while keeping its compact summar
   assert.equal((home.match(/testID="home-open-checklist"/g) ?? []).length, 1, 'the Home card exposes one full-checklist control');
   assert.match(home, /accessibilityLabel="Öppna Checklistor"/);
   assert.match(home, /checklistInline/);
-  const heading = home.slice(home.indexOf('<View style={styles.dailyHeading}'), home.indexOf('{dailyRefreshError'));
+  const heading = home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError'));
   assert.doesNotMatch(heading, /Hantera|Checklista|Visa alla/);
   const checklistControl = home.slice(home.indexOf('function ChecklistControl'), home.indexOf('function ProgressControl'));
   assert.match(checklistControl, /accessibilityLabel="Öppna Checklistor"[\s\S]*?testID="home-open-checklist-chevron" name="chevron-forward"/);
@@ -47,7 +47,7 @@ test('Home offers one permanent checklist entry while keeping its compact summar
   assert.match(home, /dailyProgress\.coverage === 'unknown' \|\| dailyProgress\.coverage === 'partial'/);
   assert.match(home, /Dagens uppgifter är inte tillgängliga ännu\./);
   const emptyState = home.slice(home.indexOf("dailyProgress.coverage === 'empty'"), home.indexOf("dailyProgress.coverage === 'complete'", home.indexOf("dailyProgress.coverage === 'empty'")));
-  assert.doesNotMatch(emptyState, /<Button|Hantera dagens aktiviteter/, 'the empty summary does not duplicate the direct manager action');
+  assert.match(emptyState, /<Button variant="secondary" label="Hantera dagens aktiviteter" accessibilityLabel="Öppna hantering av dagens aktiviteter" onPress=\{\(\) => openManager\(\)\} \/>/, 'an empty day offers one clearly named route to the existing activity manager');
   assert.match(home, /DailyActivityManagerSheet/);
   assert.match(workspace, /dailyStateLifetime === currentDailyLifetime/);
   assert.match(workspace, /dailySnapshotLifetime === currentDailyLifetime/);
@@ -65,7 +65,7 @@ test('routine and training rows expose separate accessible actions and truthful 
   assert.doesNotMatch(homeVariant, /<IconChip|list-outline|school-outline/);
   assert.match(homeVariant, /showRoutineIcon && icon/);
   assert.match(homeVariant, /<ThemedIcon name=\{icon\} tone=\{dailyRoutineChecklistIconTone\(icon\)\} size="medium"/);
-  assert.match(dailyChecklist, /showRoutineIcon=\{item\.kind === 'routine'\}/);
+  assert.match(dailyChecklist, /showRoutineIcon=\{item\.kind === 'routine' && !compactRows\}/);
   assert.match(homeVariant, /homeTrainingStatusCell/);
   assert.match(homeVariant, /homeTrainingStatusChecked/);
   assert.match(item, /testID="daily-training-status-checkbox"/);
@@ -113,7 +113,7 @@ test('routine checklist icons are selectable, saved in the model, and shown on C
   assert.match(manager, /dailyRoutineChecklistDisplayIcon\(item\)/);
   assert.match(manager, /setIconPickerItemId\(focusItemId && checklist\.some\(\(item\) => item\.id === focusItemId\) \? focusItemId : null\)/);
   assert.match(manager, /startEdit\(focusedRoutine, focusRoutineItemId\)/);
-  assert.match(dailyChecklist, /routineLabel=\{item\.routineLabel\}[\s\S]*?icon=\{item\.icon\} showRoutineIcon=\{item\.kind === 'routine'\}/);
+  assert.match(dailyChecklist, /routineLabel=\{item\.routineLabel\}[\s\S]*?icon=\{item\.icon\} showRoutineIcon=\{item\.kind === 'routine' && !compactRows\}/);
   assert.match(dailyChecklist, /const icon = item\.icon \?\? 'list-outline';/);
   assert.match(dailyChecklist, /<ThemedIcon name=\{icon\} tone=\{dailyRoutineChecklistIconTone\(icon\)\} size="medium"/);
   assert.match(routineIcons, /'water-outline'/);
@@ -134,8 +134,8 @@ test('opening a routine focuses its own editor and keeps manage-all as a named c
   assert.ok(manageActionStart >= 0 && manageActionEnd > manageActionStart, 'the gear action remains present');
   assert.doesNotMatch(dailyChecklist.slice(manageActionStart, manageActionEnd), /<Text/, 'the compact gear action has no visible label');
   assert.match(dailyChecklist, /manageAction: \{ minWidth: tokens\.size\.touchMin, minHeight: tokens\.size\.touchMin/);
-  assert.match(dailyChecklist, /<Tabs items=\{CHECKLIST_FILTERS\} active=\{filter\} variant="rev02-segmented" activeTone="home" layout="horizontal-scroll" accessibilityLabel="Filtrera checklistor"/);
-  assert.match(tabs, /const horizontalScroll = layout === 'horizontal-scroll' \|\| scrollable/);
+  assert.match(dailyChecklist, /<Tabs items=\{CHECKLIST_FILTERS\} active=\{filter\} variant="rev02-segmented" activeTone="home" layout="horizontal-scroll" accessibilityLabel="Filtrera checklistor" stackOnCompact/);
+  assert.match(tabs, /const horizontalScroll = !compactGrid && \(layout === 'horizontal-scroll' \|\| scrollable\)/);
   assert.match(tabs, /scrollableTab: \{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', minWidth: tokens\.size\.touchMin/);
   assert.match(tabs, /scrollableLabel: \{ \.\.\.tokens\.typography\.smallCaption \}/);
   assert.match(tabs, /onContentSizeChange=\{horizontalScroll \? \(\) => setScrollLayoutRevision/);

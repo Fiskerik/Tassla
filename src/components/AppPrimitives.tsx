@@ -8,6 +8,7 @@ import { shiftCalendarMonth } from './calendar-month';
 import { useReducedMotion } from './ui/Motion';
 import { ModalSwipeHandle, useModalSwipeDismiss } from './ui/modal-swipe-dismiss';
 import { theme, tokens } from '../theme/tokens';
+import { editorial } from '../theme/editorial';
 
 export function AppScreen({ children, footer, scrollKey, preserveScrollKey, scrollMemoryScope, refreshing = false, onRefresh, refreshAccessibilityLabel = 'Uppdatera sidan' }: { children: ReactNode; footer?: ReactNode; scrollKey?: string; preserveScrollKey?: string; scrollMemoryScope?: string; refreshing?: boolean; onRefresh?: () => void; refreshAccessibilityLabel?: string }) {
   const scroll = useRef<ScrollView>(null);
@@ -42,11 +43,11 @@ export function AppScreen({ children, footer, scrollKey, preserveScrollKey, scro
   );
 }
 
-export function PageHeading({ title, description }: { title: string; description: string }) {
+export function PageHeading({ title, description }: { title: string; description?: string }) {
   return (
     <View style={styles.heading}>
       <Text style={styles.title} accessibilityRole="header">{title}</Text>
-      <Text style={styles.description}>{description}</Text>
+      {description ? <Text style={styles.description}>{description}</Text> : null}
     </View>
   );
 }
@@ -296,7 +297,7 @@ function calendarDays(month: Date): (Date | null)[] {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: theme.colors.background },
+  safeArea: { flex: 1, backgroundColor: editorial.colors.canvas },
   screenLayout: { flex: 1, width: '100%', maxWidth: 560, alignSelf: 'center' },
   keyboardLayout: { flex: 1 },
   scrollArea: { flex: 1 },
@@ -304,9 +305,9 @@ const styles = StyleSheet.create({
   footerSurface: { alignSelf: 'stretch', width: '100%', backgroundColor: tokens.colors.surface },
   footerContent: { width: '100%', maxWidth: 560, alignSelf: 'center' },
   buttonSpacing: { marginTop: tokens.spacing.sm },
-  heading: { marginTop: tokens.spacing.lg, marginBottom: tokens.spacing.xl },
-  title: { color: theme.colors.text, fontSize: 30, fontWeight: '800', lineHeight: 38, letterSpacing: -0.6 },
-  description: { color: theme.colors.mutedText, fontSize: 17, lineHeight: 25, marginTop: 12 },
+  heading: { marginTop: tokens.spacing.sm, marginBottom: tokens.spacing.lg },
+  title: { ...editorial.typography.section, color: editorial.colors.ink },
+  description: { ...tokens.typography.body, color: editorial.colors.muted, marginTop: tokens.spacing.sm },
   fieldGroup: { marginBottom: 18 },
   fieldLabel: { color: theme.colors.text, fontSize: 15, fontWeight: '700', marginBottom: 8 },
   input: { minHeight: 56, paddingHorizontal: 16, borderRadius: theme.radius.button, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.text, fontSize: 17 },
