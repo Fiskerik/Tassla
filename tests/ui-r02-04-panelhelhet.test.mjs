@@ -113,9 +113,9 @@ test('all shared destructive icon actions are red and preserve explicit labels a
   assert.match(menu, /name="create-outline"/);
 });
 
-test('navigation names stay single line with full accessible names and nav-only text cap', async () => {
+test('navigation names stay single line with full accessible names and minimum touch targets', async () => {
   const nav = await source('src/components/ui/BottomNav.tsx');
-  assert.match(nav, /numberOfLines=\{1\} maxFontSizeMultiplier=\{1.4\}/);
+  assert.match(nav, /numberOfLines=\{1\}/);
   assert.match(nav, /accessibilityRole="tab" accessibilityLabel=\{item.label\}/);
   assert.match(nav, /minWidth: tokens.size.touchMin/);
   assert.match(nav, /key: 'knowledge'[^\n]*labelFlex: 1.3/);

@@ -1,0 +1,462 @@
+{
+  "mode": "review",
+  "evidence_dir": "C:\\Users\\erika\\Documents\\GitHub\\Tassla\\node_modules\\.cache\\tassla-ux-tools-20261124\\ios-finish-final-probes\\verify-checklist-filters",
+  "scope": "Panel 4 Checklist filters and source routes; synthetic React Native Web, not live backend/native certification",
+  "results": [
+    {
+      "check": "Idag is selected with 44pt controls and fits 375px",
+      "result": "PASS",
+      "segments": [
+        {
+          "x": 28,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 108.75,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 189.5,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 270.25,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        }
+      ],
+      "container": {
+        "x": 24,
+        "y": 84,
+        "width": 327,
+        "height": 52
+      },
+      "selected_count": 1,
+      "scroll": {
+        "scrollWidth": 327,
+        "clientWidth": 327,
+        "scrollHeight": 52,
+        "clientHeight": 52,
+        "overflowX": "auto"
+      }
+    },
+    {
+      "check": "Denna vecka is selected with 44pt controls and fits 375px",
+      "result": "PASS",
+      "segments": [
+        {
+          "x": 28,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 108.75,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 189.5,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 270.25,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        }
+      ],
+      "container": {
+        "x": 24,
+        "y": 84,
+        "width": 327,
+        "height": 52
+      },
+      "selected_count": 1,
+      "scroll": {
+        "scrollWidth": 327,
+        "clientWidth": 327,
+        "scrollHeight": 52,
+        "clientHeight": 52,
+        "overflowX": "auto"
+      }
+    },
+    {
+      "check": "Alla is selected with 44pt controls and fits 375px",
+      "result": "PASS",
+      "segments": [
+        {
+          "x": 28,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 108.75,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 189.5,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 270.25,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        }
+      ],
+      "container": {
+        "x": 24,
+        "y": 84,
+        "width": 327,
+        "height": 52
+      },
+      "selected_count": 1,
+      "scroll": {
+        "scrollWidth": 327,
+        "clientWidth": 327,
+        "scrollHeight": 52,
+        "clientHeight": 52,
+        "overflowX": "auto"
+      }
+    },
+    {
+      "check": "Kommande is selected with 44pt controls and fits 375px",
+      "result": "PASS",
+      "segments": [
+        {
+          "x": 28,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 108.75,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 189.5,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 270.25,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        }
+      ],
+      "container": {
+        "x": 24,
+        "y": 84,
+        "width": 327,
+        "height": 52
+      },
+      "selected_count": 1,
+      "scroll": {
+        "scrollWidth": 327,
+        "clientWidth": 327,
+        "scrollHeight": 52,
+        "clientHeight": 52,
+        "overflowX": "auto"
+      }
+    },
+    {
+      "check": "no browser errors at 375px",
+      "result": "PASS",
+      "page_errors": []
+    },
+    {
+      "check": "Idag is selected with 44pt controls and fits 430px",
+      "result": "PASS",
+      "segments": [
+        {
+          "x": 28,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 122.5,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 217,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 311.5,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        }
+      ],
+      "container": {
+        "x": 24,
+        "y": 84,
+        "width": 382,
+        "height": 52
+      },
+      "selected_count": 1,
+      "scroll": {
+        "scrollWidth": 382,
+        "clientWidth": 382,
+        "scrollHeight": 52,
+        "clientHeight": 52,
+        "overflowX": "auto"
+      }
+    },
+    {
+      "check": "Denna vecka is selected with 44pt controls and fits 430px",
+      "result": "PASS",
+      "segments": [
+        {
+          "x": 28,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 122.5,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 217,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 311.5,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        }
+      ],
+      "container": {
+        "x": 24,
+        "y": 84,
+        "width": 382,
+        "height": 52
+      },
+      "selected_count": 1,
+      "scroll": {
+        "scrollWidth": 382,
+        "clientWidth": 382,
+        "scrollHeight": 52,
+        "clientHeight": 52,
+        "overflowX": "auto"
+      }
+    },
+    {
+      "check": "Alla is selected with 44pt controls and fits 430px",
+      "result": "PASS",
+      "segments": [
+        {
+          "x": 28,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 122.5,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 217,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 311.5,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        }
+      ],
+      "container": {
+        "x": 24,
+        "y": 84,
+        "width": 382,
+        "height": 52
+      },
+      "selected_count": 1,
+      "scroll": {
+        "scrollWidth": 382,
+        "clientWidth": 382,
+        "scrollHeight": 52,
+        "clientHeight": 52,
+        "overflowX": "auto"
+      }
+    },
+    {
+      "check": "Kommande is selected with 44pt controls and fits 430px",
+      "result": "PASS",
+      "segments": [
+        {
+          "x": 28,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 122.5,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 217,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        },
+        {
+          "x": 311.5,
+          "y": 88,
+          "width": 90.5,
+          "height": 44
+        }
+      ],
+      "container": {
+        "x": 24,
+        "y": 84,
+        "width": 382,
+        "height": 52
+      },
+      "selected_count": 1,
+      "scroll": {
+        "scrollWidth": 382,
+        "clientWidth": 382,
+        "scrollHeight": 52,
+        "clientHeight": 52,
+        "overflowX": "auto"
+      }
+    },
+    {
+      "check": "no browser errors at 430px",
+      "result": "PASS",
+      "page_errors": []
+    },
+    {
+      "check": "375x667: reach the last filter and return to the first",
+      "result": "PASS",
+      "targets": [
+        {
+          "x": 28,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 108.75,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 189.5,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        },
+        {
+          "x": 270.25,
+          "y": 88,
+          "width": 76.75,
+          "height": 44
+        }
+      ]
+    },
+    {
+      "check": "Kommande loading state is explicit and has no progress claim",
+      "result": "PASS"
+    },
+    {
+      "check": "Kommande partial state is explicit and has no progress claim",
+      "result": "PASS"
+    },
+    {
+      "check": "Kommande error state is explicit and has no progress claim",
+      "result": "PASS"
+    },
+    {
+      "check": "Kommande empty state is distinct from loading and read failures",
+      "result": "PASS"
+    },
+    {
+      "check": "planned health destination brings the selected plan into the first viewport",
+      "result": "PASS",
+      "focus_label": {
+        "x": 47.504295349121094,
+        "y": 101,
+        "width": 293.00000762939453,
+        "height": 20
+      }
+    },
+    {
+      "check": "planned health opens the correct source and returns to Kommande at the same scroll offset",
+      "result": "PASS",
+      "before": {
+        "x": 73,
+        "y": 465,
+        "width": 265,
+        "height": 64
+      },
+      "after": {
+        "x": 79.6800765991211,
+        "y": 465,
+        "width": 265.00000762939453,
+        "height": 64
+      }
+    },
+    {
+      "check": "historical training source is read-only and returns to Alla at the same scroll offset",
+      "result": "PASS",
+      "before": {
+        "x": 121,
+        "y": 547,
+        "width": 217,
+        "height": 64
+      },
+      "after": {
+        "x": 128.0410919189453,
+        "y": 547,
+        "width": 216.99998474121094,
+        "height": 64
+      }
+    },
+    {
+      "check": "planned routine opens focused template management without day actions",
+      "result": "PASS"
+    }
+  ],
+  "failures": []
+}

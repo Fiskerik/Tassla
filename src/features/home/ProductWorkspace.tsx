@@ -162,6 +162,7 @@ import { NotificationSettingsScreen } from '../notifications/NotificationSetting
 import { AccountSettingsScreen } from '../account/AccountSettingsScreen';
 import { BetaInfoScreen } from '../account/BetaInfoScreen';
 import { MoreScreen } from '../more/MoreScreen';
+import { StartGuide } from '../onboarding/StartGuide';
 import { requestAccountDeletion, resetAccountDeletionMarker, type AccountDeleteResult, type AccountDeletionUnlockResult } from '../account/account-delete';
 import { createAnalyticsService } from '../../analytics/analytics-service';
 import { deleteFirstUseTipStatus, deleteNotificationPreferences } from '../../notifications/notification-storage';
@@ -264,7 +265,7 @@ function profileExitPrompt(destination: ProfileExitDestination, returnPage: 'mor
   return { title, body: 'Ändringarna i Hundprofilen är inte sparade. Om du lämnar nu går de förlorade. Uppgifter som redan har sparats påverkas inte.' };
 }
 
-export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog], onSelectDog, onAddDog, dogSelectionGeneration = 0, onDogDeleted, openDogSwitcherInitially = false, onDogSwitcherInitiallyOpened, initialPage = 'home', onInitialPageOpened }: {
+export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog], onSelectDog, onAddDog, dogSelectionGeneration = 0, onDogDeleted, openDogSwitcherInitially = false, onDogSwitcherInitiallyOpened, initialPage = 'home', onInitialPageOpened, initialStartGuideVisible = false, onInitialStartGuideOpened }: {
   client: SupabaseClient;
   dog: OwnedDog;
   onDogUpdated?: (updated: OwnedDog) => void;
@@ -277,6 +278,8 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   onDogSwitcherInitiallyOpened?: () => void;
   initialPage?: 'home' | 'profile';
   onInitialPageOpened?: () => void;
+  initialStartGuideVisible?: boolean;
+  onInitialStartGuideOpened?: () => void;
 }) {
   const [fontsLoaded, fontError] = useFonts(Ionicons.font);
   const [navigation, setNavigation] = useState<{ page: ProductPage; previousPage: ProductPage }>(() => ({ page: initialPage, previousPage: 'home' }));
@@ -307,12 +310,21 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   const [homeChecklistScope, setHomeChecklistScope] = useState<{ selectionKey: string; dailyLifetime: string; openManagerOnEntry: boolean } | null>(null);
   const [deviceTimeZone, setDeviceTimeZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
   const initialPageConsumed = useRef(false);
+  const initialStartGuideConsumed = useRef(false);
+  const [startGuideVisible, setStartGuideVisible] = useState(initialStartGuideVisible);
+  const [startGuideExpanded, setStartGuideExpanded] = useState(false);
   useEffect(() => {
     if (initialPage === 'profile' && !initialPageConsumed.current) {
       initialPageConsumed.current = true;
       onInitialPageOpened?.();
     }
   }, [initialPage, onInitialPageOpened]);
+  useEffect(() => {
+    if (initialStartGuideVisible && !initialStartGuideConsumed.current) {
+      initialStartGuideConsumed.current = true;
+      onInitialStartGuideOpened?.();
+    }
+  }, [initialStartGuideVisible, onInitialStartGuideOpened]);
   const { page, previousPage } = navigation;
   const setPage = useCallback((nextPage: ProductPage) => {
     navigationPageRef.current = nextPage;
@@ -3731,8 +3743,16 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     ? profileExitPrompt(profileExitDialog.destination, profileReturnPage, ownedDogs) : null;
   const activeTabPage = visiblePage === 'knowledge' && knowledgeFocus?.selectionKey === currentSelectionKey && knowledgeFocus.returnPage === 'development'
     ? 'development' : visiblePage;
+  const activeGuideTab = activeMainTabDestination(activeTabPage);
+  const showStartGuideBubble = startGuideVisible && isMainTabDestination(activeTabPage)
+    && !(activeTabPage === 'log' && logView === 'overview') && !(visiblePage === 'knowledge' && knowledgeDetailOpen);
   return <AppScreen scrollKey={routeScroll.scrollKey} preserveScrollKey={routeScroll.preserveScrollKey} scrollMemoryScope={`${currentSelectionKey}:${currentDailyLifetime}`}
-    footer={accountDeleteBusy || accountDeleteStatus === 'confirmed' || accountDeleteStatus === 'unknown' ? undefined : <BottomNav active={activeMainTabDestination(activeTabPage)} onChange={navigateMainTab} />}
+    footer={accountDeleteBusy || accountDeleteStatus === 'confirmed' || accountDeleteStatus === 'unknown' ? undefined : <>
+      {showStartGuideBubble ? <StartGuide activeTab={activeGuideTab} expanded={startGuideExpanded}
+        onExpand={() => setStartGuideExpanded(true)} onNavigate={navigateMainTab}
+        onClose={() => { setStartGuideVisible(false); setStartGuideExpanded(false); }} /> : null}
+      <BottomNav active={activeGuideTab} guideHintActive={showStartGuideBubble} onChange={navigateMainTab} />
+    </>}
     refreshing={page === 'home' || page === 'progress' ? dailyRefreshing : page === 'log' && logView === 'today' ? logRefreshing : page === 'log' && logView === 'overview' ? insightsState.status === 'loading' || logRefreshing : false}
     onRefresh={page === 'home' || page === 'progress' ? () => { void reloadDailyActivity(true, false); } : page === 'log' && logView === 'today' ? () => { void reloadEvents('refresh'); } : page === 'log' && logView === 'overview' ? refreshInsightsAndEvents : undefined}
     refreshAccessibilityLabel={page === 'log' && logView === 'overview' ? 'Uppdatera insikter' : page === 'log' ? 'Uppdatera loggen' : 'Uppdatera Hem'}>
@@ -4029,7 +4049,11 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
         onCloseStep={returnToSource} onContinue={returnToSource} onResetProgram={(program) => { void resetProgram(program); }}
         onRetry={() => { void retryTraining(); }} />;
     }
-    if (page === 'more') return <MoreScreen onNavigate={(destination) => {
+    if (page === 'more') return <MoreScreen onStartGuide={() => {
+      setStartGuideExpanded(true);
+      setStartGuideVisible(true);
+      navigateMainTab('home');
+    }} onNavigate={(destination) => {
       if (destination === 'reminders') {
         setNotificationSaved(false);
         setPage('notification-settings');

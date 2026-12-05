@@ -1,12 +1,12 @@
 # Tassla — designregelverk för vision_rev02
 
-Version 2.3, 2026-10-13. Kanonisk instruktion för nya och reviderade UI-uppgifter, på Eriks beställning av ett sammanhängande regelverk och byggunderlag mot [vision_rev02.jpg](../vision_rev02.jpg).
+Uppdaterad 2026-11-27. Kanonisk instruktion för nya och reviderade UI-uppgifter, på Eriks beställning av ett sammanhängande regelverk och byggunderlag mot [vision_rev02.jpg](../vision_rev02.jpg).
 
 ## 0. Auktoritet och leveransstatus
 
 `vision_rev02.jpg` är aktuell visuell målbild. Dess åtta paneler är enligt Eriks beslut 2026-10-15 obligatoriska funktionella MVP-mål, men är inte åtta redan verifierade funktioner. `vision_rev01.jpg` och äldre paketspecifikationer är historik. Detta regelverk ersätter motstridiga äldre visuella anvisningar för kommande arbete; tidigare leveranser skrivs inte om retroaktivt.
 
-Rangordning: aktuella ägarbeslut → sanningsenlighet, säkerhet och tillgänglighet → detta regelverk och rev02-specifikationen → UX-skillens beteenderegler → befintlig kod. Bilden styr komposition, objekt, komponentformer, bildspråk och innehållshierarki. Namn, räknetal och råd i bilden är exempel, inte datakällor. Olösta faktiska konflikter dokumenteras; redan fattade beslut frågas inte om igen.
+Rangordning: aktuella ägarbeslut → sanningsenlighet, säkerhet och tillgänglighet → detta regelverk och rev02-specifikationen → UX-skillens beteenderegler → befintlig kod. Rev02 styr det visuella uttrycket och den upplevda hierarkin. Dokumentera när den verkliga iPhone-resan behöver en annan blockordning, kortare copy eller en fördjupning. Namn, räknetal och råd i bilden är exempel, inte datakällor. Olösta faktiska konflikter dokumenteras; redan fattade beslut frågas inte om igen.
 
 Läs tillsammans:
 
@@ -22,9 +22,9 @@ Läs även [MVP:s upplevelsekontrakt](MVP-EXPERIENCE-CONTRACT.md): en panel godk
 
 Statusord: **befintligt** = kod finns; **föreslaget** = kontrakt att implementera; **granskningsläge** = syntetisk interaktion; **produktionskopplat** = verklig läsning/skrivning verifierad; **visuellt godkänt** = jämfört med målbilden. Ingen status ersätter en annan.
 
-### Bindande mål: bygg mot referensen
+### Användarresan styr designen
 
-Varje berörd skärm ska aktivt närma sig sin panel i `vision_rev02.jpg` i **komposition, färgfördelning, typografi, komponentform, bildspråk och innehållstäthet**. Att rätt funktioner finns på sidan uppfyller inte designmålet. Befintliga komponenter, en tidigare skärmdump eller ett historiskt QA-PASS får inte ersätta visionen som visuell auktoritet.
+Använd `vision_rev02.jpg` för färgfördelning, typografi, komponentform, bildspråk och hierarki. Eriks förtydligande 2026-11-27 ger den bättre användarresan företräde. Välj komposition och innehållstäthet utifrån om ägaren hittar nästa handling, når den och förstår resultatet. Jämför den nya vyn med referensen och dokumentera nyttan när de skiljer sig.
 
 Återanvändning betyder att utveckla gemensamma komponenter så att de klarar referensen. Behåll inte fel radform, stora rubriker, monokroma ytor eller saknade bilder bara för att de redan finns i kod. Inför avgränsade namngivna varianter; migrera inom godkänt scope. Ingen generell ombyggnad av andra skärmar krävs för att rätta den aktuella.
 
@@ -34,7 +34,7 @@ Funktion, tillgänglighet och sanningsenlighet ska fungera tillsammans med desig
 
 1. Läs regelverk, UX-skill, aktuell skärmspecifikation och exakt taskmandat.
 2. Öppna rev02 och aktuell render. Identifiera motsvarande panel, synliga objekt och resan från tryck till resultat.
-3. Skriv en jämförelsematris: referenselement → nuvarande skillnad → komponent/token/bildasset → avsedd korrigering → visuell acceptans. Ange skrivfiler, verkliga API:er och beroenden. Saknad bild eller innehållsmetadata blir en konkret leveranspunkt, inte en tyst ersättning. Följ planreview i `docs/dev/workflow.md`.
+3. Beskriv först vad ägaren ska kunna göra och hur nästa steg, tillbakaväg, feedback och sparfel visas. Skriv sedan en jämförelsematris: referenselement → nuvarande skillnad → komponent/token/bildasset → avsedd korrigering → visuell acceptans. Ange skrivfiler, verkliga API:er och beroenden. Saknad bild eller innehållsmetadata blir en konkret leveranspunkt, inte en tyst ersättning. Följ planreview i `docs/dev/workflow.md`.
 4. Implementera en vertikal del med gemensamma komponenter. Föreslagna API:er får inte beskrivas som befintliga.
 5. Rendera jämförbara skärmar med matchande innehållslängd, tillstånd och dokumenterad viewport. Jämför sida vid sida och rätta de största synliga avvikelserna i berörd del. Kör beteendekontroll och §14. Använd samma presentationskomponenter i referensfixture och verkligt dataflöde; en separat demo godkänner inte produktvyn.
 6. Separat QA och Reviewer bedömer helheten. Spara bilder, resultat, luckor och nästa steg.
@@ -86,26 +86,26 @@ För Hem preciseras ovanstående standardvärden i [Hem-kontraktets §4](plans/H
 
 Utveckla befintliga `Card`, `Tabs`, `Button`, `ListRow`, `ChecklistItem`, `Progress`, `HeroCard`, `IconChip` och `BottomNav` med avgränsade varianter. [Komponentmatrisen](design/vision-rev02-spec.md#komponentkontrakt) skiljer nuvarande API från föreslaget.
 
-Rev02 behöver segmenterade flikar, filterchips, bild över text, kompakt checklistrad, tonat destinationskort och progress med definierad uppgiftsmängd. Visa varianterna i komponentgalleriet med stor text och relevanta tillstånd.
+Rev02 behöver segmenterade flikar, filterchips, bild över text, kompakt checklistrad, tonat destinationskort och progress med definierad uppgiftsmängd. Visa varianterna i komponentgalleriet med standardskrift och relevanta tillstånd.
 
 Hem har personlig hälsning som huvudrubrik. Lägg inte till extra Tassla-appbar/notisknapp från rev01. Logga/Träning/Kunskap har vänsterställda titlar; detaljvyer kan ha centrerad titel och bakåtknapp enligt motsvarande panel.
 
 ### Hem: former som ska följas
 
-- Exakt en dagsrubrik: **Dagens att göra**. Räknare och synlig chevron till hantering på samma rubrikrad; progress under.
+- Exakt en dagsrubrik: **Dagens att göra**. Visa räknare, progress och en synlig textlänk till checklistan enligt DAILY-UX-02.
 - Sammanhållen listyta med diskreta separatorer. Manuella rutiner har fyrkantig visuell checkbox inom separat 44×44 pt träffyta. Träningsrad har icke-interaktiv fyrkantig status och en öppningshandling till rätt träningssteg.
 - Hem-rader har kort titel och fungerande detaljväg. Kategoriikon, separat `Visa`-text, `Ta bort` och extra program-/veckorubriker ingår inte i översiktsraden.
 - Rutinredigering, träningsval och borttagning finns i fungerande fördjupning enligt Hem-kontraktet. Enbart att fälla ihop formulär räcker inte om hanteringsrubriker och teknisk text fortfarande fyller översikten.
-- Tre jämställda pastellkort med stora tass-/träningshatt-/boksymboler. De ska vara synliga i standardfixturens första vy. En färgad liten ikon på vit bakgrund ersätter inte ett färgat destinationskort.
+- Tre jämställda kompakta pastellgenvägar efter dagsuppgifterna. Ikonerna följer huvudmenyn.
 - Kortpadding 12, radie 16, kompakta textroller och normalviktig uppgiftstext enligt Hem-kontraktets §4. Träffytor och stor text får inte krympas för att få plats.
 
 ## 5. Layout, scrollning och safe area
 
 Bottenmenyn respekterar safe area. Scrollinnehållet får utrymme för meny och safe area utan dubbel kompensation. Allt innehåll ska gå att nå.
 
-Normal Hem-fixture vid 375×844 och 430×844 med standardskrift och korta titlar: hälsning, åldersremsa, Just nu, upp till fem dagsrader och tre genvägar ska rymmas med **minst 16 pt fri marginal** ovanför menyn. Detta är nytt rev02-mål; den gamla leveransens 1 px marginal är ingen kvalitetsreferens.
+I normal iPhone-layout ska ägaren se dagens huvudhandling och vägen till checklistan tidigt. Genvägar och tips följer i DAILY-UX-02:s ordning. Verifiera att allt nås ovanför bottenmenyn även när innehållet behöver scrolla.
 
-Långa titlar, reviewmarkering, fler uppgifter eller större text får ge naturlig scrollning. Krymp aldrig text/tryckytor och dölj aldrig innehåll bakom menyn. Mindre skärmhöjder och stora textlägen bedöms separat från standardskärmens första vy. Visningsgräns och total progressmängd får inte blandas ihop.
+Långa titlar, reviewmarkering, fler uppgifter eller större text får ge naturlig scrollning. Krymp aldrig text/tryckytor och dölj aldrig innehåll bakom menyn. Bedöm första vyn med den normala iPhone-layouten i §14. Visningsgräns och total progressmängd får inte blandas ihop.
 
 ## 6. Handlingar och navigation
 
@@ -141,7 +141,7 @@ Högst en handlingskrävande banner per vy. Målbildens uppmuntrande kort är en
 
 Kort, varmt, konkret: ”Dagens att göra”, ”Fortsätt där ni var”, ”Just nu med {namn}”. Verkligt hundnamn; hälsning följer lokal tid eller använder neutrala ”Hej!”. Hårdkoda inte God morgon hela dygnet.
 
-Förklarande korttext är normalt högst två rader vid standardskrift; Hemmets Just nu tillåter två–tre enligt det preciserade kontraktet. Läsvyer visar hela innehållet och källorna. Viktig information får växa med större text.
+Visa vad användaren kan göra först. Förklarande korttext används när den tillför något och ryms normalt på högst två rader vid standardskrift. Flytta bakgrund och sällanval till en tydligt märkt fördjupning. Håll fält- och knappetiketter korta. Läsvyer i Träning och Kunskap visar fullständigt innehåll och källor.
 
 Publicerat, versionsmärkt och ålders-/rasrelevant innehåll driver råd och övningar. ”Tandbyte 20 veckor” i bilden är inte sakgranskat innehåll. Skriv inte ”Milo har blivit tryggare” från loggantal. Återkoppling beskriver registreringen: ”Ni har markerat två aktiviteter idag”.
 
@@ -149,7 +149,7 @@ Publicerat, versionsmärkt och ålders-/rasrelevant innehåll driver råd och ö
 
 Alla nya och befintliga långformstexter ska vara vänsterställda och stödja snabb skumning i ett F-mönster: bild överst när en relevant redaktionell bild finns, tydlig Tassla-grön titel och feta underrubriker, en kort fet ingress, därefter neutral brödtext i korta stycken och riktiga listor när innehållet kräver dem. Brödtexten får inte centreras eller marginaljusteras. Läsvyn använder sidans normala läsmarginal för text och fyller ut tillgänglig bredd; en artikel får ingen yttre kort-/boxbakgrund eller inre extra textbox. Bilden får fylla appens tillgängliga bredd och ska beskäras mot hunden/ämnets motiv, inte mot en oskarp bakgrundshörna. Använd befintliga Tassla-typografi- och färgtokens; håll färg till rubriker och nödvändiga säkerhets-/Tips/Viktigt-markörer.
 
-Samma publicerade artikel-, guide- och träningscopy visas oavsett vald hund. Skriv aldrig hundens namn eller könade personliga pronomen i redaktionell långform; generiska ord som *valpen*, *hunden* och *den* är tillåtna. Hundens matchning får styra rekommendationsurvalet, aldrig texten. Läsaren visar hela källmärkta innehållet; kort/läsningstid får inte ersätta eller skriva om det. Nya redaktionella texter och ändrade läsvyer ska följa denna regel och granskas vid standardskrift och minst 140 % text.
+Samma publicerade artikel-, guide- och träningscopy visas oavsett vald hund. Skriv aldrig hundens namn eller könade personliga pronomen i redaktionell långform; generiska ord som *valpen*, *hunden* och *den* är tillåtna. Hundens matchning får styra rekommendationsurvalet, aldrig texten. Läsaren visar hela källmärkta innehållet; kort/läsningstid får inte ersätta eller skriva om det. Nya redaktionella texter och ändrade läsvyer ska följa denna regel och granskas med den normala iPhone-layouten enligt §14.
 
 Tekniska driftord hör hemma i rapporter. Medicinsk säkerhetsinformation och sanningsenlig osäker sparstatus får aldrig döljas för att passa målbilden.
 
@@ -165,7 +165,7 @@ Rutiner och Träning i dagshanteringen har samma centrerade ram med fasta segmen
 
 Varje del har ready/loading/empty/error och relevanta partial/pending/failed/unsure-lägen. Läsfel är inte noll aktiviteter. Konto-/hundbyte tömmer gamla data och ignorerar sena svar. Publicerings- och reviewgränser gäller vid både läsning och skrivning.
 
-Skärmläsare ska skilja ålder, vald flik, bock, destination och progress. Färg/bild/rörelse är aldrig enda information. Prova standardskrift, 140 %, lång svensk copy, reducerad rörelse och tangentbord. Webbsimulering är inte verklig Dynamic Type/VoiceOver.
+Skärmläsare ska skilja ålder, vald flik, bock, destination och progress. Färg/bild/rörelse är aldrig enda information. Prova standardskrift, realistiskt långa svenska namn/titlar, reducerad rörelse och tangentbord. Behåll systemets textskalning och flexibel layout. Följ QA-urvalet i §14.
 
 ## 11. Skärmar och produktresor
 
@@ -179,17 +179,21 @@ R02-2:s dagliga uppgifter finns i kod och står i QA; detta är inte bevis på v
 
 ## 12. Referens och avvikelser
 
-Rev02-bilden och det preciserade Hem-kontraktet är referens. Tidigare R02-1-granskning avser sin dåvarande render och kan inte godkänna den senare R02-2-vyn. Eriks jämförelse 2026-10-13 visar kvarstående fel i färg, bildspråk, radkomposition och synliga genvägar; `HomeScreen.tsx` är inte visuellt facit.
+Rev02-bilden och aktuella skärmkontrakt är referens. För aktuell Hem- och Logga-komposition gäller Eriks senare val i [DAILY-UX-02](tasks/dev/DAILY-UX-02.md) för berörda delar. Tidigare R02-1-granskning avser sin dåvarande render och kan inte godkänna den senare R02-2-vyn. Eriks jämförelse 2026-10-13 visar kvarstående fel i färg, bildspråk, radkomposition och synliga genvägar; `HomeScreen.tsx` är inte visuellt facit.
 
-Avvikelser får ID, panel/objekt, orsak, påverkan, ansvarig, beslut och åtgärd. Dokumenterad betyder inte accepterad. Permanenta undantag behöver verkligt ägarbeslut. Tillfälliga dataluckor kan ha godkända fallbacklägen men får inte beskrivas som full målbildsleverans.
+Avvikelser får ID, panel/objekt, orsak, påverkan, ansvarig, beslut och åtgärd. Ägarens förtydligande 2026-11-27 täcker visuella avvikelser inom aktuellt scope när de ger en beskriven och kontrollerad förbättring av resan. Ändringar av accepterade produktbeslut eller scope följer ordinarie beslutsväg. Tillfälliga dataluckor och godkända fallbacklägen har egen status.
 
 ## 13. Produktobjekt och byggordning
 
 [Objektkontraktet](design/vision-rev02-objects.md) beskriver befintliga källor, föreslagna objekt, skrivning, datum, progress och innehåll. Presentationskomponenter läser inte databasen; återanvänd workspace/data-gränsen.
 
-Byggordning: Hem-referens och komponenter → dagliga uppgifter med persistens → övriga huvudvyer → utveckling/framsteg/insikter. Foto är en separat vertikal del. Dokumenterat mål skiljs från färdig kod och miljöaktivering.
+Byggordningen följer [upplevelsekontraktet](MVP-EXPERIENCE-CONTRACT.md#risk-och-prioritering) och aktuella beroenden. Foto är en separat vertikal del. Dokumenterat mål skiljs från färdig kod och miljöaktivering.
 
 ## 14. Obligatorisk visuell och funktionell granskning
+
+**QA i denna fas.** Prova stående standardmodeller i iPhone 14–18-familjen med normal text och standardvisning. För webbproxy kan 390×844 användas som startpunkt. Komplettera vid behov med en tillgänglig nyare standardmodell eller motsvarande viewport. Ange exakt modell eller viewport, iOS-version när känd och safe-area-antagande. iPhone 18 anges som verifierad först efter ett prov på den modellen. RN Web ger jämförbar layout och syntetisk interaktion. Simulator/enhet ger separat bevis för native-navigation, tangentbord och rörelse.
+
+**Uppskjuten QA.** Redovisa dessa lägen som uppskjutna när de listas i en rapport. Utelämna manuella och automatiska tester, provmatriser och godkännandekrav för större Dynamic Type, simulerad textförstoring, Bildskärmszoom och systemzoom. Behåll systemtextskalning, VoiceOver-semantik, tryckytor, kontrast och Minska rörelse. Ett kort fönster med standardskrift kan fortfarande användas för en avgränsad scroll- eller tangentbordsregression.
 
 Numreringen 1–18 behålls. Svara Ja, Nej eller Ej tillämpligt med motivering. Saknade bevis = NOT TESTABLE. Nej blockerar berörd acceptans; inget medelvärde kan dölja det.
 
@@ -207,28 +211,30 @@ Numreringen 1–18 behålls. Svara Ja, Nej eller Ej tillämpligt med motivering.
 12. Copy är vardaglig och korrekt utan interna driftbeskrivningar?
 13. Copy, metadata och bildandel har målbildens ton och hierarki?
 14. Relevanta loading/empty/error/partial/sparlägen har renderats?
-15. Minst 44×44 pt, skärmläsarsemantik, större text och reducerad rörelse fungerar?
-16. **Matchar layout, färgfördelning, typografi, komponentformer, objekt, innehållstäthet och bildspråk rev02-panelen?** Jämförelse sida vid sida krävs. Överlappstest ensamt räcker inte.
-17. Rubriker, segment/filter, huvudflikar, aktiv förälder och tillbakaresor stämmer?
+15. Minst 44×44 pt, skärmläsarsemantik, kontrast och reducerad rörelse fungerar?
+16. **Hänger komposition, färgfördelning, typografi, komponentformer, objekt, innehållstäthet och bildspråk ihop med Tasslas visuella riktning och den verkliga användarresan?** Jämför sida vid sida och redovisa referensskillnader, deras användarnytta och kvarstående problem.
+17. Nästa handling är tydlig och fungerar från ingång till resultat och tillbaka. Tryck, övergångar, tangentbord och återställning av fokus/scroll fungerar där de är relevanta?
 18. Hundnamn, bildroll och relevant innehåll används där målbilden visar dem?
 
 Spara referenspanel och aktuell skärmbild i jämförbar skala, komponentdetaljer, viewport/safe-area-antagande, textskala, fixture, public/reviewläge, diff/commit och datum. Bedöm separat **visuell likhet**, **fungerande resa**, **produktionsdata**. Alla tre behöver verifierad status innan full rev02-funktion rapporteras levererad.
 
-### Godkännande kräver en synligt matchande leverans
+### Visuell granskning bedömer formspråk och användbarhet
 
 Bedöm punkt 16 separat för **komposition, färger, typografi, komponentformer, bildspråk och innehållstäthet** med Ja/Nej/NOT TESTABLE och bildhänvisning för varje del. Ett samlat Ja kräver att alla tillämpliga delar är verifierade. Godkänt fallbackbeteende får egen status; det ersätter inte saknat fotobevis.
 
-Synliga fel mot kontraktet, exempelvis monokroma destinationsytor, runda bockar, upprepade radknappar, fel bildroll eller dolda genvägar i standardfixturen, ger **Nej** för den berörda delen. Ett godkänt överlappstest, en fungerande klickresa eller gröna kodtester upphäver inte detta. Ingen procentsats eller genomsnittspoäng får maskera felet.
+Synliga problem som försämrar hierarki, igenkänning eller användbarhet ger **Nej** för den berörda delen. Ett godkänt överlappstest eller gröna kodtester ersätter visuell granskning. Bedöm en dokumenterad designavvikelse med stöd av resultatet i den faktiska resan.
 
-Granska om kompositionen efter inkoppling av verkliga produktobjekt och efter förändringar i token, radkontroller, rubriker eller textmängd. Äldre skärmdumpar gäller bara sin dokumenterade version. Rendering saknas = NOT TESTABLE; synlig avvikelse = Nej. Rapportera kvarstående avvikelser och rätta inom mandatet, med projektets befintliga gräns för korrigeringsförsök. Rapportera inte full visuell leverans innan kraven är uppfyllda eller ett uttryckligt, dokumenterat ägarundantag avgränsar målet.
+Granska om kompositionen efter datakoppling och ändringar i token, radkontroller, rubriker eller textmängd. Äldre skärmdumpar gäller sin dokumenterade version. Saknad render ger NOT TESTABLE. Rapportera kvarstående problem och rätta dem inom mandatet. Dokumenterade avvikelser med verifierad användarnytta kan ingå i visuellt godkänd leverans.
 
 ## 15. Rörelse
 
-Befintlig React Native Animated och `tokens.motion`, 120–350 ms, avbrytbar, ingen initial eller loopande dekoranimation. Reducerad rörelse ger direkt tillståndsbyte. Framgångsrörelse följer bekräftat sparande. Bildens konfetti kräver ingen animation eller nytt bibliotek. Nya dependencies kräver konkret behov och gällande mandat.
+Prioritera respons som känns direkt och hjälper ägaren att följa ett byte av vy, träningssteg eller tillstånd. Återanvänd native stack/sheet-konventioner och befintliga MotionPressable, React Native Animated och `tokens.motion`. Egen rörelse är kort, normalt 120–350 ms, avbrytbar och får aldrig fördröja input eller sparbesked. Framgångsrörelse och eventuell befintlig bekräftelsehaptik följer bekräftat sparande. Ge samma innebörd med synlig och uppläsbar status vid Minska rörelse. Nya beroenden kräver gällande mandat. [Apple HIG – Motion](https://developer.apple.com/design/human-interface-guidelines/motion)
 
 ## 16. Första användning
 
 Befintliga avfärdbara tips kan stödja huvudhandlingen. Högst ett per skärm, ingen kritisk funktion bakom tipset, ingen påtvingad ny onboarding. Behåll ägarspecifik seen-status och radering enligt befintlig implementation.
+
+En liten valfri startnotis visas efter den första bekräftade hundprofilen. Tipset öppnas som en pratbubbla vid huvudmenyn. Alla fem flikar går att använda samtidigt. Det går att hoppa över guiden på varje steg och börja om från **Mer → Kom igång**. Den korta markeringen i menyn är statisk med Minska rörelse. [Kontrakt och verifiering](tasks/dev/IOS-UX-TOUR-PASS-01.md#a--startguide-vid-huvudmenyn)
 
 ## 17. Illustrationer och valpfigur
 

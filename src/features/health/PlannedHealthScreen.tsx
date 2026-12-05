@@ -6,6 +6,7 @@ import { DatePickerField, InfoModal, MessageCard, PrimaryButton, QuietButton, Ti
 import { BottomSheet, Button, Dialog } from '../../components/ui';
 import { Toast } from '../../components/ui/Toast';
 import { IconChip } from '../../components/ui/IconChip';
+import { MotionPressable } from '../../components/ui/Motion';
 import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
 import {
@@ -291,23 +292,24 @@ export function PlannedHealthScreen({
   function renderRecord(record: PlannedHealthRecord, source: 'checklist' | 'health' | null = null) {
     const timing = record.due_on < today ? 'Passerat datum' : record.due_on === today ? 'Idag' : 'Kommande';
     const reminderText = reminderLabel(record.reminder_enabled, record.due_on, record.reminder_minutes);
-    return <View key={record.id} style={styles.recordCard}>
+    return <View key={record.id} style={source ? styles.recordCard : styles.listRecord}>
       {source ? <Text accessibilityRole="text" style={styles.sourceContext}>Öppnad från {source === 'checklist' ? 'Checklistan' : 'Hälsa'}</Text> : null}
-      <View style={styles.recordHeading}>
-        <View style={styles.recordType}>
-          <IconChip category={record.event_type === 'vaccination' ? 'vaccination' : 'veterinary'} />
+      <MotionPressable accessibilityRole="button" accessibilityLabel={`Ändra ${typeLabel(record.event_type)} ${record.due_on}`}
+        accessibilityHint={[timing, record.description, reminderText].filter(Boolean).join('. ')}
+        accessibilityState={{ disabled: blocked }} disabled={blocked} onPress={() => edit(record)}
+        style={({ pressed }) => [styles.recordRow, pressed && styles.actionPressed]}>
+        <IconChip category={record.event_type === 'vaccination' ? 'vaccination' : 'veterinary'} />
+        <View style={styles.recordCopy}>
           <Text style={styles.recordTitle}>{typeLabel(record.event_type)}</Text>
+          <Text style={styles.recordDate}>
+            {record.due_on}{record.due_time ? ` · ${record.due_time.slice(0, 5)}` : ''}
+            <Text style={[styles.timingLabel, record.due_on < today && styles.overdueLabel]}> · {timing}</Text>
+          </Text>
+          {record.description ? <Text numberOfLines={1} style={styles.recordNote}>{record.description}</Text> : null}
+          {reminderText ? <Text style={styles.reminderRow}>{reminderText}</Text> : null}
         </View>
-        <Text style={[styles.timingLabel, record.due_on < today && styles.overdueLabel]}>{timing.toUpperCase()}</Text>
-      </View>
-      <Text style={styles.recordDate}>{record.due_on}</Text>
-      {record.due_time ? <Text style={styles.reminderRow}>Tid {record.due_time.slice(0, 5)}</Text> : null}
-      {record.description ? <Text style={styles.recordNote}>{record.description}</Text> : null}
-      {reminderText ? <Text style={styles.reminderRow}>{reminderText}</Text> : null}
-      <View style={styles.recordActions}>
-        <Button variant="icon" iconName="create-outline" label="Ändra" accessibilityLabel={`Ändra ${typeLabel(record.event_type)} ${record.due_on}`} disabled={blocked} onPress={() => edit(record)} />
-        <Button variant="icon" label="Radera" iconName="trash-outline" accessibilityLabel={`Radera ${typeLabel(record.event_type).toLocaleLowerCase('sv-SE')} ${record.due_on}`} disabled={blocked} onPress={() => confirmDelete(record)} />
-      </View>
+        <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden />
+      </MotionPressable>
     </View>;
   }
 
@@ -316,8 +318,8 @@ export function PlannedHealthScreen({
       <Pressable accessibilityRole="button" accessibilityLabel={`Tillbaka till ${backLabel}`} accessibilityState={{ disabled: busy }} disabled={busy}
         onPress={onBack} style={({ pressed }) => [styles.backAction, pressed && !busy && styles.actionPressed]}>
         <Ionicons name="chevron-back" size={tokens.size.iconMd} color={tokens.colors.textPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-        <Text style={styles.backLabel}>{backLabel}</Text>
       </Pressable>
+      <Text accessibilityRole="header" style={styles.pageTitle}>Planerad hälsa</Text>
       <Pressable ref={infoButtonRef} accessibilityRole="button" accessibilityLabel="Visa information om planerade hälsohändelser" onPress={() => {
         dispatchFeedback({ type: 'info-opened' });
         setInfoVisible(true);
@@ -325,7 +327,6 @@ export function PlannedHealthScreen({
         <Ionicons name="information-circle-outline" size={tokens.size.iconMd} color={tokens.colors.primary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
       </Pressable>
     </View>
-    <Text accessibilityRole="header" style={styles.pageTitle}>Planerade hälsohändelser</Text>
     <Text style={styles.pageCaption}>Planerad – inte genomförd.</Text>
     <InfoModal visible={infoVisible} title="Om planerade hälsohändelser" onClose={closeInfo} onDismiss={finishInfoDismissal}>
       <Text style={styles.infoBody}>Egna planer för vaccinationer och veterinärbesök.</Text>
@@ -381,7 +382,7 @@ export function PlannedHealthScreen({
         </View>
       </View>}
       {remainingRecords.length > 0 ? <Text style={styles.listTitle} accessibilityRole="header">Sparade planer</Text> : null}
-      {remainingRecords.map((record) => renderRecord(record))}
+      {remainingRecords.length > 0 ? <View style={styles.recordList}>{remainingRecords.map((record) => renderRecord(record))}</View> : null}
       <Toast visible={Boolean(feedbackState.activeMessage?.startsWith('Ändringen är sparad') && timedFeedbackMessage === feedbackState.activeMessage && !statusError && !pending && !busy && !infoVisible)}
         tone="success" confirmed message={feedbackState.activeMessage ?? undefined} autoDismissMs={feedbackTimeout}
         onAutoDismiss={() => { if (feedbackState.activeMessage) dispatchFeedback({ type: 'dismiss', message: feedbackState.activeMessage }); }} />
@@ -450,11 +451,10 @@ function typeLabel(type: PlannedHealthType): string {
 }
 
 const styles = StyleSheet.create({
-  backAction: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: tokens.spacing.xs, marginLeft: -tokens.spacing.sm, paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.md },
-  backLabel: { ...tokens.typography.caption, color: tokens.colors.textPrimary, fontWeight: '700' },
+  backAction: { width: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full },
   actionPressed: { backgroundColor: tokens.colors.selectedSurface },
   topActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm },
-  pageTitle: { color: editorial.colors.ink, ...editorial.typography.cardTitle, marginTop: tokens.spacing.sm },
+  pageTitle: { flex: 1, minWidth: 0, color: editorial.colors.ink, ...tokens.typography.screenTitle },
   pageCaption: { color: tokens.colors.textSecondary, ...tokens.typography.caption, marginTop: tokens.spacing.xs },
   focusMessage: { gap: tokens.spacing.xs },
   sourceContext: { color: tokens.colors.primary, ...tokens.typography.caption, fontWeight: '700', marginBottom: tokens.spacing.sm },
@@ -491,14 +491,15 @@ const styles = StyleSheet.create({
   emptyTitle: { color: tokens.colors.textPrimary, ...tokens.typography.label },
   emptyBody: { color: tokens.colors.textSecondary, ...tokens.typography.caption, marginTop: tokens.spacing.xs },
   recordCard: { marginTop: tokens.spacing.md, padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },
-  recordHeading: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm },
-  recordType: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, maxWidth: '100%', flexShrink: 1 },
+  recordList: { borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.surface, borderColor: tokens.colors.border, borderWidth: tokens.size.stroke, overflow: 'hidden' },
+  listRecord: { padding: tokens.spacing.sm, borderBottomWidth: tokens.size.stroke, borderBottomColor: tokens.colors.border },
+  recordRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  recordCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
   recordTitle: { flex: 1, minWidth: 0, color: tokens.colors.textPrimary, ...tokens.typography.label },
-  timingLabel: { color: tokens.colors.support.plannedHealth.fg, ...tokens.typography.caption, fontWeight: '800' },
+  timingLabel: { color: tokens.colors.support.plannedHealth.fg, fontWeight: '700' },
   overdueLabel: { color: tokens.colors.warning },
-  recordDate: { color: tokens.colors.textPrimary, ...tokens.typography.label, marginTop: tokens.spacing.sm },
+  recordDate: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   recordNote: { color: tokens.colors.textSecondary, ...tokens.typography.caption, marginTop: tokens.spacing.xs },
-  recordActions: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, marginTop: tokens.spacing.sm },
 });
 
 function formatTime(minutes: number): string {

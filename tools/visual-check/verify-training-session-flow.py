@@ -5,26 +5,37 @@ import re
 from pathlib import Path
 from playwright.sync_api import expect, sync_playwright
 base = os.environ.get('TASSLA_UI_BASE_URL', 'http://127.0.0.1:5430/app/').rstrip('/')
+url_prefix = base + ('?' if base.endswith('.html') else '/?')
 out = Path(os.environ.get('TASSLA_UI_EVIDENCE', 'docs/design/evidence/training-pinned-session-01/after'))
 out.mkdir(parents=True, exist_ok=True)
 errors, results = [], []
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox', '--disable-dev-shm-usage'])
-    def open_step(query='', width=375, height=844):
+    launch_options = {'args': ['--no-sandbox', '--disable-dev-shm-usage']}
+    if os.environ.get('TASSLA_UI_CHROMIUM'):
+        launch_options['executable_path'] = os.environ['TASSLA_UI_CHROMIUM']
+    browser = p.chromium.launch(**launch_options)
+    def open_step(query='', width=375, height=844, step_title='Prova en kort beröring', progression='timeline'):
         page = browser.new_page(viewport={'width': width, 'height': height})
         page.on('pageerror', lambda e: errors.append(str(e)))
-        page.goto(f'{base}/?screen=training&trainingScenario=feedback&progression=timeline{query}')
-        page.get_by_role('tab', name='Alla övningar').click()
-        page.get_by_role('button', name='Trygg hantering i små steg', exact=False).first.click()
-        page.get_by_role('button', name='Öppna aktivt steg: Prova en kort beröring', exact=True).click()
+        page.goto(f'{url_prefix}screen=training&trainingScenario=feedback&progression={progression}{query}')
+        return open_step_in_page(page, step_title), page
+    def open_step_in_page(page, step_title, expected_session_summary=None):
+        active_step = page.get_by_role('button', name=f'Öppna aktivt steg: {step_title}', exact=True)
+        if not active_step.count():
+            all_exercises = page.get_by_role('button', name='Alla övningar', exact=True)
+            if all_exercises.count():
+                all_exercises.click()
+            program_button = page.get_by_role('button', name='Trygg hantering i små steg', exact=False).first
+            if program_button.count():
+                program_button.click()
+        if expected_session_summary:
+            expect(page.get_by_text(expected_session_summary, exact=True)).to_be_visible()
+        active_step.click()
         modal = page.get_by_test_id('center-modal-bottom-sheet')
         expect(modal).to_be_visible()
         page.wait_for_timeout(400)
-        return page, modal
-    def enlarge(page):
-        page.evaluate("""() => {for(const e of document.querySelectorAll('div,span,input,button'))if([...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const s=getComputedStyle(e);e.dataset.baseFont ||= parseFloat(s.fontSize);e.dataset.baseLine ||= s.lineHeight==='normal'?'normal':parseFloat(s.lineHeight);e.style.fontSize=Number(e.dataset.baseFont)*1.4+'px';if(e.dataset.baseLine!=='normal')e.style.lineHeight=Number(e.dataset.baseLine)*1.4+'px';}}""")
+        return modal
     def shot(page, name):
-        if 'text140' in name: enlarge(page)
         page.wait_for_timeout(350)
         page.screenshot(path=str(out / f'{name}.png'))
     def ops(page):
@@ -32,10 +43,63 @@ with sync_playwright() as p:
     def fill_pass(modal, choice='Gick som planerat'):
         modal.get_by_role('button', name=re.compile('^Logga ett träningspass (för|till)')).click()
         modal.get_by_role('radio', name=choice, exact=True).click()
-    for width, height, large in [(375,844,False),(430,844,False),(375,667,False),(375,844,True)]:
-        page, modal = open_step(width=width,height=height)
-        if large: enlarge(page)
-        label=f'{width}x{height}'+('-text140' if large else '')
+    modal,page=open_step(width=390,height=844,step_title='Låt hunden välja kontakt',progression='active')
+    fill_pass(modal,'Vi fortsätter öva')
+    modal.get_by_role('button',name='Stäng',exact=True).click()
+    expect(modal).to_have_count(0)
+    assert ops(page)==[], 'closing the sheet before saving must not write'
+    modal=open_step_in_page(page,'Låt hunden välja kontakt')
+    expect(modal.get_by_role('heading',name='Mål med övningen',exact=True)).to_be_visible()
+    expect(modal.get_by_test_id('training-session-feedback')).to_have_count(0)
+    results.append('390x844: dismissing the sheet discards unsaved feedback and reopens the instruction')
+    modal.get_by_role('button',name=re.compile('^Logga ett träningspass (för|till)')).click()
+    modal.get_by_role('radio',name='Vi fortsätter öva',exact=True).click()
+    modal.get_by_role('button',name='Avbryt passloggning',exact=True).click()
+    expect(modal.get_by_role('heading',name='Mål med övningen',exact=True)).to_be_visible()
+    expect(modal.get_by_text('Ge utrymme för frivillig kontakt utan att locka närmare.',exact=True)).to_be_visible()
+    assert ops(page)==[], 'cancelling the first pass must not write'
+    fill_pass(modal,'Vi fortsätter öva')
+    modal.get_by_role('button',name='Spara träningspass',exact=True).click()
+    expect(modal).to_have_count(0)
+    assert [item['action']['kind'] for item in ops(page)]==['record_session']
+    page.get_by_test_id('training-saved-session').get_by_role('button',name='Stäng passbekräftelsen').click()
+    modal=open_step_in_page(page,'Låt hunden välja kontakt','Pågående · 1 pass · 0 delmål')
+    fill_pass(modal,'Vi fortsätter öva')
+    expect(modal.get_by_role('button',name='Avbryt passloggning',exact=True)).to_be_enabled()
+    modal.get_by_role('button',name='Avbryt passloggning',exact=True).click()
+    expect(modal.get_by_role('heading',name='Mål med övningen',exact=True)).to_be_visible()
+    expect(modal.get_by_text('Ge utrymme för frivillig kontakt utan att locka närmare.',exact=True)).to_be_visible()
+    assert len(ops(page))==1, 'cancelling a repeated pass must not add an operation'
+    fill_pass(modal,'Vi fortsätter öva')
+    modal.get_by_role('button',name='Spara träningspass',exact=True).click()
+    expect(modal).to_have_count(0)
+    assert [item['action']['kind'] for item in ops(page)]==['record_session','record_session']
+    page.get_by_test_id('training-saved-session').get_by_role('button',name='Stäng passbekräftelsen').click()
+    modal=open_step_in_page(page,'Låt hunden välja kontakt','Pågående · 2 pass · 0 delmål')
+    expect(modal.get_by_role('button',name=re.compile('^Logga ett träningspass till'))).to_be_visible()
+    assert len(ops(page))==2, 'reopening the exact active step must preserve both saved passes'
+    shot(page,'cancel-first-repeat-and-revisit-390x844')
+    results.append('390x844: cancel first and repeated pass returns to full instruction without writes; exact step reopens with two saved sessions')
+    page.close()
+    modal,page=open_step(width=375,height=667,step_title='Låt hunden välja kontakt',progression='active')
+    action=modal.get_by_role('button',name=re.compile('^Logga ett träningspass för'))
+    expect(action).to_be_in_viewport()
+    action_before=action.bounding_box()
+    assert modal.evaluate("""root => {
+        const scroller = [...root.querySelectorAll('div')].find(node =>
+            getComputedStyle(node).overflowY === 'auto' && node.scrollHeight > node.clientHeight + 8);
+        if (!scroller) return false;
+        scroller.scrollTop = scroller.scrollHeight;
+        return scroller.scrollTop > 0;
+    }"""), 'the reading area must be independently scrollable on a short viewport'
+    expect(action).to_be_in_viewport()
+    action_after=action.bounding_box()
+    assert action_before and action_after and abs(action_before['y']-action_after['y']) < 1
+    results.append('375x667: pass action stays at the same reachable point while instructions scroll')
+    page.close()
+    for width, height in [(390,844), (430,844), (375,667)]:
+        modal, page = open_step(width=width,height=height)
+        label=f'{width}x{height}'
         image=modal.get_by_test_id('training-exercise-banner')
         title=modal.get_by_role('heading',name='Prova en kort beröring',exact=True)
         before=[image.bounding_box(),title.bounding_box()]
@@ -60,24 +124,35 @@ with sync_playwright() as p:
         results.append(f'{label}: fixed photo/title under scroll, saved-only close/card, explicit separate milestone')
         page.close()
     for choice in ['Vi fortsätter öva','Vi avslutade tidigare']:
-        page,modal=open_step();fill_pass(modal,choice);modal.get_by_role('button',name='Spara träningspass',exact=True).click()
+        modal,page=open_step(step_title='Prova en kort beröring');fill_pass(modal,choice);modal.get_by_role('button',name='Spara träningspass',exact=True).click()
         expect(modal).to_have_count(0)
         card=page.get_by_test_id('training-saved-session');expect(card.get_by_role('button',name='Bekräfta delmålet för Prova en kort beröring')).to_have_count(0)
         assert [x['action']['kind'] for x in ops(page)]==['record_session']
         card.get_by_role('button',name='Stäng passbekräftelsen').click();expect(card).to_have_count(0)
         results.append(choice+': save closes, no milestone offer, dismiss works');page.close()
-    page,modal=open_step('&progressionWrite=pending');fill_pass(modal);modal.get_by_role('button',name='Spara träningspass',exact=True).click();expect(modal).to_be_visible();expect(page.get_by_test_id('training-saved-session')).to_have_count(0);expect(modal).to_have_count(0);results.append('Pending retains modal until saved receipt');page.close()
-    page,modal=open_step('&progressionWrite=failed-session');fill_pass(modal);modal.get_by_role('button',name='Spara träningspass',exact=True).click()
+    modal,page=open_step('&progressionWrite=pending');fill_pass(modal);modal.get_by_role('button',name='Spara träningspass',exact=True).click()
+    expect(modal).to_be_visible();expect(modal.get_by_role('button',name='Avbryt passloggning',exact=True)).to_have_count(0)
+    expect(modal.get_by_role('radio',name='Gick som planerat',exact=True)).to_be_disabled()
+    expect(page.get_by_test_id('training-saved-session')).to_have_count(0);expect(modal).to_have_count(0)
+    results.append('Pending keeps modal until saved receipt and disables feedback/cancel');page.close()
+    modal,page=open_step('&progressionWrite=failed-session');fill_pass(modal);modal.get_by_role('button',name='Spara träningspass',exact=True).click()
     expect(modal.get_by_text('Ändringen kunde inte sparas. Försök igen.',exact=True)).to_be_visible()
     expect(modal.get_by_role('button',name='Spara träningspass',exact=True)).to_be_enabled()
-    expect(page.get_by_test_id('training-saved-session')).to_have_count(0);shot(page,'failed-session');results.append('Failed: modal and feedback retained, no success');page.close()
-    page,modal=open_step('&progressionWrite=unknown-session-once');fill_pass(modal);modal.get_by_role('button',name='Spara träningspass',exact=True).click()
+    expect(page.get_by_test_id('training-saved-session')).to_have_count(0);shot(page,'failed-session')
+    modal.get_by_role('button',name='Avbryt passloggning',exact=True).click()
+    expect(modal.get_by_role('heading',name='Mål med övningen',exact=True)).to_be_visible()
+    fill_pass(modal)
+    expect(modal.get_by_text('Ändringen kunde inte sparas. Försök igen.',exact=True)).to_have_count(0)
+    results.append('Failed: cancel returns to instruction and a new pass clears stale error');page.close()
+    modal,page=open_step('&progressionWrite=unknown-session-once');fill_pass(modal);modal.get_by_role('button',name='Spara träningspass',exact=True).click()
     expect(page.get_by_test_id('training-saved-session')).to_have_count(0)
+    expect(modal.get_by_role('button',name='Avbryt passloggning',exact=True)).to_have_count(0)
+    expect(modal.get_by_test_id('training-session-feedback')).to_have_count(0)
     modal.get_by_role('button',name='Kontrollera samma träningsändring igen').click()
     expect(modal).to_have_count(0);expect(page.get_by_test_id('training-saved-session')).to_be_visible()
     operations=ops(page);assert len(operations)==2 and operations[0]['operationId']==operations[1]['operationId']
     shot(page,'same-operation-retry-saved');results.append('Unknown keeps modal; same-operation retry saved closes and shows exact step card');page.close()
     browser.close()
 assert not errors,errors
-(out/'results.json').write_text(json.dumps({'results':results,'page_errors':errors,'limits':'Synthetic RNWeb; CSS140 not native DynamicType; no live database'},ensure_ascii=False,indent=2)+'\n')
+(out/'results.json').write_text(json.dumps({'results':results,'page_errors':errors,'limits':'Synthetic RNWeb; native behavior unverified; no live database'},ensure_ascii=False,indent=2)+'\n')
 print('\n'.join(results))

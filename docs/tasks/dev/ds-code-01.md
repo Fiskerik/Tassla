@@ -1,5 +1,7 @@
 # DS-CODE-01 – Tokens och komponentbibliotek i appkoden
 
+QA-uppdatering 2026-11-27. Vid återupptagning gäller [designreglernas §14](../../design-rules.md#14-obligatorisk-visuell-och-funktionell-granskning) för aktuella iPhone-prov. Tidigare krav på förstorad text, Zoom och viewportmatriser ersätts av normal iPhone-layout och riktade regressionsprov. Daterade resultat längre ned dokumenterar dåvarande körningar.
+
 Datum: 2026-10-07<br>
 Planversion: v4.1 – korrigeringsförsök 1<br>
 Status: BLOCK – kod QA/reviewer PASS; visuell QA NOT TESTABLE utan renderade skärmdumpar<br>

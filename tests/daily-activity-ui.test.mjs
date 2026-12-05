@@ -62,7 +62,7 @@ test('routine and training rows expose separate accessible actions and truthful 
   assert.match(item, /Sparar…/);
   assert.match(item, /onRetry/);
   const homeVariant = item.slice(item.indexOf('function HomeDailyActivityItem'), item.indexOf('const styles'));
-  assert.doesNotMatch(homeVariant, /<IconChip|list-outline|school-outline/);
+  assert.doesNotMatch(homeVariant, /<IconChip|list-outline/);
   assert.match(homeVariant, /showRoutineIcon && icon/);
   assert.match(homeVariant, /<ThemedIcon name=\{icon\} tone=\{dailyRoutineChecklistIconTone\(icon\)\} size="medium"/);
   assert.match(dailyChecklist, /showRoutineIcon=\{item\.kind === 'routine' && !compactRows\}/);
@@ -70,8 +70,15 @@ test('routine and training rows expose separate accessible actions and truthful 
   assert.match(homeVariant, /homeTrainingStatusChecked/);
   assert.match(item, /testID="daily-training-status-checkbox"/);
   assert.match(item, /homeTrainingStatus:[^{]*\{[^}]*width: tokens\.size\.homeCheckbox \+ tokens\.spacing\.sm,[^}]*height: tokens\.size\.homeCheckbox \+ tokens\.spacing\.sm,[^}]*borderRadius: tokens\.radius\.full/);
-  assert.match(item, /name="checkmark" size=\{tokens\.size\.iconMd \+ tokens\.spacing\.xs\}/);
+  assert.match(item, /size=\{trainingStatusShape === 'square' \? tokens\.size\.iconSm : tokens\.size\.iconMd \+ tokens\.spacing\.xs\}/);
   assert.match(item, /testID="daily-training-status-checkmark"/);
+  assert.match(item, /trainingStatusShape === 'square' \? styles\.homeCheckbox : styles\.homeTrainingStatus/);
+  assert.match(item, /:\s*trainingStatusShape === 'square'\s*\? <Ionicons testID="daily-training-status-training-icon" name="school-outline"/);
+  assert.match(item, /homeTrainingStatusSquareCell: \{ alignItems: 'flex-start', paddingLeft: tokens\.spacing\.sm \}/);
+  assert.match(dailyChecklist, /trainingStatusShape=\{item\.kind === 'training' \? 'square' : undefined\}/, 'only the daily checklist opts into the square training marker');
+  assert.match(home, /<DailyActivityItem key=\{item\.id\} variant="home" kind=\{item\.kind\}/);
+  const homeTrainingRow = home.slice(home.indexOf('return <DailyActivityItem key={item.id} variant="home" kind={item.kind}'), home.indexOf('onRetry={itemMutation'));
+  assert.doesNotMatch(homeTrainingRow, /trainingStatusShape/, 'Home keeps its existing round marker');
   assert.match(workspace, /setRoutineDayCompletion\(client, row, itemId, completed\)/);
   assert.match(recoverySource, /Ingen ny bock visas/);
   assert.match(manager, /onRemoveRoutineFromDay/);
@@ -132,9 +139,11 @@ test('opening a routine focuses its own editor and keeps manage-all as a named c
   const manageActionStart = dailyChecklist.indexOf('accessibilityLabel="Hantera rutiner och aktiviteter"');
   const manageActionEnd = dailyChecklist.indexOf('</MotionPressable>', manageActionStart);
   assert.ok(manageActionStart >= 0 && manageActionEnd > manageActionStart, 'the gear action remains present');
-  assert.doesNotMatch(dailyChecklist.slice(manageActionStart, manageActionEnd), /<Text/, 'the compact gear action has no visible label');
+  const manageAction = dailyChecklist.slice(manageActionStart, manageActionEnd);
+  assert.match(manageAction, /<Ionicons name="settings-outline"/, 'routine management uses a gear icon');
+  assert.doesNotMatch(manageAction, /<Text/, 'the compact gear action has no visible label');
   assert.match(dailyChecklist, /manageAction: \{ minWidth: tokens\.size\.touchMin, minHeight: tokens\.size\.touchMin/);
-  assert.match(dailyChecklist, /<Tabs items=\{CHECKLIST_FILTERS\} active=\{filter\} variant="rev02-segmented" activeTone="home" layout="horizontal-scroll" accessibilityLabel="Filtrera checklistor" stackOnCompact/);
+  assert.match(dailyChecklist, /<Tabs items=\{CHECKLIST_FILTERS\} active=\{filter\} variant="rev02-segmented" activeTone="home" accessibilityLabel="Filtrera checklistor" stackOnCompact/);
   assert.match(tabs, /const horizontalScroll = !compactGrid && \(layout === 'horizontal-scroll' \|\| scrollable\)/);
   assert.match(tabs, /scrollableTab: \{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', minWidth: tokens\.size\.touchMin/);
   assert.match(tabs, /scrollableLabel: \{ \.\.\.tokens\.typography\.smallCaption \}/);
@@ -167,7 +176,7 @@ test('routine write failures unlock the editor while unknown writes retain exact
   assert.match(workspace, /routineDraftStore\.get\(currentDailyOwnerScope, dog\.id, currentDailyLifetime\)/);
   assert.match(home, /routineRecovery=\{routineRecovery\} onRoutineRecoveryChange=\{onRoutineRecoveryChange\}/);
   assert.match(dailyChecklist, /routineRecovery=\{routineRecovery\} onRoutineRecoveryChange=\{onRoutineRecoveryChange\}/);
-  assert.match(appFlow, /return <ProductWorkspace[\s\S]*key=\{activeDog\.id\}/);
+  assert.match(appFlow, /if \(state === 'ready' && activeDog\) return <>[\s\S]*<ProductWorkspace\s+key=\{activeDog\.id\}/);
   assert.match(workspace, /showDailyRecoveryBanner[\s\S]*<MessageCard tone=\{dailyRecoveryBannerError \? 'error' : 'neutral'\}>\{dailyRecoveryBannerMessage\}<\/MessageCard>[\s\S]*<PrimaryButton title=\{dailyMutationIsBusy \? 'Kontrollerar ändringen…' : 'Kontrollera samma ändring igen'\}[\s\S]*onPress=\{retryDailyMutation\}/);
   assert.match(workspace, /dailyMutationIsBusy = Boolean\(dailyBusyKey\) \|\| pendingDailyWriteForOwner\?\.phase === 'in-flight'/);
   assert.match(workspace, /pendingDailyWriteForOwner\.phase === 'in-flight'\) && !dailyBusyKey/);

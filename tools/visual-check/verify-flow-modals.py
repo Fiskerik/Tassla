@@ -288,21 +288,16 @@ with sync_playwright() as playwright:
     page.goto(f"{base_url}?screen=planned&state=ready&plannedScenario=ready")
     page.get_by_role("button", name="Planera en hälsohändelse", exact=True).click()
     compact_form = page.get_by_test_id("center-modal-bottom-sheet")
-    compact_form.evaluate("""root => root.querySelectorAll('[dir="auto"]').forEach(node => {
-      const style = getComputedStyle(node);
-      node.style.fontSize = `${parseFloat(style.fontSize) * 1.4}px`;
-      node.style.lineHeight = `${parseFloat(style.lineHeight) * 1.4}px`;
-    })""")
-    compact_box = centered(page, compact_form, "140% text proxy planned-health form")
+    compact_box = centered(page, compact_form, "Standard layout planned-health form")
     expect(compact_form.get_by_role("button", name="Spara plan", exact=True)).to_be_visible()
     has_scroll_area = compact_form.evaluate("""root => [...root.querySelectorAll('*')].some(node => {
       const style = getComputedStyle(node);
       return ['auto', 'scroll'].includes(style.overflowY) && node.scrollHeight > node.clientHeight + 2;
     })""")
-    assert has_scroll_area, f"The 140% text proxy should keep long form content scrollable: {compact_box}"
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "140% text proxy caused horizontal page overflow"
-    page.screenshot(path=str(output / "planned-health-form-140-375x667.png"))
-    passed("Planned Health form remains centered, scrollable and keeps its fixed save action at 140% text/375x667 proxy")
+    assert has_scroll_area, f"The form should scroll in the short viewport: {compact_box}"
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Standard layout caused horizontal page overflow"
+    page.screenshot(path=str(output / "planned-health-form-375x667.png"))
+    passed("Planned Health form remains centered, scrollable and keeps its fixed save action at 375x667")
 
     assert not errors, errors
     browser.close()

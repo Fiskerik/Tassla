@@ -149,7 +149,7 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
   const showTrainingReflection = Boolean(trainingReflection && onOpenTrainingJourney);
   const reflectionMessage = showTrainingReflection && trainingReflection ? `${trainingReflection.kind === 'milestone' ? 'Delmål' : 'Tränat'} · ${trainingReflection.label} · ${trainingReflection.date}` : logState === 'loading' ? 'Historiken hämtas.' : logState === 'error'
     ? 'Historiken kunde inte hämtas just nu.' : logPendingOrUnknown ? 'En ändring i loggen behöver kontrolleras.' : reflection
-      ? `${reflection.label} · ${reflection.date}` : 'Inget bekräftat att visa här just nu. Öppna Logga.';
+      ? `${reflection.label} · ${reflection.date}` : 'Ingen sparad aktivitet att visa.';
 
   useEffect(() => {
     if (openDogSwitcherInitially) onDogSwitcherInitiallyOpened?.();
@@ -169,8 +169,8 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
             {viewportWidth > 360 ? <Ionicons name="sunny" size={tokens.size.iconSm} color={tokens.colors.home.sun} accessibilityElementsHidden /> : null}
           </View>
           <Text style={styles.dogMeta}>{dog.name}{age ? ` · ${age.label}` : ` · ${breedLabel}`}</Text>
-          {age ? <MotionPressable testID="home-development-phase" accessibilityRole="button" accessibilityLabel={`Visa utveckling för ${dog.name}`}
-            accessibilityHint={`Ungefärlig fas: ${age.stage.toLocaleLowerCase('sv-SE')}. Öppnar utvecklingsvyn.`}
+          {age ? <MotionPressable testID="home-development-phase" accessibilityRole="button" accessibilityLabel={`${age.stage}. Visa utveckling för ${dog.name}`}
+            accessibilityHint="Hundens fas är ungefärlig."
             onPress={onOpenDevelopment} style={({ pressed }) => [styles.dogPhaseAction, pressed && styles.headingPressed]}>
             <Text style={styles.dogPhase}>{age.stage.charAt(0) + age.stage.slice(1).toLocaleLowerCase('sv-SE')}</Text>
             <Ionicons name="chevron-forward" size={tokens.size.iconSm - tokens.spacing.xs} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
@@ -447,16 +447,16 @@ function milestonesLabel(count: number): string {
 const portraitSize = 76;
 const styles = StyleSheet.create({
   page: { gap: tokens.spacing.md, paddingBottom: tokens.spacing.lg, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
-  identity: { position: 'relative' },
-  greeting: { minHeight: tokens.size.quickLogCompactHeight, flexDirection: 'row', alignItems: 'center' },
-  greetingCopy: { flex: 1, paddingRight: portraitSize + tokens.spacing.sm },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
+  greeting: { flex: 1, minWidth: 0, minHeight: tokens.size.quickLogCompactHeight, justifyContent: 'center' },
+  greetingCopy: { minWidth: 0 },
   greetingTitleRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
   greetingTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink, flexShrink: 1 },
   dogMeta: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700' },
   dogPhaseAction: { minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', gap: tokens.spacing.xs, borderRadius: tokens.radius.sm },
   dogPhase: { ...tokens.typography.caption, color: tokens.colors.home.greenStrong, fontWeight: '700', flexShrink: 1 },
-  dogPortrait: { position: 'absolute', top: 0, right: 0, zIndex: 1, width: portraitSize, height: portraitSize, borderRadius: tokens.radius.full },
-  portraitPressed: { opacity: 0.84, transform: [{ scale: 0.98 }] },
+  dogPortrait: { width: portraitSize, height: portraitSize, flexShrink: 0, borderRadius: tokens.radius.full },
+  portraitPressed: { opacity: 0.84 },
   portraitPhotoClip: { width: portraitSize, height: portraitSize, overflow: 'hidden', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.canvas },
   dogImage: { width: portraitSize, height: portraitSize, transform: [{ scale: 1.08 }] },
   currentCard: { minWidth: 0 },

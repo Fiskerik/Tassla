@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState, type MutableRefObject } from 'react';
-import { Keyboard, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { DatePickerField, MessageCard, PrimaryButton, TimePickerField } from '../../components/AppPrimitives';
 import { Toast } from '../../components/ui/Toast';
@@ -11,6 +11,7 @@ import {
   type HealthHistoryType,
 } from '../../data/workspace-data';
 import { localDate } from '../onboarding/dog';
+import { MotionPressable } from '../../components/ui/Motion';
 import { tokens } from '../../theme/tokens';
 import { Button, Dialog } from '../../components/ui';
 
@@ -179,7 +180,6 @@ export function HealthHistoryScreen({
           </View>
           <DatePickerField label="Datum" disabled={blocked || saving} onChangeText={setDate} value={date} />
           <TimePickerField label="Tid (valfri)" disabled={blocked || saving} onChangeText={setTime} value={time} />
-          <Text style={styles.timeHint}>Välj när händelsen inträffade, eller lämna tomt.</Text>
           <View style={styles.field}>
             <Text style={styles.label}>Kort anteckning (frivillig)</Text>
             <TextInput accessibilityLabel="Kort anteckning, högst 500 tecken" editable={!blocked && !saving} multiline
@@ -206,11 +206,11 @@ export function HealthHistoryScreen({
 function TypeChoice({ selected, disabled, icon, label, accent, onPress }: {
   selected: boolean; disabled: boolean; icon: 'bandage-outline' | 'medical-outline'; label: string; accent: { fg: string; bg: string }; onPress: () => void;
 }) {
-  return <Pressable accessibilityRole="radio" accessibilityState={{ checked: selected, disabled }} accessibilityLabel={label}
+  return <MotionPressable accessibilityRole="radio" accessibilityState={{ checked: selected, disabled }} accessibilityLabel={label}
     disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.typeChoice, selected && { borderColor: accent.fg, backgroundColor: accent.bg }, pressed && !disabled && styles.typeChoicePressed]}>
     <Ionicons name={icon} size={tokens.size.iconSm} color={selected ? accent.fg : tokens.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
     <Text style={[styles.typeChoiceText, selected && { color: accent.fg }]}>{label}</Text>
-  </Pressable>;
+  </MotionPressable>;
 }
 
 function typeLabel(type: HealthHistoryType): string {
@@ -229,7 +229,6 @@ const styles = StyleSheet.create({
   label: { color: tokens.colors.textPrimary, ...tokens.typography.caption, fontWeight: '700', marginBottom: tokens.spacing.xs },
   noteInput: { minHeight: tokens.size.touchMin * 2, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.md, borderRadius: tokens.radius.md, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface, color: tokens.colors.textPrimary, ...tokens.typography.body, textAlignVertical: 'top' },
   characterHint: { color: tokens.colors.textSecondary, ...tokens.typography.caption, textAlign: 'right', marginTop: tokens.spacing.xs },
-  timeHint: { color: tokens.colors.textSecondary, ...tokens.typography.caption, marginTop: tokens.spacing.xs, marginBottom: tokens.spacing.md },
   conflictCard: { marginTop: tokens.layout.listGap, padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.warning, backgroundColor: tokens.colors.warningSurface },
   conflictTitle: { color: tokens.colors.textPrimary, ...tokens.typography.label },
   conflictBody: { color: tokens.colors.textSecondary, ...tokens.typography.caption, marginTop: tokens.spacing.sm, marginBottom: tokens.spacing.md },

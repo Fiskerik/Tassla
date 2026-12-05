@@ -1,12 +1,26 @@
 # Tassla — samlat besluts- och leveransregister
 
-## Aktuellt granskningsunderlag 2026-10-23
+## Aktuell UI/UX- och QA-riktning — ägarbeslut 2026-11-27
+
+Erik prioriterar användarresan och iOS-känslan i befintligt MVP-scope. Rev02 förblir målbild för de åtta panelerna. Styr skärmens ordning, textmängd, navigation och övergångar efter uppgiften på iPhone. Vardagsflöden använder korta etiketter, synlig nästa handling, tryckrespons och ärlig sparstatus. Träningsresor ger kort, interaktiv vägledning. Fördjupning i Träning och Kunskap behåller fullständiga instruktioner och källor.
+
+Eriks förtydligande 2026-11-27 ger en bättre användarupplevelse företräde framför exakt visuell likhet med rev02 (A). Använd bilden för Tasslas visuella identitet. Avgör layout, ordning och interaktion efter hur väl den verkliga iPhone-resan fungerar. Dokumentera avvikelser som en del av bedömningen och ange den konkreta nyttan och hur den har kontrollerats.
+
+Först prioriteras standardmodellerna iPhone 14–18 med normal text och standardvisning. QA för större Dynamic Type, procentbaserad textskalning, Bildskärmszoom och systemzoom skjuts upp till nästa fas. Det ersätter tidigare krav på sådana prov. Systemets textskalning, VoiceOver, kontrast, tryckytor och Minska rörelse ingår fortsatt i utformningen. Release- och datamandat följer befintliga beslut.
+
+Källa är Eriks instruktion i den aktuella chatten. [Designreglerna](../design-rules.md), [upplevelsekontraktet](../MVP-EXPERIENCE-CONTRACT.md) och [utvecklingsflödet](../dev/workflow.md) omsätter beslutet. [Aktuell UX-checkpoint](../tasks/dev/IOS-UX-DIRECTION-01.md) samlar genomförande och nästa steg.
+
+### Lokal checkpoint 2026-11-30 — Träning
+
+Övningsdetaljen har en fast väg till första passet, kompaktare foto och ett separat återkopplingsval. Avbryt och stängning före sparning återgår till instruktionen även vid ytterligare pass. Bekräftat pass, delmål och osäker återkontroll använder sina skilda sparvägar. Oberoende visuell granskning, QA och Reviewer gav PASS för lokalt scope. 933 tester, 11 syntetiska browserkontroller och publik iOS JS-export passerade. Fysisk iPhone och live Supabase är separata prov. [Arbetsunderlag och visualisering](../tasks/dev/IOS-UX-APP-01.md)
+
+## Historiskt granskningsunderlag 2026-10-23
 
 Denna UI-/UX-sammanfattning avser sitt historiska granskningsunderlag från 23 oktober. Senaste kontrollerade `main`-bas är `0b0f99f8660a392971b5caab71c19334f771f495` (2026-10-24); använd aktuell taskkö och senare godkända planer för status och arbetsordning. Beslutsregistret gäller fortsatt som källa för uttryckliga ägarbeslut.
 
-[GAP-UI-UX-rev02-2026-10-23.md](../GAP-UI-UX-rev02-2026-10-23.md) är den aktuella UI-/UX-avstämningen för Luna: GitHub main `eea0984`, arbetsbranch `90d0d70`, 19 konkreta gap, gemensamma komponentfamiljer och spårning av äldre/invaliderade planer. Underlaget innehåller en inventering av 133 källfiler och 14 syntetiska RN Web-bilder. Det är en granskning/implementationsbeställning, inte nya genomförda paket, nya QA-PASS eller ett nytt live/native-prov. Ägarbekräftad panel 3, A03, ikonmigration och generell native/RLS-status återöppnas inte av historiska poster.
+[GAP-UI-UX-rev02-2026-10-23.md](../GAP-UI-UX-rev02-2026-10-23.md) var UI-/UX-avstämningen för Luna i oktober: GitHub main `eea0984`, arbetsbranch `90d0d70`, 19 konkreta gap, gemensamma komponentfamiljer och spårning av äldre/invaliderade planer. Underlaget innehåller en inventering av 133 källfiler och 14 syntetiska RN Web-bilder. Det är en granskning/implementationsbeställning, inte nya genomförda paket, nya QA-PASS eller ett nytt live/native-prov. Ägarbekräftad panel 3, A03, ikonmigration och generell native/RLS-status återöppnas inte av historiska poster.
 
-På Eriks efterföljande beställning av större sammanhängande arbetspaket styr [actionplanen 2026-10-23](../tasks/UI-UX-REV02-ACTIONPLAN-2026-10-23.md) den nya ordningen: **UI-R02-01 Profil → 02 Checklistor → 03 Logg/Hälsa → 04 panelhelheten med Kunskap/Träning/Insikter**. Den ersätter GAP-analysens tidigare paketindelning och planen från 18 oktober. Alla 19 fynd har ansvar och acceptans; befintlig branchkod återanvänds. Status är planeringsunderlag, inte formellt planreviewgodkänd implementation eller nya `done`-poster.
+På Eriks efterföljande beställning av större sammanhängande arbetspaket styrde [actionplanen 2026-10-23](../tasks/UI-UX-REV02-ACTIONPLAN-2026-10-23.md) dåvarande ordning: **UI-R02-01 Profil → 02 Checklistor → 03 Logg/Hälsa → 04 panelhelheten med Kunskap/Träning/Insikter**. Den ersätter GAP-analysens tidigare paketindelning och planen från 18 oktober. Alla 19 fynd har ansvar och acceptans; befintlig branchkod återanvänds. Status är planeringsunderlag, inte formellt planreviewgodkänd implementation eller nya `done`-poster.
 
 Status: kanonisk sammanfattning för produkt-, design- och utvecklingsagenter. Historisk baslinje för UI-granskningen: `codex/ux-rethink-2026-10-15` @ `2e230be44c1bdd74e74173064fdce5e60e7e9dbc`. Sammanställd 2026-10-22 och uppdaterad med baslinjen ovan 2026-10-24.
 
@@ -491,3 +505,23 @@ Avgränsad QA och oberoende Reviewer gav PASS. `pnpm check` passerade med 933 te
 Erik beställde Hem A och Logga A och förbättringar av de närliggande stödvyerna. Dagens uppgifter ligger först på Hem. Logga visar dagens snabbval före historiken och sparar en manuellt vald tidigare dag och tid med befintlig hundavgränsad operation. Insikter, viktutveckling, hälsoplanering, påminnelseval och start- och detaljvyer har förenklats.
 
 Oberoende QA, Reviewer och Security granskade den lokala ändringen inom sina respektive avgränsningar. Loggas browserprov passerade 25 kontroller, inklusive datum, snabbval från historiken, framtida datum, dubbeltryck och ångra. Hem och Logga jämfördes med alternativ A med syntetiska data. Live Supabase, fysisk iPhone och TestFlight verifieras för sig. [Task och bevis](../tasks/dev/DAILY-UX-02.md) · [Skärmbilder](../design/evidence/daily-ux-02/README.md)
+
+### IOS-UX-APP-01-CHECKLIST — lokal checkpoint 2026-11-30
+
+Kugghjulet i dagskortet återställer rutinhanteringen enligt ägarbeslutet 2026-10-25. Visual Critic såg jämförelsen. Oberoende QA och Reviewer gav PASS för symbolen och dess handling. `pnpm check` 933/933, `git diff --check` och kövalidering passerade. Syntetisk RN Web bekräftade minst 44 × 44 pt, öppna och stäng hanteringen samt synkron status mellan Hem, Checklistor och Dagens framsteg. Native och live återstår separat. Checkpointen sparades i den lokala arbetsytan. [Plan och bevis](../tasks/dev/IOS-UX-APP-01.md#del-2--hem-checklistor-och-dagens-framsteg)
+
+### IOS-UX-APP-01-LOG — lokal granskning 2026-11-30
+
+Verifierade den påbörjade kompakta layouten i Logga och Insikter. I Insikter visas period, datatäckning och antalsrutor tidigt. Logga bevarar datumet vid återgång. Visual Critic, QA och Reviewer gav avgränsat PASS i syntetisk miljö. Loggas 25 browserprov, Insikters redigerings- och pagineringsprov samt separata prov av återgång, laddning, fel och återförsök passerade. Granskningen tog bort en ikonprop som inte påverkar den synliga textknappen. Nästa resa är Hem och Utveckling. [Bilder och körresultat](../design/evidence/ios-ux-app-01/log/README.md)
+
+### IOS-UX-FINISH-01-A — lokal checkpoint 2026-11-30
+
+Ägarens bildfeedback pekade på den runda träningsmarkören i dagens Checklistor. Den följer nu rutinernas storlek och linje. Den lilla symbolen leder till övningen och grön bock visas vid bekräftad träning. Det separata Hem-undantaget gäller fortsatt. Lokalt browserprov, 937 automatiska tester och oberoende QA samt Reviewer gav avgränsat PASS. [Plan och bilder](../tasks/dev/IOS-UX-FINISH-01.md#a--enhetlig-status-i-checklistor)
+
+### IOS-UX-FINISH-01-B — lokal checkpoint 2026-11-30
+
+Ägaren beställde en valfri startguide som också går att öppna från Mer. Hem, Logg och Träning visas i tre korta steg vid den första bekräftade hundprofilen. Hoppa över finns från varje steg. Mer öppnar alltid från början. Introt har en lokal engångstrigger under samma registrering och samlar inga nya uppgifter. Architect APPROVE, Critic PROCEED, Security ACCEPT samt avgränsad UI Critic, QA och Reviewer PASS. Åtta browsergrupper och `pnpm check` 937/937. Verklig registrering, VoiceOver och fysisk iPhone provas separat. [Tre steg och Mer](../design/evidence/ios-ux-finish-01/start/README.md)
+
+### IOS-UX-FINISH-01-C — lokal slutcheckpoint 2026-11-30
+
+Planerad hälsa, Tassla-pass och Betainfo fick kompaktare läsordning. Hemmets fas och FAQ:s öppna eller stängda läge exponeras för hjälpmedel. Resterande ytor granskades inom befintliga flöden. UI Critic, oberoende QA och Reviewer gav scoped PASS. 937 Node-tester, lokala browserprov och publik iOS JavaScript-export passerade. Enhets- och liveprov kvarstår. [Bildöversikt och resultat](../design/evidence/ios-ux-finish-01/README.md)

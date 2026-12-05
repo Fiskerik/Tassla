@@ -1,5 +1,7 @@
 # Training Progression MVP — uppgiftsplan v4
 
+QA-uppdatering 2026-11-27. Vid återupptagning gäller [designreglernas §14](../design-rules.md#14-obligatorisk-visuell-och-funktionell-granskning) för aktuella iPhone-prov. Tidigare krav på förstorad text, Zoom och viewportmatriser ersätts av normal iPhone-layout och riktade regressionsprov. Daterade resultat längre ned dokumenterar dåvarande körningar.
+
 > **Uppgift:** TRAINING-PROGRESSION-01
 > **Status:** blocked efter oberoende QA. QA godkände den senaste UI-rättningen och sökvägsscope; samlad acceptans är blockerad av ej testade samtidiga DB-sessioner, live Supabase/PostgREST/JWT/RLS, native tillgänglighet och delvis visuell panelacceptans. QA PASS/ BLOCK-historik och lokala resultat finns i `docs/tasks/dev/queue.json` och `docs/design/evidence/training-progression-mvp/`. Ingen live-migration, release eller distribution har körts.
 > **Bascommit:** e0c452f22d9d25ee85f0375187f42188c7277e59, branchen codex/agent-workflow-stabilization, baserad på senaste main 0b0f99f8660a392971b5caab71c19334f771f495.

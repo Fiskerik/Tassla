@@ -61,6 +61,8 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
   const [pendingAddRecoverySnapshot, setPendingAddRecoverySnapshot] = useState<DogCreationRecoverySnapshot | null>(null);
   const [openDogSwitcherOnReturn, setOpenDogSwitcherOnReturn] = useState(false);
   const [openDogProfileOnReturn, setOpenDogProfileOnReturn] = useState(false);
+  const [startGuideVisible, setStartGuideVisible] = useState(false);
+  const hasHadDogInWorkspace = useRef(false);
 
   function selectDog(dogId: string | null) {
     if (activeDogIdRef.current !== dogId) {
@@ -105,6 +107,7 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
     let active = true;
     void fetchOwnedDogs(client).then((loadedDogs) => {
       if (!active) return;
+      if (loadedDogs.length > 0) hasHadDogInWorkspace.current = true;
       setDogs(loadedDogs);
       dogsRef.current = loadedDogs;
       const nextActiveDogId = activeDogIdRef.current && loadedDogs.some((dog) => dog.id === activeDogIdRef.current)
@@ -120,6 +123,8 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
 
   function acceptCreatedDog(created: OwnedDog) {
     if (!isCurrentAccount(ownerId, accountGeneration)) return;
+    const isFirstDogCreatedDuringRegistration = !addingDog && !hasHadDogInWorkspace.current && dogsRef.current.length === 0;
+    hasHadDogInWorkspace.current = true;
     // Only confirmed creations are counted, and only if this account has opted in.
     if (!dogsRef.current.some((dog) => dog.id === created.id)) {
       const analytics = createAnalyticsService(async (name, args) => {
@@ -143,6 +148,7 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
     setPendingAddRecoverySnapshot(null);
     setOpenDogSwitcherOnReturn(false);
     setOpenDogProfileOnReturn(addEntryPoint === 'settings');
+    if (isFirstDogCreatedDuringRegistration) setStartGuideVisible(true);
     setState('ready');
     void fetchOwnedDogs(client).then((loadedDogs) => {
       if (isCurrentAccount(ownerId, accountGeneration)) {
@@ -200,19 +206,23 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
     onCancel={dogs.length > 0 ? cancelAddingDog : undefined}
   />;
   const activeDog = dogs.find((dog) => dog.id === activeDogId) ?? dogs[0];
-  if (state === 'ready' && activeDog) return <ProductWorkspace
-    key={activeDog.id} client={client} dog={activeDog} ownedDogs={dogs}
-    dogSelectionGeneration={dogSelectionGeneration} onDogDeleted={(dogId, generation, remaining) => { void handleDogDeleted(dogId, generation, remaining); }}
-    onDogUpdated={(updated) => {
-      const nextDogs = dogsRef.current.map((dog) => dog.id === updated.id ? updated : dog);
-      dogsRef.current = nextDogs;
-      setDogs(nextDogs);
-    }}
-    onSelectDog={(dogId) => { if (dogsRef.current.some((dog) => dog.id === dogId)) selectDog(dogId); }}
-    onAddDog={startAddingDog} openDogSwitcherInitially={openDogSwitcherOnReturn}
-    onDogSwitcherInitiallyOpened={() => setOpenDogSwitcherOnReturn(false)}
-    initialPage={openDogProfileOnReturn ? 'profile' : 'home'}
-    onInitialPageOpened={() => setOpenDogProfileOnReturn(false)}
-  />;
+  if (state === 'ready' && activeDog) return <>
+    <ProductWorkspace
+      key={activeDog.id} client={client} dog={activeDog} ownedDogs={dogs}
+      dogSelectionGeneration={dogSelectionGeneration} onDogDeleted={(dogId, generation, remaining) => { void handleDogDeleted(dogId, generation, remaining); }}
+      onDogUpdated={(updated) => {
+        const nextDogs = dogsRef.current.map((dog) => dog.id === updated.id ? updated : dog);
+        dogsRef.current = nextDogs;
+        setDogs(nextDogs);
+      }}
+      onSelectDog={(dogId) => { if (dogsRef.current.some((dog) => dog.id === dogId)) selectDog(dogId); }}
+      onAddDog={startAddingDog} openDogSwitcherInitially={openDogSwitcherOnReturn}
+      onDogSwitcherInitiallyOpened={() => setOpenDogSwitcherOnReturn(false)}
+      initialPage={openDogProfileOnReturn ? 'profile' : 'home'}
+      onInitialPageOpened={() => setOpenDogProfileOnReturn(false)}
+      initialStartGuideVisible={startGuideVisible}
+      onInitialStartGuideOpened={() => setStartGuideVisible(false)}
+    />
+  </>;
   return <AppScreen><MessageCard>Öppnar hundens plats…</MessageCard></AppScreen>;
 }

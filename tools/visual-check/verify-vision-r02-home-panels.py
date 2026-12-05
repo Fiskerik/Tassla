@@ -217,7 +217,7 @@ def verify_development_views(browser) -> None:
         page_errors: list[str] = []
         page.on('pageerror', lambda error: page_errors.append(str(error)))
         page.goto(home_url(), wait_until='networkidle')
-        page.get_by_role('button', name='Visa utveckling för Luna', exact=True).click()
+        page.get_by_role('button', name=re.compile(r'\. Visa utveckling för Luna$')).click()
         expect(page.get_by_test_id('development-screen')).to_be_visible()
         expect(page.get_by_text('11 veckor · Valp', exact=True)).to_be_visible()
         phase_toggle = page.get_by_test_id('development-phase-toggle')
@@ -299,18 +299,10 @@ def verify_development_views(browser) -> None:
     short_page.goto(development_url(), wait_until='networkidle')
     expect(short_page.get_by_test_id('development-phase-suggestions')).to_be_visible()
     short_page.screenshot(path=str(OUT / 'development-short-375x667.png'), full_page=True)
-    short_page.evaluate("""() => document.querySelectorAll('[dir="auto"]').forEach((element) => {
-      const style = getComputedStyle(element);
-      const size = parseFloat(style.fontSize);
-      const line = parseFloat(style.lineHeight);
-      if (Number.isFinite(size)) element.style.fontSize = `${size * 1.4}px`;
-      if (Number.isFinite(line)) element.style.lineHeight = `${line * 1.4}px`;
-    })""")
-    large_text_no_overflow = short_page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    short_page.screenshot(path=str(OUT / 'development-text-140-375x667.png'), full_page=True)
-    record('Development short viewport scrolls with no horizontal overflow at 140% text proxy',
-           large_text_no_overflow,
-           {'horizontal_overflow': not large_text_no_overflow,
+    short_view_fits = short_page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    record('Development short viewport scrolls with no horizontal overflow',
+           short_view_fits,
+           {'horizontal_overflow': not short_view_fits,
             'scroll_height': short_page.evaluate('document.documentElement.scrollHeight')})
     short_page.close()
 
@@ -339,7 +331,7 @@ def verify_development_views(browser) -> None:
     page.goto(home_url('seven'), wait_until='networkidle')
     expect(page.get_by_test_id('review-app-viewport')).to_be_visible()
     set_vertical_scroll(page, 82)
-    development_entry = page.get_by_role('button', name='Visa utveckling för Luna', exact=True)
+    development_entry = page.get_by_role('button', name=re.compile(r'\. Visa utveckling för Luna$'))
     development_entry.scroll_into_view_if_needed()
     home_before = vertical_scroll_state(page)
     development_entry.click()
@@ -394,7 +386,7 @@ def verify_development_views(browser) -> None:
            flow_exit_home is None or float(flow_exit_home['top']) <= 1,
            {'after_flow_exit': flow_exit_home})
 
-    page.get_by_role('button', name='Visa utveckling för Luna', exact=True).click()
+    page.get_by_role('button', name=re.compile(r'\. Visa utveckling för Luna$')).click()
     set_vertical_scroll(page, 142)
     changed_scopes: list[dict[str, object]] = []
     for dimension in ('account', 'account-generation', 'dog-id', 'breed', 'exact-birth-date', 'derived-age', 'review-public'):
@@ -409,18 +401,7 @@ def verify_development_views(browser) -> None:
     page.screenshot(path=str(OUT / 'development-short-viewport-375.png'), full_page=True)
 
     page.goto(home_url(), wait_until='networkidle')
-    page.get_by_role('button', name='Visa utveckling för Luna', exact=True).click()
-    page.evaluate("""() => {
-      const root = document.querySelector('[data-testid="development-screen"]');
-      if (!root) return;
-      root.querySelectorAll('*').forEach((element) => {
-        const style = getComputedStyle(element);
-        const size = parseFloat(style.fontSize);
-        const line = parseFloat(style.lineHeight);
-        if (Number.isFinite(size)) element.style.fontSize = `${size * 1.4}px`;
-        if (Number.isFinite(line)) element.style.lineHeight = `${line * 1.4}px`;
-      });
-    }""")
+    page.get_by_role('button', name=re.compile(r'\. Visa utveckling för Luna$')).click()
     text_fit = page.evaluate("""() => {
       const root = document.querySelector('[data-testid="development-screen"]');
       const heroRight = root?.querySelector('[data-testid="development-hero"]')?.getBoundingClientRect().right ?? 0;
@@ -434,19 +415,19 @@ def verify_development_views(browser) -> None:
         phase_range_within_screen: rangeRight <= heroRight + 1, range_right: rangeRight, hero_right: heroRight,
         age_label_single_line: Boolean(ageTextBox && ageTextBox.height <= 24), age_label_height: ageTextBox?.height ?? null };
     }""")
-    record('Development phase ranges and age pill remain readable with the 140% text layout proxy',
+    record('Development phase ranges and age pill remain readable',
            text_fit['no_document_overflow'] and text_fit['phase_range_within_screen'] and text_fit['age_label_single_line'],
            text_fit)
-    page.screenshot(path=str(OUT / 'development-text-140-375.png'), full_page=True)
-    large_text_target = page.get_by_role('button', name='Öppna: Så bygger ni lugna rutiner', exact=True)
-    large_text_target.scroll_into_view_if_needed()
-    target_box = large_text_target.bounding_box()
+    page.screenshot(path=str(OUT / 'development-375.png'), full_page=True)
+    guide_target = page.get_by_role('button', name='Öppna: Så bygger ni lugna rutiner', exact=True)
+    guide_target.scroll_into_view_if_needed()
+    target_box = guide_target.bounding_box()
     bottom_nav = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
-    record('Development remains scrollable at 140% with content above the bottom menu',
+    record('Development remains scrollable with content above the bottom menu',
            target_box is not None and bottom_nav is not None and target_box['y'] >= 0
            and target_box['y'] + target_box['height'] <= bottom_nav['y'],
            {'content': target_box, 'bottom_nav': bottom_nav})
-    page.screenshot(path=str(OUT / 'development-text-140-bottom-375.png'))
+    page.screenshot(path=str(OUT / 'development-bottom-375.png'))
     page.close()
 
 
@@ -565,8 +546,7 @@ def verify_development_progress(browser) -> None:
         page.goto(home_url(age_scenario='midpoint'), wait_until='networkidle')
         phase_button = page.get_by_test_id('home-development-phase')
         expect(phase_button).to_be_visible()
-        expect(phase_button).to_have_attribute('aria-label', 'Visa utveckling för Luna')
-        expect(phase_button).to_have_attribute('aria-description', re.compile('Ungefärlig fas: unghund'))
+        expect(phase_button).to_have_accessible_name(re.compile(r'^Unghund\. Visa utveckling för Luna$', re.IGNORECASE))
         expect(phase_button.get_by_text('Unghund', exact=True)).to_be_visible()
         button_box = phase_button.bounding_box()
         portrait_box = page.get_by_test_id('home-dog-portrait').bounding_box()
@@ -580,23 +560,13 @@ def verify_development_progress(browser) -> None:
                {'button': button_box, 'portrait': portrait_box, 'clear': portrait_clearance, 'style': button_style})
         page.screenshot(path=str(OUT / f'home-development-phase-midpoint-{width}.png'), full_page=True)
         if width == 375:
-            page.evaluate("""() => {
-              const root = document.querySelector('[data-testid="home-development-phase"]');
-              root?.querySelectorAll('*').forEach((element) => {
-                const style = getComputedStyle(element);
-                const size = parseFloat(style.fontSize);
-                const line = parseFloat(style.lineHeight);
-                if (Number.isFinite(size)) element.style.fontSize = `${size * 1.4}px`;
-                if (Number.isFinite(line)) element.style.lineHeight = `${line * 1.4}px`;
-              });
-            }""")
             scaled_button = phase_button.bounding_box()
             portrait_box = page.get_by_test_id('home-dog-portrait').bounding_box()
             scaled_clearance = scaled_button is not None and portrait_box is not None and scaled_button['x'] + scaled_button['width'] <= portrait_box['x']
-            record('Home phase action wraps without portrait overlap at the 140% text proxy',
+            record('Home phase action wraps without portrait overlap',
                    scaled_clearance and page.evaluate('document.documentElement.scrollWidth <= innerWidth'),
                    {'button': scaled_button, 'portrait': portrait_box, 'clear': scaled_clearance})
-            page.screenshot(path=str(OUT / 'home-development-phase-midpoint-text-140-375.png'), full_page=True)
+            page.screenshot(path=str(OUT / 'home-development-phase-midpoint-375.png'), full_page=True)
         phase_button.click()
         expect(page.get_by_test_id('development-screen')).to_be_visible()
         expect(page.get_by_text('Lunas utveckling', exact=True)).to_be_visible()
@@ -692,7 +662,7 @@ def verify_insights_views(browser) -> None:
     page.screenshot(path=str(OUT / 'insights-error-375.png'), full_page=True)
     page.close()
 
-    # 375×667 and a 140% web text proxy check the chart/footer fit and scroll path.
+    # A short 375×667 viewport checks the chart/footer fit and scroll path.
     page = browser.new_page(viewport={'width': 375, 'height': 667 + 0})
     page.goto(insights_url(), wait_until='networkidle')
     page.get_by_text('Sömnmarkeringar', exact=True).scroll_into_view_if_needed()
@@ -702,15 +672,10 @@ def verify_insights_views(browser) -> None:
            chart_title is not None and bottom_nav is not None and chart_title['y'] + chart_title['height'] <= bottom_nav['y'],
            {'chart_title': chart_title, 'bottom_nav': bottom_nav})
     page.screenshot(path=str(OUT / 'insights-short-viewport-375.png'), full_page=True)
-    page.evaluate("""() => document.querySelectorAll('[dir="auto"]').forEach((element) => {
-      const style = getComputedStyle(element);
-      element.style.fontSize = `${parseFloat(style.fontSize) * 1.4}px`;
-      element.style.lineHeight = `${parseFloat(style.lineHeight) * 1.4}px`;
-    })""")
     page.get_by_text('Sömnmarkeringar', exact=True).scroll_into_view_if_needed()
-    large_text_fits = page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    record('Insights has no horizontal page overflow with the 140% text layout proxy', large_text_fits)
-    page.screenshot(path=str(OUT / 'insights-text-140-375.png'), full_page=True)
+    layout_fits = page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    record('Insights has no horizontal page overflow', layout_fits)
+    page.screenshot(path=str(OUT / 'insights-375.png'), full_page=True)
     page.close()
 
 
@@ -795,15 +760,10 @@ def verify_breed_picker(browser) -> None:
            and page.evaluate('document.documentElement.scrollWidth <= innerWidth'),
            {'row': long_row_box})
     page.screenshot(path=str(OUT / 'breed-picker-long-label-375x667.png'), full_page=True)
-    page.evaluate("""() => document.querySelectorAll('[dir="auto"]').forEach(element => {
-      const style = getComputedStyle(element);
-      element.style.fontSize = `${parseFloat(style.fontSize) * 1.4}px`;
-      element.style.lineHeight = `${parseFloat(style.lineHeight) * 1.4}px`;
-    })""")
     search.scroll_into_view_if_needed()
-    large_text_fits = page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    record('Search and long breed row have no horizontal overflow with the 140% text proxy', large_text_fits)
-    page.screenshot(path=str(OUT / 'breed-picker-text-140-375x667.png'), full_page=True)
+    layout_fits = page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    record('Search and long breed row have no horizontal overflow', layout_fits)
+    page.screenshot(path=str(OUT / 'breed-picker-375x667.png'), full_page=True)
     page.close()
 
     page = browser.new_page(viewport={'width': 430, 'height': 844 + 0})
@@ -932,13 +892,8 @@ def verify_profile_density(browser) -> None:
     expect(page.get_by_role('heading', name='Om hundens profil', exact=True)).to_be_visible()
     page.get_by_role('button', name='Stäng information', exact=True).click()
     record('Profile help is available through one compact information entry', not page_errors, {'page_errors': page_errors})
-    page.evaluate("""() => document.querySelectorAll('[dir="auto"]').forEach((element) => {
-      const style = getComputedStyle(element);
-      element.style.fontSize = (parseFloat(style.fontSize) * 1.4) + 'px';
-      element.style.lineHeight = (parseFloat(style.lineHeight) * 1.4) + 'px';
-    })""")
-    record('Profile edit has no horizontal overflow with the 140% text proxy', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
-    page.screenshot(path=str(OUT / 'profile-edit-text-140-375x667.png'), full_page=True)
+    record('Profile edit has no horizontal overflow', page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
+    page.screenshot(path=str(OUT / 'profile-edit-375x667.png'), full_page=True)
     page.close()
 
     page = browser.new_page(viewport={'width': 375, 'height': 844 + 0})
@@ -1003,15 +958,10 @@ def verify_dog_profile_deletion(browser) -> None:
                page.evaluate('window.__dogDeleteCalls ?? 0') == 1 and page.evaluate('window.__dogDeletionReadbackCalls ?? 0') == 1)
         if width == 375:
             page.screenshot(path=str(OUT / 'dog-profile-delete-status-present-375x844.png'), full_page=True, animations='disabled')
-            page.evaluate("""() => document.querySelectorAll('[dir="auto"]').forEach((element) => {
-              const style = getComputedStyle(element);
-              element.style.fontSize = (parseFloat(style.fontSize) * 1.4) + 'px';
-              element.style.lineHeight = (parseFloat(style.lineHeight) * 1.4) + 'px';
-            })""")
-            record('Dog deletion profile has no horizontal overflow with a 140% text proxy',
+            record('Dog deletion profile has no horizontal overflow',
                    page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
             status_check.scroll_into_view_if_needed()
-            page.screenshot(path=str(OUT / 'dog-profile-delete-text-140-375x844.png'), full_page=True, animations='disabled')
+            page.screenshot(path=str(OUT / 'dog-profile-delete-375x844.png'), full_page=True, animations='disabled')
         page.close()
 
     page = browser.new_page(viewport={'width': 375, 'height': 667})
@@ -1132,27 +1082,17 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
         page.screenshot(path=str(OUT / f'knowledge-article-{width}.png'), full_page=True)
         page.close()
 
-    # A short viewport plus enlarged text proxy checks wrapping and access to the persistent destination bar.
+    # A short viewport checks wrapping and access to the persistent destination bar.
     page = browser.new_page(viewport={'width': 375, 'height': 667})
     page_errors: list[str] = []
     page.on('pageerror', lambda error: page_errors.append(str(error)))
     page.goto(image_fixture_url('knowledge'), wait_until='networkidle')
-    page.evaluate("""() => {
-      const text = [...document.querySelectorAll('*')]
-        .filter(element => [...element.childNodes].some(node => node.nodeType === Node.TEXT_NODE && node.textContent.trim()));
-      const sizes = text.map(element => parseFloat(getComputedStyle(element).fontSize));
-      const lines = text.map(element => parseFloat(getComputedStyle(element).lineHeight));
-      text.forEach((element, index) => {
-        if (Number.isFinite(sizes[index])) element.style.fontSize = `${sizes[index] * 1.4}px`;
-        if (Number.isFinite(lines[index])) element.style.lineHeight = `${lines[index] * 1.4}px`;
-      });
-    }""")
     expect(page.get_by_role('heading', name='Rekommenderat för er just nu', exact=True)).to_be_visible()
     expect(page.get_by_role('tablist', name='Huvudmeny').get_by_role('tab', name='Kunskap', exact=True)).to_be_visible()
     short_view_ok = page.evaluate('document.documentElement.scrollWidth <= innerWidth') and not page_errors
-    record('Knowledge stays readable and avoids horizontal overflow at 375×667 with a 140% text-size proxy', short_view_ok,
+    record('Knowledge stays readable and avoids horizontal overflow at 375×667', short_view_ok,
            {'page_errors': page_errors, 'viewport': {'width': 375, 'height': 667}})
-    page.screenshot(path=str(OUT / 'knowledge-guides-375x667-text140.png'), full_page=True)
+    page.screenshot(path=str(OUT / 'knowledge-guides-375x667.png'), full_page=True)
     nav_box = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
     for label in ('Öppna Checklistor', 'Öppna Vanliga frågor'):
         entry = page.get_by_role('button', name=label, exact=True)
@@ -1161,7 +1101,7 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
         reachable = entry_box is not None and nav_box is not None and entry_box['height'] >= 44
         reachable = reachable and entry_box['x'] >= -1 and entry_box['x'] + entry_box['width'] <= 376
         reachable = reachable and entry_box['y'] + entry_box['height'] <= nav_box['y'] + 1
-        record(f'{label} stays reachable above the bottom bar at 375×667 and 140% text', reachable,
+        record(f'{label} stays reachable above the bottom bar at 375×667', reachable,
                {'entry_box': entry_box, 'nav_box': nav_box})
     page.get_by_role('button', name='Öppna Vanliga frågor', exact=True).click()
     expect(page.get_by_role('heading', name='Vanliga frågor', exact=True)).to_be_visible()
@@ -1174,7 +1114,7 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
     record('Knowledge enters the Checklistor destination and retains its return path', True)
     page.get_by_role('button', name='Tillbaka till biblioteket', exact=True).click()
     expect(page.get_by_role('heading', name='Rekommenderat för er just nu', exact=True)).to_be_visible()
-    page.screenshot(path=str(OUT / 'knowledge-shortcuts-375x667-text140.png'), full_page=True)
+    page.screenshot(path=str(OUT / 'knowledge-shortcuts-375x667.png'), full_page=True)
     page.close()
 
     if not include_home_and_training:
@@ -1244,7 +1184,7 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
         page.screenshot(path=str(OUT / f'training-overview-{width}.png'), full_page=True)
         page.close()
 
-    # Short device and large-text layout proxy keep the large photographs scrollable above navigation.
+    # A short viewport keeps the large photographs scrollable above navigation.
     for screen in ('knowledge', 'training'):
         page = browser.new_page(viewport={'width': 375, 'height': 667})
         page.goto(image_fixture_url(screen), wait_until='networkidle')
@@ -1261,15 +1201,9 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
                image_box is not None and nav_box is not None and image_box['y'] + image_box['height'] <= nav_box['y'],
                {'image': image_box, 'bottom_nav': nav_box})
         page.screenshot(path=str(OUT / f'{screen}-short-375.png'), full_page=True)
-        page.evaluate("""() => document.querySelectorAll('[dir="auto"]').forEach((element) => {
-          const style = getComputedStyle(element);
-          element.style.fontSize = `${parseFloat(style.fontSize) * 1.4}px`;
-          element.style.lineHeight = `${parseFloat(style.lineHeight) * 1.4}px`;
-        })""")
         page.wait_for_timeout(80)
-        record(f'{screen.title()} has no horizontal overflow with 140% text proxy',
+        record(f'{screen.title()} has no horizontal overflow',
                page.evaluate('document.documentElement.scrollWidth <= innerWidth'))
-        page.screenshot(path=str(OUT / f'{screen}-text-140-375.png'), full_page=True)
         page.close()
 
 
@@ -1394,17 +1328,6 @@ def verify_article_reader(browser) -> None:
 
     page = browser.new_page(viewport={'width': 375, 'height': 667})
     page.goto(article_reader_url('review-article:first-day:v1'), wait_until='networkidle')
-    scaled_text_count = page.evaluate("""() => {
-      const text = [...document.querySelectorAll('[dir="auto"]')];
-      text.forEach((element) => {
-        const style = getComputedStyle(element);
-        const fontSize = parseFloat(style.fontSize);
-        const lineHeight = parseFloat(style.lineHeight);
-        if (Number.isFinite(fontSize)) element.style.fontSize = `${fontSize * 1.4}px`;
-        if (Number.isFinite(lineHeight)) element.style.lineHeight = `${lineHeight * 1.4}px`;
-      });
-      return text.length;
-    }""")
     page.wait_for_timeout(100)
     expect(page.get_by_role('heading', name='Första dygnet hemma', exact=True)).to_be_visible()
     reader = page.get_by_test_id('knowledge-article-reader')
@@ -1415,11 +1338,11 @@ def verify_article_reader(browser) -> None:
     expect(page.get_by_text('Fler artiklar för din hund', exact=True)).to_be_visible()
     overflow = page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
     carousel_metrics = related.evaluate('element => ({ clientWidth: element.clientWidth, scrollWidth: element.scrollWidth })')
-    page.screenshot(path=str(OUT / 'article-reader-text-140-375x667.png'), full_page=True)
-    record('Article reader remains readable and horizontally contained with 140% text proxy at 375×667',
-           scaled_text_count > 0 and not overflow and carousel_metrics['clientWidth'] > 0
+    page.screenshot(path=str(OUT / 'article-reader-375x667.png'), full_page=True)
+    record('Article reader remains readable and horizontally contained at 375×667',
+           not overflow and carousel_metrics['clientWidth'] > 0
            and carousel_metrics['scrollWidth'] > carousel_metrics['clientWidth'],
-           {'scaled_text_elements': scaled_text_count, 'document_overflow': overflow, 'carousel': carousel_metrics})
+           {'document_overflow': overflow, 'carousel': carousel_metrics})
     page.close()
 
 
@@ -1452,10 +1375,11 @@ def verify_progress_views(browser) -> None:
         remaining_heading = page.get_by_test_id('daily-progress-group-remaining')
         expect(completed_heading).to_have_text('Klart idag')
         expect(remaining_heading).to_have_text('Kvar idag')
-        ring = page.get_by_role('progressbar', name='2 av 5 dagsuppgifter klara', exact=True)
-        expect(ring).to_be_visible()
-        box = ring.bounding_box()
-        ring_stroke_count = page.get_by_test_id('daily-progress-ring-progress').count()
+        progress_bar = page.get_by_role('progressbar', name='2 av 5 dagsuppgifter klara', exact=True)
+        expect(progress_bar).to_be_visible()
+        box = page.get_by_test_id('daily-progress-summary').bounding_box()
+        track = page.get_by_test_id('daily-progress-bar-track').bounding_box()
+        fill = page.get_by_test_id('daily-progress-bar-fill').bounding_box()
         summary_count = page.get_by_test_id('daily-progress-count')
         expect(summary_count).to_have_text('2 av 5')
         completed_y = completed_heading.bounding_box()['y']
@@ -1463,15 +1387,15 @@ def verify_progress_views(browser) -> None:
         training_status = page.get_by_test_id('daily-training-status-checkbox')
         training_status_box = training_status.bounding_box()
         expect(page.get_by_text('Dagens lista är klar', exact=True)).to_have_count(0)
-        record(f'Progress uses a continuous 40% ring and shared 2/5 list at {width}px',
-               box is not None and abs(box['width'] - 124) <= 1 and abs(box['height'] - 124) <= 1
-               and ring_stroke_count == 1 and completed_y < remaining_y
+        record(f'Progress uses a compact 40% bar and shared 2/5 list at {width}px',
+               box is not None and box['height'] < 110 and track is not None and fill is not None
+               and abs(fill['width'] / track['width'] - 0.4) < 0.03 and completed_y < remaining_y
                and page.get_by_text('Kissa', exact=True).is_visible(),
-               {'ring': box, 'vector_strokes': ring_stroke_count, 'completed_y': completed_y, 'remaining_y': remaining_y})
-        record(f'Environment-training status is a round 28pt checkbox at {width}px',
-               training_status_box is not None and abs(training_status_box['width'] - 28) <= 1
-               and abs(training_status_box['height'] - 28) <= 1
-               and training_status.evaluate('(element) => parseFloat(getComputedStyle(element).borderRadius) >= element.getBoundingClientRect().width / 2'),
+               {'summary': box, 'track': track, 'fill': fill, 'completed_y': completed_y, 'remaining_y': remaining_y})
+        record(f'Environment-training status is a square 20pt checkbox at {width}px',
+               training_status_box is not None and abs(training_status_box['width'] - 20) <= 1
+               and abs(training_status_box['height'] - 20) <= 1
+               and training_status.evaluate('(element) => parseFloat(getComputedStyle(element).borderRadius) < element.getBoundingClientRect().width / 2'),
                {'checkbox': training_status_box})
         record(f'Progress does not invent completion timestamps at {width}px',
                page.get_by_text('07:12', exact=True).count() == 0 and page.get_by_text('08:45', exact=True).count() == 0)
@@ -1484,43 +1408,34 @@ def verify_progress_views(browser) -> None:
 
     page = browser.new_page(viewport={'width': 320, 'height': 667})
     page.goto(progress_url(completed=2), wait_until='networkidle')
-    scaled_text_count = page.evaluate("""() => {
-      const text = [...document.querySelectorAll('[dir="auto"]')];
-      text.forEach((element) => {
-        const style = getComputedStyle(element);
-        const fontSize = parseFloat(style.fontSize);
-        const lineHeight = parseFloat(style.lineHeight);
-        if (Number.isFinite(fontSize)) element.style.fontSize = `${fontSize * 1.4}px`;
-        if (Number.isFinite(lineHeight)) element.style.lineHeight = `${lineHeight * 1.4}px`;
-      });
-      return text.length;
-    }""")
     summary = page.get_by_test_id('daily-progress-summary').bounding_box()
     count = page.get_by_test_id('daily-progress-count').bounding_box()
     label = page.get_by_test_id('daily-progress-summary-label').bounding_box()
     page_width = page.evaluate('document.documentElement.scrollWidth')
-    record('Progress count and summary copy fit inside the warm summary at 320×667 with 140% text proxy',
-           scaled_text_count > 0 and summary is not None and count is not None and label is not None
+    record('Progress count and summary copy fit inside the warm summary at 320×667',
+           summary is not None and count is not None and label is not None
            and page_width <= 320 and count['x'] >= summary['x'] and count['x'] + count['width'] <= summary['x'] + summary['width'] + 1
            and label['x'] >= summary['x'] and label['x'] + label['width'] <= summary['x'] + summary['width'] + 1
            and count['y'] + count['height'] <= summary['y'] + summary['height'] + 1
            and label['y'] + label['height'] <= summary['y'] + summary['height'] + 1,
-           {'scaled_text_count': scaled_text_count, 'summary': summary, 'count': count, 'label': label, 'document_width': page_width})
-    page.screenshot(path=str(OUT / 'progress-text-140-320x667.png'), full_page=True)
+           {'summary': summary, 'count': count, 'label': label, 'document_width': page_width})
+    page.screenshot(path=str(OUT / 'progress-320x667.png'), full_page=True)
     page.close()
 
     page = browser.new_page(viewport={'width': 375, 'height': 876})
     page.goto(progress_url(completed=5), wait_until='networkidle')
-    ring = page.get_by_role('progressbar', name='5 av 5 dagsuppgifter klara', exact=True)
-    expect(ring).to_be_visible()
+    full_bar = page.get_by_role('progressbar', name='5 av 5 dagsuppgifter klara', exact=True)
+    expect(full_bar).to_be_visible()
     expect(page.get_by_test_id('daily-progress-complete-note')).to_be_visible()
     expect(page.get_by_test_id('daily-progress-group-remaining')).to_have_count(0)
     expect(page.get_by_text('5 aktiviteter markerade som klara idag.', exact=True)).to_be_visible()
     training_check = page.get_by_test_id('daily-training-status-checkmark')
     expect(page.get_by_text('Miljöträning – nya ljud', exact=True)).to_be_visible()
     expect(training_check).to_have_count(1)
-    record('100% vector ring closes and the factual completion note appears only when complete',
-           page.get_by_test_id('daily-progress-ring-progress').count() == 1
+    track = page.get_by_test_id('daily-progress-bar-track').bounding_box()
+    fill = page.get_by_test_id('daily-progress-bar-fill').bounding_box()
+    record('100% bar fills and the factual completion note appears only when complete',
+           track is not None and fill is not None and abs(fill['width'] / track['width'] - 1) < 0.01
            and training_check.is_visible())
     page.screenshot(path=str(OUT / 'progress-complete-375.png'), full_page=True)
     page.get_by_test_id('daily-progress-complete-note').scroll_into_view_if_needed()
@@ -1677,19 +1592,14 @@ def verify_progress_additional_states(browser) -> None:
 
     page = browser.new_page(viewport={'width': 375, 'height': 876})
     page.goto(progress_url(completed=5), wait_until='networkidle')
-    page.evaluate("""() => document.querySelectorAll('[dir="auto"]').forEach((element) => {
-      const style = getComputedStyle(element);
-      element.style.fontSize = `${parseFloat(style.fontSize) * 1.4}px`;
-      element.style.lineHeight = `${parseFloat(style.lineHeight) * 1.4}px`;
-    })""")
     complete_note = page.get_by_test_id('daily-progress-complete-note')
     complete_note.scroll_into_view_if_needed()
     nav = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
     note = complete_note.bounding_box()
-    record('Progress completion content remains reachable at the 140% text proxy',
+    record('Progress completion content remains reachable',
            page.evaluate('document.documentElement.scrollWidth <= innerWidth') and note is not None and nav is not None
            and note['y'] + note['height'] <= nav['y'], {'note': note, 'nav': nav})
-    page.screenshot(path=str(OUT / 'progress-text-140-bottom-375.png'))
+    page.screenshot(path=str(OUT / 'progress-bottom-375.png'))
     page.close()
 
 
@@ -1964,18 +1874,6 @@ with sync_playwright() as playwright:
                 page.screenshot(path=str(OUT / 'checklist-routine-longpress-edit-375.png'), full_page=True)
                 page.get_by_role('button', name='Stäng', exact=True).first.click()
 
-        # Standard Home at 140% text; the app stays naturally scrollable with no horizontal clipping.
-        page.goto(home_url(), wait_until='networkidle')
-        page.evaluate("""() => {
-          document.querySelectorAll('[dir="auto"]').forEach((element) => {
-            const style = getComputedStyle(element);
-            element.style.fontSize = `${parseFloat(style.fontSize) * 1.4}px`;
-            element.style.lineHeight = `${parseFloat(style.lineHeight) * 1.4}px`;
-          });
-        }""")
-        scaled_tiles = visible_destinations(page)
-        record(f'140% text does not overflow horizontally at {width}px', page.evaluate('document.documentElement.scrollWidth <= innerWidth'), {'destination_tiles': scaled_tiles})
-        page.screenshot(path=str(OUT / f'home-text-140-{width}.png'), full_page=True)
         page.close()
 
     verify_development_views(browser)

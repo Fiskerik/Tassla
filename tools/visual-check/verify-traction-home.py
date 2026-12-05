@@ -73,22 +73,13 @@ with sync_playwright() as playwright:
 
     page = browser.new_page(viewport={'width': 375, 'height': 667})
     page.goto(f'{base}?screen=home&homeScenario=next-step&trainingScenario=unstarted&progression=empty')
-    page.evaluate('''() => {
-      const rows = [...document.querySelectorAll('*')]
-        .filter(n => [...n.childNodes].some(c => c.nodeType === Node.TEXT_NODE && c.textContent.trim()))
-        .map(n => { const s = getComputedStyle(n); return [n, parseFloat(s.fontSize), parseFloat(s.lineHeight)]; });
-      for (const [node, size, line] of rows) {
-        if (Number.isFinite(size)) node.style.fontSize = `${size * 1.4}px`;
-        if (Number.isFinite(line)) node.style.lineHeight = `${line * 1.4}px`;
-      }
-    }''')
     suggestion = page.get_by_role('button', name='Öppna nästa övning: Utforska i egen takt i Trygg vardagsstart')
     suggestion.scroll_into_view_if_needed()
     box = suggestion.bounding_box()
     navigation = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
     assert box and navigation and box['y'] + box['height'] <= navigation['y'] + 1
     assert page.evaluate("document.getElementById('root').scrollWidth <= document.getElementById('root').clientWidth + 1")
-    page.screenshot(path=str(out / 'next-step-375x667-large-text.png'))
+    page.screenshot(path=str(out / 'next-step-375x667.png'))
     page.close()
 
     review_base = os.environ.get('TASSLA_UI_REVIEW_BASE_URL')
@@ -113,4 +104,4 @@ with sync_playwright() as playwright:
     browser.close()
 
 assert not errors, errors
-print('PASS: age-matched suggestion and saved-event reflection, 375/430 px and 375x667 at 140% text, correct route, error/unknown/existing journey and empty states, 44 pt target, no horizontal overflow or page errors')
+print('PASS: age-matched suggestion and saved-event reflection, 375/430 px and 375x667, correct route, error/unknown/existing journey and empty states, 44 pt target, no horizontal overflow or page errors')

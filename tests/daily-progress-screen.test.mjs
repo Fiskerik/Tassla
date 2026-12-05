@@ -14,16 +14,8 @@ resolution.deregister();
 
 const screen = await readFile(new URL('../src/features/home/DailyProgressScreen.tsx', import.meta.url), 'utf8');
 
-test('vector ring fill uses a monotonic, exact fraction through completion', () => {
-  const cases = [
-    [0, 5, 0],
-    [1, 100, 0.01],
-    [49, 100, 0.49],
-    [50, 100, 0.5],
-    [51, 100, 0.51],
-    [99, 100, 0.99],
-    [100, 100, 1],
-  ];
+test('progress fill uses a monotonic, exact fraction through completion', () => {
+  const cases = [[0, 5, 0], [1, 100, 0.01], [49, 100, 0.49], [50, 100, 0.5], [51, 100, 0.51], [99, 100, 0.99], [100, 100, 1]];
   let previous = 0;
   for (const [completed, total, fraction] of cases) {
     const fill = dailyProgressRingFill(completed, total);
@@ -33,44 +25,36 @@ test('vector ring fill uses a monotonic, exact fraction through completion', () 
   }
 });
 
-test('invalid ring inputs remain empty rather than producing NaN layout values', () => {
-  for (const fill of [
-    dailyProgressRingFill(0, 0),
-    dailyProgressRingFill(2, -1),
-    dailyProgressRingFill(Number.NaN, 5),
-    dailyProgressRingFill(Number.POSITIVE_INFINITY, 5),
-  ]) {
+test('invalid progress inputs remain empty rather than producing NaN layout values', () => {
+  for (const fill of [dailyProgressRingFill(0, 0), dailyProgressRingFill(2, -1), dailyProgressRingFill(Number.NaN, 5), dailyProgressRingFill(Number.POSITIVE_INFINITY, 5)]) {
     assert.deepEqual(fill, { fraction: 0 });
   }
 });
 
-test('ring and full list render from the same complete daily selector', () => {
+test('compact bar and full list render from the same complete daily selector', () => {
   assert.match(screen, /const progress = selectDailyProgress\(activities, state\)/);
   assert.match(screen, /const readyWithActivities = progress\.coverage === 'complete'/);
   assert.match(screen, /complete: state === 'ready' && readyWithActivities/);
-  assert.match(screen, /<ProgressRing completed=\{progress\.completedCount\} total=\{progress\.totalCount\}/);
+  assert.match(screen, /<ProgressBarSummary completed=\{progress\.completedCount\} total=\{progress\.totalCount\}/);
   assert.match(screen, /const activityRows = \[/);
   assert.match(screen, /completedActivities\.map\(renderActivity\)/);
   assert.match(screen, /remainingActivities\.map\(renderActivity\)/);
   assert.match(screen, /<View style=\{styles\.activityList\}>\s*\{activityRows\}/);
-  assert.match(screen, /<Text key=\"completed-heading\" testID=\"daily-progress-group-complete\"[\s\S]*?Klart idag/);
-  assert.match(screen, /key=\"remaining-heading\" testID=\"daily-progress-group-remaining\"[\s\S]*?Kvar idag/);
+  assert.match(screen, /<Text key="completed-heading" testID="daily-progress-group-complete"[\s\S]*?Klart idag/);
+  assert.match(screen, /key="remaining-heading" testID="daily-progress-group-remaining"[\s\S]*?Kvar idag/);
   assert.match(screen, /completedActivities\.length > 0[\s\S]*?Inget klart ännu\./);
   assert.doesNotMatch(screen, /sectionCount|Dagens aktiviteter<\/Text>/);
   assert.match(screen, /accessibilityLabel=\{`\$\{completed\} av \$\{total\} dagsuppgifter klara`\} accessibilityHint=\{`Dagens aktiviteter med \$\{dogName\}`\}/);
-  assert.match(screen, /styles\.summaryCopy\} aria-hidden accessibilityElementsHidden importantForAccessibility=\"no-hide-descendants\"/);
-  assert.match(screen, /dailyProgressRingFill\(completed, total\)/);
-  assert.match(screen, /<View accessible accessibilityRole="progressbar" accessibilityLabel=/);
-  assert.match(screen, /<Svg accessible={false}/);
-  assert.match(screen, /strokeDasharray={`\$\{circumference\} \$\{circumference\}`\}/);
-  assert.match(screen, /strokeDashoffset=\{fraction\.interpolate/);
-  assert.match(screen, /strokeLinecap=\{fill\.fraction === 1 \? 'butt' : 'round'\}/);
-  assert.match(screen, /LinearGradient id="daily-progress-ring-gradient"/);
-  assert.match(screen, /testID="daily-progress-ring-progress"/);
-  assert.doesNotMatch(screen, /daily-progress-ring-segment|segmentCount|ringHalfClip/);
+  assert.match(screen, /styles\.summaryCopy\} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"/);
+  assert.match(screen, /testID="daily-progress-summary-progress"/);
+  assert.match(screen, /testID="daily-progress-bar-track"/);
+  assert.match(screen, /testID="daily-progress-bar-fill"/);
+  assert.match(screen, /width: fraction\.interpolate\(\{ inputRange: \[0, 1\], outputRange: \['0%', '100%'\] \}\)/);
+  assert.match(screen, /trainingStatusShape=\{item\.kind === 'training' \? 'square' : undefined\}/);
+  assert.doesNotMatch(screen, /daily-progress-ring-progress|<ProgressRing|ringPortrait/);
 });
 
-test('loading, unknown, partial, error and empty states never present a 0/0 ring', () => {
+test('loading, unknown, partial, error and empty states never present a 0/0 bar', () => {
   assert.match(screen, /progress\.coverage === 'loading'/);
   assert.match(screen, /progress\.coverage === 'error'/);
   assert.match(screen, /progress\.coverage === 'unknown' \|\| progress\.coverage === 'partial'/);
@@ -82,7 +66,7 @@ test('loading, unknown, partial, error and empty states never present a 0/0 ring
 
 test('completion note is factual and appears only when every selected activity is complete', () => {
   assert.match(screen, /progress\.completedCount === progress\.totalCount \? <View testID="daily-progress-complete-note"/);
-  assert.match(screen, /{progress\.totalCount} \{progress\.totalCount === 1 \? 'aktivitet markerad' : 'aktiviteter markerade'\} som klara idag\./);
+  assert.match(screen, /\{progress\.totalCount\} \{progress\.totalCount === 1 \? 'aktivitet markerad' : 'aktiviteter markerade'\} som klara idag\./);
   assert.doesNotMatch(screen, /tryggare|bättre|duktig|weeklyGoal|veckans mål/i);
 });
 
@@ -99,8 +83,9 @@ test('training returns to Progress after opening the exact selected step', async
   assert.match(workspace, /focus\.returnPage === 'progress' \? 'Tillbaka till Dagens framsteg'/);
 });
 
-test('progress portrait is the panel-specific standard image and ring has a useful size', async () => {
-  const tokens = await readFile(new URL('../src/theme/tokens.ts', import.meta.url), 'utf8');
-  assert.match(screen, /daily-progress-hero-puppy-terrier\.jpg/);
-  assert.match(tokens, /homeProgressRingDiameter: 124, homeProgressRingStroke: 8/);
+test('ready progress summary uses a compact bar without a decorative portrait', () => {
+  assert.match(screen, /summaryCard: \{ padding: tokens\.spacing\.md/);
+  assert.match(screen, /progressTrack: \{ height: tokens\.size\.progress/);
+  const readySummary = screen.slice(screen.indexOf('{readyWithActivities ?'), screen.indexOf("{progress.coverage === 'loading'"));
+  assert.doesNotMatch(readySummary, /daily-progress-hero-puppy-terrier\.jpg/);
 });

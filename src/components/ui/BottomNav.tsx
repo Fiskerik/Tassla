@@ -1,6 +1,7 @@
-import { MotionPressable } from './Motion';
+import { MotionPressable, useReducedMotion } from './Motion';
 import { Ionicons } from '@expo/vector-icons';
-import { StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useState } from 'react';
 import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
 
@@ -14,13 +15,29 @@ const items: Item[] = [
   { key: 'more', label: 'Mer', icon: 'grid-outline', activeIcon: 'grid', labelFlex: 0.8333 },
 ];
 
-export function BottomNav({ active = 'home', onChange }: { active?: BottomNavDestination; onChange: (destination: BottomNavDestination) => void }) {
+export function BottomNav({ active = 'home', onChange, guideHintActive = false }: { active?: BottomNavDestination; onChange: (destination: BottomNavDestination) => void; guideHintActive?: boolean }) {
+  const reducedMotion = useReducedMotion();
+  const [pulse] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    pulse.stopAnimation();
+    pulse.setValue(1);
+    if (!guideHintActive || reducedMotion) return;
+    const animation = Animated.sequence([
+      Animated.timing(pulse, { toValue: 0.35, duration: 220, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 1, duration: 220, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 0.35, duration: 220, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+      Animated.timing(pulse, { toValue: 1, duration: 220, easing: Easing.inOut(Easing.ease), useNativeDriver: true }),
+    ]);
+    animation.start();
+    return () => animation.stop();
+  }, [active, guideHintActive, pulse, reducedMotion]);
   return <View accessibilityRole="tablist" accessibilityLabel="Huvudmeny" style={styles.nav}>
     {items.map((item) => {
       const selected = item.key === active;
       return <MotionPressable key={item.key} accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected }} aria-selected={selected} onPress={() => onChange(item.key)} style={({ pressed }) => [styles.item, { flex: item.labelFlex }, pressed && styles.pressed]}>
         <View style={[styles.iconFrame, selected && styles.iconSelected]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Ionicons name={selected ? item.activeIcon : item.icon} size={tokens.size.iconMd} color={selected ? editorial.colors.moss : tokens.colors.textSecondary} />
+          {guideHintActive && selected ? <Animated.View testID="start-guide-tab-hint" style={[styles.guideHint, !reducedMotion && { opacity: pulse }]} /> : null}
         </View>
         <Text testID={`main-nav-label-${item.key}`} numberOfLines={1} maxFontSizeMultiplier={1.4} style={[styles.label, selected && styles.selectedLabel]}>{item.label}</Text>
       </MotionPressable>;
@@ -33,6 +50,7 @@ const styles = StyleSheet.create({
   item: { flex: 1, minWidth: tokens.size.touchMin, minHeight: tokens.size.navHeight, alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs, paddingVertical: tokens.spacing.xs },
   iconFrame: { minWidth: tokens.size.touchMin, minHeight: tokens.size.iconMd, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full },
   iconSelected: { backgroundColor: tokens.colors.selectedSurface },
+  guideHint: { position: 'absolute', top: 4, right: 5, width: 8, height: 8, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold, borderWidth: 1, borderColor: tokens.colors.surface },
   label: { ...tokens.typography.caption, color: tokens.colors.textSecondary, textAlign: 'center', width: '100%', flexShrink: 1 },
   selectedLabel: { color: editorial.colors.moss, fontWeight: '700' },
   pressed: { backgroundColor: tokens.colors.selectedSurface },

@@ -197,7 +197,12 @@ Tidslinjen är en dataprincip. Den kräver inte en avancerad tidslinjeprodukt i 
 MVP:n ska validera att denna loop ger verkligt värde och upprepas över tid. Initial relevans kommer framför allt från ålder och ras; mer avancerad personalisering kan utvecklas senare.
 
 ## App-design
-**Appen ska kännas levande. Animationer som infriar detta måste premieras**
+**Tassla ska kännas som en iPhone-app för valpvardagen.** Rev02 styr formspråket. Skärmar och steg utformas för att en ny ägare snabbt ska förstå vad som går att göra, trycka och se vad som händer.
+
+- Hem, Checklista och Logga visar vardagshandlingen före bakgrund och historik. Fullständiga texter hör hemma i läsvyer. Fel, sparstatus och säkerhetsinformation syns där de påverkar handlingen.
+- Träning ger en kort, interaktiv väg från övning till sparat pass. Det ska gå att läsa hela instruktionen separat. Att spara ett pass och att bekräfta ett delmål är två olika handlingar.
+- Tryckrespons, övergångar och bekräftelser är del av acceptansen när de hjälper användaren att följa resan. Minska rörelse ger samma funktion med direkt tillståndsbyte.
+- Första kvalitetsmålet är iPhone 14–18 i standardmodell med normal text och standardvisning. Följ designreglernas §14 för aktuellt QA-urval.
 
 
 ## Rev02-panelernas minsta funktionella innebörd

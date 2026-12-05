@@ -41,13 +41,7 @@ with sync_playwright() as playwright:
             page.goto(f'{base}?screen={screen}')
             page.wait_for_timeout(300)
             capture(f'{screen}-{width}x{height}')
-        page.evaluate("""() => document.querySelectorAll('[dir="auto"]').forEach(el => {
-            const s = getComputedStyle(el); if (s.fontFamily.includes('Ionicons')) return;
-            el.style.fontSize = `${parseFloat(s.fontSize) * 1.4}px`;
-            el.style.lineHeight = `${parseFloat(s.lineHeight) * 1.4}px`;
-        })""")
-        capture(f'{screen}-375x667-text140')
-        passed.append(f'{screen}: no temporary labels or page overflow at375/430, short667 and direct140% text')
+        passed.append(f'{screen}: no temporary labels or page overflow at 375/430 px and in the short viewport')
 
     if kind == 'ui04':
         page.set_viewport_size({'width': 375, 'height': 667})

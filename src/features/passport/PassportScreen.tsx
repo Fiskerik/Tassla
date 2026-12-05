@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useFonts } from 'expo-font';
@@ -8,6 +8,7 @@ import { Toast } from '../../components/ui/Toast';
 import { fetchBreeds, type BreedOption, type OwnedDog } from '../../data/app-data';
 import type { HealthHistoryRecord, HealthWeightRecord } from '../../data/workspace-data';
 import { localDate } from '../onboarding/dog';
+import { MotionPressable } from '../../components/ui/Motion';
 import { tokens } from '../../theme/tokens';
 import { BottomSheet, Button, DogCard } from '../../components/ui';
 import { createAndSharePassportPdf, type PassportExportResult } from './passport-export';
@@ -156,15 +157,15 @@ export function PassportScreen(props: PassportScreenProps) {
     <View>
       <View style={styles.headerRow}>
         <Text accessibilityRole="header" style={styles.title}>Tassla-pass</Text>
-        <Pressable accessibilityRole="button" accessibilityLabel="Tillbaka till Mer" accessibilityState={{ disabled: busy }} disabled={busy}
+        <MotionPressable accessibilityRole="button" accessibilityLabel="Tillbaka till Mer" accessibilityState={{ disabled: busy }} disabled={busy}
           onPress={props.onBack} style={({ pressed }) => [styles.closeButton, pressed && !busy && styles.closePressed]}>
           <Ionicons name="close" size={tokens.size.iconMd} color={tokens.colors.textPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-        </Pressable>
+        </MotionPressable>
       </View>
-      <Text style={styles.intro}>Hundens uppgifter som du väljer att dela.</Text>
-
       {!props.client || !dog ? <MessageCard>Hunduppgifter är inte tillgängliga. Ingen PDF kan skapas.</MessageCard> : <>
-
+        <View style={styles.sectionChoice}>
+          <Button variant="secondary" label="Välj vad som delas" accessibilityLabel="Välj avsnitt att dela" disabled={busy} onPress={() => setOptionsVisible(true)} />
+        </View>
         {selection.profile && currentBreedState === 'loading' && <MessageCard>Hämtar rasnamnet till hundprofilen…</MessageCard>}
         {selection.profile && currentBreedState === 'error' && <>
           <MessageCard tone="error">Rasnamnet kunde inte hämtas. Försök igen eller välj bort hundprofilen.</MessageCard>
@@ -186,7 +187,6 @@ export function PassportScreen(props: PassportScreenProps) {
           <Text style={styles.disclaimer}>Uppgifterna är registrerade av hundägaren. Tassla-pass är ingen officiell journal, legitimation eller vaccinationshandling.</Text>
           {visibleSnapshot && <Text style={styles.createdOn}>Skapad {visibleSnapshot.createdOn}</Text>}
         </View>
-        <Button variant="tertiary" label="Välj vad som delas" accessibilityLabel="Välj avsnitt att dela" disabled={busy} onPress={() => setOptionsVisible(true)} />
         <BottomSheet visible={optionsVisible} title="Välj avsnitt" onRequestClose={() => setOptionsVisible(false)} onPrimaryAction={() => setOptionsVisible(false)} primaryLabel="Klar">
         <SelectionRow iconsLoaded={iconsLoaded} icon="person-outline" title="Hundprofil" detail="Namn, ras och födelsedatum" checked={selection.profile} disabled={busy} onPress={() => toggleSelection('profile')} />
         <SelectionRow iconsLoaded={iconsLoaded} icon="scale-outline" title="Senaste vikten" detail="Vikt och datum" checked={selection.latestWeight} disabled={busy} onPress={() => toggleSelection('latestWeight')} />
@@ -206,13 +206,13 @@ export function PassportScreen(props: PassportScreenProps) {
 function SelectionRow({ iconsLoaded, icon, title, detail, checked, disabled, onPress }: {
   iconsLoaded: boolean; icon: React.ComponentProps<typeof Ionicons>['name']; title: string; detail: string; checked: boolean; disabled: boolean; onPress: () => void;
 }) {
-  return <Pressable accessibilityRole="checkbox" accessibilityLabel={`${title}. ${detail}`} accessibilityState={{ checked, disabled }} disabled={disabled} onPress={onPress} style={[styles.selectionRow, disabled && styles.disabled]}>
+  return <MotionPressable accessibilityRole="checkbox" accessibilityLabel={`${title}. ${detail}`} accessibilityState={{ checked, disabled }} disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.selectionRow, disabled && styles.disabled, pressed && styles.optionPressed]}>
     <View style={styles.selectionIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {iconsLoaded ? <Ionicons name={icon} size={tokens.size.iconSm} color={tokens.colors.support.passport.fg} /> : <Text style={styles.fallback}>•</Text>}
     </View>
     <View style={styles.selectionCopy}><Text style={styles.selectionTitle}>{title}</Text><Text style={styles.body}>{detail}</Text></View>
     <View style={[styles.checkbox, checked && styles.checkboxChecked]}><Text style={[styles.checkmark, checked && styles.checkmarkChecked]}>{checked ? '✓' : ''}</Text></View>
-  </Pressable>;
+  </MotionPressable>;
 }
 
 function SnapshotPreview({ snapshot, compact }: { snapshot: PassportSnapshot; compact: boolean }) {
@@ -244,13 +244,14 @@ function exportMessage(result: PassportExportResult): { text: string; error: boo
 const styles = StyleSheet.create({
   headerRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   title: { ...tokens.typography.title, flex: 1, minWidth: 0, color: tokens.colors.textPrimary },
-  intro: { ...tokens.typography.caption, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs, marginBottom: tokens.spacing.md },
+  sectionChoice: { marginTop: tokens.spacing.sm, marginBottom: tokens.spacing.sm },
   closeButton: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },
   closePressed: { backgroundColor: tokens.colors.selectedSurface },
   body: { color: tokens.colors.textSecondary, ...tokens.typography.caption, minWidth: 0, flexShrink: 1, marginTop: tokens.spacing.xs },
   fallback: { color: tokens.colors.support.passport.fg, ...tokens.typography.label },
   selectionRow: { minHeight: tokens.size.touchMin + tokens.spacing.xxl, borderRadius: tokens.radius.md, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface, padding: tokens.spacing.md, marginTop: tokens.spacing.sm, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
   selectionIcon: { width: tokens.size.chipMd + tokens.spacing.sm, height: tokens.size.chipMd + tokens.spacing.sm, flexShrink: 0, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.support.passport.bg, alignItems: 'center', justifyContent: 'center' },
+  optionPressed: { backgroundColor: tokens.colors.selectedSurface },
   selectionCopy: { flex: 1, minWidth: 0 },
   selectionTitle: { color: tokens.colors.textPrimary, ...tokens.typography.label, minWidth: 0, flexShrink: 1 },
   checkbox: { width: tokens.spacing.xxl, height: tokens.spacing.xxl, flexShrink: 0, borderRadius: tokens.radius.sm, borderWidth: 2, borderColor: tokens.colors.primary, alignItems: 'center', justifyContent: 'center' },

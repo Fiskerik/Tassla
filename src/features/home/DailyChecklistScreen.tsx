@@ -141,7 +141,7 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
 
   return <View testID="daily-checklist-screen" style={styles.page}>
     <AppBar mode="Back" title="Checklistor" actionLabel="Tillbaka till Hem" onAction={onBack} variant="compact" />
-    <Tabs items={CHECKLIST_FILTERS} active={filter} variant="rev02-segmented" activeTone="home" layout="horizontal-scroll" accessibilityLabel="Filtrera checklistor" stackOnCompact onChange={(value) => {
+    <Tabs items={CHECKLIST_FILTERS} active={filter} variant="rev02-segmented" activeTone="home" accessibilityLabel="Filtrera checklistor" stackOnCompact onChange={(value) => {
       if (isChecklistFilter(value)) {
         upcomingRoutineRequest.current += 1;
         setRoutineSourceLoadingId(null);
@@ -167,7 +167,6 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
     </View> : null}
     {hasError ? <Card variant="home"><View style={styles.stateCard}>
       <Text accessibilityRole="header" style={styles.stateTitle}>{showingToday ? 'Checklistan kunde inte hämtas' : showingUpcoming ? 'Planerade aktiviteter kunde inte hämtas' : 'Sparade uppgifter kunde inte hämtas'}</Text>
-      <Text style={styles.body}>Prova att hämta igen.</Text>
       {retry ? <Button variant="tertiary" label="Försök igen" accessibilityLabel={showingToday ? 'Hämta checklistan igen' : showingUpcoming ? 'Hämta planerade aktiviteter igen' : 'Hämta sparade uppgifter igen'} onPress={retry} /> : null}
     </View></Card> : null}
     {isEmpty ? <Card variant="home"><View style={styles.stateCard}>
@@ -198,6 +197,7 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
           const itemMutation = Boolean(itemMutationKey && mutationKey === itemMutationKey);
           const readbackError = itemMutation && mutationMessage.startsWith('Ändringen sparades, men dagens lista');
           return <DailyActivityItem key={item.id} variant="home" kind={item.kind} label={item.label} routineLabel={item.routineLabel}
+            trainingStatusShape={item.kind === 'training' ? 'square' : undefined}
             icon={item.icon} showRoutineIcon={item.kind === 'routine' && !compactRows}
             accessibilityLabel={item.kind === 'routine' ? `Rutin ${item.routineLabel ?? ''}, punkt ${item.label}` : `Träningsuppgift: ${item.label}`}
             accessibilityHint={item.kind === 'routine' && routineDay?.routine_id ? 'Håll inne på en rutinpunkt för att öppna redigeringen.' : undefined}
@@ -363,7 +363,6 @@ const styles = StyleSheet.create({
   stateCard: { gap: tokens.spacing.sm, paddingVertical: tokens.spacing.md },
   partialFeedback: { gap: tokens.spacing.xs },
   stateTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
-  body: { ...tokens.typography.body, color: tokens.colors.home.textMuted },
   summary: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, marginBottom: tokens.spacing.sm },
   cardHeading: { ...editorial.typography.cardTitle, color: editorial.colors.ink, flex: 1 },
   count: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700', flexShrink: 0 },

@@ -64,7 +64,7 @@ export function SignInScreenView({ cancelGoogleSignIn, googlePending, sendMagicL
     </View>
     {signOutWarning && <MessageCard tone="error">{signOutWarning}</MessageCard>}
     <PrimaryButton title={busy ? 'Öppnar Google…' : 'Fortsätt med Google'} disabled={busy || googlePending || status === 'unavailable'} onPress={() => { void requestGoogle(); }} />
-    {googlePending && <MessageCard>Google-inloggningen väntar på att du återvänder från webbläsaren. Om du har avbrutit kan du stänga försöket här.</MessageCard>}
+    {googlePending && <MessageCard>Fortsätt i webbläsaren och återvänd hit.</MessageCard>}
     {googlePending && <SecondaryButton title="Avbryt Google-inloggning" onPress={cancelGoogleSignIn} />}
     <View style={styles.emailCard}>
       <View style={styles.divider}>
@@ -96,9 +96,9 @@ const styles = StyleSheet.create({
   welcomeCard: { marginBottom: tokens.spacing.md, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: editorial.colors.line, backgroundColor: editorial.colors.paper, overflow: 'hidden' },
   welcomePhoto: { width: '100%', height: 112, backgroundColor: tokens.colors.selectedSurface },
   welcomeCopy: { padding: tokens.spacing.md },
-  welcomeTitle: { ...editorial.typography.section, color: editorial.colors.ink },
+  welcomeTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink },
   welcomeDescription: { ...tokens.typography.body, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },
-  emailCard: { marginTop: tokens.spacing.lg, padding: tokens.spacing.lg, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },
+  emailCard: { marginTop: tokens.spacing.md, padding: tokens.spacing.md, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },
   divider: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, marginBottom: tokens.spacing.lg },
   dividerLine: { flex: 1, height: tokens.size.stroke, backgroundColor: tokens.colors.border },
   dividerText: { ...tokens.typography.caption, color: tokens.colors.textSecondary, fontWeight: '700' },

@@ -13,7 +13,7 @@ results, errors = [], []
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path='/usr/bin/chromium', args=['--no-sandbox', '--disable-dev-shm-usage'])
 
-    def open_page(route, width=375, height=844, large=False):
+    def open_page(route, width=375, height=844):
         page = browser.new_page(viewport={'width': width, 'height': height})
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(f'{base}/{route}')
@@ -22,24 +22,14 @@ with sync_playwright() as p:
 
     def capture(page, name):
         page.wait_for_timeout(500)
-        if name.endswith('text140'):
-            page.evaluate("""() => {for(const e of document.querySelectorAll('div,span,input,button')) {
-              if([...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())) {
-                const s=getComputedStyle(e);
-                e.dataset.feedbackFont ||= parseFloat(s.fontSize);
-                e.dataset.feedbackLine ||= s.lineHeight==='normal'?'normal':parseFloat(s.lineHeight);
-                e.style.fontSize=Number(e.dataset.feedbackFont)*1.4+'px';
-                if(e.dataset.feedbackLine!=='normal')e.style.lineHeight=Number(e.dataset.feedbackLine)*1.4+'px';
-              }
-            }}""")
         assert page.evaluate("document.getElementById('root').scrollWidth <= innerWidth + 1"), name
         page.screenshot(path=str(out / f'{name}.png'))
 
-    cases = [] if os.environ.get('TASSLA_UI_SOURCE_ONLY') == 'true' else [(375, 844, False), (430, 844, False), (375, 667, False), (375, 844, True)]
-    for width, height, large in cases:
-        suffix = f'{width}x{height}' + ('-text140' if large else '')
+    cases = [] if os.environ.get('TASSLA_UI_SOURCE_ONLY') == 'true' else [(375, 844), (430, 844), (375, 667)]
+    for width, height in cases:
+        suffix = f'{width}x{height}'
         page = open_page('app/?screen=training&trainingScenario=feedback&progression=active', width, height)
-        page.get_by_role('tab', name='Alla övningar').click()
+        page.get_by_role('button', name='Alla övningar', exact=True).click()
         page.get_by_role('button', name='Trygg hantering i små steg', exact=False).click()
         page.get_by_role('button', name='Öppna aktivt steg:', exact=False).click()
         modal = page.get_by_test_id('center-modal-bottom-sheet')
@@ -68,7 +58,7 @@ with sync_playwright() as p:
         results.append(f'{suffix}: goal/numbered original instructions, save, explicit milestone, next, clarification reachable')
         page.close()
 
-        page = open_page('panels/?screen=development', width, height, large)
+        page = open_page('panels/?screen=development', width, height)
         photo = page.get_by_test_id('development-hero').bounding_box()
         arc = page.get_by_test_id('development-age-journey').bounding_box()
         assert arc['y'] >= photo['y'] + photo['height']
@@ -76,7 +66,7 @@ with sync_playwright() as p:
         capture(page, f'development-{suffix}')
         page.close()
 
-        page = open_page('panels/?screen=home', width, height, large)
+        page = open_page('panels/?screen=home', width, height)
         phase = page.get_by_test_id('home-development-phase')
         expect(phase.get_by_text('valp', exact=True)).to_be_visible()
         box = phase.bounding_box()
@@ -84,14 +74,14 @@ with sync_playwright() as p:
         capture(page, f'home-{suffix}')
         page.close()
 
-        page = open_page('app/?screen=account', width, height, large)
+        page = open_page('app/?screen=account', width, height)
         title = page.get_by_role('heading', name='Kontoradering', exact=True)
         trash = page.get_by_role('button', name='Radera konto', exact=True)
         a, b = title.bounding_box(), trash.bounding_box()
         assert b['x'] > a['x'] + a['width'] - 1 and abs(a['y'] + a['height']/2 - b['y'] - b['height']/2) < 2
         assert b['width'] >= 44 and b['height'] >= 44
         capture(page, f'account-{suffix}')
-        if large or height == 667:
+        if height == 667:
             trash.scroll_into_view_if_needed()
             capture(page, f'account-scrolled-{suffix}')
         assert page.evaluate('window.__tasslaAccountDeleteCalls') == 0

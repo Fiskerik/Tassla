@@ -342,7 +342,7 @@ export function EditDogProfileScreen({
         </View>
         <View style={styles.insightsCopy}>
           <Text style={styles.insightsTitle}>Insikter</Text>
-          <Text style={styles.insightsDescription}>Se registreringar över tid.</Text>
+          <Text style={styles.insightsDescription}>Öppna hundens loggöversikt.</Text>
         </View>
         <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={canOpenInsights ? tokens.colors.textSecondary : tokens.colors.borderStrong} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
       </Pressable>
@@ -457,7 +457,7 @@ const styles = StyleSheet.create({
   attributionOptional: { color: tokens.colors.textSecondary, fontWeight: '400' },
   attributionSummary: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   attributionDetails: { paddingBottom: tokens.spacing.md, gap: tokens.spacing.sm },
-  formTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.md },
+  formTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.md },
   attributionBody: { ...tokens.typography.body, color: tokens.colors.textSecondary },
   field: { marginBottom: tokens.spacing.md },
   label: { ...tokens.typography.label, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.sm },

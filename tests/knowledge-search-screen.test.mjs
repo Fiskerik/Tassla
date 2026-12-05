@@ -65,7 +65,7 @@ test('recommendations are labeled, library view and search include unmatched con
   assert.match(screen, /displayedItems\.length === 1 \? '1 träff' : `\$\{displayedItems\.length\} träffar`/);
   assert.match(screen, /<Tabs[\s\S]*items=\{\['För dig', 'Biblioteket'\]\}[\s\S]*accessibilityLabel="Visa biblioteket"/);
   assert.match(screen, /!hasSearchQuery && !showAllGuides \? <Text accessibilityRole="header" style=\{styles\.recommendationHeading\}>\{stackCategoryLinks \? 'För er just nu' : 'Rekommenderat för er just nu'\}/);
-  assert.match(screen, /recommendationHeading: \{ \.\.\.editorial\.typography\.cardTitle, color: editorial\.colors\.ink/);
+  assert.match(screen, /recommendationHeading: \{ \.\.\.editorial\.typography\.compactCardTitle, color: editorial\.colors\.ink/);
   assert.match(screen, /hasSearchQuery \|\| showAllGuides\s*\? <View style=\{styles\.articleGrid\}>/);
   assert.match(screen, /getGuidePreviewText\(item\.body, 120\)/);
   assert.doesNotMatch(screen, /getGuidePreviewText\(item\.body\)/);
@@ -79,9 +79,9 @@ test('knowledge shortcuts follow search, and the guide feed uses one featured ca
   const featured = screen.indexOf('testID={featured ? \'knowledge-featured-guide\' : undefined}');
   assert.ok(search >= 0 && search < shortcuts && shortcuts < tabs,
     'FAQ and checklist shortcuts sit immediately after search and before the guide tabs');
-  assert.match(screen, /const stackCategoryLinks = viewportWidth < 350 \|\| fontScale > 1\.2/);
+  assert.match(screen, /const stackCategoryLinks = viewportWidth < 350\b/);
   assert.match(screen, /stackCategoryLinks && styles\.categoryLinksStacked/,
-    'shortcut labels get full width when the viewport or text scale is narrow');
+    'shortcut labels get full width when the viewport is narrow');
   assert.ok(featured >= 0);
   assert.doesNotMatch(screen, /Fler i Kunskap/);
   assert.match(screen, /styles\.smallCard\s*\}\s*>[\s\S]*?smallImageFrame[\s\S]*?smallCardCopy[\s\S]*?chevron-forward/,

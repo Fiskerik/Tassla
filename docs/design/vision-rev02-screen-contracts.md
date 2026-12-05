@@ -1,8 +1,10 @@
 # Vision rev02 — byggkontrakt för samtliga skärmar
 
-Version 1.0, 2026-10-13. Beställt av Erik som underlag för kommande Codex-implementation. Status: designmål, inte färdig UI eller godkänd produktionsfunktion. Läs [designreglerna](../design-rules.md), [objektkontraktet](vision-rev02-objects.md) och faktisk kod före implementation. Panelerna i `vision_rev02.jpg` numreras vänster–höger, övre raden 1–4, undre 5–8.
+Uppdaterad 2026-11-27. Beställt av Erik som underlag för kommande Codex-implementation. Status: designmål, inte färdig UI eller godkänd produktionsfunktion. Läs [designreglerna](../design-rules.md), [objektkontraktet](vision-rev02-objects.md) och faktisk kod före implementation. Panelerna i `vision_rev02.jpg` numreras vänster–höger, övre raden 1–4, undre 5–8.
 
 ## Gemensam grund
+
+Låt rev02 vägleda det visuella uttrycket. Ordna huvudhandling, fördjupning och tillbakaresa kring det ägaren försöker göra på iPhone. En dokumenterad förbättring av resan har företräde framför exakt visuell likhet enligt ägarens förtydligande 2026-11-27. För Hem och Logga är [ägarens val i DAILY-UX-02](../tasks/dev/DAILY-UX-02.md) utgångspunkt.
 
 Den senare godkända Träningsskissen anger färger och rubriker för EDITORIAL-UI-01. Varm pappersyta, mörk mossgrön huvudaccent, gul primärhandling och serif i valda rubriker används på de berörda ytorna. Brödtext och formulär har fortsatt sans-serif. Skärmarna behåller sina befintliga uppgifter, data och bekräftelseflöden. [Plan och verifiering](../tasks/dev/EDITORIAL-UI-01.md)
 
@@ -18,7 +20,7 @@ Den senare godkända Träningsskissen anger färger och rubriker för EDITORIAL-
 
 Normativt detaljkontrakt finns i [HOME-REV02-visual-ux-spec](../plans/HOME-REV02-visual-ux-spec.md). Ägarens val av Hem A ger ny ordning. Kompakt hälsning visar hundidentitet och ålder. Dagens att göra följer direkt med läsbar progress och textlänk till checklistan. Tre låga blå, gröna och lila genvägar följs av ett litet verkligt tips och kompakta tränings- och historikrader. Manuella rutiner och träningsstatus har olika interaktion. Fördjupning innehåller hantering.
 
-Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-activity-model.ts`, `src/components/ui/DailyActivityItem.tsx`, `DestinationTile.tsx`. R02-2 v10/v11-presentationen är implementerad; v11 fick Home-QA PASS och Reviewer PASS för lokal public/review-rendering. Aktuell paketstatus och verifieringsgränser finns i `docs/tasks/dev/queue.json` och `docs/tasks/dev/vision-rev02-r02-2-v11.md`. Supabase/RLS och native-runtime är inte verifierade.
+Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-activity-model.ts`, `src/components/ui/DailyActivityItem.tsx`, `DestinationTile.tsx`. Den aktuella arbetsbasen har Hem A från DAILY-UX-02. Historiska QA-resultat för R02-2 v11 gäller den dåvarande layouten. Aktuell paketstatus och verifieringsgränser finns i kön och i DAILY-UX-02.
 
 ## Panel 2 — Utveckling
 
@@ -32,11 +34,11 @@ Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-ac
 ## Panel 3 — Dagens framsteg
 
 - **Uppgift/ingång:** se dagens bekräftat klara aktiviteter; öppnas från Hem/dagsvyn när byggd. Pushad detalj med synlig tillbaka-knapp, Hem vald. Bakåtknappen är en dokumenterad navigationsavvikelse från panelens avbildade titelrad, eftersom vyn öppnas från Hem. Den återför till samma ingång och scrollposition.
-- **Komposition:** synlig tillbaka-knapp + centrerad titel → kompakt överblick med grön progressring, porträtt och `{klart} av {alla}` → **Klart idag** → **Kvar idag** när aktiviteter återstår → varm sammanfattning när allt är klart. Veckomål visas när ett riktigt mål finns.
-- **Form/färg:** en kompakt ring på 124 pt med 8 pt linje, runt porträttet bredvid dagsantalet. Neutral tom bana och grön fyllning. Gröna statusmarkeringar leder läsningen i den grupperade dagslistan. Den varma slutförandeytan visas när hela listan är klar.
+- **Komposition:** synlig tillbaka-knapp och centrerad titel → kompakt överblick med `{klart} av {alla}` och horisontell progressbar → **Klart idag** → **Kvar idag** när aktiviteter återstår → varm sammanfattning när allt är klart. Den kortare överblicken ger plats för fler uppgifter direkt på skärmen. [Jämförelse med rev02 och föregående layout](evidence/ios-ux-tour-pass-01/progress-jamforelse.png)
+- **Form/färg:** neutral bana med grön fyllning. Fyrkantiga statusmarkeringar följer Checklistor och gör det lätt att skanna om en uppgift återstår. Den varma slutförandeytan visas när hela listan är klar.
 - **Objekt/handling:** samma hela dagsmängd/count som Hem. Varje utförd rad måste komma från exakt tillåten källa och visa faktisk tid om den finns. Logghändelser får inte räknas som dagsuppgifter bara för att referensen visar en kissrad. Aktivitet öppnar rätt källa.
-- **Lucka/tillstånd:** ingen ny dubbellagrad progress. Inga aktiviteter ger tomt läge; okänt resultat ger ingen komplett ring. Tid saknas innebär ingen fabricerad klocktid. Sammanfattning får säga hur många aktiviteter som markerats, inte att hunden blivit tryggare. Veckomål kräver eget mål-/periodkontrakt; annars utelämnas det blocket och avvikelsen redovisas.
-- **Acceptans:** ring och lista visar identiskt dataläge; en bockning via rätt källa ändrar Hem och denna vy konsekvent. Fotomatchning, ringgeometri och varm färgfördelning bedöms separat från datakompletthet.
+- **Lucka/tillstånd:** inga aktiviteter ger tomt läge. Progressbaren visar enbart bekräftat antal. Händelser med känd klocktid visar den. Veckomål kräver eget mål- och periodkontrakt.
+- **Acceptans:** progressbaren och listan visar samma bekräftade dataläge. Markering via rätt källa ändrar Hem och denna vy konsekvent.
 
 ## Panel 4 — Daglig Checklista/hantering
 
@@ -46,6 +48,8 @@ Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-ac
 - **Objekt/handling:** samma dags-ID, datum, tidszon och källhärledda completion som Hem. Egen rutin markeras av ägaren. Träning öppnar källsteget och använder läsbar status, ingen andra checkboxskrivning. Fulla namn är tillgängliga. `Välj aktiviteter` når befintliga val av rutin och träningssteg.
 - **Lucka/tillstånd:** referensens `Idag/Denna vecka/Alla` kräver verkliga avgränsningar och kompletta läsningar för respektive flik. Bygg Idag-resan först; visa inte tomma låtsasflikar. Vecka/Alla och Kommande är uttryckliga senare funktioner tills deras urval finns. Visa datum/hjälp begripligt i fördjupningen utan interna käll-ID:n.
 - **Acceptans:** fem/sju/inga uppgifter; hantering, rätt completion-källa, fel/osäkert svar och tillbaka till samma Hem. En framtida vaccinationsplan är aldrig en utförd vaccination. Bildens filterblock kan inte rapporteras färdigt innan alla visade filter fungerar.
+- **Hanteringsingång i dagskortet.** Kugghjulet skiljer rutinhanteringen från periodvalen ovanför. Kontrollens namn för hjälpmedel är **Hantera rutiner och aktiviteter**. Tryckytan är minst 44 × 44 pt. [Före och efter samt vardagsresan](evidence/ios-ux-app-01/checklist/README.md)
+- **Träningsstatus i dagens lista.** Rutan följer samma storlek och vänsterlinje som rutinrutan. En träningssymbol visar att hela raden öppnar övningen. Bekräftat klar träning visar grön bock. [Före och efter](evidence/ios-ux-finish-01/checklist/README.md)
 
 ## Panel 5 — Logga
 
@@ -62,8 +66,12 @@ Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-ac
 - **Komposition.** Vänstertitel följs av **Alla övningar** och **Min träning**, sedan **Fortsätt träna** för exakt övning och **Prova något nytt** med upp till två kompakta bildrader. Katalogytorna har synlig tillbakaåtgärd. Paus och väntande eller okänd status öppnar respektive programyta med egen beskedstext.
 - **Form och färg.** Varm fotoyta över mossgrönt, serif i övningstiteln, gul huvudhandling och gula streck för bekräftade delmål. Rekommendationerna har varmvita radytor och små ämnesbilder. Tonad grafik fyller bildramen när fotot saknas. På en smal eller kort skärm tar fotot mindre plats så att huvudhandlingen syns vid större text.
 - **Objekt/handling:** publicerade versionsbundna program/steg och `training_progress`. Fortsätt öppnar samma programversion och nästa tillåtna steg. Filtrens urval måste definieras; `Mina` kräver en uttrycklig betydelse, exempelvis program med sparad progress, inte ett påhittat sparat/favoritfält.
-- **Lucka/tillstånd:** bildroll, korttitel, ämnestaggar och duration måste ha verklig källa eller versionsbundet lokalt manifest. Ingen fabricerad 5-minutersetikett eller åldersrekommendation. Ett tillgängligt program ger ett kort, inte en dublett för att fylla raden. Ingen rekommendation ger lugnt tomt läge. Vid stor text blir korten en kolumn.
+- **Lucka/tillstånd:** bildroll, korttitel, ämnestaggar och duration måste ha verklig källa eller versionsbundet lokalt manifest. Ingen fabricerad 5-minutersetikett eller åldersrekommendation. Ett tillgängligt program ger ett kort, inte en dublett för att fylla raden. Ingen rekommendation ger lugnt tomt läge. Korten får lägga sig i en kolumn när bredden kräver det.
 - **Kod och acceptans.** Granska översikt, program och övning mot `PublishedTrainingScreen.tsx` och befintliga innehålls- och progressadaptrar. Kontrollera att de båda katalogvägarna och huvudhandlingen syns tidigt, att bekräftad progress är korrekt och att exakt övning öppnas.
+
+**Vägledd övning och passlogg.** Visa aktuell övning, en tydlig nästa handling och läget i flödet. Visa det ägaren behöver inför varje steg och ge en tydlig väg till hela instruktionen. Vid passlogg väljer ägaren befintligt kort svar, sparar och får synlig återkoppling när sparandet bekräftats. Fel eller osäkert svar bevarar valet och ger en tydlig väg vidare. Backa eller stäng före sparning utan skrivning. Eventuell delmålsbekräftelse förblir en separat handling enligt befintliga villkor.
+
+**Vald layout för övningsdetaljen.** På ett aktivt steg inför första passet ligger **Logga träningspass** fast nedanför den rullbara instruktionen. Den lägre bildytan lämnar plats åt målet. Passvalet har egen vy med **Spara pass** och **Avbryt**. Avbryt fungerar också när ägaren loggar ytterligare ett pass. Stängning före sparning öppnar läsläget nästa gång. [Arbetsunderlag](../tasks/dev/IOS-UX-APP-01.md)
 
 ## Panel 7 — Kunskap
 
@@ -82,12 +90,17 @@ Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-ac
 - **Objekt/handling:** fullständigt inläst och periodavgränsad händelsemängd. Periodbyte läser rätt data och visar laddning/otillräckligt underlag. En numerisk eller tabellformad tillgänglig sammanfattning måste kunna återge diagrammet.
 - **Lucka/tillstånd:** dedikerad vy, längre periodläsning och giltiga sömnintervall återstår. Ett enstaka sömn-event ger inte varaktighet eller vakenintervall. Luckor/överlapp i data visas som okända, inte interpolerad sömn. Inga falska nollor eller slutsatser om normal hälsa. Bygg inte månadstexter från ett begränsat Home-urval.
 - **Acceptans:** ringa/tomt/ofullständigt/fullständigt underlag ska gå att skilja åt. Kontrollera periodgränser, legend, verkliga tal och tillgänglig text. Saknat sömnkontrakt blockerar sömndiagrammet, inte annan godkänd beskrivande loggöversikt; kvarstående panelavvikelse redovisas.
+- **Kompakt periodöversikt.** Insikter nås från Loggas rubrikrad. Periodval, täckningsdatum och antalsrutor ligger tätt så att diagrammen kommer närmare den första vyn. Loggas valda historikdatum bevaras när användaren går tillbaka från Insikter. [Före och efter](evidence/ios-ux-app-01/log/README.md)
 
 ## Stödskärmar utan egen referenspanel
 
 Mer, Hälsa, planerad/utförd hälsa, vikt, Tassla-pass, profil, kontoinställningar, notifieringsinställningar, inloggning och läs-/formulärvyer är fortsatt del av produkten. För dem gäller samma tokens, typografi, varma ytor, navigation och återkoppling. Lista först deras befintliga användaruppgifter och härled en dokumenterad layout från närmast relevanta referensmönster (grupperad lista, bildkort eller detalj), inte från påhittad nionde panel.
 
 Bevara funktioner, medicinsk information, kontoradering, samtycken, behörigheter och sparflöden. Ingen automatisk migration av dessa skärmar via globala tokenändringar. Ta dem som egna avgränsade designuppgifter med skärmdump före/efter och samma §14. Ägarens önskan om sammanhållen design är mandat för byggunderlaget, inte ett nytt data-/integrationskontrakt.
+
+**Valfri startguide.** Efter bekräftad första hundprofil visar guiden tre korta steg om Hem, Logg och Träning. **Hoppa över** finns varje gång guiden visas. **Klar** eller stängning återgår till ursprungsvyn. **Mer → Kom igång** visar samma guide från början. [Vyer och flödesprov](evidence/ios-ux-finish-01/start/README.md)
+
+**Planerad hälsa, Tassla-pass och Betainfo.** Planens datum och status läses under namnet så att varje rad får plats. Valet av PDF-avsnitt ligger före den granskade förhandsvyn. Delning sker efter läsningen med samma urval och befintliga spärrar. Betainfo visar innehållet som löpande avsnitt med kontakt och retur till Konto. [Jämförelser](evidence/ios-ux-finish-01/README.md)
 
 ## Leveransmatris för nästa Codex-pass
 
@@ -103,6 +116,6 @@ För varje skärm ska arbetsplanen ange: panel, användaruppgift, synliga block 
 | Personligt foto | Separat godkänt foto-/säkerhetskontrakt | Ägarfoto med behörighet, laddning och radering; exempelassets behöver inte vänta på detta |
 | Stödskärmar | Gemensamma varianter, respektive fungerande flöde | En skärm/resa åt gången med före/efter-evidens |
 
-Alla vyer granskas vid 375×844/430×844, 375×667, lång svensk text och 140 % text, relevanta fel/tomma lägen samt reducerad rörelse. Endast Hem har uttryckligt krav att samtliga angivna standardblock ryms utan scroll. Övriga vyer följer panelens ordning och visuella hierarki med naturlig scroll; inga godtyckliga krav att all historik ska rymmas på första skärmen.
+Granska normal iPhone-layout enligt [designreglernas §14](../design-rules.md#14-obligatorisk-visuell-och-funktionell-granskning), med realistiska svenska titlar, relevanta fel/tomma lägen och reducerad rörelse. Huvudhandlingen ska synas tidigt. Fördjupning och historik får scrolla. Hem följer sin aktuella överenskommelse om första vyn.
 
 Referensfixturer och produktvyer ska dela presentationskomponenter. Syntetisk märkning ligger permanent i granskningsramen utanför deklarerad appviewport och ingår i exporten; befintlig banner inne i appytan mäts separat. §14 kräver separat bedömning av komposition, färger, typografi, komponentformer, bildspråk och innehållstäthet. Designkontraktets granskning är inte appens visuella godkännande.

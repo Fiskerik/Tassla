@@ -26,7 +26,7 @@ test('quick log uses the approved page heading, date navigator, two column grid 
   assert.match(screen, /accessibilityLabel="Lägg till händelse" accessibilityHint="Välj typ, datum och tid"/);
   assert.match(screen, /parseLocalDateTime\(manualDraft\.date, manualDraft\.time\)/);
   assert.match(screen, /label="Fler typer"[\s\S]*?icon=\{/);
-  assert.match(screen, /const stackActions = windowWidth < 360 \|\| fontScale >= 1\.25/);
+  assert.match(screen, /const stackActions = windowWidth < 360\b/);
   assert.match(screen, /styles\.actionsRow, stackActions && styles\.actionsStacked/);
   assert.match(quickTile, /icon\?: ReactNode/);
   assert.match(screen, /<QuickLogTile/);

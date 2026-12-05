@@ -18,9 +18,13 @@ python tools/visual-check/verify.py
 
 QA-11-resultat och skärmbilder sparas som standard i `docs/design/QA-11/evidence/`. `TASSLA_UI_EVIDENCE` kan styra resultatkatalogen. Home-verifiering avgränsas med `TASSLA_UI_SCOPE=home` så att den inte kör äldre Kunskapsflödesassertioner. Checklistan i designregler §14 och oberoende renderade skärmdumpar jämförda med `vision_rev02.jpg` är obligatoriska QA-grindar; saknad evidens är inte ett godkännande.
 
-## VISION-R02-2 v11 Home
+## QA med normal iPhone-visning
 
-Bygg public och syntetisk review separat; spara bilder/resultat i `docs/design/evidence/vision-rev02/r02-2/correction-v11/{public,review}/`. App-only fit mäts vid 375×844 och 430×844. Reviewens totala skärmbild blir 375×876 respektive 430×876 på grund av den 32 pt banner som ligger ovanför appen och visar `AI-GENERERAD STANDARDBILD`. Båda lägena använder samma runda AI-genererade generiska portrait asset och visar `Standardbild` med solid varm bakning; verifieraren mäter etikett- och veckonummerkontrast, läsbarhet vid standardskrift och 140 % text, porträtt-/remsöverlapp, z-ordning och exakt markörfade.
+Följ [designreglernas §14](../../docs/design-rules.md#14-obligatorisk-visuell-och-funktionell-granskning). Använd standardskrift och standardvisning i alla aktiva prov. 390×844 är en startpunkt för nya webbprover. Befintliga mindre viewports kan användas för riktade regressionsprov av scroll och tangentbord. Ange en ny, separat resultatkatalog när du kör äldre verifierare så att bevis från tidigare versioner bevaras.
+
+## VISION-R02-2 v11 Home (historiskt underlag)
+
+Bygg public och syntetisk review separat; spara bilder/resultat i `docs/design/evidence/vision-rev02/r02-2/correction-v11/{public,review}/`. App-only fit mäts vid 375×844 och 430×844. Reviewens totala skärmbild blir 375×876 respektive 430×876 på grund av den 32 pt banner som ligger ovanför appen och visar `AI-GENERERAD STANDARDBILD`. Båda lägena använder samma runda AI-genererade generiska portrait asset och visar `Standardbild` med solid varm bakning; verifieraren mäter etikett- och veckonummerkontrast, läsbarhet vid standardskrift, porträtt-/remsöverlapp, z-ordning och exakt markörfade.
 
 Publicläge:
 
@@ -38,11 +42,11 @@ python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/tassla-preview/r02-
 TASSLA_UI_SCOPE=home TASSLA_UI_REVIEW=true TASSLA_UI_EVIDENCE=docs/design/evidence/vision-rev02/r02-2/correction-v11/review python tools/visual-check/verify.py
 ```
 
-Home-harnessen täcker varm Home-komposition, porträttets public/review-roll, fem dagsrader och tre destinationskort, rutinhantering, träningsradsnavigation, pending/failed/unknown/readback samt loading/empty/error, 375/430 px, 375×667, 140 % text, reducerad rörelse och navigation. `homeScenario` väljer syntetiska tillstånd; `TASSLA_UI_REVIEW` avgör om reviewfixture byggs in. Verifieringen av initialfit sker före scroll och kontrollerar appens egna viewportgränser. Detta är en React Native Web-rendering med syntetiska data, inte native Dynamic Type/VoiceOver eller databas/RLS-verifiering.
+Home-harnessen täcker varm Home-komposition, porträttets public/review-roll, fem dagsrader och tre destinationskort, rutinhantering, träningsradsnavigation, pending/failed/unknown/readback samt loading/empty/error, 375/430 px, 375×667, reducerad rörelse och navigation. `homeScenario` väljer syntetiska tillstånd; `TASSLA_UI_REVIEW` avgör om reviewfixture byggs in. Verifieringen av initialfit sker före scroll och kontrollerar appens egna viewportgränser. Detta är en React Native Web-rendering med syntetiska data, inte native Dynamic Type/VoiceOver eller databas/RLS-verifiering.
 
 ## 2026-10-21 — Hem / panel 1 checkpoint
 
-`vision-r02-home-panels-app.tsx` renderar produktions-`HomeScreen` och `DailyChecklistScreen` i en fristående RN Web-yta. Publicläget använder tom dagsdata och visar därför det riktiga tomläget; syntetiska aktivitetsrader finns bara i reviewläget. Reviewmärkningen ligger utanför appens 844 pt viewport. Verifieraren sparar 375/430, kort 375×667, 140 %-text samt loading/empty/error/unknown/partial-state och kontrollerar destinationsmarginal, pil-only 44×44-knappen, Checklistor-routen, vanlig rutintryckning till fokuserad manager, managerpennan och verkligt långt pointer-tryck till editläge. Den kontrollerar att långtryck inte öppnar vanlig tap-vy eller ändrar checkboxen, att den synliga hjälpen har exakt instruktion och att samma instruktion skickas i komponentens native `accessibilityHint`. RN Web exponerar inte den native-egenskapen i DOM-trädet; därför verifieras hint-prop-ledet direkt i källan/testerna. Separat verifieras pending och syntetisk checkboxbekräftelse; inget av detta provar backend eller RLS.
+`vision-r02-home-panels-app.tsx` renderar produktions-`HomeScreen` och `DailyChecklistScreen` i en fristående RN Web-yta. Publicläget använder tom dagsdata och visar därför det riktiga tomläget; syntetiska aktivitetsrader finns bara i reviewläget. Reviewmärkningen ligger utanför appens 844 pt viewport. Verifieraren sparar 375/430, kort 375×667 samt loading/empty/error/unknown/partial-state och kontrollerar destinationsmarginal, pil-only 44×44-knappen, Checklistor-routen, vanlig rutintryckning till fokuserad manager, managerpennan och verkligt långt pointer-tryck till editläge. Den kontrollerar att långtryck inte öppnar vanlig tap-vy eller ändrar checkboxen, att den synliga hjälpen har exakt instruktion och att samma instruktion skickas i komponentens native `accessibilityHint`. RN Web exponerar inte den native-egenskapen i DOM-trädet; därför verifieras hint-prop-ledet direkt i källan/testerna. Separat verifieras pending och syntetisk checkboxbekräftelse; inget av detta provar backend eller RLS.
 
 Installera renderverktygen utanför projektets dependencies enligt kommandot ovan. Bygg och servera public-läget:
 
@@ -56,7 +60,7 @@ Bygg review i en separat katalog och kör en separat server för samma verifiera
 
 ### FLOW-INSIGHTS-01 — panel 8 och ingång från Hundprofil
 
-Samma harness kan öppna den faktiska `EditDogProfileScreen` och produktions-`LogScreen`/`InsightsScreen`. Public bygger tomma loggar; review bygger tydligt syntetiska antal och gles historik. URL-parametrarna `screen=profile`, `screen=insights&origin=profile`, `insightsState=loading|error|empty|ready` och `insightsPeriod=week|month|since_first_log` väljer vyn. Verifieraren provar profilens utkastsspärr, den gemensamma periodvyn, explicit retur till profilen, Idag/Översikt-retention, loading/error/empty, månadsglapp, senaste månaden, kort viewport och 140 % textproxy. Detta är RN Web- och syntetisk evidens. Den bekräftar inte live-RPC/RLS, migration i målmiljö, native VoiceOver/Dynamic Type eller sömnintervall.
+Samma harness kan öppna den faktiska `EditDogProfileScreen` och produktions-`LogScreen`/`InsightsScreen`. Public bygger tomma loggar; review bygger tydligt syntetiska antal och gles historik. URL-parametrarna `screen=profile`, `screen=insights&origin=profile`, `insightsState=loading|error|empty|ready` och `insightsPeriod=week|month|since_first_log` väljer vyn. Verifieraren provar profilens utkastsspärr, den gemensamma periodvyn, explicit retur till profilen, Idag/Översikt-retention, loading/error/empty, månadsglapp, senaste månaden, kort viewport. Detta är RN Web- och syntetisk evidens. Den bekräftar inte live-RPC/RLS, migration i målmiljö, native VoiceOver/Dynamic Type eller sömnintervall.
 
 ```sh
 TASSLA_UI_REVIEW=false TASSLA_UI_ENTRY=tools/visual-check/vision-r02-home-panels-app.tsx TASSLA_UI_TOOLS=/tmp/tassla-ui-tools TASSLA_UI_OUTPUT=/tmp/tassla-preview/panel7-insights/public node tools/visual-check/build.cjs
@@ -68,7 +72,7 @@ Bygg en andra separat bundle med `TASSLA_UI_REVIEW=true`, servera på port 5204 
 
 ### FLOW-PANELS-6-7 — bildvariation i aktiva Kunskap- och Träning-vyer
 
-Samma produktionsskärmar kan öppnas med `?screen=knowledge&imageFixture=knowledge` respektive `?screen=training&imageFixture=training`. Publicläge visar det ärliga tomläget; review innehåller tre tydligt märkta guidebilder och en syntetisk fortsättningsövning. Verifieraren mäter ID/version-bundna motiv, 200/132 pt Knowledge-bilder, Training-kortets 88×88 pt-bild, faktisk Home-navigering till rätt guide/steg, 375/430 px, 375×667 och 140 % CSS-textproxy. Hemmets aktiva `Just nu`-kort är textbaserat; den fristående gamla `HomeCarousel` är inte monterad och används inte som visuell evidens.
+Samma produktionsskärmar kan öppnas med `?screen=knowledge&imageFixture=knowledge` respektive `?screen=training&imageFixture=training`. Publicläge visar det ärliga tomläget; review innehåller tre tydligt märkta guidebilder och en syntetisk fortsättningsövning. Verifieraren mäter ID/version-bundna motiv, 200/132 pt Knowledge-bilder, Training-kortets 88×88 pt-bild, faktisk Home-navigering till rätt guide/steg, 375/430 px, 375×667. Hemmets aktiva `Just nu`-kort är textbaserat; den fristående gamla `HomeCarousel` är inte monterad och används inte som visuell evidens.
 
 Bygg public/review-var för sig med harness-kommandona ovan. Kör separat verifiering mot respektive server:
 
@@ -81,7 +85,7 @@ RN Web och syntetiska callbacks verifierar inte native VoiceOver/Dynamic Type, l
 
 ### UI-R02-01A — gemensam rasväljare i skapa/redigera profil
 
-Verifieraren renderar produktionsskärmarna `ProfileScreen` (`?screen=profile-create`) och `EditDogProfileScreen` (`?screen=profile`) med en lokal syntetisk raskatalog. Den provar att skapa saknar förvalt ras, att stängning bevarar nuvarande värde, sökning utan nätverksanrop per tecken, listscrollning, tomt resultat med befintlig `unknown`-post, fel och retry, gammalt ID som saknas, lång etikett, 375×667/375×844/430×844 samt 140 % textproxy. Reviewläget visar en banner för syntetiskt innehåll. Utdata och JSON finns i `docs/design/evidence/vision-rev02/ui-r02-01a-breed-picker/{public,review}/`.
+Verifieraren renderar produktionsskärmarna `ProfileScreen` (`?screen=profile-create`) och `EditDogProfileScreen` (`?screen=profile`) med en lokal syntetisk raskatalog. Den provar att skapa saknar förvalt ras, att stängning bevarar nuvarande värde, sökning utan nätverksanrop per tecken, listscrollning, tomt resultat med befintlig `unknown`-post, fel och retry, gammalt ID som saknas, lång etikett, 375×667/375×844/430×844. Reviewläget visar en banner för syntetiskt innehåll. Utdata och JSON finns i `docs/design/evidence/vision-rev02/ui-r02-01a-breed-picker/{public,review}/`.
 
 Bygg public/review separat med samma entry som Panel 2–8 ovan; kör sedan:
 
@@ -115,7 +119,7 @@ Synthetic browser evidence verifies the UI contract and mock row updates, not th
 
 ### UI-R02-03 — Logg och Hälsa: editorflöden
 
-`verify-flow-log.py` kontrollerar den aktiva LogScreen i public/review: snabbval, Fler, kalenderavstånd och markerings-/tom-/laddnings-/felstatus, 360/375/430 px, 375×667 och 140 % CSS-textproxy. `verify-health-edit-forms.py` kontrollerar utförd hälsa, vikt samt plan create/edit: fast Spara-footer, dirty close, multiline Return, viktens decimalfält, raderingsavbryt och korta/fullängdsbredder. Båda använder samma produktionskomponenter men syntetiska callbacks/data. De verifierar inte live Supabase/RLS, native tangentbord, VoiceOver/Dynamic Type eller full Panel 5 §14-acceptans.
+`verify-flow-log.py` kontrollerar den aktiva LogScreen i public/review: snabbval, Fler, kalenderavstånd och markerings-/tom-/laddnings-/felstatus, 360/375/430 px, 375×667. `verify-health-edit-forms.py` kontrollerar utförd hälsa, vikt samt plan create/edit: fast Spara-footer, dirty close, multiline Return, viktens decimalfält, raderingsavbryt och korta/fullängdsbredder. Båda använder samma produktionskomponenter men syntetiska callbacks/data. De verifierar inte live Supabase/RLS, native tangentbord, VoiceOver/Dynamic Type eller full Panel 5 §14-acceptans.
 
 Bygg produktionskomponentfixturen separat för public/review, servera respektive katalog och kör:
 
@@ -128,7 +132,7 @@ TASSLA_UI_REVIEW=true TASSLA_UI_BASE_URL=http://127.0.0.1:4184 TASSLA_UI_EVIDENC
 
 Appens viewports är 375×667, 375×844 och 430×844. Review-fixturens banner ligger utanför appytan och ökar bildens totala höjd. Capturekatalogerna innehåller JSON-resultat och skärmbilder; UI-/QA-checkpoints får inte beskrivas som en native eller live-backend verifiering.
 
-React Native Web-harnessen registrerar RN `Alert`-alternativen och kan anropa en vald callback via `window.__tasslaAlertActions`; detta verifierar menyvalens kopplade åtgärder, inte native Alert-visning, tangentbords-/VoiceOver-beteende, native PDF eller databas/RLS. Harnessen verifierar inte animationers native bildfrekvens. 140 % text är ett layoutprov, inte fullständig Dynamic Type-verifiering.
+React Native Web-harnessen registrerar RN `Alert`-alternativen och kan anropa en vald callback via `window.__tasslaAlertActions`; detta verifierar menyvalens kopplade åtgärder, inte native Alert-visning, tangentbords-/VoiceOver-beteende, native PDF eller databas/RLS. Harnessen verifierar inte animationers native bildfrekvens.
 
 ## Historical Training continuation checkpoint — 2026-10-15 (superseded)
 
@@ -142,7 +146,7 @@ The Knowledge review fixture exposes `window.__know02UnmountRoute`, `__know02Rem
 
 ## FLOW-HOME-CHECKLIST-01
 
-`TASSLA_UI_CHROMIUM` can point to Playwright Chromium on Windows or another host without `/usr/bin/chromium`; when unset, the verifier uses the documented Linux path. Run the public and review bundles separately with `TASSLA_UI_SCOPE=home`, `TASSLA_UI_BASE_URL` set to the served bundle, and `TASSLA_UI_EVIDENCE` set to the matching evidence folder. The checklist cases cover 0/1/5/7 rows, 375/430 px, 375×667, 140% text, loading/error, return from a lower training row with confirmed count and preserved scroll position, leave/reopen at the top, and dog-scope invalidation/reopen at the top (`checklistScopeReset=true`). All data is synthetic; browser rendering does not verify live RLS, native VoiceOver/Dynamic Type, or a physical device.
+`TASSLA_UI_CHROMIUM` can point to Playwright Chromium on Windows or another host without `/usr/bin/chromium`; when unset, the verifier uses the documented Linux path. Run the public and review bundles separately with `TASSLA_UI_SCOPE=home`, `TASSLA_UI_BASE_URL` set to the served bundle, and `TASSLA_UI_EVIDENCE` set to the matching evidence folder. The checklist cases cover 0/1/5/7 rows, 375/430 px, 375×667, loading/error, return from a lower training row with confirmed count and preserved scroll position, leave/reopen at the top, and dog-scope invalidation/reopen at the top (`checklistScopeReset=true`). All data is synthetic; browser rendering does not verify live RLS, native VoiceOver/Dynamic Type, or a physical device.
 
 ### A02 — rutinpunkternas valbara ikoner
 
@@ -170,7 +174,7 @@ Bygg review i `/tmp/tassla-preview/a04/review`, servera på port 4194 och kör v
 
 ### A03 — Checklistans fyra filter och källresor
 
-`verify-checklist-filters.py` renderar produktionsskärmarna från `vision-r02-home-panels-app.tsx`. Public visar tomläget med lokal syntetisk data; review injicerar tydligt märkt syntetiskt innehåll för filter, kommande rutin/hälsoplan och historiskt träningssteg. Verifieraren täcker fyra filter i 375/430 pt-bredder, 44×44-mål, horisontell overflow, Kommande loading/empty/partial/error, historisk och planerad read-only-semantik samt öppning/retur från exakt källa. Review provar även 375×667 med CSS-skalad 140 %-text; detta är ett layoutproxyprov, inte native Dynamic Type. Kör public och review som separata byggen:
+`verify-checklist-filters.py` renderar produktionsskärmarna från `vision-r02-home-panels-app.tsx`. Public visar tomläget med lokal syntetisk data; review injicerar tydligt märkt syntetiskt innehåll för filter, kommande rutin/hälsoplan och historiskt träningssteg. Verifieraren täcker fyra filter i 375/430 pt-bredder, 44×44-mål, horisontell overflow, Kommande loading/empty/partial/error, historisk och planerad read-only-semantik samt öppning/retur från exakt källa. Review provar även layout i ett kompakt fönster. Kör public och review som separata byggen:
 
 ```sh
 TASSLA_UI_REVIEW=false TASSLA_UI_ENTRY=tools/visual-check/vision-r02-home-panels-app.tsx TASSLA_UI_TOOLS=/tmp/tassla-ui-tools TASSLA_UI_OUTPUT=/tmp/tassla-preview/a03/public node tools/visual-check/build.cjs
@@ -190,7 +194,7 @@ Välj andra lediga loopback-portar om dessa är upptagna. Resultat och skärmbil
 
 Bygg `tools/visual-check/app.tsx` separat för public/review och servera respektive output. Kör `tools/visual-check/verify-flow-training.py` med `TASSLA_UI_BASE_URL`, `TASSLA_UI_REVIEW` och `TASSLA_UI_EVIDENCE`. Syntetiska fixture-program märks i visningsläget; inga konton eller backenddata läses.
 
-Verifieraren täcker 375×844, 430×844, 375×667, två olika 4:3 standardbilder, fortsättkort, alla tre tabbar, exakt öppnad övning, okänd ålder med sparad progress, ingen matchande rekommendation med väg till Alla övningar, pausad äldre version, läsfel med fungerande retry, slutfört program, lång svensk text och 140 %-proxy utan horisontell overflow. Bevisen sparas i `docs/design/evidence/flow-training-01/{public,review}/`. RN Web täcker inte native VoiceOver/Dynamic Type, live content/RLS eller iOS-buildens native beteende.
+Verifieraren täcker 375×844, 430×844, 375×667, två olika 4:3 standardbilder, fortsättkort, alla tre tabbar, exakt öppnad övning, okänd ålder med sparad progress, ingen matchande rekommendation med väg till Alla övningar, pausad äldre version, läsfel med fungerande retry, slutfört program, lång svensk text utan horisontell overflow. Bevisen sparas i `docs/design/evidence/flow-training-01/{public,review}/`. RN Web täcker inte native VoiceOver/Dynamic Type, live content/RLS eller iOS-buildens native beteende.
 
 `TRAINING-PROGRESSION-01` utökar samma verifierare. Den provar en aktiv träningsresa med exakt ett aktivt steg, separata aktivitetsmarkeringar, pass och ägarbekräftade delmål, uttryckligt nästa/back/paus/underhåll, slutsteg, okänd skrivstatus med samma operation-ID, Hemmets versionsexakta fortsättning, saknad källa utan instruktioner och läsfel utan bekräftade mått. Public- och review-bundlar använder lokala syntetiska callbacks; de läser eller skriver inte Supabase. Review-harnessen stänger bara av skärmens review-skydd för dessa isolerade `progression=`-scenarier så att den lokala UI-resan kan provas; övriga review-fixtures behåller sitt skydd mot mutationsknappar.
 
@@ -198,7 +202,7 @@ Spara resultat och skärmbilder under `docs/design/evidence/training-progression
 
 ## UI-R02-01B — kompakt profil och säkert avslut
 
-Samma verkliga `ProfileScreen` och `EditDogProfileScreen` renderas i public/review. Harnessen mäter fält före valfri kennelinformation vid 375×667, 375×844 och 430×844; provar aktiv hundrad, gemensam hundväljarsheet och hundval, scope-bundet utkast, enda informationsingång, kollapsat kennelvärde, explicit öppning, kennelns fel/retry och 140 %-textproxy. Reviewbanner står utanför appens viewport och syntetiska hund-/kenneldata används. Resultat/skärmbilder sparas i `docs/design/evidence/vision-rev02/ui-r02-01b-profile-density/{public,review}/`.
+Samma verkliga `ProfileScreen` och `EditDogProfileScreen` renderas i public/review. Harnessen mäter fält före valfri kennelinformation vid 375×667, 375×844 och 430×844; provar aktiv hundrad, gemensam hundväljarsheet och hundval, scope-bundet utkast, enda informationsingång, kollapsat kennelvärde, explicit öppning, kennelns fel/retry. Reviewbanner står utanför appens viewport och syntetiska hund-/kenneldata används. Resultat/skärmbilder sparas i `docs/design/evidence/vision-rev02/ui-r02-01b-profile-density/{public,review}/`.
 
 Bygg separata public/review-bundlar:
 
@@ -238,7 +242,7 @@ Bilden är underlag till agenten `ui_critic` och till QA/reviewer. Den ersätter
 
 ## UI-MODAL-CENTER-01 — centrerade modaler
 
-`verify-flow-modals.py` mäter produktionskomponenter i RN Web vid 320/375/430/768 px. Den täcker planerad hälsas inforuta, datumväljare, formulär och nästlad påminnelsetid, Loggs "Lägg till händelse", hälsohistorik, notisinställningar, fasta footers och backdrop-stängning. Den korta viewporten mäter responsivitet; 140 %-textproxy gäller planerad-hälsa-formuläret, medan checklistans separata verifierare täcker dess egen sheet. `?screen=action-menu-contract` är en dev-fixture som räknar Edit/Delete/close-callbacks. Komponentgalleriet används endast för isolerade Dialog/BottomSheet/ActionMenu-prov. Galleriet är en utvecklingsvy och dess skelettplatshållare är inte produktdesign. Bilder från riktiga skärmar och testfixturer namnges separat i `docs/design/evidence/ui-modal-center-01/`.
+`verify-flow-modals.py` mäter produktionskomponenter i RN Web vid 320/375/430/768 px. Den täcker planerad hälsas inforuta, datumväljare, formulär och nästlad påminnelsetid, Loggs "Lägg till händelse", hälsohistorik, notisinställningar, fasta footers och backdrop-stängning. Den korta viewporten mäter responsivitet för planerad-hälsa-formuläret. `?screen=action-menu-contract` är en dev-fixture som räknar Edit/Delete/close-callbacks. Komponentgalleriet används endast för isolerade Dialog/BottomSheet/ActionMenu-prov. Galleriet är en utvecklingsvy och dess skelettplatshållare är inte produktdesign. Bilder från riktiga skärmar och testfixturer namnges separat i `docs/design/evidence/ui-modal-center-01/`.
 
 ```sh
 TASSLA_UI_REVIEW=false TASSLA_UI_TOOLS=/tmp/tassla-ui-tools TASSLA_UI_OUTPUT=/tmp/tassla-preview/modal/public node tools/visual-check/build.cjs
@@ -254,11 +258,11 @@ python -m http.server 4383 --bind 127.0.0.1 --directory /tmp/tassla-preview/moda
 TASSLA_UI_BASE_URL=http://127.0.0.1:4383/ TASSLA_UI_EVIDENCE=docs/design/evidence/ui-modal-center-01/checklist-icons python -X utf8 tools/visual-check/verify-checklist-custom-icons.py
 ```
 
-Detta är webbrendering med syntetiska fixtures. Den kan inte intyga iOS/Android-native overlay, verkligt software keyboard, safe-area-insets, VoiceOver/TalkBack, Dynamic Type eller TestFlight. Ett 375×667-fönster och 140 %-text är responsivitetstester, inte native-keyboardtest.
+Detta är webbrendering med syntetiska fixtures. Den kan inte intyga iOS/Android-native overlay, verkligt software keyboard, safe-area-insets, VoiceOver/TalkBack, Dynamic Type eller TestFlight. Ett 375×667-fönster är ett responsivitetstest, inte native-keyboardtest.
 
 ## TRAINING-TIMELINE-01 — journey history and step previews
 
-`verify-flow-training.py` renders the production `PublishedTrainingScreen` with synthetic data. `?screen=training&trainingScenario=timeline&progression=timeline` seeds a confirmed past milestone, an active exercise, and a future step with stale legacy activity so its main status and separate activity label can be checked together. It verifies the 112 pt dog banner, milestone date, active-step uniqueness, read-only historic/future previews, zero progression mutations from future previews, target size, 375/430 pt widths, short viewport, and a 140% text proxy. This is a development-only fixture, not an app route or production data.
+`verify-flow-training.py` renders the production `PublishedTrainingScreen` with synthetic data. `?screen=training&trainingScenario=timeline&progression=timeline` seeds a confirmed past milestone, an active exercise, and a future step with stale legacy activity so its main status and separate activity label can be checked together. It verifies the 112 pt dog banner, milestone date, active-step uniqueness, read-only historic/future previews, zero progression mutations from future previews, target size, 375/430 pt widths, short viewport. This is a development-only fixture, not an app route or production data.
 
 ```sh
 TASSLA_UI_REVIEW=false TASSLA_UI_TOOLS=/tmp/tassla-ui-tools TASSLA_UI_OUTPUT=/tmp/tassla-preview/training-timeline node tools/visual-check/build.cjs

@@ -15,14 +15,13 @@ export function AuthCallbackView({ mode, pendingMessage, onReturn }: {
 
   const isError = mode === 'error';
   return <AppScreen>
-    <PageHeading title={isError ? 'Länken fungerar inte' : 'Välkommen till Tassla'}
-      description={isError ? 'Gå tillbaka till inloggningen för att försöka igen.' : 'Vi öppnar din trygga plats för livet med hund.'} />
+    <PageHeading title={isError ? 'Länken fungerar inte' : 'Loggar in'} />
     <View style={[styles.statusCard, isError && styles.errorCard]}>
       <View style={[styles.statusIcon, isError ? styles.errorIcon : styles.infoIcon]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Ionicons name={isError ? 'alert-circle-outline' : 'paw-outline'} size={tokens.size.iconMd}
           color={isError ? tokens.colors.danger : tokens.colors.support.account.fg} />
       </View>
-      <Text style={styles.pendingText}>{isError ? 'Länken kan ha gått ut eller vara ogiltig. Begär en ny och öppna den på den här enheten.' : pendingMessage}</Text>
+      <Text accessibilityLiveRegion="polite" style={styles.pendingText}>{isError ? 'Länken kan ha gått ut eller vara ogiltig. Begär en ny och öppna den på den här enheten.' : pendingMessage}</Text>
     </View>
     {isError && <PrimaryButton title="Till inloggningen" onPress={onReturn} />}
   </AppScreen>;

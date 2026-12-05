@@ -1,5 +1,7 @@
 # VISION-REV02-DOG-PROFILE — implementationsplan v8
 
+QA-uppdatering 2026-11-27. Vid återupptagning gäller [designreglernas §14](../../design-rules.md#14-obligatorisk-visuell-och-funktionell-granskning) för aktuella iPhone-prov. Tidigare krav på förstorad text, Zoom och viewportmatriser ersätts av normal iPhone-layout och riktade regressionsprov. Daterade resultat längre ned dokumenterar dåvarande körningar.
+
 Datum: 2026-10-13 · Status: plan v8 godkänd av Architect (APPROVE) och Critic (PROCEED); Slice A har QA-PASS, Reviewer PASS och Security APPROVE för statisk/local handoff, men är blockerad för verklig Supabase/RLS och native-flöden som är NOT TESTABLE. Slice B inväntar verifierad Wikidata-export efter HTTP 403 från WDQS · Segmentmandat: Erik har uttryckligen beställt hela profilarbetet i chatten.
 
 ## Scope och beslut

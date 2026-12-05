@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { InfoModal, MessageCard, TimePickerField } from '../../components/AppPrimitives';
 import { SupportScreenHeader } from '../../components/ui';
 import { Button } from '../../components/ui/Button';
 import { Toast } from '../../components/ui/Toast';
+import { MotionPressable } from '../../components/ui/Motion';
 import { tokens } from '../../theme/tokens';
 import type { NotificationPreferences } from '../../notifications/notification-model';
 import { nextPhaseFireTime } from '../../notifications/notification-model';
@@ -85,6 +86,7 @@ export function NotificationSettingsScreen({
 
   return <View>
     <SupportScreenHeader title="Påminnelser" backLabel="Tillbaka till Mer" accent="reminders" disabled={busy} onBack={onBack} />
+    <View style={styles.permissionGroup}>
     <View style={styles.hero}>
       <View style={styles.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Ionicons name="notifications-outline" size={tokens.size.iconMd} color={tokens.colors.support.reminders.fg} />
@@ -93,15 +95,16 @@ export function NotificationSettingsScreen({
         <Text style={styles.sectionTitle}>Telefonens notiser</Text>
         <Text style={styles.intro} accessibilityLiveRegion="polite">{permissionState === 'granted' ? 'Tillåtna' : permissionState === 'denied' ? 'Avstängda i telefonen' : 'Tillstånd ej kontrollerat'}</Text>
       </View>
-      <Pressable accessibilityRole="button" accessibilityLabel="Visa information om lokala påminnelser" onPress={() => setInfoVisible(true)} style={({ pressed }) => [styles.infoButton, pressed && styles.pressed]}>
+      <MotionPressable accessibilityRole="button" accessibilityLabel="Visa information om lokala påminnelser" onPress={() => setInfoVisible(true)} style={({ pressed }) => [styles.infoButton, pressed && styles.pressed]}>
         <Ionicons name="information-circle-outline" size={tokens.size.iconMd} color={tokens.colors.support.reminders.fg} />
-      </Pressable>
+      </MotionPressable>
     </View>
     <View style={styles.permissionCard}>
       {permissionMessage ? <MessageCard tone={permissionState === 'denied' ? 'error' : 'neutral'}>{permissionMessage}</MessageCard> : null}
       <Button variant="secondary" label={permissionBusy ? 'Kontrollerar…' : permissionState === 'granted' ? 'Kontrollera notistillstånd' : 'Tillåt påminnelser på telefonen'}
         accessibilityLabel={permissionBusy ? 'Kontrollerar tillåtelse för notiser' : permissionState === 'granted' ? 'Kontrollera notistillstånd' : 'Tillåt påminnelser på telefonen'}
         loading={permissionBusy} disabled={busy || permissionBusy} onPress={() => { void requestPermission(); }} />
+    </View>
     </View>
     <InfoModal visible={infoVisible} title="Om lokala påminnelser" onClose={() => setInfoVisible(false)}>
       <Text style={styles.infoBody}>Tasslas påminnelser är av från början. Dina val här styr vilka lokala påminnelser appen schemalägger.</Text>
@@ -152,14 +155,14 @@ export function NotificationSettingsScreen({
 function Choice({ selected, disabled, label, accessibilityHint, onPress }: {
   selected: boolean; disabled: boolean; label: string; accessibilityHint?: string; onPress: () => void;
 }) {
-  return <Pressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityHint={accessibilityHint}
+  return <MotionPressable accessibilityRole="checkbox" accessibilityLabel={label} accessibilityHint={accessibilityHint}
     accessibilityState={{ checked: selected, disabled }} aria-checked={selected} disabled={disabled}
     onPress={onPress} style={({ pressed }) => [styles.choice, selected && styles.choiceSelected, pressed && !disabled && styles.pressed]}>
     <View style={[styles.checkbox, selected && styles.checkboxSelected]}>
       {selected && <Ionicons name="checkmark" size={tokens.size.iconSm} color={tokens.colors.onPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />}
     </View>
     <View style={styles.choiceCopy}><Text style={styles.choiceTitle}>{label}</Text></View>
-  </Pressable>;
+  </MotionPressable>;
 }
 function formatTime(minutes: number): string {
   return Math.floor(minutes / 60).toString().padStart(2, '0') + ':' + (minutes % 60).toString().padStart(2, '0');
@@ -175,6 +178,7 @@ const styles = StyleSheet.create({
   infoButton: { width: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.surface, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
   pressed: { opacity: 0.75 },
   infoBody: { ...tokens.typography.body, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.md },
+  permissionGroup: { borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.home.card, overflow: 'hidden', marginBottom: tokens.spacing.md },
   hero: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, marginTop: tokens.spacing.sm, padding: tokens.spacing.lg, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.support.reminders.bg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
   icon: { width: tokens.size.chipLg, height: tokens.size.chipLg, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.surface, alignItems: 'center', justifyContent: 'center' },
   heroCopy: { flex: 1 },

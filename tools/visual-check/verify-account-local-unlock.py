@@ -14,22 +14,19 @@ with sync_playwright() as p:
         page.on('pageerror',lambda error:errors.append(str(error)))
         page.goto(f'{base}/?screen=account{query}')
         return page
-    def enlarge(page):
-        page.evaluate("""()=>{for(const e of document.querySelectorAll('div,span,button'))if([...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())){const s=getComputedStyle(e);e.dataset.baseFont ||= parseFloat(s.fontSize);e.dataset.baseLine ||= s.lineHeight==='normal'?'normal':parseFloat(s.lineHeight);e.style.fontSize=Number(e.dataset.baseFont)*1.4+'px';if(e.dataset.baseLine!=='normal')e.style.lineHeight=Number(e.dataset.baseLine)*1.4+'px';}}""")
     def shot(page,name):
-        if 'text140' in name:enlarge(page)
         if '-scrolled' not in name: page.get_by_role('heading',name='Kontoradering',exact=True).scroll_into_view_if_needed()
         page.wait_for_timeout(350)
         assert page.evaluate("document.getElementById('root').scrollWidth<=innerWidth+1")
         page.screenshot(path=str(out/f'{name}.png'))
     unlock_name='Kontrollera kontot och lås upp ett nytt raderingsförsök'
-    for width,height,large in [(375,844,False),(430,844,False),(375,667,False),(375,844,True)]:
+    for width,height in [(375,844), (430,844), (375,667)]:
         page=open_account('&accountMarker=pending',width,height)
         unlock=page.get_by_role('button',name=unlock_name,exact=True)
         expect(unlock).to_be_enabled()
         trash=page.get_by_role('button',name='Radera konto',exact=True)
         expect(trash).to_be_disabled()
-        suffix=f'{width}x{height}'+('-text140' if large else '')
+        suffix=f'{width}x{height}'
         shot(page,f'locked-{suffix}')
         if height==667:
             unlock.scroll_into_view_if_needed();shot(page,f'locked-scrolled-{suffix}')

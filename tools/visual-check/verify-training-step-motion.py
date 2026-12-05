@@ -16,7 +16,7 @@ with sync_playwright() as p:
         page = browser.new_page(viewport={'width': 375, 'height': 844}, reduced_motion='reduce' if reduced else 'no-preference')
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(base + '/?screen=training&trainingScenario=unstarted&progression=confirmed')
-        page.get_by_role('tab', name='Alla övningar').click()
+        page.get_by_role('button', name='Alla övningar', exact=True).click()
         page.get_by_test_id('training-all-view').get_by_role('button').first.click()
         page.get_by_role('button', name='Öppna aktivt steg: Utforska i egen takt').click()
         modal = page.get_by_test_id('center-modal-bottom-sheet')
@@ -70,7 +70,7 @@ with sync_playwright() as p:
         page.on('pageerror', lambda error: errors.append(str(error)))
         query = '&progressionRefresh=delayed' if mode == 'delayed' else '&progressionWrite=' + mode
         page.goto(base + '/?screen=training&trainingScenario=unstarted&progression=confirmed' + query)
-        page.get_by_role('tab', name='Alla övningar').click()
+        page.get_by_role('button', name='Alla övningar', exact=True).click()
         page.get_by_test_id('training-all-view').get_by_role('button').first.click()
         page.get_by_role('button', name='Öppna aktivt steg: Utforska i egen takt').click()
         modal = page.get_by_test_id('center-modal-bottom-sheet')
@@ -93,38 +93,35 @@ with sync_playwright() as p:
         page.screenshot(path=str(out / f'{mode}-375x667.png'))
         results.append(f'{mode}: only verified readback changes step')
         page.close()
-    for enlarged in (False, True):
-        page = browser.new_page(viewport={'width': 375, 'height': 667})
-        page.on('pageerror', lambda error: errors.append(str(error)))
-        page.goto(base + '/?screen=training&trainingScenario=motion-long&progression=confirmed')
-        page.get_by_role('tab', name='Alla övningar').click()
-        page.get_by_test_id('training-all-view').get_by_role('button').first.click()
-        page.get_by_role('button', name='Öppna aktivt steg: Utforska i egen takt').click()
-        modal = page.get_by_test_id('center-modal-bottom-sheet')
-        page.wait_for_timeout(400)
-        if enlarged:
-            page.evaluate("""() => document.querySelectorAll('[dir=auto]').forEach(e => {const s=getComputedStyle(e);e.style.fontSize=parseFloat(s.fontSize)*1.4+'px';if(s.lineHeight!=='normal')e.style.lineHeight=parseFloat(s.lineHeight)*1.4+'px'})""")
-        def scroll_top():
-            return modal.evaluate("""m => {const n=[...m.querySelectorAll('*')].find(e => e.scrollHeight > e.clientHeight + 1 && ['auto','scroll'].includes(getComputedStyle(e).overflowY)); return n ? n.scrollTop : -1;}""")
-        action = modal.get_by_role('button', name='Fortsätt till nästa träningssteg')
-        action.scroll_into_view_if_needed()
-        assert scroll_top() > 0, f'Long first instruction was not scrolled: {scroll_top()}'
-        action.focus()
-        assert action.evaluate('(n) => document.activeElement === n')
-        page.keyboard.press('Enter')
-        expect(modal.get_by_test_id('training-exercise-step-position')).to_have_text('Steg 2/3')
-        assert scroll_top() == 0, f'New instruction should begin at top: {scroll_top()}'
-        expect(modal.get_by_text('Syntetiskt läsprov för steg 2.', exact=True)).to_be_in_viewport()
-        back = modal.get_by_role('button', name='Backa till föregående träningssteg')
-        back.scroll_into_view_if_needed()
-        assert scroll_top() > 0
-        back.click()
-        expect(modal.get_by_test_id('training-exercise-step-position')).to_have_text('Steg 1/3')
-        assert scroll_top() == 0
-        expect(modal.get_by_text('Syntetiskt läsprov för steg 1.', exact=True)).to_be_in_viewport()
-        page.screenshot(path=str(out / ('long-text140.png' if enlarged else 'long-back.png')))
-        results.append(f"{'140% text' if enlarged else 'standard text'}: long instructions return to top in both directions")
-        page.close()
+    page = browser.new_page(viewport={'width': 375, 'height': 667})
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(base + '/?screen=training&trainingScenario=motion-long&progression=confirmed')
+    page.get_by_role('button', name='Alla övningar', exact=True).click()
+    page.get_by_test_id('training-all-view').get_by_role('button').first.click()
+    page.get_by_role('button', name='Öppna aktivt steg: Utforska i egen takt').click()
+    modal = page.get_by_test_id('center-modal-bottom-sheet')
+    page.wait_for_timeout(400)
+    def scroll_top():
+        return modal.evaluate("""m => {const n=[...m.querySelectorAll('*')].find(e => e.scrollHeight > e.clientHeight + 1 && ['auto','scroll'].includes(getComputedStyle(e).overflowY)); return n ? n.scrollTop : -1;}""")
+    action = modal.get_by_role('button', name='Fortsätt till nästa träningssteg')
+    action.scroll_into_view_if_needed()
+    assert scroll_top() > 0, f'Long first instruction was not scrolled: {scroll_top()}'
+    action.focus()
+    assert action.evaluate('(n) => document.activeElement === n')
+    page.keyboard.press('Enter')
+    expect(modal.get_by_test_id('training-exercise-step-position')).to_have_text('Steg 2/3')
+    assert scroll_top() == 0, f'New instruction should begin at top: {scroll_top()}'
+    expect(modal.get_by_text('Syntetiskt läsprov för steg 2.', exact=True)).to_be_in_viewport()
+    back = modal.get_by_role('button', name='Backa till föregående träningssteg')
+    back.scroll_into_view_if_needed()
+    assert scroll_top() > 0
+    back.click()
+    expect(modal.get_by_test_id('training-exercise-step-position')).to_have_text('Steg 1/3')
+    assert scroll_top() == 0
+    expect(modal.get_by_text('Syntetiskt läsprov för steg 1.', exact=True)).to_be_in_viewport()
+    page.screenshot(path=str(out / 'long-back.png'))
+    results.append("Long instructions return to top in both directions")
+    page.close()
     browser.close()
 
 assert not errors, errors

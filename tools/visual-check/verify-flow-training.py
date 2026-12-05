@@ -5,7 +5,6 @@ import re
 from datetime import datetime, timezone
 
 from playwright.sync_api import expect, sync_playwright
-from text_scale import set_text_scale
 
 out = Path(os.environ.get("TASSLA_UI_EVIDENCE", "docs/design/evidence/flow-training-01/public"))
 out.mkdir(parents=True, exist_ok=True)
@@ -312,11 +311,6 @@ with sync_playwright() as playwright:
         expect(page.get_by_test_id("training-exercise-banner")).to_be_visible()
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), f"confirmed exercise overflows at {width}x{height}"
         capture(f"confirmed-current-exercise-{suffix}")
-    page.set_viewport_size({"width": 375, "height": 844})
-    set_text_scale(page)
-    expect(page.get_by_text("Klart", exact=True)).to_be_visible()
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "confirmed exercise overflows at 140% text proxy"
-    capture("confirmed-current-exercise-text-140-375x844")
     modal = page.get_by_test_id("center-modal-bottom-sheet")
     scroll_metrics = modal.evaluate("""node => {
       const scroller = [...node.querySelectorAll('*')].find(element => element.scrollHeight > element.clientHeight + 1 && getComputedStyle(element).overflowY === 'auto');
@@ -325,17 +319,16 @@ with sync_playwright() as playwright:
       scroller.dispatchEvent(new Event('scroll', { bubbles: true }));
       return { top: scroller.scrollTop, max: scroller.scrollHeight - scroller.clientHeight };
     }""")
-    assert scroll_metrics and scroll_metrics["top"] > 0, "140% modal content should scroll to the navigation actions"
+    assert scroll_metrics and scroll_metrics["top"] > 0, "The exercise modal should scroll to the navigation actions"
     sheet_box = modal.bounding_box()
     scrolled_next_box = confirmed_next.bounding_box()
     scrolled_previous_box = previous_action.bounding_box()
     assert sheet_box and scrolled_next_box and scrolled_previous_box, "navigation actions remain mounted after modal scroll"
     for action_box in [scrolled_next_box, scrolled_previous_box]:
         assert action_box["y"] >= sheet_box["y"] and action_box["y"] + action_box["height"] <= sheet_box["y"] + sheet_box["height"] + 1, f"navigation action escapes the modal after scroll: sheet={sheet_box}, action={action_box}"
-    capture("confirmed-current-exercise-text-140-scrolled-375x844")
-    set_text_scale(page, 1)
+    capture("confirmed-current-exercise-scrolled-375x667")
     page.set_viewport_size({"width": 375, "height": 844})
-    results.append(f"failed confirmation stays visible and retryable; saved confirmation appears once, Previous target is {previous_box['height']:.1f}pt, and 140% scroll reveals both actions")
+    results.append(f"failed confirmation stays visible and retryable; saved confirmation appears once, Previous target is {previous_box['height']:.1f}pt, scroll reveals both actions")
 
     open_page("&trainingScenario=modal-detail&progression=confirmable&progressionWrite=unknown-once")
     go_all()
@@ -522,11 +515,10 @@ with sync_playwright() as playwright:
 
     page.goto(f"{base}?screen=training&trainingScenario={initial_scenario}")
     page.wait_for_timeout(250)
-    set_text_scale(page)
     expect(page.get_by_test_id("training-continue-card")).to_be_visible()
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "140% text proxy introduces horizontal overflow"
-    capture("text-140-375x844")
-    results.append("140% browser text proxy has no horizontal overflow")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Standard layout introduces horizontal overflow"
+    capture("training-layout-375x844")
+    results.append("Training has no horizontal overflow")
 
     # Timeline-specific checks extend the established progression suite so its
     # existing recommendation, persistence, retry and home regression coverage stays intact.
@@ -534,29 +526,17 @@ with sync_playwright() as playwright:
     timeline_out.mkdir(parents=True, exist_ok=True)
     page.clock.install(time=datetime(2026, 10, 26, 12, 0, tzinfo=timezone.utc))
 
-    def open_timeline(width, height, large_text=False):
+    def open_timeline(width, height):
         page.set_viewport_size({"width": width, "height": height})
         page.goto(f"{base}?screen=training&trainingScenario=timeline&progression=timeline")
         page.wait_for_timeout(150)
         go_all()
         page.get_by_role("button", name=home_journey_program, exact=False).click()
         page.get_by_test_id("training-journey-timeline").wait_for()
-        if large_text:
-            page.evaluate("""() => {
-              for (const node of document.querySelectorAll('*')) {
-                if (![...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent.trim())) continue;
-                const style = getComputedStyle(node);
-                const size = parseFloat(style.fontSize);
-                const line = parseFloat(style.lineHeight);
-                if (Number.isFinite(size)) node.style.fontSize = `${size * 1.4}px`;
-                if (Number.isFinite(line)) node.style.lineHeight = `${line * 1.4}px`;
-              }
-            }""")
-            page.wait_for_timeout(120)
 
     timeline_passes = []
-    for width, height, large_text in [(375, 844, False), (430, 844, False), (375, 667, True)]:
-        open_timeline(width, height, large_text)
+    for width, height in [(375, 844), (430, 844), (375, 667)]:
+        open_timeline(width, height)
         expect(page.get_by_test_id("training-journey-banner")).to_be_visible()
         expect(page.get_by_text("Delmål bekräftat · 15 augusti", exact=False)).to_be_visible()
         expect(page.get_by_text("Kommande · 3/3", exact=False)).to_be_visible()
@@ -566,19 +546,18 @@ with sync_playwright() as playwright:
         for step_id in timeline_step_ids:
             box = page.get_by_test_id(f"training-timeline-step-{step_id}").bounding_box()
             assert box and box["height"] >= 44, f"timeline hit target smaller than 44pt: {width}x{height}: {step_id}: {box}"
-        suffix = "-large-text" if large_text else ""
-        page.screenshot(path=str(timeline_out / f"timeline-overview-{width}x{height}{suffix}.png"))
-        message = f"timeline statuses, one active title, date sources, dog banner, and 44pt hit targets at {width}x{height}{suffix}"
+        page.screenshot(path=str(timeline_out / f"timeline-overview-{width}x{height}.png"))
+        message = f"timeline statuses, one active title, date sources, dog banner, and 44pt hit targets at {width}x{height}"
         timeline_passes.append(message)
         print(f"PASS {message}")
-        if large_text:
+        if height == 667:
             page.get_by_test_id(f"training-timeline-step-{timeline_step_ids[1]}").scroll_into_view_if_needed()
             action_box = page.get_by_test_id(f"training-timeline-step-{timeline_step_ids[1]}").bounding_box()
             nav_box = page.get_by_role("tablist", name="Huvudmeny").bounding_box()
             assert action_box and nav_box and action_box["y"] + action_box["height"] <= nav_box["y"] + 1, f"active step remains covered by bottom navigation: {action_box}, {nav_box}"
-            page.screenshot(path=str(timeline_out / "timeline-overview-375x667-large-text-scrolled.png"))
-            timeline_passes.append("active step remains reachable above bottom navigation after vertical scroll at 140% text")
-            print("PASS active step remains reachable above bottom navigation after vertical scroll at 140% text")
+            page.screenshot(path=str(timeline_out / "timeline-overview-375x667-scrolled.png"))
+            timeline_passes.append("active step remains reachable above bottom navigation after vertical scroll")
+            print("PASS active step remains reachable above bottom navigation after vertical scroll")
 
         if width == 375 and height == 844:
             before = page.evaluate("(window.__tasslaTrainingProgressionOperations ?? []).length")

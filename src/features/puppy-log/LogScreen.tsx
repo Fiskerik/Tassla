@@ -852,7 +852,7 @@ function formatSelectedDate(dateKey: string, today: string): string {
 const styles = StyleSheet.create({
   screen: { gap: tokens.spacing.sm },
   navigationRow: { minHeight: tokens.size.buttonHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  pageTitle: { ...editorial.typography.section, color: editorial.colors.ink },
+  pageTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink },
   historyHeader: { gap: tokens.spacing.xs },
   historyTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
   historyRows: { borderRadius: tokens.radius.md, paddingHorizontal: tokens.spacing.sm, borderWidth: tokens.size.stroke, borderColor: editorial.colors.line, backgroundColor: editorial.colors.paper, overflow: 'hidden' },

@@ -202,17 +202,16 @@ with sync_playwright() as p:
    page.set_viewport_size({'width':width,'height':home_viewport(844)})
    open('home')
    large_banner=page.get_by_text('AI-GENERERAD STANDARDBILD',exact=True)
-   page.evaluate('''() => {document.querySelectorAll('[dir="auto"]').forEach(el => { const s=getComputedStyle(el);el.style.fontSize=(parseFloat(s.fontSize)*1.4)+'px';el.style.lineHeight=(parseFloat(s.lineHeight)*1.4)+'px'; });}''')
    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
    if review_mode:
     banner_metrics=page.get_by_test_id('review-banner').evaluate('''el=>{const text=el.querySelector('[dir="auto"]')||el.firstElementChild;const r=document.createRange();r.selectNodeContents(text);const rects=[...r.getClientRects()];return {lineCount:rects.length,textWidth:Math.max(...rects.map(x=>x.width)),innerWidth:el.clientWidth-32,height:el.clientHeight}}''')
-    assert banner_metrics['lineCount']==1 and banner_metrics['textWidth']<=banner_metrics['innerWidth'] and banner_metrics['height']==32,f'AI placeholder banner does not fit on one line at 140% text / {width}px: {banner_metrics}'
+    assert banner_metrics['lineCount']==1 and banner_metrics['textWidth']<=banner_metrics['innerWidth'] and banner_metrics['height']==32,f'AI placeholder banner does not fit on one line / {width}px: {banner_metrics}'
    expect(page.get_by_role('button',name='Öppna Logga')).to_be_visible()
    expect(page.get_by_role('button',name='Öppna Träna')).to_be_visible()
    expect(page.get_by_role('button',name='Öppna Kunskap')).to_be_visible()
    large_portrait_box=page.get_by_test_id('home-dog-portrait').bounding_box()
    large_badge=page.get_by_test_id('home-portrait-standard-label');large_badge_box=large_badge.bounding_box()
-   assert large_portrait_box is not None and large_badge_box is not None and large_badge_box['x']>=large_portrait_box['x'] and large_badge_box['y']>=large_portrait_box['y'] and large_badge_box['x']+large_badge_box['width']<=large_portrait_box['x']+large_portrait_box['width'] and large_badge_box['y']+large_badge_box['height']<=large_portrait_box['y']+large_portrait_box['height'],f'Standardbild label clips at 140% text at {width}px: {large_badge_box} / {large_portrait_box}'
+   assert large_portrait_box is not None and large_badge_box is not None and large_badge_box['x']>=large_portrait_box['x'] and large_badge_box['y']>=large_portrait_box['y'] and large_badge_box['x']+large_badge_box['width']<=large_portrait_box['x']+large_portrait_box['width'] and large_badge_box['y']+large_badge_box['height']<=large_portrait_box['y']+large_portrait_box['height'],f'Standardbild label clips at {width}px: {large_badge_box} / {large_portrait_box}'
    expect(large_badge).to_be_visible()
    for week in range(8,15):
     wrap=page.get_by_test_id(f'home-week-number-{week}')
@@ -225,14 +224,14 @@ with sync_playwright() as p:
     if bg[3]>=0.99:
      glyph_bg=bg[:3]
     else:
-     assert not overlaps_portrait,f'week {week} numeral overlaps photo without a background at 140% text / {width}px: {glyph_box} / {large_portrait_box}'
+     assert not overlaps_portrait,f'week {week} numeral overlaps photo without a background / {width}px: {glyph_box} / {large_portrait_box}'
      glyph_bg=[245,240,232]
     ratio=contrast_ratio(glyph_fg[:3],glyph_bg)
-    assert float(glyph_style['opacity'])==1.0 and ratio>=4.5,f'week {week} numeral contrast below 4.5:1 at 140% text / {width}px: {glyph_style}, {glyph_bg}, {ratio:.2f}:1'
+    assert float(glyph_style['opacity'])==1.0 and ratio>=4.5,f'week {week} numeral contrast below 4.5:1 / {width}px: {glyph_style}, {glyph_bg}, {ratio:.2f}:1'
    if review_mode:
     expect(large_banner).to_be_visible()
     large_banner_top=large_banner.bounding_box()['y']
-   page.screenshot(path=str(out/f'home-large-text-reduced-motion-{width}.png'))
+   page.screenshot(path=str(out/f'home-reduced-motion-{width}.png'))
    large_last_tile=page.get_by_role('button',name='Öppna Kunskap',exact=True)
    large_last_tile.scroll_into_view_if_needed()
    large_tile_before_scroll=large_last_tile.bounding_box()
@@ -243,12 +242,12 @@ with sync_playwright() as p:
    expect(large_last_tile).to_be_visible()
    large_tile_box=large_last_tile.bounding_box()
    large_nav=page.get_by_role('tablist',name='Huvudmeny').bounding_box()
-   assert large_tile_box is not None and large_nav is not None and large_tile_box['y']+large_tile_box['height']<=large_nav['y'],f'140% text clips the last destination behind fixed navigation at {width}px: {large_tile_box} / {large_nav}'
+   assert large_tile_box is not None and large_nav is not None and large_tile_box['y']+large_tile_box['height']<=large_nav['y'],f'The layout clips the last destination behind fixed navigation at {width}px: {large_tile_box} / {large_nav}'
    if review_mode:
     expect(large_banner).to_be_visible()
     large_banner_box=large_banner.bounding_box()
-    assert large_banner_box is not None and large_banner_box['y']==large_banner_top,'review banner moved while revealing the last destination at 140% text'
-   page.screenshot(path=str(out/f'home-large-text-scrolled-reduced-motion-{width}.png'))
+    assert large_banner_box is not None and large_banner_box['y']==large_banner_top,'review banner moved while revealing the last destination'
+   page.screenshot(path=str(out/f'home-scrolled-reduced-motion-{width}.png'))
   page.set_viewport_size({'width':375,'height':home_viewport(844)});open('home')
   expect(page.get_by_role('tab',name='Hem')).to_be_visible()
   expect(page.get_by_role('tab',name='Logg')).to_be_visible()
@@ -328,10 +327,9 @@ with sync_playwright() as p:
   open('checklist','&checklistCount=7')
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   page.screenshot(path=str(out/'checklist-7-short-viewport-375.png'))
-  page.evaluate('''() => {document.querySelectorAll('[dir="auto"]').forEach(el => { const s=getComputedStyle(el);el.style.fontSize=(parseFloat(s.fontSize)*1.4)+'px';el.style.lineHeight=(parseFloat(s.lineHeight)*1.4)+'px'; });}''')
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-  page.screenshot(path=str(out/'checklist-7-short-viewport-375-text-140.png'))
-  passed('Checklist fits 430px, short 375×667 viewport and 140% text without horizontal overflow')
+  page.screenshot(path=str(out/'checklist-7-short-viewport-375.png'))
+  passed('Checklist fits 430px, short 375×667 viewport without horizontal overflow')
   # Panel 4 visual regression: use an explicitly labelled synthetic fixture whose row titles and density follow vision_rev02.
   for width in [375,430]:
    page.set_viewport_size({'width':width,'height':home_viewport(844)})
@@ -438,7 +436,7 @@ with sync_playwright() as p:
   page.screenshot(path=str(out/'checklist-reopen-after-scope-change-375.png'))
   passed('Scope invalidation returns to Home and reopening Checklistan starts at the top in the changed dog scope')
   assert not errors,errors
-  passed('Home and Checklist navigation, review gate, reduced motion and 140% text')
+  passed('Home and Checklist navigation, review gate, reduced motion')
   browser.close()
   (out/'browser-results.json').write_text(json.dumps({'passes':results,'pageErrors':errors,'scope':'Home and shared navigation; synthetic data and React Native Web, not device/backend certification'},ensure_ascii=False,indent=2)+'\n')
   raise SystemExit(0)
@@ -469,9 +467,8 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':375,'height':844})
  for scenario in ['ready','loading','error','no-program','all-complete','stale-selection']:
   page.goto(f'{ui_base}?screen=home&homeScenario={scenario}');page.wait_for_timeout(350)
-  page.evaluate('''() => {document.querySelectorAll('[dir="auto"]').forEach(el => { const s=getComputedStyle(el);el.style.fontSize=(parseFloat(s.fontSize)*1.4)+'px';el.style.lineHeight=(parseFloat(s.lineHeight)*1.4)+'px'; });}''')
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-  page.screenshot(path=str(out/f'home-{scenario}-375-text-140.png'))
+  page.screenshot(path=str(out/f'home-{scenario}-375.png'))
  page.goto(f'{ui_base}?screen=home&homeScenario=review-training');page.wait_for_timeout(350)
  review_step=page.get_by_text('Hantering av tassar',exact=True)
  training_example=page.get_by_text('Granskningsinnehåll')
@@ -484,12 +481,11 @@ with sync_playwright() as p:
   expect(review_step).to_have_count(0);expect(training_example).to_have_count(0)
   page.screenshot(path=str(out/'home-review-training-absent-375.png'))
  page.goto(f'{ui_base}?screen=home&homeScenario=ready');page.wait_for_timeout(350)
- page.evaluate('''() => {document.querySelectorAll('[dir="auto"]').forEach(el => { const s=getComputedStyle(el);el.style.fontSize=(parseFloat(s.fontSize)*1.4)+'px';el.style.lineHeight=(parseFloat(s.lineHeight)*1.4)+'px'; });}''')
  checklist=page.get_by_text('Checklistor för valptiden',exact=True)
  if review_mode: expect(checklist).to_be_visible()
  else: expect(checklist).to_have_count(0)
- page.screenshot(path=str(out/f'home-checklist-{"on" if review_mode else "off"}-375-text-140.png'))
- passed('Home states at 375px and 140% text')
+ page.screenshot(path=str(out/f'home-checklist-{"on" if review_mode else "off"}-375.png'))
+ passed('Home states at 375px')
  page.set_viewport_size({'width':390,'height':844})
  open('home');page.get_by_role('tab',name='lördag',exact=False).click();expect(page.get_by_role('button',name='Veterinärbesök, Uppföljning')).to_be_visible();passed('Date strip changes day and content')
  open('log');page.get_by_role('button',name='Visa fler loggtyper').click();expect(page.get_by_role('button',name='Logga promenad',exact=True)).to_be_visible();passed('More log types expand')
@@ -520,10 +516,9 @@ with sync_playwright() as p:
  page.emulate_media(reduced_motion='reduce')
  for screen in ['home','log','training','health','knowledge','passport']:
   open(screen)
-  page.evaluate('''() => {document.querySelectorAll('[dir="auto"]').forEach(el => { const s=getComputedStyle(el);el.style.fontSize=(parseFloat(s.fontSize)*1.4)+'px';el.style.lineHeight=(parseFloat(s.lineHeight)*1.4)+'px'; });}''')
-  page.screenshot(path=str(out/f'{screen}-large-text.png'))
+  page.screenshot(path=str(out/f'{screen}.png'))
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
- passed('Reduced motion preference and 140% text smoke rendering; no document overflow')
+ passed('Reduced motion preference smoke rendering; no document overflow')
  assert not errors,errors
  browser.close()
 (out/'browser-results.json').write_text(json.dumps({'passes':results,'pageErrors':errors,'scope':'React Native Web rendering of production UI; native services stubbed, synthetic data; not device/backend certification'},ensure_ascii=False,indent=2)+'\n')

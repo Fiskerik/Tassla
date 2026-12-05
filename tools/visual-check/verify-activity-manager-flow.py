@@ -22,16 +22,7 @@ with sync_playwright() as p:
         page.wait_for_timeout(500)
         return page, page.get_by_test_id('center-modal-bottom-sheet')
 
-    def capture(page, name, large=False):
-        if large:
-            page.evaluate("""() => {for(const e of document.querySelectorAll('div,span,input,button')) {
-              if(e.tagName==='INPUT'||[...e.childNodes].some(n=>n.nodeType===3&&n.textContent.trim())) {
-                const s=getComputedStyle(e); e.dataset.originalFont ||= parseFloat(s.fontSize);
-                e.dataset.originalLine ||= s.lineHeight==='normal'?'normal':parseFloat(s.lineHeight);
-                e.style.fontSize=Number(e.dataset.originalFont)*1.4+'px';
-                if(e.dataset.originalLine!=='normal')e.style.lineHeight=Number(e.dataset.originalLine)*1.4+'px';
-              }
-            }}""")
+    def capture(page, name):
         page.wait_for_timeout(500)
         assert page.evaluate("document.getElementById('root').scrollWidth <= innerWidth + 1"), name
         page.screenshot(path=str(out / f'{name}.png'))
@@ -39,30 +30,30 @@ with sync_playwright() as p:
     def same_frame(first, second):
         assert all(abs(first[key] - second[key]) < 1.1 for key in ['x', 'y', 'width', 'height']), (first, second)
 
-    for width, height, large in [(375, 844, False), (430, 844, False), (375, 667, False), (375, 844, True)]:
-        suffix = f'{width}x{height}' + ('-text140' if large else '')
+    for width, height in [(375, 844), (430, 844), (375, 667)]:
+        suffix = f'{width}x{height}'
         page, modal = open_manager(width=width, height=height)
         first = modal.bounding_box()
         expect(modal.get_by_role('button', name='Öppna rutin Morgonrutin', exact=True)).to_be_visible()
         expect(modal.get_by_role('button', name=re.compile('^Ta bort rutin '))).to_have_count(0)
-        capture(page, f'routines-{suffix}', large)
+        capture(page, f'routines-{suffix}')
         modal.get_by_role('tab', name='Träning', exact=True).click()
         expect(modal.get_by_text('Prova en kort beröring', exact=True)).to_be_visible()
         expect(modal.get_by_text('Steg 2 av 3', exact=True)).to_be_visible()
         same_frame(first, modal.bounding_box())
-        capture(page, f'training-{suffix}', large)
+        capture(page, f'training-{suffix}')
         modal.get_by_role('button', name='Lägg till Prova en kort beröring för idag', exact=True).click()
         expect(modal.get_by_role('button', name='Ta bort Prova en kort beröring från idag', exact=True)).to_be_visible()
         assert page.evaluate('window.__activityChoiceIds.length') == 1
         assert page.evaluate('(window.__tasslaTrainingProgressionOperations??[]).length') == 0
-        capture(page, f'selected-training-{suffix}', large)
+        capture(page, f'selected-training-{suffix}')
         modal.get_by_role('button', name='Ta bort Prova en kort beröring från idag', exact=True).click()
         assert page.evaluate('window.__activityChoiceIds.length') == 0
         modal.get_by_role('tab', name='Rutiner', exact=True).click()
         modal.get_by_role('button', name='Öppna rutin Morgonrutin', exact=True).click()
         modal.get_by_role('button', name='Redigera rutin Morgonrutin', exact=True).click()
         expect(modal.get_by_role('textbox', name='Namn på rutin Morgonrutin', exact=True)).to_be_editable()
-        capture(page, f'edit-routine-{suffix}', large)
+        capture(page, f'edit-routine-{suffix}')
         action = modal.get_by_role('button', name='Spara rutin Morgonrutin', exact=True)
         action.scroll_into_view_if_needed()
         frame, box = modal.bounding_box(), action.bounding_box()
@@ -124,5 +115,5 @@ with sync_playwright() as p:
     browser.close()
 
 assert not errors, errors
-(out / 'results.json').write_text(json.dumps({'results': results, 'page_errors': errors, 'limits': 'Synthetic RN Web; CSS140 is not native Dynamic Type; SQL tested separately'}, ensure_ascii=False, indent=2) + '\n')
+(out / 'results.json').write_text(json.dumps({'results': results, 'page_errors': errors, 'limits': 'Synthetic RN Web; native behavior is unverified; SQL tested separately'}, ensure_ascii=False, indent=2) + '\n')
 print('\n'.join(results))

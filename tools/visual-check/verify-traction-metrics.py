@@ -9,8 +9,6 @@ with sync_playwright() as p:
     for width,height in [(320,667),(375,844),(430,844)]:
         page=browser.new_page(viewport={'width':width,'height':height}); page.on('pageerror',lambda err:errors.append(str(err)))
         page.goto(base+'?screen=profile-create')
-        if width==320:
-            page.evaluate("""() => {document.querySelectorAll('*').forEach(el => {if(el.children.length)return;const s=getComputedStyle(el);const f=parseFloat(s.fontSize);const l=parseFloat(s.lineHeight);if(Number.isFinite(f))el.style.fontSize=(f*1.4)+'px';if(Number.isFinite(l))el.style.lineHeight=(l*1.4)+'px';});}""")
         toggle=page.get_by_role('switch',name='Tillåt frivillig användningsmätning')
         expect(toggle).to_be_enabled(); expect(toggle).not_to_be_checked()
         assert page.evaluate('window.__tasslaMetricsFixture.events')==[]

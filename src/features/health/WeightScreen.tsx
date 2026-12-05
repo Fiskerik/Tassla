@@ -146,9 +146,9 @@ export function WeightScreen({
     }
   }
 
-  if (!isCloud) return <View><AppBar mode="Back" title="Vikt" onAction={onBack} /><MessageCard>Här samlas hundens vikter när du har lagt till en vikt.</MessageCard></View>;
+  if (!isCloud) return <View><AppBar mode="Back" title="Vikt" variant="compact" onAction={onBack} /><MessageCard>Här samlas hundens vikter när du har lagt till en vikt.</MessageCard></View>;
   return <View>
-    <AppBar mode="Back" title="Vikt" onAction={onBack} />
+    <AppBar mode="Back" title="Vikt" variant="compact" onAction={onBack} />
     <Toast visible={savedToastVisible} tone="success" confirmed message="Ändringen är sparad." autoDismissMs={2500}
       onAutoDismiss={() => setSavedToastVisible(false)} onExitComplete={() => setSavedToastVisible(false)} />
     {cloudLoadState === 'loading' && <MessageCard>Hämtar hundens vikthistorik…</MessageCard>}

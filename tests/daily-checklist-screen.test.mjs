@@ -35,7 +35,7 @@ test('Checklist separates routine tap, longpress edit and checkbox actions', () 
   assert.match(screen, /focusRoutineItemId=\{focusRoutineItemId\}/);
   assert.match(screen, /onClose=\{closeManager\}/);
   assert.doesNotMatch(screen, /longPressHint/);
-  assert.match(screen, /layout="horizontal-scroll"/);
+  assert.match(screen, /<Tabs items=\{CHECKLIST_FILTERS\} active=\{filter\}[^>]*accessibilityLabel="Filtrera checklistor" stackOnCompact/);
 });
 
 test('Kommande is read-only, date-grouped and opens exact routine, health and historical training sources', () => {

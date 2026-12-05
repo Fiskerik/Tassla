@@ -1,5 +1,7 @@
 # HOME-TIME-01 — Välj tid och visa händelser på Hem
 
+QA-uppdatering 2026-11-27. Vid återupptagning gäller [designreglernas §14](../design-rules.md#14-obligatorisk-visuell-och-funktionell-granskning) för aktuella iPhone-prov. Tidigare krav på förstorad text, Zoom och viewportmatriser ersätts av normal iPhone-layout och riktade regressionsprov. Daterade resultat längre ned dokumenterar dåvarande körningar.
+
 Status: v7.1 godkänd; lokal implementation finns, QA kvarstår
 Datum: 2026-10-10
 Mandat: Erik bad om valbar tid när händelser/hälsoposter läggs till och att tiden ska visas på Hem; han bekräftade destinationen som Hemmavyn och omfattningen som tid för händelser och hälsa.

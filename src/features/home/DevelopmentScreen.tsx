@@ -89,7 +89,7 @@ export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesSta
     <View style={styles.phaseCard} testID="development-phase-suggestions">
       <MotionPressable testID="development-phase-toggle" accessibilityRole="button" accessibilityLabel="Förslag för fasen"
         accessibilityState={{ expanded: phaseSuggestionsExpanded }} aria-expanded={phaseSuggestionsExpanded}
-        onPress={() => setPhaseSuggestionsExpanded((expanded) => !expanded)} style={styles.phaseToggle}>
+        onPress={() => setPhaseSuggestionsExpanded((expanded) => !expanded)} style={({ pressed }) => [styles.phaseToggle, pressed && styles.guidePressed]}>
         <View style={styles.phaseToggleCopy}>
           <Text style={styles.sectionTitle}>Förslag för fasen</Text>
         </View>
@@ -220,7 +220,7 @@ const styles = StyleSheet.create({
   phaseLegendText: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700', flexShrink: 1 },
   phaseRange: { ...tokens.typography.smallCaption, color: tokens.colors.home.textMuted, flexShrink: 1 },
   unknownAgeText: { ...tokens.typography.caption, color: tokens.colors.home.textMuted },
-  sectionTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink, flex: 1 },
+  sectionTitle: { ...editorial.typography.compactCardTitle, color: editorial.colors.ink, flex: 1 },
   phaseCard: { borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.home.card },
   phaseToggle: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.sm },
   phaseToggleCopy: { flex: 1, gap: tokens.spacing.xs },
@@ -241,7 +241,7 @@ const styles = StyleSheet.create({
   guideDivider: { height: tokens.size.stroke, backgroundColor: tokens.colors.border },
   loadingGuides: { gap: tokens.spacing.sm },
   guideState: { gap: tokens.spacing.sm },
-  guideRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, paddingVertical: tokens.spacing.md },
+  guideRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingVertical: tokens.spacing.sm },
   guidePressed: { opacity: 0.72 },
   guideCopy: { flex: 1 },
   guideTitle: { ...tokens.typography.label, color: tokens.colors.home.text },

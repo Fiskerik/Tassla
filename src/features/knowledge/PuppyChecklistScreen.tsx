@@ -594,7 +594,7 @@ export function PuppyChecklistScreen({ client, dogId, ageWeeks, cacheScope, onBa
         <View style={styles.templateCopy}><Text style={styles.templateTitle}>{template.title}</Text></View>
         <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
       </View>
-      <Text style={styles.templateIntro}>{template.intro}</Text>
+      <Text style={styles.templateIntro} numberOfLines={2}>{template.intro}</Text>
       {state === 'ready' ? <Progress value={summary.total > 0 ? summary.done / summary.total * 100 : 0} label={`${summary.done} av ${summary.total} genomförda`} /> : <Text style={styles.meta}>{state === 'error' ? 'Framsteg kunde inte hämtas' : 'Läser in framsteg…'}</Text>}
     </Card>;
   }

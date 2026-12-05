@@ -291,20 +291,9 @@ with sync_playwright() as p:
     check(no_horizontal_overflow(page), 'Expanded FAQ has no horizontal overflow at 375px')
     screenshot(page, 'faq-expanded-375.png')
     page.set_viewport_size({'width': 375, 'height': 667})
-    page.evaluate("""() => { for (const node of document.querySelectorAll('body *')) { const style=getComputedStyle(node); const size=parseFloat(style.fontSize), line=parseFloat(style.lineHeight); if(Number.isFinite(size)) node.style.fontSize=`${size*1.4}px`; if(Number.isFinite(line)) node.style.lineHeight=`${line*1.4}px`; } }""")
-    check(no_horizontal_overflow(page), 'Expanded FAQ has no horizontal overflow at 375×667 with 140% text proxy')
+    check(no_horizontal_overflow(page), 'Expanded FAQ has no horizontal overflow at 375×667')
     faq_tablist = page.get_by_role('tablist', name='Sammanhang för vanliga frågor')
-    large_text_scroll = faq_tablist.evaluate("el => ({ scrollWidth: el.scrollWidth, clientWidth: el.clientWidth, overflowX: getComputedStyle(el).overflowX })")
-    check(large_text_scroll['overflowX'] in ('auto', 'scroll') and large_text_scroll['scrollWidth'] > large_text_scroll['clientWidth'],
-          'FAQ context tabs remain horizontally scrollable when 140% text exceeds the viewport')
-    check_faq_tab_visible(page, 'Första dagarna', 375)
-    faq_tablist.evaluate('el => { el.scrollLeft = el.scrollWidth; }')
-    check_faq_tab_visible(page, 'Efter ålder', 375)
-    links.last.scroll_into_view_if_needed()
-    footer = page.get_by_role('tab', name='Hem', exact=True).bounding_box()
-    last_link = links.last.bounding_box()
-    check(footer is not None and last_link is not None and last_link['y'] + last_link['height'] <= footer['y'] + 1, 'All FAQ source links remain above the fixed footer at short height')
-    screenshot(page, 'faq-short-375x667-140.png', reset_scroll=False)
+
 
     # Home cards open stable destinations through the same ID contract.
     page.goto(f'{BASE}?screen=home-carousel')
@@ -433,49 +422,41 @@ with sync_playwright() as p:
     scope_inserts = page.evaluate("(window.__know02Mutations ?? []).filter(m => m.mode === 'insert' && m.table === 'dog_checklist_custom_items')")
     check(len(scope_inserts) == 1, 'New scope did not replay the prior dog’s custom-item insertion')
 
-    # Approximate 140% text at small width and save the resulting key routes.
+    # Verify the key routes at the compact width.
     for screen, name in [('knowledge', 'knowledge'), ('checklist-overview', 'checklist-overview'), ('faq', 'faq'), ('review-training-list', 'review-training-list')]:
         page = browser.new_page(viewport={'width': 375, 'height': 844})
         page.goto(f'{BASE}?screen={screen}')
         if screen == 'checklist-overview': wait_ready(page)
         else: page.wait_for_timeout(250)
-        page.evaluate("""() => {
-          for (const node of [...document.querySelectorAll('*')]) {
-            if (![...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent.trim())) continue;
-            const style = getComputedStyle(node); const size = parseFloat(style.fontSize); const line = parseFloat(style.lineHeight);
-            if (Number.isFinite(size)) node.style.fontSize = `${size * 1.4}px`;
-            if (Number.isFinite(line)) node.style.lineHeight = `${line * 1.4}px`;
-          }
-        }""")
         if screen == 'knowledge':
-            check(no_horizontal_overflow(page), 'Knowledge has no page/card horizontal overflow with 140% text at 375px')
+            check(no_horizontal_overflow(page), 'Knowledge has no page/card horizontal overflow at 375px')
             faq_entry = page.get_by_role('button', name='Öppna Vanliga frågor')
             faq_entry.scroll_into_view_if_needed()
             faq_bounds = faq_entry.bounding_box()
             check(faq_bounds is not None and faq_bounds['height'] >= 44 and faq_bounds['x'] >= -1
                   and faq_bounds['x'] + faq_bounds['width'] <= 376,
-                  'FAQ destination remains visible and reachable at 140% text')
+                  'FAQ destination remains visible and reachable')
         else:
-            check(no_horizontal_overflow(page), f'{screen} has no horizontal overflow with 140% text at 375px')
+            check(no_horizontal_overflow(page), f'{screen} has no horizontal overflow at 375px')
         if screen == 'knowledge':
             check(page.evaluate("""() => {
               const el=document.querySelector('[aria-label="Öppna Checklistor"]');
               if(!el) return false;
               const r=el.getBoundingClientRect();
               return r.width > 0 && r.left >= -1 && r.right <= innerWidth + 1;
-            }"""), 'Knowledge checklist shortcut remains visible at 140% text')
-        screenshot(page, f'{name}-large-text-375.png')
+            }"""), 'Knowledge checklist shortcut remains visible')
+        screenshot(page, f'{name}-375.png')
         if screen == 'knowledge':
             faq_entry.click()
             page.get_by_role('button', name='När passar en valpkurs?, visa svar').wait_for(timeout=3000)
-            check('Vanliga frågor' in page.locator('body').inner_text(), '140% FAQ destination opens the FAQ view')
+            check('Vanliga frågor' in page.locator('body').inner_text(), 'The FAQ destination opens the FAQ view')
             page.goto(f'{BASE}?screen=knowledge')
             page.evaluate("""() => { const scroller=[...document.querySelectorAll('*')].find(el => getComputedStyle(el).overflowY === 'auto' && el.scrollHeight > el.clientHeight); if(scroller) scroller.scrollTop=scroller.scrollHeight; }""")
             check(page.get_by_text('Granskningsdata', exact=True).count() == 0,
                   'Knowledge keeps review-only status copy hidden in public mode')
             check(page.get_by_role('textbox', name='Sök i biblioteket', exact=True).count() == 1,
                   'Guide search remains available while review-only status copy is hidden')
-            page.screenshot(path=str(OUT / 'knowledge-clean-140-scroll-375.png'))
+            page.screenshot(path=str(OUT / 'knowledge-clean-scroll-375.png'))
 
 
     check(not PAGE_ERRORS, 'No browser page errors in rendered flows')

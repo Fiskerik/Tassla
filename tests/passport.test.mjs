@@ -574,7 +574,7 @@ function buildScreenHandler({ source, operationInFlight, snapshot, current, stat
 
 test('Passport responsive layout keeps the title and close action side by side and gives selected data room to wrap', () => {
   assert.match(passportScreenSource, /useWindowDimensions/);
-  assert.match(passportScreenSource, /const compactLayout = width < 360 \|\| fontScale >= 1\.25/);
+  assert.match(passportScreenSource, /const compactLayout = width < 360\b/);
   assert.match(passportScreenSource, /headerRow: \{ flexDirection: 'row', alignItems: 'center'/);
   assert.match(passportScreenSource, /title: \{ \.\.\.tokens\.typography\.title, flex: 1, minWidth: 0/);
   assert.match(passportScreenSource, /<SnapshotPreview snapshot=\{visibleSnapshot\} compact=\{compactLayout\}/);

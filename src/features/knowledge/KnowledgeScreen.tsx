@@ -146,7 +146,7 @@ export function KnowledgeScreen({
         <View style={styles.metadataRow}>
           <Text style={[styles.metadataPill, featured && styles.featuredMetadata]}>{readingMinutes(item.body)} min</Text>
           <Text style={[styles.metadataPill, featured && styles.featuredMetadata]}>{item.contentType === 'checklist' ? 'Checklista' : item.contentType === 'guide' ? 'Guide' : 'Artikel'}</Text>
-          {featured ? <Ionicons name="arrow-forward" size={tokens.size.iconSm} color={editorial.colors.gold} style={styles.featuredArrow} accessibilityElementsHidden /> : null}
+          {featured ? <Ionicons name="arrow-forward" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} style={styles.featuredArrow} accessibilityElementsHidden /> : null}
         </View>
       </View>
       {!featured && iconsLoaded ? <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
@@ -182,7 +182,7 @@ export function KnowledgeScreen({
         onAction={() => { setOpenedId(null); onSelectContent(null); if (returnToDevelopment) onBack(); }} /> : null}
       {!selectedItem && tab === 'För dig'
         ? returnToTraining
-          ? <AppBar mode="Back" title="Kunskap" actionLabel="Tillbaka till Träning" onAction={onBack} />
+          ? <AppBar mode="Back" title="Kunskap" variant="compact" actionLabel="Tillbaka till Träning" onAction={onBack} />
           : <Text accessibilityRole="header" style={styles.pageTitle}>Kunskap</Text>
         : null}
       {!selectedItem && tab === 'FAQ' ? <AppBar mode="Back" title="Kunskap" variant="compact" actionLabel="Tillbaka till biblioteket" onAction={() => changeTab('För dig')} /> : null}
@@ -340,8 +340,8 @@ const styles = StyleSheet.create({
   clearSearchText: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   searchEmpty: { gap: tokens.spacing.xs },
   searchCount: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
-  pageTitle: { ...editorial.typography.section, color: editorial.colors.ink },
-  recommendationHeading: { ...editorial.typography.cardTitle, color: editorial.colors.ink, textAlign: 'left' },
+  pageTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink },
+  recommendationHeading: { ...editorial.typography.compactCardTitle, color: editorial.colors.ink, textAlign: 'left' },
   shortcuts: { gap: tokens.spacing.xs },
   categoryLinks: { flexDirection: 'row', alignItems: 'stretch', gap: tokens.spacing.sm },
   categoryLinksStacked: { flexDirection: 'column' },
@@ -349,22 +349,22 @@ const styles = StyleSheet.create({
   categoryLinkPressed: { opacity: 0.75 },
   categoryTitle: { flex: 1, minWidth: 0, ...tokens.typography.caption, fontWeight: '700', color: tokens.colors.textPrimary },
   categoryCopy: { flex: 1, minWidth: 0, paddingVertical: tokens.spacing.sm, gap: tokens.spacing.xs },
-  featured: { backgroundColor: editorial.colors.moss, borderRadius: tokens.radius.lg, overflow: 'hidden' },
+  featured: { backgroundColor: tokens.colors.home.card, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.lg, overflow: 'hidden' },
   featuredImageFrame: { width: '100%', aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
   compactFeaturedImageFrame: { height: 96, aspectRatio: undefined },
   cardCopy: { paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.sm, gap: tokens.spacing.xs },
   smallCardCopy: { flex: 1, minWidth: 0, padding: tokens.spacing.sm, gap: tokens.spacing.xs },
   metadataRow: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
   metadataPill: { ...tokens.typography.caption, color: tokens.colors.textSecondary, backgroundColor: tokens.colors.background, borderRadius: tokens.radius.full, paddingHorizontal: tokens.spacing.sm, paddingVertical: tokens.spacing.xs },
-  featuredMetadata: { backgroundColor: tokens.colors.transparent, color: editorial.colors.gold, paddingHorizontal: 0, marginRight: tokens.spacing.xs },
+  featuredMetadata: { ...tokens.typography.smallCaption, paddingVertical: tokens.spacing.xs, color: tokens.colors.textSecondary },
   featuredArrow: { marginLeft: 'auto', alignSelf: 'center' },
   articleGrid: { flexDirection: 'column', alignItems: 'stretch', gap: tokens.spacing.sm },
   smallCard: { width: '100%', minWidth: 0, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', backgroundColor: tokens.colors.home.card, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.md, overflow: 'hidden' },
   smallImageFrame: { width: tokens.size.activityChoiceImage, height: tokens.size.activityChoiceImage, flexShrink: 0, alignItems: 'center', justifyContent: 'center', marginLeft: tokens.spacing.sm, borderRadius: tokens.radius.sm, overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
   guideList: { gap: tokens.spacing.md },
-  guideTitle: { ...editorial.typography.cardTitle, color: editorial.colors.paper },
+  guideTitle: { ...editorial.typography.compactCardTitle, color: editorial.colors.ink },
   smallGuideTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
-  guidePreview: { ...tokens.typography.caption, color: editorial.colors.paper },
+  guidePreview: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   article: { alignSelf: 'stretch' },
   articleImageFrame: { alignSelf: 'stretch', aspectRatio: 16 / 9, marginTop: -tokens.spacing.md, marginHorizontal: -tokens.layout.pageInset, overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
   compactArticleImageFrame: { aspectRatio: 2.6 },

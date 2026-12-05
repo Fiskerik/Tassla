@@ -1,7 +1,8 @@
-import { ScrollView, StyleSheet, Text, View, Pressable, ActivityIndicator, useWindowDimensions } from 'react-native';
+import { ScrollView, StyleSheet, Text, View, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Card, Tabs } from '../../components/ui';
+import { MotionPressable } from '../../components/ui/Motion';
 import { MessageCard, PrimaryButton } from '../../components/AppPrimitives';
 import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
@@ -89,19 +90,18 @@ export function InsightsScreen({
 
   return <View style={styles.screen}>
     <View style={styles.navigationRow}>
-      <Pressable accessibilityRole="button" accessibilityLabel={backLabel} onPress={onBack}
+      <MotionPressable accessibilityRole="button" accessibilityLabel={backLabel} onPress={onBack}
         style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
         <Ionicons name="chevron-back" size={tokens.size.iconMd} color={tokens.colors.textPrimary} />
         <Text style={styles.backLabel}>{visibleBackLabel}</Text>
-      </Pressable>
+      </MotionPressable>
       <Text accessibilityRole="header" style={styles.title}>Insikter</Text>
-      <Pressable accessibilityRole="button" accessibilityLabel="Uppdatera insikter" onPress={onRefresh}
+      <MotionPressable accessibilityRole="button" accessibilityLabel="Uppdatera insikter" onPress={onRefresh}
         disabled={state.status === 'loading'} style={({ pressed }) => [styles.refreshButton, pressed && styles.pressed, state.status === 'loading' && styles.disabled]}>
         {state.status === 'loading' ? <ActivityIndicator size="small" color={tokens.colors.primary} />
           : <Ionicons name="refresh-outline" size={tokens.size.iconMd} color={tokens.colors.primary} />}
-      </Pressable>
+      </MotionPressable>
     </View>
-    <Text style={styles.subtitle}>Registreringar över tid med {dogName}.</Text>
 
     <Tabs items={PERIOD_OPTIONS.map((option) => option.label)} active={PERIOD_OPTIONS.find((option) => option.key === period)?.label ?? PERIOD_OPTIONS[0].label}
       accessibilityLabel="Period för insikter" variant="rev02-segmented" layout="horizontal-scroll" stackOnCompact
@@ -119,12 +119,11 @@ export function InsightsScreen({
 
     {data ? <>
       <View style={styles.periodSummary} accessible accessibilityRole="text"
-        accessibilityLabel={`${insightsDateRange(data)}. Visar data till och med ${formatInsightsDate(data.observedThroughLocal, true)}. ${data.period === 'today' ? 'Dagen pågår.' : data.period === 'week' ? 'Veckan pågår.' : `${formatInsightsMonth(data.observedThroughLocal.slice(0, 7))} pågår.`}`}>
+        accessibilityLabel={`${insightsDateRange(data)} för ${dogName}. Visar data till och med ${formatInsightsDate(data.observedThroughLocal, true)}. ${data.period === 'today' ? 'Dagen pågår.' : data.period === 'week' ? 'Veckan pågår.' : `${formatInsightsMonth(data.observedThroughLocal.slice(0, 7))} pågår.`}`}>
         <Text style={styles.rangeLabel}>{insightsDateRange(data)}</Text>
         <Text style={styles.coverageLabel}>Visar data till och med {formatInsightsDate(data.observedThroughLocal, true)} · {data.period === 'today' ? 'dagen pågår' : data.period === 'week' ? 'veckan pågår' : `${formatInsightsMonth(data.observedThroughLocal.slice(0, 7))} pågår`}</Text>
       </View>
-      {totals && data.days.length > 0 ? <View style={styles.countSummary}>
-        <Text accessibilityRole="header" style={styles.cardTitle}>Registreringar i perioden</Text>
+      {totals && data.days.length > 0 ? <View style={styles.countSummary} accessibilityLabel="Registreringar i perioden">
         <View style={styles.countGrid}>
           {PERIOD_COUNTS.map(({ key, label, tone }) => <View key={key} style={[styles.countCell, wrapCounts && styles.countCellWide, { backgroundColor: tone.bg }]}>
             <Text style={[styles.countValue, { color: tone.fg }]}>{totals[key]}</Text>
@@ -179,13 +178,13 @@ export function InsightsScreen({
           : `Visar ${recentEvents.length} av ${periodEvents.length} hämtade händelser.`}</Text>
         {recentEvents.map((event) => {
           const time = new Intl.DateTimeFormat('sv-SE', { timeZone: data.timezone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(event.occurredAt));
-          return <Pressable key={event.id} accessibilityRole="button" accessibilityLabel={`Öppna ${LOG_EVENT_LABELS[event.type]}, ${time}`}
+          return <MotionPressable key={event.id} accessibilityRole="button" accessibilityLabel={`Öppna ${LOG_EVENT_LABELS[event.type]}, ${time}`}
             onPress={() => onOpenEvent(event)} style={({ pressed }) => [styles.eventRow, pressed && styles.pressed]}>
             <Ionicons name="time-outline" size={tokens.size.iconMd} color={tokens.colors.primary} accessibilityElementsHidden />
             <Text style={styles.eventLabel}>{LOG_EVENT_LABELS[event.type]}</Text>
             <Text style={styles.eventTime}>{time}</Text>
             <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden />
-          </Pressable>;
+          </MotionPressable>;
         })}
         {eventsAvailable && periodEvents.length > visibleCount ? <Button variant="tertiary" label="Visa fler händelser" accessibilityLabel="Visa fler händelser" onPress={() => setVisibility({ period, count: visibleCount + 8 })} /> : null}
         {eventsAvailable && periodEvents.length <= visibleCount && !periodLoaded && onLoadMore ? <Button variant="tertiary"
@@ -307,10 +306,9 @@ const styles = StyleSheet.create({
   refreshButton: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.selectedSurface },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.6 },
-  subtitle: { ...tokens.typography.body, color: tokens.colors.textSecondary, marginTop: -tokens.spacing.sm },
-  periodSummary: { gap: tokens.spacing.xs, padding: tokens.spacing.md, backgroundColor: tokens.colors.selectedSurface, borderRadius: tokens.radius.md },
-  rangeLabel: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
-  coverageLabel: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
+  periodSummary: { gap: tokens.spacing.xs, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between' },
+  rangeLabel: { ...tokens.typography.label, color: editorial.colors.ink },
+  coverageLabel: { ...tokens.typography.smallCaption, color: tokens.colors.textSecondary, flexShrink: 1 },
   countSummary: { gap: tokens.spacing.sm },
   countGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
   countCell: { flexGrow: 1, flexBasis: '22%', minWidth: 65, padding: tokens.spacing.sm, borderRadius: tokens.radius.md, gap: tokens.spacing.xs },

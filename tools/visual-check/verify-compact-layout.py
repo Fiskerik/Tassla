@@ -1,10 +1,9 @@
-"""Exercise the compact layout in the RN Web product fixture with enlarged text."""
+"""Exercise the compact layout in the RN Web product fixture at standard text size."""
 
 import os
 import re
 
 from playwright.sync_api import expect, sync_playwright
-from text_scale import set_text_scale
 
 BASE = os.environ.get("TASSLA_UI_BASE_URL", "http://127.0.0.1:4173/").rstrip("/")
 
@@ -28,7 +27,6 @@ def check_compact_tabs(page, query, name, item, prepare=None, destination=None):
     route(page, query)
     if prepare:
         prepare()
-    set_text_scale(page)
     group = page.get_by_role("tablist", name=name, exact=True)
     group_box = group.bounding_box()
     assert group_box, group
@@ -56,7 +54,6 @@ with sync_playwright() as playwright:
     page.on("pageerror", lambda error: errors.append(str(error)))
 
     route(page, "screen=home&homeScenario=product-daily")
-    set_text_scale(page)
     fit_on_screen(page, page.get_by_text("Fyll på vatten", exact=True), touch=False)
     nav_items = page.get_by_role("tablist", name="Huvudmeny").get_by_role("tab").all()
     assert len(nav_items) == 5
@@ -67,7 +64,6 @@ with sync_playwright() as playwright:
         }"""), tab.get_attribute("aria-label")
 
     route(page, "screen=training&trainingScenario=feedback&progression=confirmed")
-    set_text_scale(page)
     for name in ("Alla övningar", "Min träning"):
         fit_on_screen(page, page.get_by_role("button", name=name, exact=True))
     fit_on_screen(page, page.get_by_test_id("training-hero-action"))
@@ -96,7 +92,6 @@ with sync_playwright() as playwright:
     )
 
     route(page, "screen=planned")
-    set_text_scale(page)
     first_record = page.get_by_text("Planerat veterinärbesök", exact=True).first
     title_fits = first_record.evaluate("""element => {
         const range = document.createRange();

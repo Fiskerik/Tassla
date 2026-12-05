@@ -68,7 +68,8 @@ test('public and review Home share a generic portrait and expose the dog switche
   assert.doesNotMatch(home, /home-portrait-standard-label|Standardbild|Granskningsdata/);
   assert.doesNotMatch(home, /HomeAgeStrip|home-week-strip|homeAgeStrip/);
   assert.match(development, /<AgeTimeline progress=\{ageProgress\}/, 'the age journey stays on Development');
-  assert.match(home, /dogPortrait: \{ position: 'absolute'.*zIndex: 1/);
+  assert.match(home, /identity: \{ flexDirection: 'row', alignItems: 'center'/);
+  assert.match(home, /dogPortrait: \{ width: portraitSize, height: portraitSize, flexShrink: 0/);
   assert.match(home, /dailyFixture\s*\?\s*<>\s*<ReviewDailyFixture/);
   assert.match(harness, /reviewFixtureEnabled&&homeScenario==='ready'&&state==='ready'\?homeReviewFixture:undefined/);
   assert.doesNotMatch(harness, /testID="review-banner"/);
@@ -87,7 +88,9 @@ test('Home routines use a checkbox, training rows open training, and the manager
   assert.match(activityItem, /accessibilityRole="button" accessibilityLabel=\{rowLabel\}/);
   const homeVariant = activityItem.slice(activityItem.indexOf('function HomeDailyActivityItem'), activityItem.indexOf('const styles'));
   assert.doesNotMatch(homeVariant, /Ta bort|>Visa</);
-  assert.doesNotMatch(homeVariant, /<IconChip|list-outline|school-outline/);
+  assert.doesNotMatch(homeVariant, /<IconChip|list-outline/);
+  assert.match(homeVariant, /trainingStatusShape = 'circle'/, 'Home retains its round training status by default');
+  assert.match(homeVariant, /trainingStatusShape === 'square' \? styles\.homeCheckbox : styles\.homeTrainingStatus/);
   assert.match(homeVariant, /homeTrainingStatusCell/);
   assert.match(homeVariant, /homeTrainingStatusChecked/);
   assert.doesNotMatch(homeVariant, /numberOfLines=\{2\}/, 'Home activity titles must grow with larger text instead of being clamped');

@@ -125,7 +125,10 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
   const feedbackPickerOpen = feedbackPickerState.key === selectionKey && feedbackPickerState.value;
   const setFeedbackDraft = useCallback((value: TrainingSessionFeedback | null) => setFeedbackDraftState({ key: selectionKey, value }), [selectionKey]);
   const setFeedbackPickerOpen = useCallback((value: boolean) => {
-    if (value) setSuccessMessage('');
+    if (value) {
+      setSuccessMessage('');
+      setProgressionMessage(null);
+    }
     setFeedbackPickerState({ key: selectionKey, value });
   }, [selectionKey]);
   const [reviewCompleted, setReviewCompleted] = useState<Record<string, string[]>>({});
@@ -167,9 +170,25 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
   ));
   const waitingForSelectedRefresh = Boolean(selectedProgram && awaitingProgressionRefresh?.programId === selectedProgram.id
     && awaitingProgressionRefresh.fingerprint === progressionFingerprint(progression, selectedProgram.id));
+  const selectedActiveExercise = Boolean(selectedProgram && selectedStep && selectedJourneyView?.journey
+    && selectedJourneyView.activeStepId === selectedStep.id && selectedJourneyView.canLogSession
+    && !selectedTimelineReadOnly && !waitingForSelectedRefresh
+    && !(reviewMode && selectedProgram && isReviewTrainingProgram(selectedProgram.id)));
+  const selectedSessionLogEligible = Boolean(selectedActiveExercise && selectedProgram && selectedJourneyView
+    && selectedJourneyView.currentStepSessions === 0 && !selectedJourneyView.currentStepConfirmed
+    && !pendingProgressions[selectedProgram.id] && !busyStepKey);
+  const selectedOperation = selectedProgram ? pendingProgressions[selectedProgram.id] : undefined;
+  const selectedSessionRecoveryOpen = Boolean(selectedActiveExercise && selectedOperation?.status === 'unknown'
+    && selectedOperation.action.kind === 'record_session' && selectedOperation.action.stepId === selectedStep?.id);
+  const feedbackStageOpen = Boolean(feedbackPickerOpen && selectedActiveExercise && selectedProgram
+    && pendingProgressions[selectedProgram.id]?.status !== 'unknown');
+  const selectedSessionCancelAvailable = Boolean(feedbackStageOpen && selectedProgram
+    && !pendingProgressions[selectedProgram.id] && !busyStepKey);
+  const compactExerciseStage = feedbackStageOpen || selectedSessionRecoveryOpen;
+  const selectedExerciseMotionKey = `${stepMotion?.key ?? 'stationary'}:${compactExerciseStage ? 'feedback' : 'reading'}`;
   const instructionVisible = hasVisibleExerciseInstruction({
     historical: Boolean(focusStep?.readOnly), historicalReady: historicalDetail?.status === 'ready' && Boolean(historicalDetail.detail),
-    program: Boolean(selectedProgram), step: Boolean(selectedStep), focused: Boolean(focusStep), selected: Boolean(selection), waiting: waitingForSelectedRefresh,
+    program: Boolean(selectedProgram), step: Boolean(selectedStep), focused: Boolean(focusStep), selected: Boolean(selection) && !compactExerciseStage, waiting: waitingForSelectedRefresh,
   });
   useExerciseKeepAwake(instructionVisible);
   const nextStep = selectedProgram?.steps.find((step) => !selectedProgram.completedStepIds.includes(step.id));
@@ -469,11 +488,9 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       ? 'secondary' : 'primary';
   }
 
-  function renderJourneyExercise(program: PublishedTrainingProgram, stepId: string) {
+  function renderJourneyExercise(program: PublishedTrainingProgram, stepId: string, view: ReturnType<typeof trainingProgressionPresentation> | null) {
     if (reviewMode && isReviewTrainingProgram(program.id)) return null;
-    if (progressionState !== 'ready') return null;
-    const view = trainingProgressionPresentation(progression, program.id, program.steps);
-    if (!view.journey || view.activeStepId !== stepId || !view.canLogSession) return null;
+    if (progressionState !== 'ready' || !view || !view.journey || view.activeStepId !== stepId || !view.canLogSession) return null;
     const pendingOperation = pendingProgressions[program.id];
     const busy = busyStepKey === `journey:${program.id}`;
     const waitingForRefresh = awaitingProgressionRefresh?.programId === program.id
@@ -500,8 +517,8 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
             ['practice_more', 'Vi fortsätter öva', 'refresh-outline'],
             ['paused_early', 'Vi avslutade tidigare', 'stop-circle-outline'],
           ] as const).map(([feedback, label, icon]) => <MotionPressable key={feedback} accessibilityRole="radio"
-            accessibilityState={{ checked: feedbackDraft === feedback, disabled: Boolean(busyStepKey) || !onApplyProgression }}
-            accessibilityLabel={label} disabled={Boolean(busyStepKey) || !onApplyProgression}
+            accessibilityState={{ checked: feedbackDraft === feedback, disabled: Boolean(busyStepKey) || pendingOperation?.status === 'pending' || !onApplyProgression }}
+            accessibilityLabel={label} disabled={Boolean(busyStepKey) || pendingOperation?.status === 'pending' || !onApplyProgression}
             style={({ pressed }) => [styles.feedbackOption, feedbackDraft === feedback && styles.feedbackOptionSelected, pressed && styles.pressed]}
             onPress={() => setFeedbackDraft(feedback)}>
             <Ionicons name={icon} size={tokens.size.iconMd} color={feedbackDraft === feedback ? tokens.colors.training.accent : tokens.colors.textSecondary} />
@@ -509,9 +526,6 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
             {feedbackDraft === feedback ? <Ionicons name="checkmark" size={tokens.size.iconSm} color={tokens.colors.training.accent} /> : null}
           </MotionPressable>)}
           {progressionMessage?.programId === program.id ? <Text accessibilityLiveRegion="polite" style={styles.progressionMessage}>{progressionMessage.message}</Text> : null}
-          <Button label="Spara pass" accessibilityLabel="Spara träningspass" loading={busy}
-            disabled={Boolean(busyStepKey) || !feedbackDraft}
-            onPress={() => { if (feedbackDraft) void submitProgressionAction(program.id, { kind: 'record_session', programVersionId: program.id, stepId, feedback: feedbackDraft }, 'Träningspasset är loggat.'); }} />
         </View> : lastPassWentWell && view.canConfirmStep ? <View style={styles.milestonePrompt} testID="training-milestone-ready">
           <View style={styles.milestonePromptHeading}>
             <Ionicons name="checkmark-circle-outline" size={tokens.size.iconMd} color={tokens.colors.training.accent} />
@@ -523,8 +537,9 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
             onPress={() => { void submitProgressionAction(program.id, { kind: 'confirm_step', programVersionId: program.id, stepId }, 'Delmålet är bekräftat av dig.'); }} />
           <Button variant="tertiary" compact label="Logga ett pass till" accessibilityLabel="Logga ett träningspass till för det här steget" disabled={Boolean(busyStepKey) || !onApplyProgression}
             onPress={() => { setFeedbackDraft(null); setFeedbackPickerOpen(true); }} />
-        </View> : !milestone ? <Button label="Logga träningspass"
-          accessibilityLabel={`Logga ett träningspass för ${selectedStep?.title ?? stepId}`} disabled={Boolean(busyStepKey) || !onApplyProgression} onPress={() => setFeedbackPickerOpen(true)} /> : null}
+        </View> : !milestone && view.currentStepSessions > 0 ? <Button label="Logga ett pass till"
+          accessibilityLabel={`Logga ett träningspass till för ${selectedStep?.title ?? stepId}`} disabled={Boolean(busyStepKey) || !onApplyProgression}
+          onPress={() => { setFeedbackDraft(null); setFeedbackPickerOpen(true); }} /> : null}
         {!feedbackPickerOpen && currentMilestone && pendingOperation?.action.kind === 'undo_step' ? <Text accessibilityLiveRegion="polite" style={styles.noteCompact}>Sparar ändringen…</Text> : null}
         {!feedbackPickerOpen && currentMilestone && pendingOperation?.action.kind !== 'undo_step' ? <View style={styles.milestonePrompt}>
           <View style={styles.confirmedMilestoneRow}>
@@ -916,12 +931,30 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       </View> : null}
     </>}
 
-    <BottomSheet visible={Boolean(selectedProgram)} title={waitingForSelectedRefresh ? 'Träning' : selectedStep?.title ?? 'Om programmet'} scrollToTopKey={stepMotion?.key ?? 'stationary'}
-      headerContent={!waitingForSelectedRefresh && selectedStep && selectedProgram ? <View style={[styles.exerciseBanner, compactOverview && styles.compactExerciseBanner]} testID="training-exercise-banner">
+    <BottomSheet visible={Boolean(selectedProgram)} title={waitingForSelectedRefresh ? 'Träning' : selectedStep?.title ?? 'Om programmet'} scrollToTopKey={selectedExerciseMotionKey}
+      keyboardAware={Boolean(selectedSessionLogEligible || feedbackStageOpen)}
+      headerContent={!waitingForSelectedRefresh && selectedStep && selectedProgram ? <View style={[styles.exerciseBanner, styles.compactExerciseBanner]} testID="training-exercise-banner">
         <ProgramImage program={selectedProgram} />
       </View> : undefined}
-      onRequestClose={() => { if (!busyStepKey) { setSelection(null); setAwaitingProgressionRefresh(null); } }}>
-      {selectedProgram ? <TrainingStepTransition motionKey={stepMotion?.key ?? 'stationary'} scope={`${selectedProgram.id}:${selectedStep?.id ?? ''}`}>
+      onRequestClose={() => {
+        if (busyStepKey || selectedOperation?.status === 'pending') return;
+        setFeedbackDraft(null);
+        setFeedbackPickerOpen(false);
+        if (feedbackStageOpen) setProgressionMessage(null);
+        setSelection(null);
+        setAwaitingProgressionRefresh(null);
+      }}
+      footer={(selectedSessionLogEligible || feedbackStageOpen) && selectedProgram && selectedStep ? <View style={styles.feedbackFooter}>
+        {feedbackStageOpen ? <>
+          <Button label="Spara pass" accessibilityLabel="Spara träningspass" loading={busyStepKey === `journey:${selectedProgram.id}`}
+            disabled={Boolean(busyStepKey) || pendingProgressions[selectedProgram.id]?.status === 'pending' || !feedbackDraft || !onApplyProgression}
+            onPress={() => { if (feedbackDraft) void submitProgressionAction(selectedProgram.id, { kind: 'record_session', programVersionId: selectedProgram.id, stepId: selectedStep.id, feedback: feedbackDraft }, 'Träningspasset är loggat.'); }} />
+          {selectedSessionCancelAvailable ? <Button variant="tertiary" compact label="Avbryt" accessibilityLabel="Avbryt passloggning"
+            onPress={() => { setFeedbackDraft(null); setProgressionMessage(null); setFeedbackPickerOpen(false); }} /> : null}
+        </> : <Button label="Logga träningspass" accessibilityLabel={`Logga ett träningspass för ${selectedStep.title}`}
+          disabled={!onApplyProgression} onPress={() => setFeedbackPickerOpen(true)} />}
+      </View> : undefined}>
+      {selectedProgram ? <TrainingStepTransition motionKey={selectedExerciseMotionKey} scope={`${selectedProgram.id}:${selectedStep?.id ?? ''}`}>
       <View style={styles.sheetContent}>
       {waitingForSelectedRefresh && progressionState !== 'ready' ? <View style={styles.emptyCard}><Text style={styles.body}>Träningsresan kunde inte hämtas.</Text><Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta träningsresan igen" onPress={() => { setAwaitingProgressionRefresh(null); onRetry(); }} /></View> : waitingForSelectedRefresh ? <View style={styles.emptyCard}><Text style={styles.body}>Ändringen är sparad. Läs in träningsresan igen.</Text><Button variant="tertiary" label="Hämta igen" accessibilityLabel="Hämta träningsresan igen" onPress={() => { setAwaitingProgressionRefresh(null); onRetry(); }} /></View> : <>
       {!selectedStep ? <Text style={styles.sheetHeading}>{selectedProgram?.title}</Text> : null}
@@ -934,7 +967,8 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
         <Ionicons name="sparkles-outline" size={tokens.size.iconSm} color={tokens.colors.training.accent} accessibilityElementsHidden />
         {aiOriginText}
       </View> : null}
-      {selectedStep ? <TrainingInstruction title={selectedStep.title} instruction={selectedStep.instruction} /> : <Text style={styles.body}>{selectedProgram?.body}</Text>}
+      {selectedStep && !compactExerciseStage ? <TrainingInstruction title={selectedStep.title} instruction={selectedStep.instruction} />
+        : compactExerciseStage ? null : <Text style={styles.body}>{selectedProgram?.body}</Text>}
       {!selectedStep ? <Text style={styles.note}>Anpassa efter din hund och pausa när det behövs.</Text> : null}
       {!selectedStep && selectedProgram ? <>
         <ContentSources sources={selectedProgram.sources} onOpenSource={(source) => {
@@ -943,7 +977,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
         {sourceMessage ? <Text accessibilityLiveRegion="polite" style={styles.note}>{sourceMessage}</Text> : null}
       </> : null}
       {selectedProgram && selectedStep && !selectedTimelineReadOnly && (progressionState !== 'ready' || !progression.journeys.some((journey) => journey.program_version_id === selectedProgram.id) || progression.journeys.find((journey) => journey.program_version_id === selectedProgram.id)?.state === 'paused') ? renderJourneyOverview(selectedProgram, false) : null}
-      {selectedProgram && selectedStep ? renderJourneyExercise(selectedProgram, selectedStep.id) : null}
+      {selectedProgram && selectedStep ? renderJourneyExercise(selectedProgram, selectedStep.id, selectedJourneyView) : null}
       {selectedStep && selectedTimelineReadOnly ? <View style={styles.readOnlyNotice} testID="training-step-read-only">
         <Ionicons name="eye-outline" size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
         <Text style={styles.noteCompact}>{selectedTimelineEntry?.state === 'upcoming' ? 'Kommande steg · endast förhandsvisning' : 'Tidigare steg · endast läsning'}</Text>
@@ -1154,6 +1188,7 @@ const styles = StyleSheet.create({
   journeyPreviousText: { ...tokens.typography.label, color: tokens.colors.primary },
   pressedPrimary: { opacity: 0.88, backgroundColor: tokens.colors.primaryPressed },
   feedbackChoices: { gap: tokens.spacing.xs, padding: tokens.spacing.md, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.training.card, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
+  feedbackFooter: { gap: tokens.spacing.xs },
   feedbackHeading: { ...tokens.typography.label, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.xs },
   feedbackOption: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.sm, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },
   feedbackOptionSelected: { borderColor: tokens.colors.training.accent, backgroundColor: tokens.colors.training.continueSurface },

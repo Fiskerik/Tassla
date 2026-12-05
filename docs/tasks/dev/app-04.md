@@ -1,5 +1,7 @@
 # APP-04 – användbar funktion i befintliga MVP-sidor
 
+QA-uppdatering 2026-11-27. Vid återupptagning gäller [designreglernas §14](../../design-rules.md#14-obligatorisk-visuell-och-funktionell-granskning) för aktuella iPhone-prov. Tidigare krav på förstorad text, Zoom och viewportmatriser ersätts av normal iPhone-layout och riktade regressionsprov. Daterade resultat längre ned dokumenterar dåvarande körningar.
+
 Plan v6, 2026-10-05. Erik godkände i chatten 2026-10-05 APP-04A-UX som första segment, därefter APP-04A-PHONE, APP-04B1 vikt, APP-04B2 övrig hälsa och APP-04C profil. Mandatet omfattar lokal implementation av APP-04A-UX; ny signerad TestFlight-build och fysisk telefonverifiering kräver separat APP-04A-PHONE-mandat. Utförande ska använda GPT-5.6 Luna Medium.
 
 ## Korrigeringsplan 1 – APP-04A-UX

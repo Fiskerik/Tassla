@@ -48,15 +48,6 @@ with sync_playwright() as playwright:
         trigger.click()
         choices = page.get_by_role('radiogroup', name='Välj ikon för Första veterinärbesöket', exact=True)
         expect(choices.get_by_role('radio')).to_have_count(20)
-        if width == 375 and height == 667:
-            page.evaluate("""() => {
-              for (const node of document.querySelectorAll('*')) {
-                if (![...node.childNodes].some(child => child.nodeType === Node.TEXT_NODE && child.textContent.trim())) continue;
-                const style = getComputedStyle(node); const size = parseFloat(style.fontSize); const line = parseFloat(style.lineHeight);
-                if (Number.isFinite(size)) node.style.fontSize = `${size * 1.4}px`;
-                if (Number.isFinite(line)) node.style.lineHeight = `${line * 1.4}px`;
-              }
-            }""")
         for index in range(20):
             bounds = choices.get_by_role('radio').nth(index).bounding_box()
             assert bounds and round(bounds['width']) >= 44 and round(bounds['height']) >= 44, f'icon target smaller than 44pt at {width}x{height}: {bounds}'
@@ -64,10 +55,9 @@ with sync_playwright() as playwright:
         save = page.get_by_role('button', name='Spara egen punkt', exact=True)
         save_bounds = save.bounding_box()
         assert save_bounds and save_bounds['y'] + save_bounds['height'] <= height + 1, f'Save footer is not reachable at {width}x{height}: {save_bounds}'
-        evidence_name = 'custom-icon-picker-375x667-large-text.png' if width == 375 and height == 667 else f'custom-icon-picker-{width}x{height}.png'
+        evidence_name = f'custom-icon-picker-{width}x{height}.png'
         page.screenshot(path=str(OUT / evidence_name))
-        text_note = ' with 140% text' if width == 375 and height == 667 else ''
-        passed(f'Knowledge icon picker has 20 named 44pt choices, no horizontal overflow, and reachable Save at {width}x{height}{text_note}')
+        passed(f'Knowledge icon picker has 20 named 44pt choices, no horizontal overflow, and reachable Save at {width}x{height}')
 
         if width == 375 and height == 844:
             choices.get_by_role('radio', name='Vatten', exact=True).click()

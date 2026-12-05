@@ -387,7 +387,6 @@ export function ProfileScreen({ client, ownerId, accountGeneration, isCurrentAcc
         <View style={styles.welcomeIcon} accessible={false}><Ionicons name="paw" size={tokens.size.iconMd} color={tokens.colors.primary} /></View>
         <View style={styles.screenHeading}>
           <Text accessibilityRole="header" style={styles.screenTitle}>{mode === 'add' ? 'Lägg till hund' : 'Hundens profil'}</Text>
-          <Text style={styles.screenSubtitle}>{mode === 'add' ? 'Uppgifterna går att ändra senare.' : 'Födelsedatumet hjälper Tassla att visa rätt fas.'}</Text>
         </View>
         {mode === 'add' && onCancel && !requestRecoveryResume ? <Pressable accessibilityRole="button" accessibilityLabel="Avbryt och gå tillbaka"
           accessibilityState={{ disabled: busy || recoveryChecking }} disabled={busy || recoveryChecking} onPress={pressAddCancel} style={styles.headerAction}>

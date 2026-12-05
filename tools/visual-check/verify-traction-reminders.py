@@ -8,12 +8,10 @@ out.mkdir(parents=True, exist_ok=True)
 errors = []
 with sync_playwright() as p:
     browser = p.chromium.launch(headless=True, executable_path='/usr/bin/chromium', args=['--no-sandbox'])
-    for width, height, large in [(320, 667, True), (375, 844, False), (430, 844, False)]:
+    for width, height in [(320, 667), (375, 844), (430, 844)]:
         page = browser.new_page(viewport={'width': width, 'height': height})
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(base + '?screen=reminders')
-        if large:
-            page.evaluate("""() => {document.querySelectorAll('*').forEach(el => {if (el.children.length) return; const s=getComputedStyle(el); const f=parseFloat(s.fontSize); const l=parseFloat(s.lineHeight); if(Number.isFinite(f)) el.style.fontSize=(f*1.4)+'px'; if(Number.isFinite(l)) el.style.lineHeight=(l*1.4)+'px';});}""")
         routine = page.get_by_role('checkbox', name='Påminn om checklistan')
         phase = page.get_by_role('checkbox', name='Påminn vid ny åldersfas')
         training = page.get_by_role('checkbox', name='Påminn om träning')
@@ -55,4 +53,4 @@ with sync_playwright() as p:
         page.close()
     browser.close()
 assert not errors, errors
-print('PASS: opt-in reminders and saved settings at 320/375/430, including 140% text proxy; synthetic RN Web')
+print('PASS: opt-in reminders and saved settings at 320/375/430,; synthetic RN Web')

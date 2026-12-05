@@ -1,8 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Alert, Linking, Pressable, StyleSheet, Switch, Text, View } from 'react-native';
+import { Alert, Linking, StyleSheet, Switch, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { MessageCard, QuietButton } from '../../components/AppPrimitives';
 import { Button, SupportScreenHeader } from '../../components/ui';
+import { MotionPressable } from '../../components/ui/Motion';
 import { tokens } from '../../theme/tokens';
 import { readAccountDeletionMarker, type AccountDeleteResult, type AccountDeletionUnlockResult } from './account-delete';
 
@@ -108,25 +109,16 @@ export function AccountSettingsScreen({
 
   return <View>
     <SupportScreenHeader title="Konto" backLabel="Tillbaka till Mer" accent="account" disabled={busy} onBack={onBack} />
-    <View style={styles.hero}>
-      <View style={styles.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Ionicons name="person-circle-outline" size={tokens.size.iconMd} color={tokens.colors.support.account.fg} />
-      </View>
-      <View style={styles.heroText}>
-        <Text style={styles.intro}>Se information om betan eller hantera ditt konto.</Text>
-      </View>
-    </View>
-
-    <Pressable accessibilityRole="button" accessibilityLabel="Information om betan" onPress={onOpenInformation} disabled={busy} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    <MotionPressable accessibilityRole="button" accessibilityLabel="Information om betan" onPress={onOpenInformation} disabled={busy} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <Ionicons name="information-circle-outline" size={tokens.size.iconMd} color={tokens.colors.support.account.fg} />
       <View style={styles.rowCopy}><Text style={styles.rowTitle}>Information om betan</Text><Text style={styles.rowDetail}>Vad Tassla sparar och hur du får hjälp</Text></View>
       <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
-    </Pressable>
-    <Pressable accessibilityRole="button" accessibilityLabel="Kontakta support via e-post" onPress={() => { void openSupport(); }} disabled={busy} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
+    </MotionPressable>
+    <MotionPressable accessibilityRole="button" accessibilityLabel="Kontakta support via e-post" onPress={() => { void openSupport(); }} disabled={busy} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
       <Ionicons name="mail-outline" size={tokens.size.iconMd} color={tokens.colors.support.account.fg} />
       <View style={styles.rowCopy}><Text style={styles.rowTitle}>Kontakta support</Text><Text style={styles.rowDetail}>erimali.ab@gmail.com</Text></View>
       <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
-    </Pressable>
+    </MotionPressable>
     {supportError && <MessageCard tone="error">E-postlänken kunde inte öppnas. Du kan skriva till erimali.ab@gmail.com.</MessageCard>}
 
     <View style={styles.metricsCard}>
@@ -185,10 +177,6 @@ const styles = StyleSheet.create({
   unlockSection: { gap: tokens.spacing.sm },
   deleteHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm },
   deleteTitle: { flex: 1, minWidth: 0 },
-  intro: { ...tokens.typography.body, color: tokens.colors.textSecondary },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.support.account.bg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, marginTop: tokens.spacing.sm, marginBottom: tokens.spacing.md },
-  icon: { width: tokens.size.chipLg, height: tokens.size.chipLg, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.surface, alignItems: 'center', justifyContent: 'center' },
-  heroText: { flex: 1 },
   row: { minHeight: tokens.size.touchMin + tokens.spacing.lg, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, padding: tokens.spacing.md, marginBottom: tokens.spacing.sm, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.surface },
   rowCopy: { flex: 1 },
   rowTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },

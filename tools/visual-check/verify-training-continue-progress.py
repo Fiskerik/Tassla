@@ -85,11 +85,6 @@ with sync_playwright() as p:
 
     page = browser.new_page(viewport={'width': 320, 'height': 667})
     page.goto(base + '?screen=training&trainingScenario=feedback&progression=confirmed')
-    page.evaluate("""() => document.querySelectorAll('[dir=auto]').forEach(element => {
-      const style = getComputedStyle(element);
-      element.style.fontSize = `${parseFloat(style.fontSize) * 1.4}px`;
-      if (style.lineHeight !== 'normal') element.style.lineHeight = `${parseFloat(style.lineHeight) * 1.4}px`;
-    })""")
     action = page.get_by_test_id('training-hero-action')
     action_box = action.bounding_box()
     nav_box = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
@@ -99,8 +94,8 @@ with sync_playwright() as p:
     assert action_box['y'] + action_box['height'] <= nav_box['y'], (action_box, nav_box)
     assert shortcuts_box['y'] + shortcuts_box['height'] <= hero_box['y'], (shortcuts_box, hero_box)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-    page.screenshot(path=str(out / 'layout-320x667-text140.png'), full_page=True)
-    results.append('320x667 at 140% text: shortcuts remain above hero and the yellow action stays above navigation')
+    page.screenshot(path=str(out / 'layout-320x667.png'), full_page=True)
+    results.append('320x667: shortcuts remain above hero and the yellow action stays above navigation')
     page.close()
     browser.close()
 

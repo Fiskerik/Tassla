@@ -5,7 +5,6 @@ import sys
 from pathlib import Path
 
 from playwright.sync_api import sync_playwright
-from text_scale import set_text_scale
 
 ROOT = Path(__file__).resolve().parents[2]
 OUT = Path(os.environ.get("TASSLA_UI_EVIDENCE", ROOT / "docs/design/evidence/checklist-toggle-affordance-2026-10-25"))
@@ -46,11 +45,10 @@ def marker_state(row):
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.environ.get("TASSLA_UI_CHROMIUM", "/usr/bin/chromium"), headless=True, args=["--no-sandbox", "--disable-dev-shm-usage", "--allow-file-access-from-files"])
-    for width, height, suffix, large_text in [
-        (375, 844, "375x844", False),
-        (430, 844, "430x844", False),
-        (375, 667, "375x667", False),
-        (375, 667, "375x667-text140", True),
+    for width, height, suffix in [
+        (375, 844, "375x844"),
+        (430, 844, "430x844"),
+        (375, 667, "375x667"),
     ]:
         page = browser.new_page(viewport={"width": width, "height": height}, device_scale_factor=1)
         page.set_default_timeout(7000)
@@ -62,9 +60,6 @@ with sync_playwright() as playwright:
         second = rows.nth(1)
         target = first.bounding_box()
         check(target is not None and target["width"] >= 44 and target["height"] >= 44, f"Checkbox row remains a >=44x44 CSS-px RN Web target at {suffix}", target)
-        if large_text:
-            resized = set_text_scale(page)
-            check(resized > 0, f"RN Web larger-text proxy adjusts text elements at {suffix}", {"resized": resized})
         check(first.get_attribute("aria-checked") == "false", f"Initial first item is unchecked at {suffix}")
         check(first.get_attribute("aria-label") == "Om ni vill öva på namnet: belöna när hunden söker kontakt.", f"First item retains its accessible label at {suffix}")
         unchecked = marker_state(first)
@@ -97,7 +92,7 @@ report = {
     "passes": PASSES,
     "failures": FAILURES,
     "pageErrors": PAGE_ERRORS,
-    "scope": "Local React Native Web rendering. The 375x667-text140 case scales text to 140% inside an unchanged viewport. Native Dynamic Type, VoiceOver, live Supabase/RLS, and physical touch require separate checks.",
+    "scope": "Local React Native Web rendering. Native Dynamic Type, VoiceOver, live Supabase/RLS, and physical touch require separate checks.",
 }
 (OUT / "toggle-results.json").write_text(json.dumps(report, ensure_ascii=False, indent=2) + "\n")
 check(not PAGE_ERRORS, "No browser page errors")

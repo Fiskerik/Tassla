@@ -76,8 +76,9 @@ export function FAQScreen({
           accessibilityRole="button"
           accessibilityLabel={`${item.question}${isOpen ? ', dölj svar' : ', visa svar'}`}
           accessibilityState={{ expanded: isOpen }}
+          aria-expanded={isOpen}
           onPress={() => setOpened((current) => current === item.id ? null : item.id)}
-          style={styles.questionHeader}
+          style={({ pressed }) => [styles.questionHeader, pressed && styles.questionPressed]}
         >
           <View style={styles.questionIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
             <Ionicons name="help-circle-outline" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} />
@@ -104,6 +105,7 @@ const styles = StyleSheet.create({
   card: { alignSelf: 'stretch', borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.surface, overflow: 'hidden' },
   openCard: { borderColor: tokens.colors.destination.knowledge.icon, backgroundColor: tokens.colors.destination.knowledge.surface },
   questionHeader: { minHeight: tokens.size.touchMin, paddingHorizontal: tokens.layout.cardPadding, paddingVertical: tokens.spacing.sm, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  questionPressed: { backgroundColor: tokens.colors.selectedSurface },
   questionIcon: { width: tokens.size.chipMd, height: tokens.size.chipMd, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.surface, borderRadius: tokens.radius.full },
   question: { ...tokens.typography.label, color: tokens.colors.textPrimary, flex: 1 },
   answerArea: { paddingHorizontal: tokens.layout.cardPadding, paddingTop: 0, paddingBottom: tokens.spacing.xs },

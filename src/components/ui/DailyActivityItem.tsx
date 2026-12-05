@@ -12,6 +12,7 @@ export type DailyActivityItemProps = {
   label: string;
   category?: IconCategory;
   kind?: 'routine' | 'training';
+  trainingStatusShape?: 'circle' | 'square';
   routineLabel?: string;
   icon?: DailyRoutineChecklistDisplayIcon;
   showRoutineIcon?: boolean;
@@ -58,7 +59,7 @@ export function DailyActivityItem(props: DailyActivityItemProps) {
   </View>;
 }
 
-function HomeDailyActivityItem({ label, kind = 'routine', routineLabel, icon, showRoutineIcon = false, completed, onToggle, onOpen, onLongPress, accessibilityHint, accessibilityLabel = label,
+function HomeDailyActivityItem({ label, kind = 'routine', trainingStatusShape = 'circle', routineLabel, icon, showRoutineIcon = false, completed, onToggle, onOpen, onLongPress, accessibilityHint, accessibilityLabel = label,
   feedbackKey, confirmed = false, pending = false, statusMessage = '', statusError = false, onRetry }: DailyActivityItemProps) {
   const reduced = useReducedMotion();
   const requestFeedback = useConfirmedCheckFeedback(feedbackKey, completed, confirmed && !pending && !statusError, reduced);
@@ -72,9 +73,17 @@ function HomeDailyActivityItem({ label, kind = 'routine', routineLabel, icon, sh
   if (kind === 'training') return <View style={styles.homeRowWrap}>
     <MotionPressable accessibilityRole="button" accessibilityLabel={rowLabel} onPress={onOpen}
       style={({ pressed }) => [styles.homeTrainingRow, pressed && styles.pressed]}>
-      <View accessibilityElementsHidden style={styles.homeTrainingStatusCell}>
-        <View testID="daily-training-status-checkbox" style={[styles.homeTrainingStatus, completed && styles.homeTrainingStatusChecked]}>
-          {completed ? <Ionicons testID="daily-training-status-checkmark" name="checkmark" size={tokens.size.iconMd + tokens.spacing.xs} color={tokens.colors.onPrimary} /> : null}
+      <View accessibilityElementsHidden style={[styles.homeTrainingStatusCell, trainingStatusShape === 'square' && styles.homeTrainingStatusSquareCell]}>
+        <View testID="daily-training-status-checkbox" style={[
+          trainingStatusShape === 'square' ? styles.homeCheckbox : styles.homeTrainingStatus,
+          completed && styles.homeTrainingStatusChecked,
+        ]}>
+          {completed
+            ? <Ionicons testID="daily-training-status-checkmark" name="checkmark"
+              size={trainingStatusShape === 'square' ? tokens.size.iconSm : tokens.size.iconMd + tokens.spacing.xs} color={tokens.colors.onPrimary} />
+            : trainingStatusShape === 'square'
+              ? <Ionicons testID="daily-training-status-training-icon" name="school-outline" size={tokens.size.iconSm - tokens.spacing.xs} color={tokens.colors.home.textMuted} />
+              : null}
         </View>
       </View>
       <View style={styles.homeCopy}>
@@ -127,6 +136,7 @@ const styles = StyleSheet.create({
   homeCheckbox: { width: tokens.size.homeCheckbox, height: tokens.size.homeCheckbox, borderWidth: 2, borderColor: tokens.colors.home.textMuted, borderRadius: tokens.spacing.xs, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.home.card },
   homeCheckboxChecked: { borderColor: tokens.colors.home.greenStrong, backgroundColor: tokens.colors.home.greenStrong },
   homeTrainingStatusCell: { width: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center' },
+  homeTrainingStatusSquareCell: { alignItems: 'flex-start', paddingLeft: tokens.spacing.sm },
   homeTrainingStatus: { width: tokens.size.homeCheckbox + tokens.spacing.sm, height: tokens.size.homeCheckbox + tokens.spacing.sm, borderWidth: 2, borderColor: tokens.colors.home.textMuted, borderRadius: tokens.radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.home.card },
   homeTrainingStatusChecked: { borderColor: tokens.colors.home.greenStrong, backgroundColor: tokens.colors.home.greenStrong },
   homeCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs / 2 },

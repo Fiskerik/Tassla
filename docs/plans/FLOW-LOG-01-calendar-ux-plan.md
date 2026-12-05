@@ -1,5 +1,7 @@
 # FLOW-LOG-01 — Logga: datumkalender, tydliga snabbval och luft
 
+QA-uppdatering 2026-11-27. Vid återupptagning gäller [designreglernas §14](../design-rules.md#14-obligatorisk-visuell-och-funktionell-granskning) för aktuella iPhone-prov. Tidigare krav på förstorad text, Zoom och viewportmatriser ersätts av normal iPhone-layout och riktade regressionsprov. Daterade resultat längre ned dokumenterar dåvarande körningar.
+
 Status: implementationsplan v5 godkänd av Architect och UX Critic; Securitys v4-förhandsgranskning täcker oförändrad datadel, slutlig Security-review återstår
 Datum: 2026-10-20
 Omfattning: panel 5, Logga

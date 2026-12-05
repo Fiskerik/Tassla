@@ -1,7 +1,6 @@
 import { useCallback, useRef, useState, type ComponentProps } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
-import { PageHeading } from '../../components/AppPrimitives';
-import { BottomSheet, Button, Dialog, ListRow, SectionHeader, Skeleton, Tabs } from '../../components/ui';
+import { BottomSheet, SupportScreenHeader, Button, Dialog, ListRow, SectionHeader, Skeleton, Tabs } from '../../components/ui';
 import { tokens } from '../../theme/tokens';
 import type { PlannedHealthRecord } from '../../data/workspace-data';
 import { localDate } from '../onboarding/dog';
@@ -106,7 +105,7 @@ export function HealthScreen(props: Props) {
     meta={planMeta(row, dateLabel)} onPress={() => openPlan(row.id)} />;
 
   return <View>
-    <PageHeading title="Hälsa" />
+    <SupportScreenHeader title="Hälsa" backLabel="Tillbaka till Mer" accent="health" onBack={props.onBack} />
     <Tabs items={['Översikt', 'Vaccinationer', 'Veterinär', 'Vikt']} active={tab} onChange={setTab} variant="rev02-segmented" />
     {props.onCreatePlannedHealth ? <Button variant="secondary" label="Planera en händelse" accessibilityLabel="Planera en hälsohändelse" iconName="calendar-outline" onPress={() => props.onCreatePlannedHealth?.(tab)} /> : null}
     {props.plannedLoadState === 'ready' && overdue.length ? <><SectionHeader title="Datum har passerat" /><View style={styles.rows}>{overdue.map((row) => renderPlan(row, `Planerad ${shortDate(row.due_on)}`))}</View></> : null}
@@ -116,7 +115,7 @@ export function HealthScreen(props: Props) {
     </View>}
     <SectionHeader title="Genomfört" />
     {props.historyLoadState === 'loading' ? <Skeleton shape="row" lines={3} /> : props.historyLoadState === 'error' ? <Button variant="secondary" label="Hämta historiken igen" accessibilityLabel="Hämta historiken igen" onPress={() => props.onRetryHistory?.()} /> : <View style={styles.rows}>
-      {history.length ? history.map((row) => <ListRow key={row.id} category={row.event_type === 'vaccination' ? 'vaccination' : 'veterinary'} title={row.event_type === 'vaccination' ? 'Vaccination' : 'Veterinärbesök'} time={row.occurred_time ?? undefined} meta={[shortDate(row.occurred_on), row.description].filter(Boolean).join(' · ')} complete onPress={() => openHistory(row.id, row.event_type)} />) : <Text style={styles.empty}>Inga händelser ännu. Lägg till när något har hänt.</Text>}
+      {history.length ? history.map((row) => <ListRow key={row.id} category={row.event_type === 'vaccination' ? 'vaccination' : 'veterinary'} title={row.event_type === 'vaccination' ? 'Vaccination' : 'Veterinärbesök'} time={row.occurred_time ?? undefined} meta={[shortDate(row.occurred_on), row.description].filter(Boolean).join(' · ')} complete onPress={() => openHistory(row.id, row.event_type)} />) : <Text style={styles.empty}>Inga utförda händelser ännu.</Text>}
     </View>}
     {tab === 'Översikt' && props.records?.length ? <><SectionHeader title="Senaste vikten" /><ListRow category="veterinary" title={`${props.records[0].weight_kg.toLocaleString('sv-SE')} kg`} meta={shortDate(props.records[0].occurred_on)} onPress={() => setTab('Vikt')} /></> : null}
     {historyRecovery && (props.historyPending || props.historyMessageError) ? <View style={styles.recovery}>

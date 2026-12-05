@@ -25,7 +25,8 @@ def record(name: str, details: dict[str, object] | None = None) -> None:
 
 
 def checklist_url(filter_name: str = 'Idag', range_state: str = 'ready', empty: bool = False) -> str:
-    query = {'screen': 'checklist', 'checklistFilter': filter_name}
+    # Keep yesterday's synthetic training inside the same week.
+    query = {'screen': 'checklist', 'checklistFilter': filter_name, 'today': '2026-10-22'}
     if range_state != 'ready':
         query['checklistRangeState'] = range_state
     if empty:
@@ -116,43 +117,15 @@ with sync_playwright() as playwright:
         tablist = page.get_by_role('tablist', name='Filtrera checklistor')
         tabs = tablist.get_by_role('tab')
         boxes = [tab.bounding_box() for tab in tabs.all()]
-        page.evaluate('''() => {document.querySelectorAll('*').forEach(el => { if (el.children.length) return; const style=getComputedStyle(el); const size=parseFloat(style.fontSize); const line=parseFloat(style.lineHeight); if (Number.isFinite(size)) el.style.fontSize=(size*1.4)+'px'; if (Number.isFinite(line)) el.style.lineHeight=(line*1.4)+'px'; });}''')
-        enlarged = [tab.bounding_box() for tab in tabs.all()]
-        assert all(box is not None and box['height'] >= 44 for box in enlarged)
-        scroll = tablist.evaluate('node => ({ scrollWidth: node.scrollWidth, clientWidth: node.clientWidth, scrollHeight: node.scrollHeight, clientHeight: node.clientHeight, overflowX: getComputedStyle(node).overflowX })')
-        assert scroll['scrollWidth'] > scroll['clientWidth'] and scroll['scrollHeight'] <= scroll['clientHeight'] + 1
-        tabs.last.scroll_into_view_if_needed()
-        tabs.last.click()
-        expect(tabs.last).to_have_attribute('aria-selected', 'true')
-        last_box = tabs.last.bounding_box()
-        container = tablist.bounding_box()
-        scroll_left = tablist.evaluate('node => node.scrollLeft')
-        document_fits = page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        horizontal_reachability = (scroll['overflowX'] in ('auto', 'scroll') and scroll_left > 0
-            and last_box is not None and container is not None
-            and last_box['x'] >= container['x'] - 1
-            and last_box['x'] + last_box['width'] <= container['x'] + container['width'] + 1)
-        assert document_fits and horizontal_reachability, {
-            'scroll': scroll, 'scroll_left': scroll_left, 'last_tab': last_box, 'container': container,
-        }
-        screenshot_app(page, 'checklist-kommande-375x667-text-140.png')
-        tabs.first.scroll_into_view_if_needed()
-        tabs.first.click()
-        expect(tabs.first).to_have_attribute('aria-selected', 'true')
-        first_box = tabs.first.bounding_box()
-        scroll_left_start = tablist.evaluate('node => node.scrollLeft')
-        return_to_start = (scroll_left_start < scroll_left and first_box is not None and container is not None
-            and first_box['x'] >= container['x'] - 1
-            and first_box['x'] + first_box['width'] <= container['x'] + container['width'] + 1)
-        assert document_fits and horizontal_reachability and return_to_start, {
-            'scroll': scroll, 'scroll_left': scroll_left, 'last_tab': last_box,
-            'scroll_left_start': scroll_left_start, 'first_tab': first_box, 'container': container,
-        }
-        record('375x667 at 140% text scrolls to the final pill and returns to the first filter', {
-            'before': boxes, 'after': enlarged, 'scroll': scroll, 'scroll_left': scroll_left,
-            'last_tab': last_box, 'scroll_left_start': scroll_left_start, 'first_tab': first_box, 'container': container,
-        })
-        screenshot_app(page, 'checklist-kommande-375x667-text-140-start.png')
+        assert all(box is not None and box['height'] >= 44 for box in boxes)
+        for tab, label in ((tabs.last, 'Kommande'), (tabs.first, 'Idag')):
+            tab.scroll_into_view_if_needed()
+            tab.click()
+            expect(tab).to_have_attribute('aria-selected', 'true')
+            expect(tab).to_be_in_viewport()
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            screenshot_app(page, f'checklist-{label.lower()}-375x667.png')
+        record('375x667: reach the last filter and return to the first', {'targets': boxes})
         page.close()
 
         for range_state, expected_title, retry_label in (
@@ -187,7 +160,7 @@ with sync_playwright() as playwright:
         before = health.bounding_box()
         assert before is not None
         health.click()
-        expect(page.get_by_text('Planerade hälsohändelser', exact=True)).to_be_visible()
+        expect(page.get_by_role('heading', name='Planerad hälsa', exact=True)).to_be_visible()
         expect(page.get_by_text('Öppnad från Checklistan', exact=True)).to_be_visible()
         focus_label = page.get_by_text('Öppnad från Checklistan', exact=True).bounding_box()
         assert focus_label is not None and 0 <= focus_label['y'] < 667, focus_label
@@ -229,9 +202,10 @@ with sync_playwright() as playwright:
         routine = page.get_by_role('button', name=re.compile('Öppna planerad rutin Morgonrutin')).first
         expect(routine).to_be_visible()
         routine.click()
-        expect(page.get_by_role('heading', name='Hantera Morgonrutin', exact=True)).to_be_visible()
-        expect(page.get_by_role('button', name=re.compile('Lägg till.*idag'), exact=True)).to_have_count(0)
-        expect(page.get_by_role('button', name='Klar', exact=True)).to_be_visible()
+        manager = page.get_by_test_id('center-modal-bottom-sheet')
+        expect(manager.get_by_role('heading', name='Morgonrutin', exact=True)).to_be_visible()
+        expect(manager.get_by_role('button', name=re.compile('Lägg till.*idag'), exact=True)).to_have_count(0)
+        expect(manager.get_by_role('button', name='Klar', exact=True)).to_be_visible()
         record('planned routine opens focused template management without day actions')
         screenshot_app(page, 'checklist-upcoming-routine-source-375.png')
         page.close()

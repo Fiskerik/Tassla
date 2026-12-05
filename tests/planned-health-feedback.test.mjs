@@ -58,10 +58,9 @@ test('recommended timeout uses positive finite values and a five-second fallback
   assert.equal(feedbackTimeoutMillis(0), 5000);
 });
 
-test('saved plans use compact contextual edit and delete controls with named confirmation', () => {
-  assert.match(screenSource, /<Button variant="icon" iconName="create-outline" label="Ändra"/);
-  assert.match(screenSource, /<Button variant="icon" label="Radera" iconName="trash-outline"/);
-  assert.match(screenSource, /accessibilityLabel=\{`Radera \$\{typeLabel\(record\.event_type\)\.toLocaleLowerCase\('sv-SE'\)\} \$\{record\.due_on\}`\}/);
+test('saved plan rows open the exact editor, and delete stays behind named confirmation', () => {
+  assert.match(screenSource, /<MotionPressable accessibilityRole="button" accessibilityLabel=\{`Ändra \$\{typeLabel\(record\.event_type\)\} \$\{record\.due_on\}`\}[\s\S]*?onPress=\{\(\) => edit\(record\)\}/);
+  assert.match(screenSource, /editingRecord && <View style=\{styles\.deleteAction\}><Button variant="icon" label="Radera plan" iconName="trash-outline"[\s\S]*?onPress=\{\(\) => confirmDelete\(editingRecord\)\}/);
   assert.match(screenSource, /onRequestClose=\{\(\) => setDeleteTarget\(null\)\}/);
   assert.match(screenSource, /<Dialog visible=\{Boolean\(deleteTarget\)\} title="Ta bort plan\?" confirmLabel="Ta bort"/);
   assert.match(screenSource, /onConfirm=\{\(\) => \{ if \(deleteTarget\) void deleteRecord\(deleteTarget\); \}\}/);

@@ -1,0 +1,32 @@
+{
+  "passes": [
+    "Logga quick actions and Fler at 360px; calendar gap 14.0px and centered date",
+    "Logga quick actions and Fler at 375px; calendar gap 14.0px and centered date",
+    "Logga quick actions and Fler at 430px; calendar gap 14.0px and centered date",
+    "Historical empty day says quick logs save today; Fler and add sheet open/close without writes",
+    "Manual entry rejects the future, saves the chosen local day and time once on rapid taps, and supports undo",
+    "One historical quick Kiss switches to today, writes once, and confirmed undo removes its row",
+    "Pattern summary renders both categories at 375x844",
+    "Pattern summary renders both categories at 430x844",
+    "Pattern summary renders both categories at 375x667",
+    "Pattern summary wraps without horizontal overflow",
+    "Pattern summary renders potty-patterns-pee at 375px",
+    "Pattern summary renders potty-patterns-poop at 375px",
+    "Sparse pattern data keeps the full section hidden",
+    "Kiss uses the same amber surface in quick tile, history, and long-press layout editor",
+    "Kiss keeps the same amber three-drop icon in the event type trigger and selector",
+    "AppScreen scroll-bottom clearance with Fler open: 660.00px",
+    "Standard layout, grayscale and no horizontal overflow at 360x844",
+    "Standard layout, grayscale and no horizontal overflow at 375x844",
+    "Standard layout, grayscale and no horizontal overflow at 430x844",
+    "Standard layout, grayscale and no horizontal overflow at 375x667",
+    "Calendar markers state at 375px",
+    "Calendar empty state at 375px",
+    "Calendar loading state at 375px",
+    "Calendar error state at 375px",
+    "Rendered calendar day target at 360px: 44.00×44.00px"
+  ],
+  "pageErrors": [],
+  "reviewFixture": true,
+  "scope": "Production LogScreen in RN Web with synthetic data; not native, backend or RLS certification"
+}

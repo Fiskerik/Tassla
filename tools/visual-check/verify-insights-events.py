@@ -10,7 +10,7 @@ errors = []
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(headless=True, executable_path='/usr/bin/chromium', args=['--no-sandbox'])
-    for width, height, large_text in ((375, 844, False), (430, 844, False), (375, 667, True)):
+    for width, height in ((375, 844), (430, 844), (375, 667)):
         page = browser.new_page(viewport={'width': width, 'height': height})
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(f'{base}?screen=log&logScenario=insights')
@@ -20,8 +20,6 @@ with sync_playwright() as playwright:
         today.click()
         expect(today).to_have_attribute('aria-selected', 'true')
         expect(page.get_by_text('dagen pågår', exact=False)).to_be_visible()
-        if large_text:
-            page.evaluate("""() => {document.querySelectorAll('*').forEach(el => {if (el.children.length) return; const s=getComputedStyle(el); const f=parseFloat(s.fontSize); const l=parseFloat(s.lineHeight); if(Number.isFinite(f)) el.style.fontSize=(f*1.4)+'px'; if(Number.isFinite(l)) el.style.lineHeight=(l*1.4)+'px';});}""")
         today.scroll_into_view_if_needed()
         page.screenshot(path=str(out / f'insights-periods-{width}x{height}.png'))
         history = page.get_by_role('tablist', name='Period för insikter').get_by_role('tab', name='Sedan första loggen')
@@ -74,4 +72,4 @@ with sync_playwright() as playwright:
     page.close()
     browser.close()
 assert not errors, errors
-print('PASS: loaded-period event opens its own centered editor at 375/430 px and short viewport with 140% text; synthetic data')
+print('PASS: loaded-period event opens its own centered editor at 375/430 px and short viewport; synthetic data')

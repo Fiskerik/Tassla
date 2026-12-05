@@ -82,12 +82,7 @@ with sync_playwright() as p:
     page.goto(f'{BASE}?screen=knowledge&articleFixture=true&dogName=Nala&sex=female')
     page.get_by_role('tab', name='Biblioteket', exact=True).click()
     page.get_by_role('button', name='Läs Första dygnet hemma', exact=True).click()
-    page.evaluate("""() => {
-      const text = [...document.querySelectorAll('div,span,input')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
-      const sizes = text.map(e => parseFloat(getComputedStyle(e).fontSize));
-      text.forEach((e,i) => e.style.setProperty('font-size', (sizes[i] * 1.4) + 'px', 'important'));
-    }""")
-    page.screenshot(path=str(OUT / 'article-large-text-430.png'), full_page=True)
+    page.screenshot(path=str(OUT / 'article-430.png'), full_page=True)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth + 1')
     page.goto(f'{BASE}?screen=knowledge&articleFixture=true&unassignedArticle=true')
     page.get_by_role('tab', name='Biblioteket', exact=True).click()

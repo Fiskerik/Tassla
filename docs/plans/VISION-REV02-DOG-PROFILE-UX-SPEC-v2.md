@@ -1,5 +1,7 @@
 # UX-spec — hundras, Mix och åldersvisning
 
+QA-uppdatering 2026-11-27. Vid återupptagning gäller [designreglernas §14](../design-rules.md#14-obligatorisk-visuell-och-funktionell-granskning) för aktuella iPhone-prov. Tidigare krav på förstorad text, Zoom och viewportmatriser ersätts av normal iPhone-layout och riktade regressionsprov. Daterade resultat längre ned dokumenterar dåvarande körningar.
+
 Datum: 2026-10-13 · Version: 8 · Status: Wikidata CC0 valt; åldersdelen kan gå först medan katalogsnapshoten inväntar åtkomst.
 
 ## Användaruppgift och omfång

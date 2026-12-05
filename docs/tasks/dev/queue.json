@@ -712,7 +712,7 @@
       ],
       "acceptance": [
         "Login, onboarding profile and log editor actions remain reachable with the keyboard open on a small iPhone",
-        "Drag dismiss, supported Done action, multiline dismiss path, large text, VoiceOver focus and bottom navigation are physically checked",
+        "Drag dismiss, supported Done action, multiline dismiss path, standard display settings, VoiceOver focus and bottom navigation are physically checked",
         "Physical sign-out cancel, confirm and pending/double-tap behavior are recorded without exposing personal data; controlled failure/retry is verified locally in APP-04A-UX"
       ],
       "checks": [
@@ -1793,7 +1793,7 @@
         "Focused UI policy and preview tests",
         "pnpm check",
         "git diff --check",
-        "Rendered gallery screenshots at small/large width and large text",
+        "Rendered gallery screenshots at standard iPhone display settings",
         "Independent QA and Reviewer"
       ],
       "depends_on": [
@@ -1905,7 +1905,7 @@
         "Single-flight add visar pending på rätt rad, saved-toast först efter bekräftelse, failed/unsure med fungerande retry och undo endast för exakt bekräftad insert",
         "Samma kategori inom två minuter frågar före ny write; double tap skapar ingen extra write",
         "Mönster visas bara per Kiss/Bajs med minst två poster och behåller medianberäkningen",
-        "Liten/stor telefon och stor text samt laddar/tom/fel/normal, Fler, mutationstoasts och dubblettdialog har renderad evidens och oberoende visuell QA",
+        "Normal iPhone-layout enligt §14 samt laddar/tom/fel/normal, Fler, mutationstoasts och dubblettdialog har renderad evidens och oberoende visuell QA",
         "Befintlig update/delete-funktion är nåbar fram till LOGGA-EDIT; QUICK tar inte bort godkända rättnings- eller raderingsmöjligheter"
       ],
       "checks": [
@@ -3231,13 +3231,13 @@
         "DevelopmentPreview keeps the existing one-tap quick-log behavior without a time-selection step",
         "Existing add/edit/delete/readback, undo, retry, conflict and owner-scoped mutation behavior remains truthful",
         "No planned-health/reminder, weight, PDF, data-purpose, dependency or live database changes; Erik explicitly scoped work to log + vaccination/veterinary history",
-        "Focused/full checks, migration/grant policy checks and render evidence for narrow/wide/large text are recorded; actual database/RLS is reported NOT TESTABLE unless approved synthetic environment is available"
+        "Focused/full checks, migration/grant policy checks and render evidence for standard iPhone settings are recorded; actual database/RLS is reported NOT TESTABLE unless approved synthetic environment is available"
       ],
       "checks": [
         "Focused log, health history, workspace data and Home timeline tests; pnpm check (not run at this checkpoint per coordinator instruction)",
         "iOS export, git diff --check and python tools/dev_flow.py validate (not run at this checkpoint per coordinator instruction)",
         "Independent QA, Reviewer and Security review of frozen data/schema diff",
-        "Rendered optional health-time field in blank-save and selected-time states, Home timeline and toast matrix at narrow/wide/large text compared with vision_rev01.jpg; DB/RLS probe only in approved synthetic dev DB"
+        "Rendered optional health-time field in blank-save and selected-time states, Home timeline and toast matrix at standard iPhone settings compared with the current rev02 contract; DB/RLS probe only in approved synthetic dev DB"
       ],
       "depends_on": [],
       "status": "blocked",
@@ -5761,7 +5761,7 @@
         "TASSLA_UI_REVIEW=true TASSLA_UI_TOOLS=/tmp/tassla-ui-tools TASSLA_UI_OUTPUT=/tmp/tassla-dog-profile/review node tools/visual-check/build.cjs",
         "python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/tassla-dog-profile/public",
         "python -m http.server 4174 --bind 127.0.0.1 --directory /tmp/tassla-dog-profile/review",
-        "For public and review fixtures inspect Slice B routes: /?screen=profile-create&profileScenario=ready; /?screen=profile-edit&profileScenario=ready|loading|error; /?screen=profile-edit&state=conflict; /?screen=profile-create&profileScenario=breed-loading|breed-error; /?screen=profile-edit&profileScenario=breed-loading|breed-error; /?screen=home&homeScenario=ready. Here profileScenario=loading|error is dog-profile load/save status; profileScenario=breed-loading|breed-error is the separate breed-catalog request status. On create/edit capture normal and long breed labels, matching and no-match search, direct Okänd ras selection from the main-picker empty state, Mix checkbox off, checkbox on with zero components, with only the first component, and with two distinct breeds. Verify missing-selector status, disabled Save until two distinct breeds are selected, second-picker exclusion of the first, and duplicate-component rejection, Okänd ras exclusion from Mix components, long Home identity wrapping, and preserved age preference. Slice B Home review verifies final name | breed/Mix identity and keeps the age preference saved by Slice A. Capture representative Slice B states at 375x844, 430x844, and 375x667. For 140% text scaling use Firefox View > Zoom > Zoom Text Only on profile-edit-ready and Home; if unavailable, report NOT TESTABLE. Native Dynamic Type/VoiceOver and database runtime are NOT TESTABLE. Save public/review captures to docs/design/evidence/vision-rev02/dog-profile/public/ and docs/design/evidence/vision-rev02/dog-profile/review/. Prefix all filenames with synthetic- and record route/state, viewport, text scale, and fixture mode in docs/design/evidence/vision-rev02/dog-profile/README.md; both fixtures are synthetic even without a review banner. Complete docs/design-rules.md §14; no test suites. SQL/RLS runtime NOT TESTABLE without dev DB."
+        "For public and review fixtures inspect Slice B routes: /?screen=profile-create&profileScenario=ready; /?screen=profile-edit&profileScenario=ready|loading|error; /?screen=profile-edit&state=conflict; /?screen=profile-create&profileScenario=breed-loading|breed-error; /?screen=profile-edit&profileScenario=breed-loading|breed-error; /?screen=home&homeScenario=ready. Here profileScenario=loading|error is dog-profile load/save status; profileScenario=breed-loading|breed-error is the separate breed-catalog request status. On create/edit capture normal and long breed labels, matching and no-match search, direct Okänd ras selection from the main-picker empty state, Mix checkbox off, checkbox on with zero components, with only the first component, and with two distinct breeds. Verify missing-selector status, disabled Save until two distinct breeds are selected, second-picker exclusion of the first, and duplicate-component rejection, Okänd ras exclusion from Mix components, long Home identity wrapping, and preserved age preference. Slice B Home review verifies final name | breed/Mix identity and keeps the age preference saved by Slice A. Capture representative Slice B states at 375x844, 430x844, and 375x667. Use default display settings per design rules §14. Native VoiceOver and database runtime are NOT TESTABLE. Save public/review captures to docs/design/evidence/vision-rev02/dog-profile/public/ and docs/design/evidence/vision-rev02/dog-profile/review/. Prefix all filenames with synthetic- and record route/state, viewport, text scale, and fixture mode in docs/design/evidence/vision-rev02/dog-profile/README.md; both fixtures are synthetic even without a review banner. Complete docs/design-rules.md §14; no test suites. SQL/RLS runtime NOT TESTABLE without dev DB."
       ],
       "depends_on": [
         "DOG-PROFILE-AGE-DISPLAY"
@@ -5827,7 +5827,7 @@
         "TASSLA_UI_REVIEW=true TASSLA_UI_TOOLS=/tmp/tassla-ui-tools TASSLA_UI_OUTPUT=/tmp/tassla-dog-profile/review node tools/visual-check/build.cjs",
         "python -m http.server 4173 --bind 127.0.0.1 --directory /tmp/tassla-dog-profile/public",
         "python -m http.server 4174 --bind 127.0.0.1 --directory /tmp/tassla-dog-profile/review",
-        "For public and review fixtures inspect Slice A age routes: /?screen=profile-edit&profileScenario=ready for the age-unit selector, plus /?screen=profile&ageUnit=weeks|months|years, /?screen=home&ageUnit=weeks|months|years, and /?screen=passport&ageUnit=weeks|months|years. Verify that one saved dog preference is consistent across read-only Dog Profile, Home, and Tassla-pass, while Home keeps its full name | breed identity above the age line and wraps a long breed label without clipping. Manually inspect createPassportSnapshot and renderPassportHtml for weeks, months, and years: each PassportSnapshot.dog.ageLabel must equal the rendered HTML age and derive from that snapshot createdOn; with profile sharing off, both dog and age are omitted. This is a manual non-test-suite check; native PDF rendering remains NOT TESTABLE. Capture every profile/Home/Passport age-unit route at 375x844, 430x844, and 375x667. For 140% text scaling use Firefox View > Zoom > Zoom Text Only on profile-edit-ready and Home; if unavailable, report NOT TESTABLE. Native Dynamic Type/VoiceOver and database runtime are NOT TESTABLE. Save public/review captures to docs/design/evidence/vision-rev02/dog-profile/public/ and docs/design/evidence/vision-rev02/dog-profile/review/. Prefix all filenames with synthetic- and record route/state, viewport, text scale, and fixture mode in docs/design/evidence/vision-rev02/dog-profile/README.md; both fixtures are synthetic even without a review banner. Complete docs/design-rules.md §14; no test suites. SQL/RLS runtime NOT TESTABLE without dev DB."
+        "For public and review fixtures inspect Slice A age routes: /?screen=profile-edit&profileScenario=ready for the age-unit selector, plus /?screen=profile&ageUnit=weeks|months|years, /?screen=home&ageUnit=weeks|months|years, and /?screen=passport&ageUnit=weeks|months|years. Verify that one saved dog preference is consistent across read-only Dog Profile, Home, and Tassla-pass, while Home keeps its full name | breed identity above the age line and wraps a long breed label without clipping. Manually inspect createPassportSnapshot and renderPassportHtml for weeks, months, and years: each PassportSnapshot.dog.ageLabel must equal the rendered HTML age and derive from that snapshot createdOn; with profile sharing off, both dog and age are omitted. This is a manual non-test-suite check; native PDF rendering remains NOT TESTABLE. Capture every profile/Home/Passport age-unit route at 375x844, 430x844, and 375x667. Use default display settings per design rules §14. Native VoiceOver and database runtime are NOT TESTABLE. Save public/review captures to docs/design/evidence/vision-rev02/dog-profile/public/ and docs/design/evidence/vision-rev02/dog-profile/review/. Prefix all filenames with synthetic- and record route/state, viewport, text scale, and fixture mode in docs/design/evidence/vision-rev02/dog-profile/README.md; both fixtures are synthetic even without a review banner. Complete docs/design-rules.md §14; no test suites. SQL/RLS runtime NOT TESTABLE without dev DB."
       ],
       "depends_on": [],
       "status": "blocked",
@@ -7451,8 +7451,8 @@
         "Days with one or more active-dog LOG_EVENT_TYPES are marked via authenticated active-dog query with existing RLS; local half-open month bounds, occurred_at-only keyset cursor, deduped equal timestamps and complete traversal.",
         "Calendar day accessibility name/state conveys localized date plus has-logs/selected/today/disabled as relevant; loading, complete-empty and error+retry are distinct; day selection works if marker query fails.",
         "Account/session, dog, month, timezone, close and stale response changes cannot leak markers; confirmed local mutations invalidate/requery; other-device changes refresh at next open. Snapshot is eventual, not transactional, and partial pages never appear complete.",
-        "Log-only pee token is warm amber; global Home pee stays blue; water blue and accident red. Pee/water are distinguishable by distinct icon forms and text without color; QA checks icon-label fit at actual quick-tile and chip sizes in grayscale at normal/140% text; confusing shapes or clipped labels fail. Text contrast >=4.5:1 and non-text control/icon contrast >=3:1 in normal/pressed/selected; Log timeline pressed uses selectedSurface without opacity, other ListRow variants unchanged.",
-        "Actual AppScreen bottom gap is >=8 CSS px at 360x844/140%/Fler-open scroll bottom; sanity-check 375/430 and Fler open/closed without duplicate inset.",
+        "Log-only pee token is warm amber; global Home pee stays blue; water blue and accident red. Pee/water are distinguishable by distinct icon forms and text without color; QA checks icon-label fit at actual quick-tile and chip sizes in grayscale at default text size; confusing shapes or clipped labels fail. Text contrast >=4.5:1 and non-text control/icon contrast >=3:1 in normal/pressed/selected; Log timeline pressed uses selectedSurface without opacity, other ListRow variants unchanged.",
+        "Actual AppScreen bottom gap is >=8 CSS px at 360x844 with Fler open scroll bottom; sanity-check 375/430 and Fler open/closed without duplicate inset.",
         "RN Web evidence covers calendar, loading/empty/error, markers, selected date, quick actions and responsive spacing; full rev02 comparison reported separately.",
         "Native checks and real RLS probe are PASS only if actually run; RLS probe uses two synthetic owner/dog scopes and verifies anon denial; otherwise explicitly NOT TESTABLE. Security review, QA, Reviewer, focused tests, pnpm check and public iOS JS bundle required."
       ],
@@ -9781,7 +9781,7 @@
       ],
       "acceptance": [
         "Physical-device VoiceOver/TalkBack names, checkbox states and focus order recorded for the listed journeys.",
-        "Largest Dynamic Type, keyboard/footer reachability, actual text-size settings and measured target bounds recorded on the selected device.",
+        "Default text and display settings, keyboard/footer reachability and measured target bounds recorded on the selected iPhone.",
         "For Hundprofil: list/selection, edit save/cancel, add-dog confirmed and unknown/recovery, error/retry and return paths; keyboard-visible reachability checked.",
         "For Tassla-pass: open/toggle/close selection sheet, checkbox names/states/focus and target sizes; selected sections persist after sheet/share return; preview/PDF contains exactly selected sections.",
         "Explicit PDF export opens native share sheet; dismiss without selecting recipient; record truthful busy/error/unavailable/dialog-closed state, Passport return and app-scoped temporary file cleanup.",
@@ -10213,7 +10213,7 @@
       "acceptance": [
         "Three Knowledge review guides map stably and distinctly to the Lagotto, Sheltie and Cocker photos by content ID/version; the active Home text recommendation opens the exact guide ID. The inactive HomeCarousel is not counted as product UI.",
         "The active Home text recommendation and Training continuation card use the same next exercise and existing progress behavior; the Training card uses the Corgi photo.",
-        "Real Knowledge and Training renders at 375×844, 430×844, 375×667 and 140% text preserve legible image crops, controls and bottom navigation; §14 is recorded.",
+        "Real Knowledge and Training renders at standard iPhone settings per §14 and a targeted short-viewport regression preserve legible image crops, controls and bottom navigation; §14 is recorded.",
         "AI image provenance, decorative accessibility and asset byte limits are recorded; no test or panel PASS is claimed without evidence."
       ],
       "checks": [
@@ -11239,7 +11239,7 @@
         "Ägaren kan starta/återuppta, logga pass med fast återkoppling, separat bekräfta stegets kriterium och uttryckligen fortsätta, upprepa, backa eller pausa; inga automatiska färdighets-/progressionsbeslut.",
         "Hem visar senast uppdaterade resans aktiva steg samt separata räknare: sparade passhändelser och unika ägarbekräftade steg i samma resa/version. Unknown/partiell data räknas inte.",
         "Operation-ID återanvänds vid unknown; samma payload inklusive replay efter avpublicering är idempotent efter aktuell ägarkontroll, ändrad payload avvisas och inga indragna instruktioner returneras. Samtidiga startanrop/sena svar/scopebyte blandar inte state.",
-        "Public/review-render och §14-check på 375×667, 375×844, 430×844 och stor text; inga regressionsfel i godkänd panel-6-komposition.",
+        "Public/review-render och §14-check på normal iPhone-layout och riktad kontroll av scroll; inga regressionsfel i godkänd panel-6-komposition.",
         "Alla paths inom write_paths; oberoende QA och Reviewer PASS; exakta resultat samt kvarvarande NOT TESTABLE sparas."
       ],
       "checks": [
@@ -16044,6 +16044,493 @@
         }
       ],
       "next_step": "Oberoende Reviewer PASS avgränsad presentation, installerat SVG-API, befintliga handlers och läsbara statusar. Identisk synlig och tillgänglig etikett i tom checklista."
+    },
+    {
+      "id": "IOS-UX-APP-01-TRAINING",
+      "title": "Övning till sparat pass med tydlig återgång",
+      "risk_class": "M",
+      "mvp_requirement": "MVP panel 6 och ägarens iPhone-mandat 2026-11-27",
+      "plan": "docs/tasks/dev/IOS-UX-APP-01.md v2.1",
+      "write_paths": [
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/training/README.md",
+        "tests/training-screen-policy.test.mjs",
+        "tools/visual-check/verify-training-session-flow.py"
+      ],
+      "acceptance": [
+        "Aktiv övning och nästa handling syns vid normal skrift",
+        "Avbryt första och ytterligare pass utan skrivning",
+        "Spara och återbesök rätt steg; separat delmål och befintlig återkontroll"
+      ],
+      "checks": [
+        "pnpm check",
+        "verify-training-session-flow.py",
+        "RN Web 390x844 före och efter samt §14"
+      ],
+      "depends_on": [],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Befintlig v2 arkitektbedömning styr samma data- och routegräns. Critic PROCEED WITH CHANGES för v2.1 med avbryt och återbesök i acceptansen."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Befintlig lokal Träningsdiff överlämnad för riktad korrigering av avbryt och lokala bevis."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Slutdiff med återgång från X, Avbryt, låst sparläge och scope på exakt träningssteg. 11 syntetiska browserkontroller, 933/933 Node-tester och iOS JS-export är körda. Redo för oberoende QA."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA kontrollerade 11 syntetiska browserprov, före/efter, 933 tester och scope. PASS lokalt. Native och databas separat."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS efter slutdiff och lokal QA. Träningsresan sparad som lokal checkpoint i IOS-UX-APP-01.md. Native och live provas separat. Fortsätt med Hem, Checklistor och Dagens framsteg."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS efter slutdiff och lokal QA. Träningsresan sparad som lokal checkpoint i IOS-UX-APP-01.md. Native och live provas separat. Fortsätt med Hem, Checklistor och Dagens framsteg."
+    },
+    {
+      "id": "IOS-UX-APP-01-CHECKLIST",
+      "title": "Dagsstatus och tydlig rutinhantering",
+      "risk_class": "M",
+      "mvp_requirement": "MVP panel 1, 3 och 4 samt rutinbeslut 2026-10-25",
+      "plan": "docs/tasks/dev/IOS-UX-APP-01.md del 2",
+      "write_paths": [
+        "src/features/home/DailyChecklistScreen.tsx",
+        "tests/daily-activity-ui.test.mjs"
+      ],
+      "acceptance": [
+        "Återställ kompakt namngivet kugghjul med 44 × 44 pt",
+        "Öppna och stäng hanteringen",
+        "Synkronisera rutinen och antalet mellan Hem, Checklistor och Dagens framsteg"
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "syntetiskt RN Web i 390 × 844 och panel 4"
+      ],
+      "depends_on": [
+        "IOS-UX-APP-01-TRAINING"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Samma navigations- och datagräns som i v2. Critic PROCEED för återställning av det redan beslutade kugghjulet."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Visual Critic såg reglageikonen i före-rendern och rekommenderade kugghjul. Två skrivvägar tilldelade."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Kugghjul återställt i beslutad kontroll. Exakt glyph testad. Avgränsad render och syntetisk rundtur inklusive 44 × 44, räknare och sparstatus passerade."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS i syntetisk Chrome vid 390 × 844. Verifierade öppna/stäng, namngiven tryckyta, räknare 2–3–2 och sanningsenligt besked vid väntande, fel och okänt svar. Full native och live provas separat."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS för namngiven kugghjulskontroll och riktad assertion. Lokal checkpoint med syntetiskt beteende och visuell jämförelse sparad. Fortsätt Logga → historik → Insikter."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS för namngiven kugghjulskontroll och riktad assertion. Lokal checkpoint med syntetiskt beteende och visuell jämförelse sparad. Fortsätt Logga → historik → Insikter."
+    },
+    {
+      "id": "IOS-UX-APP-01-LOG",
+      "title": "Logga, valt historikdatum och kompakt Insikter",
+      "risk_class": "L",
+      "mvp_requirement": "MVP panel 5 och 8 samt Logga A",
+      "plan": "docs/tasks/dev/IOS-UX-APP-01.md del 3",
+      "write_paths": [
+        "src/features/puppy-log/LogScreen.tsx",
+        "src/features/puppy-log/InsightsScreen.tsx"
+      ],
+      "acceptance": [
+        "Snabbval och dagens datum är synliga",
+        "Insikter visar vald period och täckning",
+        "Tillbaka från Insikter bevarar Loggas valda datum"
+      ],
+      "checks": [
+        "pnpm check",
+        "verify-flow-log.py",
+        "verify-insights-events.py",
+        "RN Web 390 × 844 och panel 5 och 8"
+      ],
+      "depends_on": [
+        "IOS-UX-APP-01-CHECKLIST"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Plan v2 omfattar samma data- och routegräns. Visuell kontroll och syntetisk resa enligt befintlig del 3."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Befintlig lokal presentationsdiff överlämnades. Avgränsad inaktiv knapp-prop rättades utan renderändring."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Före och efter renderade vid 390 × 844. 25 kontroller Logga och flera prov för Insikter och tillbaka körda."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS för layout, registrering, historikdatum, period och tillbaka i syntetisk miljö."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS för de två ytorna. En oanvänd prop rensad enligt granskningsfyndet. Slutlig pnpm check 933/933. Nästa del är Utveckling."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS för de två ytorna. En oanvänd prop rensad enligt granskningsfyndet. Slutlig pnpm check 933/933. Nästa del är Utveckling."
+    },
+    {
+      "id": "IOS-UX-FINISH-01-A",
+      "title": "Enhetlig status för träningsraden",
+      "risk_class": "L",
+      "mvp_requirement": "iPhone-MVP och ägarens beställning 2026-11-30",
+      "plan": "docs/tasks/dev/IOS-UX-FINISH-01.md del A v1.1",
+      "write_paths": [
+        "src/components/ui/DailyActivityItem.tsx",
+        "src/features/home/DailyChecklistScreen.tsx",
+        "tests/daily-activity-ui.test.mjs",
+        "tests/home-vision.test.mjs"
+      ],
+      "acceptance": [
+        "20 pt status i linje med rutiner",
+        "Rätt källövning och bekräftad bock",
+        "Befintlig rund status i övrig variant"
+      ],
+      "checks": [
+        "pnpm check",
+        "RN Web panel 4 och exakt träningsingång"
+      ],
+      "depends_on": [
+        "IOS-UX-APP-01-CHECKLIST"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Critic PROCEED. Samma dataväg, avgränsad presentationsvariant."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "UI Critic såg aktuell före-render. En skrivägare tilldelad deklarerade filer."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Visuellt jämförd och korrigerad. Chrome 390 × 844 visade 20 pt i båda lägena och öppnade exakt övning. Observerad annan rund variant i Dagens framsteg. Slutlig produktdiff i godkända filer."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS med öppnade före/efter och två produktstatusar. 20 pt linjerad markör och knapp utan egen bock. Rotens browserprov bekräftade exakt steg i båda lägena."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS för ny statusvariant och befintlig träningsknapp. Exakt browserprov och dokumentation sparade."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS för ny statusvariant och befintlig träningsknapp. Exakt browserprov och dokumentation sparade."
+    },
+    {
+      "id": "IOS-UX-FINISH-01-B",
+      "title": "Valfri startguide och återöppning från Mer",
+      "risk_class": "M",
+      "mvp_requirement": "iPhone-MVP och ägarens beställning 2026-11-30",
+      "plan": "docs/tasks/dev/IOS-UX-FINISH-01.md del B v1.1",
+      "write_paths": [
+        "src/features/onboarding/StartGuide.tsx",
+        "src/features/onboarding/README.md",
+        "src/features/home/AppFlow.tsx",
+        "src/features/more/MoreScreen.tsx",
+        "tools/visual-check/app.tsx",
+        "tools/visual-check/verify-start-guide.py",
+        "tests/start-guide.test.mjs"
+      ],
+      "acceptance": [
+        "Första bekräftade profil öppnar en gång",
+        "Alla avslut går tillbaka till rätt vy",
+        "Mer öppnar från början"
+      ],
+      "checks": [
+        "pnpm check",
+        "verify-start-guide.py",
+        "oberoende kontoskopgranskning"
+      ],
+      "depends_on": [
+        "IOS-UX-APP-01-LOG"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE v1.1 och Critic PROCEED. Återanvänd befintlig modal; samma konto- och spargräns."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "UI Critic såg aktuell före-render. En skrivägare tilldelad deklarerade filer."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Implementerad guide med kontobunden engångsstart och Mer. 8 browsergrupper med syntetiska data, 937 tester och Security ACCEPT för avgränsningen."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA körde om browserprovet och såg 8/8 kontrollgrupper vid 390 × 844 och 667. Kontogeneration och bekräftad trigger verifierade statiskt, Security ACCEPT."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS efter Security och QA. Browserresultat, exakt callbackkontroll och nativegräns dokumenterade."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS efter Security och QA. Browserresultat, exakt callbackkontroll och nativegräns dokumenterade."
+    },
+    {
+      "id": "IOS-UX-FINISH-01-C",
+      "title": "Ett tydligare stöd och tillgängliga återvägar",
+      "risk_class": "L",
+      "mvp_requirement": "iPhone-MVP och revampbeställning 2026-11-30",
+      "plan": "docs/tasks/dev/IOS-UX-FINISH-01.md avsnitt C",
+      "write_paths": [
+        "src/features/health/PlannedHealthScreen.tsx",
+        "src/features/passport/PassportScreen.tsx",
+        "src/features/account/BetaInfoScreen.tsx",
+        "tools/visual-check/verify-health-edit-forms.py",
+        "tools/visual-check/verify-checklist-filters.py",
+        "src/features/home/HomeScreen.tsx",
+        "src/features/knowledge/FAQScreen.tsx",
+        "tools/visual-check/verify-vision-r02-home-panels.py"
+      ],
+      "acceptance": [
+        "Planerad hälsa, tidigt avsnittsval för PDF och löpande Betainfo",
+        "Fasnamn och öppningsstatus tillgängliga",
+        "Befintliga formulär och navigationsvägar provade"
+      ],
+      "checks": [
+        "pnpm check",
+        "RN Web 390 × 844",
+        "Hälsa, Passport, Kunskap och Utveckling riktade browserprov"
+      ],
+      "depends_on": [
+        "IOS-UX-FINISH-01-A"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Samma data- och routegräns som v2. Critic PROCEED och UI Critic såg de tre stödfynden."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "En skrivägare per deklarerad yta, koordinatorn tar över när implementerarrollens modell har användningsgräns."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Slutlig RN Web kontrollerad i båda produktfixturerna. 72 Utveckling, 19 filter, 9 Hälsa och riktade pass-/beta-/Kunskapresor passerade. 937 tester och lokal iOS JS-export. Visuell REVIEW utan blockerare."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS med öppnade före/efter och 9/9 omkörda Hälsoprov. 937 tester också omkörda, pass- och FAQ-semantik verifierad i källan. Native- och liveprov kvar separat."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS för presentation och semantik. Alla tre delar checkpointade i arbetsytan, bilder och tester länkade. Native och live separat."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS för presentation och semantik. Alla tre delar checkpointade i arbetsytan, bilder och tester länkade. Native och live separat."
+    },
+    {
+      "id": "IOS-UX-TOUR-PASS-01-A",
+      "title": "Startguide vid ordinarie huvudmeny",
+      "risk_class": "M",
+      "mvp_requirement": "iPhone och ägarens beställning 2026-12-01",
+      "plan": "docs/tasks/dev/IOS-UX-TOUR-PASS-01.md",
+      "write_paths": [
+        "src/features/onboarding/StartGuide.tsx",
+        "src/features/onboarding/README.md",
+        "src/components/ui/BottomNav.tsx",
+        "src/features/home/AppFlow.tsx",
+        "src/features/home/ProductWorkspace.tsx",
+        "src/features/more/MoreScreen.tsx",
+        "tools/visual-check/app.tsx",
+        "tools/visual-check/verify-start-guide.py",
+        "tests/start-guide.test.mjs",
+        "tests/daily-activity-ui.test.mjs"
+      ],
+      "acceptance": [
+        "Fem synliga tryckbara flikar",
+        "Litet tips, opt-in bubbla och tillfällig puls",
+        "Ordinarie rutt, skip och Mer-replay"
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "render vid 390 × 844 med DPR 2"
+      ],
+      "depends_on": [
+        "IOS-UX-FINISH-01-C"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Critic PROCEED. Befintlig data- och routegräns bevaras. UI Critic såg före-render."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Separata skrivvägar tilldelade."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "3 focused tests PASS, RN Web ten guide checks and UI Critic REVIEW of the nonmodal guide at 390x844 and 390x667."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Independent QA PASS for tab navigation, skip, reopen, nested guard and normal layouts using synthetic RN Web."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Independent final Reviewer PASS. First confirmed profile trigger and nested guards verified in code; native and live signup untested."
+        }
+      ],
+      "next_step": "Independent final Reviewer PASS. First confirmed profile trigger and nested guards verified in code; native and live signup untested."
+    },
+    {
+      "id": "IOS-UX-TOUR-PASS-01-B",
+      "title": "Horisontella dagsframsteg och kvadratiska träningsmarkörer",
+      "risk_class": "L",
+      "mvp_requirement": "iPhone och ägarens beställning 2026-12-01",
+      "plan": "docs/tasks/dev/IOS-UX-TOUR-PASS-01.md",
+      "write_paths": [
+        "src/features/home/DailyProgressScreen.tsx",
+        "tests/daily-progress-screen.test.mjs",
+        "tools/visual-check/verify-vision-r02-home-panels.py",
+        "tools/visual-check/verify-daily-ring-motion.py"
+      ],
+      "acceptance": [
+        "Proportionell bar med faktiskt antal",
+        "Kvadratisk träningsstatus och säker återkoppling",
+        "Aktuell 390 × 844 i 2×"
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "render vid 390 × 844 med DPR 2"
+      ],
+      "depends_on": [
+        "IOS-UX-FINISH-01-C"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Critic PROCEED. Befintlig data- och routegräns bevaras. UI Critic såg före-render."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Separata skrivvägar tilldelade."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "8/8 riktade tester, 60% vid 3/5 i 390 × 844 i 2×, rakt bekräftat statusutseende och tillbakaväg. UI Critic såg slutbilden."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA granskade skärmar, 8/8 fokustester och bekräftad källkoppling. Render 780 × 1688. Rörelsekörning återstår över färdig app-fixture."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Synthetic RN Web 390x844 DPR 2, 60% bar for 3/5 and 20pt checkbox; motion runner PASS for confirm, failure, undo and reduced motion. Independent QA and Reviewer PASS."
+        }
+      ],
+      "next_step": "Synthetic RN Web 390x844 DPR 2, 60% bar for 3/5 and 20pt checkbox; motion runner PASS for confirm, failure, undo and reduced motion. Independent QA and Reviewer PASS."
     }
   ]
 }

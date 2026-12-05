@@ -93,10 +93,49 @@ test('session feedback is concise and only the latest positive pass offers an ex
   assert.match(screen, /lastPassWentWell && view\.canConfirmStep/);
   assert.match(screen, /testID="training-milestone-ready"/);
   assert.match(screen, /Bekräfta delmålet om övningens mål känns uppnått/);
-  assert.match(screen, /if \(value\) setSuccessMessage\(''\)/);
+  assert.match(screen, /if \(value\) \{\s*setSuccessMessage\(''\);\s*setProgressionMessage\(null\);/);
   assert.match(screen, /selectedStep && !feedbackPickerOpen && !selectedJourneyView\?\.journey \? <View style=\{styles\.legacySection\}/);
   assert.doesNotMatch(screen, /Spara återkopplingen för träningspasset/);
-  assert.doesNotMatch(screen, /label="Avbryt"/);
+  assert.match(screen, /const selectedActiveExercise = Boolean\(selectedProgram && selectedStep && selectedJourneyView\?\.journey/);
+  assert.match(screen, /const selectedSessionLogEligible = Boolean\(selectedActiveExercise && selectedProgram && selectedJourneyView/);
+  assert.match(screen, /selectedJourneyView\.currentStepSessions === 0 && !selectedJourneyView\.currentStepConfirmed/,
+    'the pinned initial action does not compete with a confirmed milestone or next action');
+  assert.match(screen, /feedbackStageOpen = Boolean\(feedbackPickerOpen[\s\S]*?pendingProgressions\[selectedProgram\.id\]\?\.status !== 'unknown'/,
+    'pending save keeps its compact stage while an unknown save exits to the exact-operation check');
+  assert.match(screen, /selectedSessionRecoveryOpen = Boolean\(selectedActiveExercise && selectedOperation\?\.status === 'unknown'[\s\S]*?selectedOperation\.action\.kind === 'record_session' && selectedOperation\.action\.stepId === selectedStep\?\.id/);
+  assert.match(screen, /compactExerciseStage = feedbackStageOpen \|\| selectedSessionRecoveryOpen/);
+  assert.match(screen, /scrollToTopKey=\{selectedExerciseMotionKey\}/);
+  assert.match(screen, /TrainingStepTransition motionKey=\{selectedExerciseMotionKey\}/,
+    'feedback and exact-operation recovery use the existing reduced-motion-aware step transition');
+  assert.match(screen, /selectedStep && !compactExerciseStage \? <TrainingInstruction/,
+    'unknown record recovery stays compact so its same-operation check remains reachable');
+  assert.match(screen, /footer=\{\(selectedSessionLogEligible \|\| feedbackStageOpen\) && selectedProgram && selectedStep \? <View style=\{styles\.feedbackFooter\}>/);
+  assert.match(screen, /keyboardAware=\{Boolean\(selectedSessionLogEligible \|\| feedbackStageOpen\)\}/,
+    'the sheet reserves a scroll region so the pinned action remains in the compact viewport');
+  assert.match(screen, /<Button label="Logga träningspass" accessibilityLabel=\{`Logga ett träningspass för \$\{selectedStep\.title\}`\}/);
+  assert.match(screen, /feedbackStageOpen \? <>[\s\S]*?Spara pass[\s\S]*?Avbryt[\s\S]*?: <Button label="Logga träningspass"/);
+  assert.match(screen, /accessibilityLabel="Avbryt passloggning"/);
+  assert.match(screen, /selectedStep && !compactExerciseStage \? <TrainingInstruction/);
+  assert.match(screen, /!pendingProgressions\[selectedProgram\.id\] && !busyStepKey/,
+    'the initial action is hidden while an operation is in flight');
+  assert.match(screen, /pendingProgressions\[selectedProgram\.id\]\?\.status === 'pending' \|\| !feedbackDraft/,
+    'save is disabled while the same operation is pending');
+  assert.match(screen, /pendingOperation\?\.status === 'pending' \|\| !onApplyProgression/,
+    'feedback choices are disabled while the same operation is pending');
+  assert.match(screen, /selectedSessionCancelAvailable = Boolean\(feedbackStageOpen && selectedProgram[\s\S]*?!pendingProgressions\[selectedProgram\.id\] && !busyStepKey/,
+    'cancel is available before a write for both first and later sessions');
+  assert.match(screen, /selectedSessionCancelAvailable \? <Button variant="tertiary" compact label="Avbryt"/,
+    'cancel disappears once a record write is pending or unresolved');
+  assert.match(screen, /onPress=\{\(\) => \{ setFeedbackDraft\(null\); setProgressionMessage\(null\); setFeedbackPickerOpen\(false\); \}\}/,
+    'cancel returns to the reader and clears only the unsaved selection');
+  assert.match(screen, /if \(value\) \{[\s\S]*?setProgressionMessage\(null\);/,
+    'starting an unsaved pass clears stale success and error feedback');
+  assert.match(screen, /selected: Boolean\(selection\) && !compactExerciseStage/,
+    'keep-awake follows the selected sheet instruction without suppressing a separate focused history read');
+  assert.match(screen, /headerContent=.*styles\.compactExerciseBanner/,
+    'the decorative detail banner stays short on the standard viewport too');
+  assert.match(screen, /function renderJourneyExercise\(program: PublishedTrainingProgram, stepId: string, view: ReturnType<typeof trainingProgressionPresentation> \| null\)/,
+    'body and fixed actions share the same derived active-exercise presentation');
 });
 
 test('a journey has no pause or maintenance controls and only paused journeys offer resume', () => {

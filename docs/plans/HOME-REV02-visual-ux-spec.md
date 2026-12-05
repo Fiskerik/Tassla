@@ -4,9 +4,9 @@ Datum: 2026-10-13, uppdaterad 2026-10-14. Status: v11:s porträtt-/veckoremskomp
 
 Detta är den preciserade Hem-specifikationen under [designregelverket](../design-rules.md). Den ersätter äldre generella Hem-mått och motstridiga presentationsråd. Produktens regler för datakällor och slutförande består. Bilderna visar olika skala och bildformat; nedanstående pt-värden är byggmål, inte påstått uppmätta originalpixlar.
 
-Ägarens senare återkoppling om trängsel ger företräde åt [den kompaktare Hem-kompositionen](../tasks/dev/EDITORIAL-UI-01.md) för berörda presentationsmått. Fas visas som kort länk under åldern. Guidekortet visar titel med läsning i fördjupningen, och hundporträttet lämnar plats åt hälsning och vardagsuppgifter. Systemets textstorlek ska fortfarande slå igenom.
+Ägarens val i [DAILY-UX-02](../tasks/dev/DAILY-UX-02.md) styr ordningen med dagens uppgifter först, kompakta genvägar och bildtipset därefter. Ägarens tidigare återkoppling om trängsel ger företräde åt [den kompaktare Hem-kompositionen](../tasks/dev/EDITORIAL-UI-01.md) för berörda presentationsmått. Fas visas som kort länk under åldern. Guidekortet visar titel med läsning i fördjupningen, och hundporträttet lämnar plats åt hälsning och vardagsuppgifter. Systemets textstorlek ska fortfarande slå igenom.
 
-## 1. Vad som faktiskt skiljer vyerna
+## 1. Historisk jämförelse från oktober
 
 | Del | Nuvarande implementation/bild | Krav från visionen |
 |---|---|---|
@@ -19,40 +19,16 @@ Detta är den preciserade Hem-specifikationen under [designregelverket](../desig
 | Ytor | Kritvita kort med konturlinje, radie 20 | Varma nästan vita kort utan tydlig kontur; mjuk separation och radie omkring 16 |
 | Genvägar | Finns i kod, men skjuts ned av listan; compact-varianten är 56 pt hög | Tre tydliga pastellkort med stora symboler, samlade på en varm yta |
 
-Kodorsaker: `HomeScreen.tsx` visar både yttre rubrik och `DailyActivitiesSection`; `DailyActivityItem.tsx` lägger till ikon och radknappar; `daily-activity-model.ts` bygger träningsetiketten av både program och steg. `DestinationTile.tsx` återanvänder händelsefärger och använder penna för Logga. Att delarna finns är alltså inte samma sak som att deras presentation följer bilden.
+Kodorsaker i oktober: `HomeScreen.tsx` visar både yttre rubrik och `DailyActivitiesSection`; `DailyActivityItem.tsx` lägger till ikon och radknappar; `daily-activity-model.ts` bygger träningsetiketten av både program och steg. `DestinationTile.tsx` återanvänder händelsefärger och använder penna för Logga. Att delarna finns är alltså inte samma sak som att deras presentation följer bilden.
 
 ## 2. Användaruppgift, struktur och fördjupning
 
 Ägaren ska se hundens sammanhang, överblicka dagens val och enkelt markera en egen rutin eller öppna en övning. Ingen ny onboarding, automatisk dagsplan eller förändring av träningsprogress ingår.
 
-```text
-God morgon! ☀                     [varmt valpporträtt]
-Milo · 12 veckor
-       9   10   11  [12]  13   14   15
-       ·    ·    ·    ·    ·    ·    ·
-
-[ 💡 Just nu med Milo                            › ]
-[ Kort åldersrelevant ingress, två–tre rader        ]
-
-[ Dagens att göra                      2 av 5 klara ]
-[ grön progress                                    ]
-[ ☑ Morgonrast                                   › ]
-[ ☑ Träna sitt                                   › ]
-[ ☐ Miljöträning ute                             › ]
-[ ☐ Kontrollera vaccinationsplan                 › ]
-[ ☐ Kvällsrutin                                  › ]
-
-[ Vad vill du göra nu?                             ]
-[ blå Logga    | grön Träna    | lila Kunskap       ]
-
-Hem          Logg          Träning       Kunskap   Mer
-```
-
-Namnet, antalen och exemplen är syntetiska bildreferenser. Rutiner i produktion väljs av ägaren. Chevron är tillåten endast när raden verkligen öppnar en detalj eller hantering. Befintlig träningsprogress är enda completion-källa för träningssteg. Sol och glödlampa renderas med verifierade symboler i appens ikonfamilj, inte emoji från skissen.
-
-**Översikt:** hälsning, ålder, ett tipskort, en dagslista, tre genvägar. **Fördjupning:** fullständiga texter, alla uppgifter, lägg till/byt/ta bort och rutineditering. Flytta de befintliga hanteringsfunktionerna till en detaljyta eller sheet med befintligt presentationsmönster; tekniken preciseras i implementationsplanen. Ingen kontroll får försvinna utan en fungerande ersättningsväg.
-
-Hantering öppnas från en synlig pennknapp med texten `Hantera` i dagskortets rubrikrad, även när listan är tom. Varje checklistepunkt kan också öppna sin rutin i hanteringen. Vid fler än fem öppnar `Visa alla` samma fördjupning. Där kan användaren hantera både valda rutiner och träningssteg. Tomt läge har synlig `Hantera dagens aktiviteter`. Inga nya huvudflikar behövs.
+1. Visa kompakt hälsning med rätt hund och ålder.
+2. Visa Dagens att göra direkt därefter. Ägaren kan markera en rutin, öppna rätt övning eller gå till hela checklistan via en textlänk.
+3. Följ med tre kompakta färgade genvägar och ett kort bildtips. Fullt råd, historik och administration ligger i respektive fördjupning.
+4. Gör det tomma läget handlingsbart via befintlig väg till den första rutinen eller träningsvalet. Bevara hantering och bekräftad status vid återgång.
 
 Rutinskapandet börjar med fältet `Namn på rutin`, följt av just den rutinens checklista och en obligatorisk första punkt. Flera rutiner har oberoende listor och kan upprepas dagligen eller med eget intervall i dagar, veckor eller månader. En sparad rutin har en enda pennknapp `Redigera` intill sitt namn. Den öppnar ett sammanhållet edit mode för namn, checklistpunkter och frekvens. Plus lägger till en rad och minus tar bort den; checklistpunkter saknar egna edit-knappar och long-press-menyer. En enda `(i)`-knapp visar kort hjälp om rutinernas dagsval och upprepning. Tillägg och borttagning från dagen använder `Lägg till på Hemskärmen` respektive `Ta bort från Hemskärmen`.
 
@@ -83,29 +59,16 @@ Kontrast är en leveranskontroll: minst 4,5:1 för normal text och 3:1 för nöd
 
 ## 4. Geometri och typografi
 
-Bas: 375×844 pt, textskala 100 %, fem korta uppgifter, ingen teknisk banner i appytan. Safe area modelleras som topp 44 och botten 34; navens kontroller är 56 höga. Därmed börjar menyn vid y=754. Verkliga insets ska användas på enhet; dessa är fixturemått.
-
-| Block | Höjdbudget | Målintervall y |
-|---|---:|---:|
-| Hälsning/porträtt + veckoremsa | 128 | 44–172 |
-| Mellanrum | 12 | 172–184 |
-| Just nu | 112 | 184–296 |
-| Mellanrum | 12 | 296–308 |
-| Dagens att göra, fem enradiga uppgifter | 288 | 308–596 |
-| Mellanrum | 12 | 596–608 |
-| Genvägsgrupp med rubrik och tre kort | 128 | 608–736 |
-| Fri yta före meny | 18 | 736–754 |
-
-Detta är en verifierbar standardbudget, inte fasta höjder som klipper innehåll. 430×844 använder samma typstorlek och vertikala mål; bredare kolumner, inte proportionellt större allt. 375×667, längre text, fler uppgifter och större text får scrolla. Längre innehåll får aldrig pressas in genom mindre skrift eller tryckyta.
+Bedöm första vyn enligt designreglernas §14 och DAILY-UX-02. Dagens första handling och checklistans ingång ska vara lätta att hitta. Följ verkliga safe-area-insets och låt återstående innehåll scrolla.
 
 - Sidmarginal 24; kortbredd 327 vid 375. Kortradie 16; kortpadding 12. Ingen tydlig grå ram runt stora kort.
 - Hälsning 22/28 pt, vikt 500–600, diskret gul sol. Ålder 13/18. Rubrik i kort 16/22, vikt 700. Uppgift 14/20, vikt 400–500. Räknare 13/18, vikt 400. Ingress 14/20. Genvägsetikett 14/20, vikt 500. Allt uttrycks som semantiska tokens och stöder textskalning.
-- Veckoremsa har sju jämna kolumner, liten vald kapsel omkring 32×32, prickar 7–8 och målar sig ovanpå porträttets nedre del. Den är en åldersindikator, inte ett datumfilter. Aktuell ålder kommer från hundens födelsedatum. Fadezon och exakta nivåer definieras i §5; alla veckonummer ska behålla minst 4,5:1 kontrast vid 375/430 och 140 % text. Ingen bred mörkgrön 44 pt-knapp när området inte är interaktivt.
-- Tipskort: gul glödlampa omkring 22, rubrik, högst tre rader ingress vid standardskrift och chevron till verklig artikel. Kortet är en sammanhängande tryckyta. Full rådtext och säkerhetsinformation finns i läsvyn; säkerhetskritisk innebörd får inte klippas bort i ingressen.
+- Veckoremsa har sju jämna kolumner, liten vald kapsel omkring 32×32, prickar 7–8 och målar sig ovanpå porträttets nedre del. Den är en åldersindikator, inte ett datumfilter. Aktuell ålder kommer från hundens födelsedatum. Fadezon och exakta nivåer definieras i §5; alla veckonummer ska behålla minst 4,5:1 kontrast vid normal iPhone-layout enligt designreglernas §14. Ingen bred mörkgrön 44 pt-knapp när området inte är interaktivt.
+- Bildtipset visar relevant miniatyr och kort titel. Hela rådet och källan finns i läsvyn.
 - Dagskort: 44 pt rubrikträffyta med räknare, 8 pt progress, 8 pt sammanlagt vertikalt mellanrum, fem rader à minst 44 och 4 pt topp/bottenpadding = 288 pt. Ingen separat `Idag`-rubrik och inga ytterligare 8 pt mellan varje rad.
 - Manuell rutinrad: fyrkantig checkbox 20×20 med radie 4 inom egen 44×44 träffyta; flexibel textkolumn; detaljhandling med chevron 16–18 inom minst 44 pt bredd. Ingen kategoriikon, `Visa`-text eller `Ta bort` på raden. Källstyrd träningsrad är i stället en enda öppningshandling, minst 44 pt hög, med icke-interaktiv fyrkantig statusindikator i samma visuella vänsterkolumn. Ingen checkbox-roll eller separat fokuspunkt på träningsindikatorn; skärmläsaretiketten anger titel, klart/inte klart och att träningssteget öppnas. Diskret separator mellan raderna.
 - Med 327 pt kort och 12 pt sidpadding återstår 303 pt; två kontrollkolumner à 44 och två gap à 4 lämnar 207 pt för titeln. Routiner utan detaljhandling får ännu mer textutrymme. Checkbox och detaljtryck får inte överlappa.
-- Genvägsgrupp: 12 pt padding, rubrik 20 hög, gap 8, tre färgade kort minst 76 höga med 12 pt radie, 10–12 pt horisontellt mellanrum. Symbol omkring 32 pt ovanför etiketten. Ingen separat cirkulär ikonplatta behövs. Fyllnadsgrad och storlek ska matcha visionens framträdande symboler.
+- Genvägarna har samma symboler som huvudmenyn, tydliga ytfärger och minst 44 pt tryckyta. Följ den kompakta kompositionen i DAILY-UX-02.
 - Fem navflikar i ordningen Hem/Logg/Träning/Kunskap/Mer. Hem aktiv i grönt, övriga neutralt grå. Safe area tillkommer under kontrollraden. Ingen extra bottenpadding från både parent och child som dubbelräknar samma yta.
 
 ## 5. Generiskt porträtt och automatisk åldersremsa
@@ -115,7 +78,7 @@ Porträttet bär färg och bildspråk i referensen. Eriks beslut är att Hem ska
 - Bildroll `genericDogPortraitPlaceholder`: AI-genererad bildkonst med varm päls och gröna miljötoner. Dekorativt element; skärmläsare ignorerar bilden. Copy, alttext, modell och analytics får inte hävda eller härleda att den visar hunden `{namn}` eller en viss ras. Verifieringsresultatet anger samma bild som syntetisk standardplatshållare utan en extra banner i appvyn.
 - Framtida `ownerPhoto` är en separat produkt-/säkerhetsdel med ägarvalt foto, behörighet, lagring och radering; den uppgiften ligger utanför detta paket.
 - Porträttet maskas runt, `cover`, cirka 112–120 pt. Behåll ansiktet i fokus, varm bildton och diskret kant. Hälsningens textkolumn och aktiva veckomarkör får inte täckas.
-- Åldersremsan har högre z-index än hela porträttet och löper framför dess nedre del. Låt `L` och `R` vara porträttcirkelns vänster- respektive högerkant och `x` markörens centrum. Överlappszonen är exakt `L − 16 pt ≤ x ≤ R`; `z = (x − (L − 16)) / (R − (L − 16))`. För icke-aktuell markörs dekor gäller opacity 0,78 när `0 ≤ z < 1/3`, 0,56 när `1/3 ≤ z < 2/3`, och 0,38 när `2/3 ≤ z ≤ 1`. Markörer utanför zonen är oförändrade. Opacity gäller endast dekorativ punkt/bakgrundstvätt; ålderssiffran sänks aldrig i opacity och får en varm solid kontrastbakning över bild. Den aktuella markören behåller full färg och är visuellt starkast även om den ligger i zonen. Bakgrundstvätten tonar bildbidraget mot `home.canvas`; siffrorna ligger ovanpå tvätten. Sifferkontrast ska vara minst 4,5:1 vid 375/430 och 140 % text.
+- Åldersremsan har högre z-index än hela porträttet och löper framför dess nedre del. Låt `L` och `R` vara porträttcirkelns vänster- respektive högerkant och `x` markörens centrum. Överlappszonen är exakt `L − 16 pt ≤ x ≤ R`; `z = (x − (L − 16)) / (R − (L − 16))`. För icke-aktuell markörs dekor gäller opacity 0,78 när `0 ≤ z < 1/3`, 0,56 när `1/3 ≤ z < 2/3`, och 0,38 när `2/3 ≤ z ≤ 1`. Markörer utanför zonen är oförändrade. Opacity gäller endast dekorativ punkt/bakgrundstvätt; ålderssiffran sänks aldrig i opacity och får en varm solid kontrastbakning över bild. Den aktuella markören behåller full färg och är visuellt starkast även om den ligger i zonen. Bakgrundstvätten tonar bildbidraget mot `home.canvas`; siffrorna ligger ovanpå tvätten. Sifferkontrast ska vara minst 4,5:1 vid normal iPhone-layout enligt designreglernas §14.
 - Samma porträttstorlek, beskärning och lagerordning används i loading/empty/error. Fallback vid saknad asset är neutral och märks sanningsenligt; den får inte beskrivas som fotografisk matchning.
 
 ### 5.1 Automatisk ålder och fas (ägardecision 2026-10-14)
@@ -162,8 +125,8 @@ För manuella rutiner är bock och detaljöppning separata handlingar. För trä
 2. Standardfixture: fem korta uppgifter, två klara, verkligt ansluten presentationskomponent och typade syntetiska data, public-skrivningar avstängda. Färgade genvägar är fullt synliga med minst 16 pt marginal till menyn vid 375×844 och 430×844.
 3. **Formkrav:** en dagsrubrik; fyrkantiga bockar; inga radikoner/`Visa`/`Ta bort`; sammanhängande listyta; tre tydligt skilda pastellkort; varm tipssymbol; runt generiskt hundporträtt och veckoremsa synlig framför dess nederdel. Varje miss är ett separat visuellt Nej även när allt går att klicka.
 4. **Färgkrav:** blå/grön/lila yta och symbol ska synas i första standardvyn; progress är grön på varm neutral bana. Kontrollera kontrast med de faktiska renderade färgerna.
-5. **Bildkrav:** använd den dokumenterade AI-genererade generiska hundbilden som standardplatshållare i både public och review Home; beskriv den aldrig som verklig fotografering eller som ägarens hund. Reviewexport märker bildrollen. Porträttet ska vara runt och veckoremsan ska ligga ovanpå. Spara färska renderbilder vid 375/430 och 140 % text. Verifiera att icke-aktuella markördekor tonas stegvis endast i överlappszonen, att sifferglypher behåller minst 4,5:1 kontrast och att aktiv vecka är starkast. Jämför bakgrundens fade mot `home.canvas`; fallback och eventuell framtida ägarbild är separata.
-6. Sju aktiviteter: fem synliga, sann total och fungerande `Visa alla`. Långt namn/titel och 140 % text: inga sönderbrutna ord, inga krockar, allt nås via scroll. 375×667 och reducerad rörelse provas separat.
+5. **Bildkrav:** använd den dokumenterade AI-genererade generiska hundbilden som standardplatshållare i både public och review Home; beskriv den aldrig som verklig fotografering eller som ägarens hund. Reviewexport märker bildrollen. Porträttet ska vara runt och veckoremsan ska ligga ovanpå. Spara färska renderbilder vid normal iPhone-layout enligt designreglernas §14. Verifiera att icke-aktuella markördekor tonas stegvis endast i överlappszonen, att sifferglypher behåller minst 4,5:1 kontrast och att aktiv vecka är starkast. Jämför bakgrundens fade mot `home.canvas`; fallback och eventuell framtida ägarbild är separata.
+6. Sju aktiviteter: fem synliga, sann total och fungerande `Visa alla`. Prova realistiskt långt namn/titel vid standardskrift, naturlig scrollning och reducerad rörelse.
 7. Genomför en rutinmarkering och en träningsresa genom rätt källa; prova fel/osäkert svar och återhämtning; öppna hantering, byt val och ta bort enligt befintligt kontrakt. Genomgång av navigation ska bevisa att varje chevron/knapp har en destination.
 8. Oberoende QA/Reviewer fyller även regelverkets §14. Skärmdumpen som Erik nu visar är inte visuellt godkänd enligt detta kontrakt. Tidigare R02-1-resultat avser sin historiska version och kan inte godkänna senare R02-2-layout.
 

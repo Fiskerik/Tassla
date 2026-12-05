@@ -39,19 +39,6 @@ def save_button_visible(page, name):
     return box
 
 
-def magnify_text(page):
-    page.evaluate("""() => {
-      document.querySelectorAll('*').forEach((node) => {
-        if (node.children.length) return;
-        const style = getComputedStyle(node);
-        const size = parseFloat(style.fontSize);
-        const line = parseFloat(style.lineHeight);
-        if (Number.isFinite(size)) node.style.fontSize = `${size * 1.4}px`;
-        if (Number.isFinite(line)) node.style.lineHeight = `${line * 1.4}px`;
-      });
-    }""")
-
-
 def fully_inside_scroll_viewport(locator):
     bounds = locator.evaluate("""element => {
       const rect = element.getBoundingClientRect();
@@ -114,11 +101,8 @@ with sync_playwright() as p:
     weight.fill("5,35")
     save_box = save_button_visible(page, "Spara vikt")
     page.screenshot(path=str(output / "weight-editor-375x667.png"))
-    magnify_text(page)
-    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "140% text proxy causes horizontal overflow in weight editor"
-    large_save_box = save_button_visible(page, "Spara vikt")
-    page.screenshot(path=str(output / "weight-editor-140pct-375x667.png"))
-    passed(f"Weight decimal editor keeps Save reachable at 375×667 and 140% text ({save_box['height']:.1f}px / {large_save_box['height']:.1f}px)")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Standard layout causes horizontal overflow in weight editor"
+    passed(f"Weight decimal editor keeps Save reachable at 375×667 ({save_box['height']:.1f}px)")
 
     for width, height in ((375, 844), (430, 844)):
         open_screen(page, "health", width, height)
@@ -160,7 +144,7 @@ with sync_playwright() as p:
     page.screenshot(path=str(output / "planned-health-create-375x667.png"))
     assert plan_save["height"] >= 44
     page.get_by_role("button", name="Stäng", exact=True).last.click()
-    expect(page.get_by_role("heading", name="Planerade hälsohändelser", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="Planerad hälsa", exact=True)).to_be_visible()
     page.get_by_role("button", name=re.compile("^Ändra Planerat veterinärbesök")).click()
     expect(page.get_by_role("heading", name="Ändra plan", exact=True)).to_be_visible()
     page.wait_for_timeout(400)
@@ -208,7 +192,7 @@ with sync_playwright() as p:
     })?.scrollTop ?? 0""")
     assert saved_scroll > 0, f"Health route did not reach a nonzero scroll position: {saved_scroll}"
     page.get_by_role("button", name=re.compile("Öronkontroll · Luna")).click()
-    expect(page.get_by_role("heading", name="Planerade hälsohändelser", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="Planerad hälsa", exact=True)).to_be_visible()
     expect(page.get_by_text("Öronkontroll · Luna", exact=True)).to_be_visible()
     page.wait_for_timeout(450)
     exact_edit = page.get_by_role("button", name="Ändra Planerat veterinärbesök 2026-11-02", exact=True)
@@ -237,11 +221,10 @@ with sync_playwright() as p:
     page.get_by_role("tab", name="Översikt", exact=True).click()
     page.get_by_role("button", name=re.compile("Tandkontroll · Luna")).click()
     expect(page.get_by_text("Tandkontroll · Luna", exact=True)).to_be_visible()
-    magnify_text(page)
     page.wait_for_timeout(450)
     fully_inside_scroll_viewport(page.get_by_role("button", name="Ändra Planerat veterinärbesök 2026-10-28", exact=True))
-    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), '140% text overflows exact-focus plan'
-    page.screenshot(path=str(output / "health-plan-exact-focus-140pct-375x667.png"))
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'Exact-focus plan overflows horizontally'
+    page.screenshot(path=str(output / "health-plan-exact-focus-375x667.png"))
     info = page.get_by_role("button", name="Visa information om planerade hälsohändelser", exact=True)
     info.click()
     expect(page.get_by_text("Egna planer för vaccinationer och veterinärbesök.", exact=True)).to_be_visible()
@@ -252,13 +235,13 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Stäng", exact=True).last.click()
     page.get_by_role("button", name="Tillbaka till Hälsa", exact=True).click()
     expect(page.get_by_role("tab", name="Översikt", exact=True)).to_have_attribute("aria-selected", "true")
-    passed("Create after focused edit starts empty; Overview opens a different exact plan and restores its own tab; full edit action fits at 140% with reminder status present")
+    passed("Create after focused edit starts empty; Overview opens a different exact plan and restores its own tab; full edit action fits with reminder status present")
 
     assert not errors, f"Browser errors: {errors}"
     result = {
         "environment": "synthetic React Native Web",
         "mode": "review" if review else "public",
-        "viewportCases": ["375x667", "375x844", "430x844", "140% text proxy"],
+        "viewportCases": ["375x667", "375x844", "430x844"],
         "results": results,
         "limitations": ["Does not verify native iOS keyboard/VoiceOver/Dynamic Type", "Does not verify live Supabase/RLS or migration runtime"],
     }

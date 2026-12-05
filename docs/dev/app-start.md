@@ -11,7 +11,7 @@ Förhandsvisningen visar en tydligt märkt testhund. Namn och födelsedatum kan 
 APP-02 bygger vidare på detta läge med sex MVP-områden. Hem, Logg och Träning nås direkt; Mer öppnar Hälsa, Kunskap och Tassla-pass. Vardagsloggen och Träning fylls med lokala exempel, medan övriga nya sidor är tydligt märkta som ännu inte implementerade. Träning har intern granskad demotext och stoppinformation; ingen CMS-/pilotpublicering. Loggposter och progression kvarstår när du byter sida men återställs vid omstart.
 
 Telefonprov efter APP-02:s lokala kontroller:
-- Öppna alla sex områden, även via Mer och tillbaka. Testa stor text och att navigationen är åtkomlig.
+- Öppna alla sex områden, även via Mer och tillbaka. Prova navigationen med normal text och standardvisning enligt designreglernas §14.
 - Logga kiss, bajs, mat, sömn, vaken och promenad; se korrekt lokal tid i historiken.
 - Rätta en post, prova ogiltigt/framtida datum och tid, och avbryt respektive bekräfta radering. Tomt läge ska vara begripligt.
 - Öppna rättning av en post och välj sedan en annan: formuläret ska visa den nya postens uppgifter.
@@ -59,7 +59,7 @@ Använd Supabases befintliga standardmall för magic link. Standardtjänsten beg
 - Dubbeltryck och avbruten anslutning får inte skapa dubbel hund eller visa falsk sparstatus.
 - Logga ut: tidigare hund/innehåll ska försvinna. Utgånget/felaktigt callback ska ge begripligt fel.
 - Utan publicerat innehåll visas tomt läge; publicerat innehåll anpassas efter hundens ålder/ras.
-- Kontrollera stora textstorlekar, tangentbord, tillgänglighetsläsning och Minska rörelse på telefonen.
+- Kontrollera tangentbord, VoiceOver och Minska rörelse på telefonen i aktuell iPhone-runda.
 
 Spara utfallet med byggnummer i `docs/tasks/dev/app-01-report.md`. Lokala tester/bundling bevisar inte dessa telefon- och Supabaseintegrationer.
 

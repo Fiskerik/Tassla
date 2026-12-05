@@ -90,22 +90,16 @@ with sync_playwright() as p:
     results.append('Leaving/unmounting ignores late catalog; published-version reading can return')
     page.close()
 
-    for width, height, large in [(375, 844, False), (430, 844, False), (375, 667, False), (375, 667, True)]:
+    for width, height in [(375, 844), (430, 844), (375, 667)]:
         page = browser.new_page(viewport={'width': width, 'height': height})
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(base + '/app/?screen=development')
         page.wait_for_timeout(500)
         page.get_by_test_id('development-phase-toggle').click()
-        if large:
-            page.evaluate("""() => document.querySelectorAll('[dir=auto]').forEach(el => {
-              const s = getComputedStyle(el), f = parseFloat(s.fontSize), l = parseFloat(s.lineHeight);
-              if (Number.isFinite(f)) el.style.fontSize = `${f*1.4}px`;
-              if (Number.isFinite(l)) el.style.lineHeight = `${l*1.4}px`;
-            })""")
         target = page.get_by_test_id('development-phase-suggestions')
         target.scroll_into_view_if_needed()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        suffix = f'{width}x{height}' + ('-text140' if large else '')
+        suffix = f'{width}x{height}'
         page.screenshot(path=str(out / f'development-{suffix}.png'))
         results.append(f'{suffix}: phase card displayed without horizontal overflow (synthetic fixture)')
         page.close()

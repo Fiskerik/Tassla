@@ -9,7 +9,13 @@
 - Använd korta, ändamålsenliga övergångar mellan skärmar och målstyrd rörelse som svar på handlingar eller bekräftade tillstånd. Loopande dekorativ rörelse är förbjuden. Knappar ska ge omedelbar, tillfredsställande tryckrespons med tydligt pressed-/loading-/disabled-tillstånd. Rörelse får inte fördröja handlingen eller utge osparade uppgifter för att vara sparade.
 - Custom CSS-animationer används för webbytor när CSS är tillämpligt. Mobilappen använder valt ramverks plattformsanpassade animationer och navigation. Lägg inte till CSS eller nya animationsbibliotek av slentrian.
 - I appen används React Natives inbyggda `Animated`; inga rörelsedependencies eller haptikpaket läggs till utan separat beslut. Centralisera 120–350 ms durations i `tokens.motion`, avbryt vid ny ändring, respektera `useReducedMotion`, animera inte initial rendering och låt aldrig rörelse vara enda feedbackkanal. Se `docs/design-rules.md` §15–17.
-- Respektera reducerad rörelse, stor text, skärmläsare, kontrast och prestanda. Testa tryckrespons och övergångar på fysisk telefon inför pilot.
+- Behåll systemets textskalning och kontrollera reducerad rörelse, skärmläsarsemantik, kontrast och prestanda enligt designreglernas §14. Native-tryckrespons och övergångar verifieras i den samlade iPhone-rundan enligt TestFlight-policyn.
+
+## iOS-interaktion i befintlig stack
+
+- Använd Expo Router/React Native för skärm, bakåtnavigation och relevanta sheets eller systemkontroller. Skydda safe area, tangentbord, fokus och scroll. Huvudhandlingen ska gå att nå med en vanlig knapp även om en gest erbjuds.
+- Träning använder en kompakt vägledd interaktion med synlig huvudhandling och tillgång till full instruktion. Håll navigation och rörelse i presentationen och låt befintliga workspace-/sparflöden äga hund, innehållsversion, operation och bekräftat resultat.
+- Kontrollera tryckrespons, stegbyte, avbrott och återgång. Använd befintliga rörelsekomponenter och Minska rörelse enligt designreglernas §15. [Apple HIG – Onboarding](https://developer.apple.com/design/human-interface-guidelines/onboarding)
 
 ## Kod och dokumentation
 - Modulära funktioner med ett tydligt ansvar. Dela när olika ansvar blandas, inte enbart för att skapa fler filer eller abstraktioner.
@@ -27,7 +33,7 @@ Gör städningen inom samma godkända deluppgift före QA och Reviewer, även vi
 Reviewer kontrollerar dessa regler på den slutliga diffen. QA verifierar beteende och relevanta UI-tillstånd; oanvänd kod får inte döljas genom att bara stänga av kontroller.
 
 ## Bilder och ikoner — Eriks genomförandekrav 2026-10-06
-Varje paket har en UI-designcheckpunkt: använd passande bilder/illustrationer och ikoner där de hjälper förståelse och gör upplevelsen trevlig. Återanvänd Tasslas befintliga dog-welcome/dog-resting och Ionicons samt theme tokens där de passar; nya bilder ska vara lämpliga och ha spårbar källa/generation. Lugn hierarki, tydliga kort/status, textetiketter till handlingar, skärmläsarfallback, stor text, reducerad rörelse och laddningsprestanda. Undvik att dekor döljer formulär eller sparstatus. Kontroller får inte bara kommunicera med ikon/färg. Ingår i cleanup/QA/review, inte ett separat kosmetiskt slutprojekt.
+Varje paket har en UI-designcheckpunkt: använd passande bilder/illustrationer och ikoner där de hjälper förståelse och gör upplevelsen trevlig. Återanvänd Tasslas befintliga dog-welcome/dog-resting och Ionicons samt theme tokens där de passar; nya bilder ska vara lämpliga och ha spårbar källa/generation. Lugn hierarki, tydliga kort/status, textetiketter till handlingar, skärmläsarstöd, reducerad rörelse och laddningsprestanda. Undvik att dekor döljer formulär eller sparstatus. Kontroller får inte bara kommunicera med ikon/färg. Ingår i cleanup/QA/review, inte ett separat kosmetiskt slutprojekt.
 
 ## Historisk notering — designbeslut 2026-10-07
 Den äldre bindande policyn utgick från rev01 och dess 18-punktschecklista. För aktuella UI-uppgifter gäller i stället rev02-hänvisningarna i början av filen och den kanoniska checklistan i `docs/design-rules.md` §14. Historiken innebär inte att befintliga skärmar redan uppfyller den nya målbilden. Product/Critic-ansvar, MVP-scope, sanningsenlighet, säkerhet och Eriks TestFlight-policy gäller fortsatt.

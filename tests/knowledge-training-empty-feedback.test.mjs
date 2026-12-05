@@ -2,12 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const [knowledge, training, workspace, profileEditor, profileHeader] = await Promise.all([
+const [knowledge, training, workspace, profileEditor, profileHeader, supportHeader] = await Promise.all([
   readFile(new URL('../src/features/knowledge/KnowledgeScreen.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/training/PublishedTrainingScreen.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/home/ProductWorkspace.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/onboarding/EditDogProfileScreen.tsx', import.meta.url), 'utf8'),
   readFile(new URL('../src/features/onboarding/ProfileScreenHeader.tsx', import.meta.url), 'utf8'),
+  readFile(new URL('../src/components/ui/SupportScreenHeader.tsx', import.meta.url), 'utf8'),
 ]);
 
 test('Knowledge distinguishes no published guides from a search with no matches and keeps separate destinations', () => {
@@ -36,7 +37,8 @@ test('unknown Training age opens the existing profile editor and returns only af
   assert.ok(profileEditor.includes("backLabel = 'Tillbaka till Mer'"));
   assert.ok(profileEditor.includes('<ProfileScreenHeader onBack={onBack} backLabel={backLabel}'));
   assert.ok(profileHeader.includes("backLabel = 'Tillbaka till Mer'"));
-  assert.ok(profileHeader.includes('accessibilityLabel={backLabel}'));
+  assert.match(profileHeader, /<SupportScreenHeader title="Hundprofil" backLabel=\{backLabel\} onBack=\{onBack\} accent="profile" disabled=\{disabled\}/);
+  assert.match(supportHeader, /accessibilityLabel=\{backLabel\}[^>]*disabled=\{disabled\} onPress=\{onBack\}/);
 });
 
 test('a successful age-filtered empty Training selection opens Knowledge with a Training return action', () => {

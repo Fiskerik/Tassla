@@ -1521,6 +1521,8 @@ Sparad engångsrutin som klienten inte hann lägga på ursprungsdagen ger ett se
 
 ## UI/UX-översyn och återstående MVP-arbete — 2026-11-24
 
+Historiskt underlag från före DAILY-UX-02. För nuvarande UX-inriktning, QA-urval och rekommenderad nästa resa gäller [IOS-UX-DIRECTION-01](IOS-UX-DIRECTION-01.md) från 2026-11-27.
+
 På Eriks uppdrag. Bas för körning och visuell jämförelse är `main` vid `d122622645eefb3f4c44ce488afea7105624d878`. GitHub bekräftade att [GAP-grenen](https://github.com/Fiskerik/Tassla/compare/main...codex/gap-ux-2026-11-14) vid `4bf41c7dcd007a8d4f94fd6b5b95930226785f37` ligger en commit före. Den deltog i kod- och statusinventeringen. Skrivägare är koordinatorn. Versionshanterad skrivväg är denna rapport. Den lokala provytan och dess bilder ligger under ignorerade `node_modules/.cache/tassla-ux-tools-20261124/`. Granskningen utgår från [MVP-kontraktet](../../MVP-EXPERIENCE-CONTRACT.md), [designreglerna](../../design-rules.md), [skärmkontrakten](../../design/vision-rev02-screen-contracts.md) och [novemberinventeringen](../../Tassla-GAP-sammanfattning-2026-11-11.md).
 
 Tasslas åtta paneler har kod och synliga vyer. Det viktigaste arbetet är att säkra den dagliga resan från första handling till att resultatet finns kvar nästa gång. Full panelacceptans och betaredo leverans återstår.
@@ -1556,3 +1558,27 @@ Färska synliga stickprov i RN Web med syntetiska data vid 375 × 844, med rikta
 - `pnpm check` på main under Windows nådde Node-testsviten efter typkontroller och lint. 925 av 932 tester passerade. Sex fall stoppades av ogiltiga Windows-sökvägar till Python-validatorerna i FAQ/katalogtesterna. Ett SQL-texttest gav inget regexutfall med CRLF. Detta är ett öppet verifieringsfynd och sviten är röd på denna miljö. Kövalidering och `git diff --check` passerade vid inventeringen.
 - GAP-grenens lokala prototyper för hundfoto och offlinekö är beskrivna som experiment i grenens plan. Grenspecifik kod finns också för rutinförslag, träningsstatus, tidslinje och loggåterhämtning. Faktisk TestFlight-build och publicerat liveinnehåll saknar verifierat underlag i översynen. En ny auth-väg, personligt foto eller beständig offlinekö behöver sina egna godkända data- och verifieringskontrakt.
 - Skrivningen omfattar rapporten. Nästa avgränsade arbetsuppgift jag rekommenderar är att verifiera GAP-grenens loggresa och samtidigt precisera datumetiketten för snabbval i historik.
+
+## 2026-11-30 — IOS-UX-APP-01-TRAINING
+
+Utgångspunkt `1c2883723552a63812d324f6c75ff12c9267c567` med den påbörjade lokala iPhone-diffen. Träningsdetalj, tränings-README, kontraktstest och session-probe omfattas av produktcheckpointen. Stängknappen visade tidigare osparat passval igen vid återöppning. Den riktade korrigeringen rensar formulärval, håller väntande status spärrad och kopplar osäker återkontroll till samma steg. Visuell granskning, oberoende QA och Reviewer passerade för lokalt scope. `pnpm check` 933/933, 11 browserkontroller, kö-/diffkontroll och publik iOS JS-export passerade. Fysisk iPhone och live RLS saknar prov. [Exakta ändringar, bildbevis och nästa steg](IOS-UX-APP-01.md#del-1--träning-lokal-checkpoint-2026-11-30)
+
+## 2026-11-30 — IOS-UX-APP-01-CHECKLIST
+
+Avgränsad ändring i `src/features/home/DailyChecklistScreen.tsx` och `tests/daily-activity-ui.test.mjs`. Kugghjulet återställer den beslutade rutinhanteringen bredvid dagsräknaren och skiljer den från periodfiltren. Visual Critic såg före/efter. Oberoende QA och Reviewer gav PASS inom uppgiften. Syntetisk RN Web vid 390 × 844 bekräftade tryckyta, öppna/stäng, 2–3–2 mellan tre vyer och synlig status vid väntan, fel och okänt svar. `pnpm check` 933/933, diff- och kökontroll passerade. Native och live är separata prov. Fortsätt med Logga, historik och Insikter. [Bildbevis](../design/evidence/ios-ux-app-01/checklist/README.md)
+
+## 2026-11-30 — IOS-UX-APP-01-LOG
+
+Den befintliga kompakta presentationen i Logga och Insikter granskades mot 390 × 844-renderingar. Riktad slutdiff tar bort en oanvänd ikonprop i `src/features/puppy-log/LogScreen.tsx`. Ärvd lokal diff i Logga och `src/features/puppy-log/InsightsScreen.tsx` bevarar datumgräns, periodläsning och befintliga callbacks. Oberoende QA och Reviewer gav PASS för den avgränsade lokala layouten. Logga 25 kontroller, Insikters period-, händelse- och pagineringsprov samt 390 × 844-rundtur med bevarat datum passerade. `pnpm check` passerade med 933 tester. Native och live-databas står utanför det syntetiska provet. Fortsätt Hem → Utveckling → guide → tillbaka. [Bildbevis](../design/evidence/ios-ux-app-01/log/README.md)
+
+## 2026-11-30 — IOS-UX-FINISH-01
+
+Bas `1c2883723552a63812d324f6c75ff12c9267c567` med IOS-UX-APP-01 lokalt. A ändrade checklistans träningsstatus från 28 pt cirkel till 20 pt kvadrat i dagens lista. B lade till den avfärdbara guiden efter första bekräftade hundprofilen och under Mer. C justerade Planerad hälsa, Tassla-pass, Betainfo och hjälpmedelssemantik för utvecklingsknapp och FAQ. Exakta skrivvägar och återstående native-/live-prov finns i [uppgiftsplanen](IOS-UX-FINISH-01.md).
+
+Tester passerade i det lokala produktbygget. `pnpm check` 937/937, startguide 8 browsergrupper, Utveckling 72/72, checklistfilter 19/19 och Hälsa 9/9. Ytterligare riktade prov passerade för källmärkt Kunskap, faschecklistans sparade bock, passets avsnittsval och spärrar, Betainfos länkfel, Mer och inloggningslägen. Publik iOS JavaScript-export, diff och kövalidering passerade. A, B och C har oberoende QA- och Reviewer-PASS. B:s avgränsade Security-review gav ACCEPT. C:s oberoende QA körde om hela sviten och de nio hälsoproven. Fysisk iPhone, live och distribution är separata prov. [Samlad bildöversikt](../design/evidence/ios-ux-finish-01/README.md)
+
+## 2026-12-05 — IOS-UX-TOUR-PASS-01
+
+Bas `1c2883723552a63812d324f6c75ff12c9267c567` med IOS-UX-APP-01 och IOS-UX-FINISH-01 i samma lokala UX-arbetsyta. Guiden visas i `AppFlow`, `ProductWorkspace`, `BottomNav` och `StartGuide`. Tolv kontroller i syntetisk RN Web verifierade menyn, omstart, avfärdning och statisk pulsmarkering vid Minska rörelse. I `DailyProgressScreen` visas bekräftat antal med horisontell progress och kvadratiska träningsmarkeringar. Rörelseprovet omfattade bekräftad skrivning, fel, ångra och Minska rörelse. Båda fick oberoende QA och Reviewer PASS.
+
+`passport-model.ts` renderar det frysta urvalet i en A4-rapport med läsbara faktaytor och hälsotabell. Ordinarie export och ett märkt syntetiskt loggexempel provades som en sida vardera. Vid 50 hälsorader återkom tabellhuvudet på senare sidor och hela historiken fanns i PDF-texten. Rapportlayouten fick oberoende Reviewer PASS. Loggexemplet använder enbart testdata. Aktivering för riktiga loggar behöver hanteras mot betainformationen och rättslig grund. Fysisk iPhone, livekonto och iOS systemdelning har separata kontroller. [Aktuella renderar och PDF-exempel](../design/evidence/ios-ux-tour-pass-01/README.md)

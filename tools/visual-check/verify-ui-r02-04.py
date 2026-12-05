@@ -4,7 +4,6 @@ import os
 import re
 
 from playwright.sync_api import expect, sync_playwright
-from text_scale import set_text_scale
 
 review = os.environ.get("TASSLA_UI_REVIEW", "false").lower() == "true"
 mode = "review" if review else "public"
@@ -23,12 +22,10 @@ with sync_playwright() as playwright:
     page = browser.new_page(viewport={"width": 375, "height": 844}, device_scale_factor=1)
     page.on("pageerror", lambda error: errors.append(str(error)))
 
-    def open_screen(screen, width=375, height=844, scale=False):
+    def open_screen(screen, width=375, height=844):
         page.set_viewport_size({"width": width, "height": height})
         page.goto(f"{base}?screen={screen}")
         page.wait_for_timeout(250)
-        if scale:
-            set_text_scale(page)
         return page
 
     def capture(name):
@@ -42,53 +39,41 @@ with sync_playwright() as playwright:
         for width, height, suffix in [(375, 844, "375x844"), (430, 844, "430x844"), (375, 667, "375x667")]:
             open_screen(screen, width, height)
             capture(f"{screen}-{suffix}")
-        open_screen(screen, 375, 844, scale=True)
-        capture(f"{screen}-text-140")
-        passed.append(f"{screen}: 375×844, 430×844, 375×667 and 140% CSS text proxy; no horizontal overflow")
+        passed.append(f"{screen}: 375×844, 430×844, 375×667; no horizontal overflow")
 
     # Check navigation labels separately at each viewport width.
     for width in [320, 375, 430]:
-        for magnified in [False, True]:
-            open_screen("knowledge", width)
-            if magnified:
-                page.evaluate("""() => document.querySelectorAll('[data-testid^=main-nav-label-]').forEach(el => {
-                    const style = getComputedStyle(el);
-                    el.style.fontSize = `${parseFloat(style.fontSize) * 1.4}px`;
-                    el.style.lineHeight = `${parseFloat(style.lineHeight) * 1.4}px`;
-                })""")
-            for key, label in [('home', 'Hem'), ('log', 'Logg'), ('training', 'Träning'), ('knowledge', 'Kunskap'), ('more', 'Mer')]:
-                tab = page.get_by_role('tab', name=label, exact=True)
-                box = tab.bounding_box()
-                assert box['width'] >= 44 and box['height'] >= 44, f'{label} touch target too small'
-                metrics = page.get_by_test_id(f'main-nav-label-{key}').evaluate("""el => {
-                    const style = getComputedStyle(el); const canvas = document.createElement('canvas');
-                    const context = canvas.getContext('2d'); context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
-                    return { needed: context.measureText(el.textContent).width, available: el.clientWidth,
-                        height: el.getBoundingClientRect().height, line: parseFloat(style.lineHeight) };
-                }""")
-                assert metrics['needed'] <= metrics['available'] + 1, f'{label} would truncate at {width}/{magnified}: {metrics}'
-                assert metrics['height'] <= metrics['line'] + 1, f'{label} wraps'
-            expect(page.get_by_role('tab', name='Kunskap', exact=True)).to_have_attribute('aria-selected', 'true')
-            capture(f'navigation-{width}-' + ('text-140' if magnified else 'normal'))
-    passed.append('all five navigation names fit one line without truncation at 320/375/430 and direct 140% text; every target >=44')
+        open_screen("knowledge", width)
+        for key, label in [('home', 'Hem'), ('log', 'Logg'), ('training', 'Träning'), ('knowledge', 'Kunskap'), ('more', 'Mer')]:
+            tab = page.get_by_role('tab', name=label, exact=True)
+            box = tab.bounding_box()
+            assert box['width'] >= 44 and box['height'] >= 44, f'{label} touch target too small'
+            metrics = page.get_by_test_id(f'main-nav-label-{key}').evaluate("""el => {
+                const style = getComputedStyle(el); const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d'); context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+                return { needed: context.measureText(el.textContent).width, available: el.clientWidth,
+                    height: el.getBoundingClientRect().height, line: parseFloat(style.lineHeight) };
+            }""")
+            assert metrics['needed'] <= metrics['available'] + 1, f'{label} would truncate at {width}: {metrics}'
+            assert metrics['height'] <= metrics['line'] + 1, f'{label} wraps'
+        expect(page.get_by_role('tab', name='Kunskap', exact=True)).to_have_attribute('aria-selected', 'true')
+        capture(f'navigation-{width}')
+    passed.append('all five navigation names fit one line without truncation at 320/375/430; every target >=44')
 
     for long_titles in [False, True]:
-        for magnified in [False, True]:
-            open_screen('training' + ('&trainingTitles=long' if long_titles else ''))
-            if magnified:
-                set_text_scale(page)
-            page.wait_for_timeout(500)
-            cards = page.get_by_role('button', name=re.compile('Öppna nästa övning'))
-            boxes = cards.evaluate_all('nodes => nodes.map(el => ({width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height}))')
-            assert boxes and all(abs(box['width'] - boxes[0]['width']) <= 1 and box['height'] >= 44 for box in boxes), f'misaligned training rows: {boxes}'
-            step = page.get_by_test_id('training-recommendation-step-title').first
-            program = step.locator('xpath=following-sibling::*').first
-            typography = lambda el: el.evaluate('el => ({size: parseFloat(getComputedStyle(el).fontSize), weight: parseFloat(getComputedStyle(el).fontWeight), height: el.clientHeight, scroll: el.scrollHeight})')
-            p, t = typography(program), typography(step)
-            assert p['size'] < t['size'] and p['weight'] < t['weight'], 'program label must be smaller and lighter than exercise title'
-            assert p['scroll'] <= p['height'] + 1 and t['scroll'] <= t['height'] + 1, 'title clipping'
-            capture('training-cards-' + ('long' if long_titles else 'short') + ('-text-140' if magnified else '-normal'))
-    passed.append('short and long training titles use aligned rows, readable exercise names and lighter program labels at normal and 140% text')
+        open_screen('training' + ('&trainingTitles=long' if long_titles else ''))
+        page.wait_for_timeout(500)
+        cards = page.get_by_role('button', name=re.compile('Öppna nästa övning'))
+        boxes = cards.evaluate_all('nodes => nodes.map(el => ({width: el.getBoundingClientRect().width, height: el.getBoundingClientRect().height}))')
+        assert boxes and all(abs(box['width'] - boxes[0]['width']) <= 1 and box['height'] >= 44 for box in boxes), f'misaligned training rows: {boxes}'
+        step = page.get_by_test_id('training-recommendation-step-title').first
+        program = step.locator('xpath=following-sibling::*').first
+        typography = lambda el: el.evaluate('el => ({size: parseFloat(getComputedStyle(el).fontSize), weight: parseFloat(getComputedStyle(el).fontWeight), height: el.clientHeight, scroll: el.scrollHeight})')
+        p, t = typography(program), typography(step)
+        assert p['size'] < t['size'] and p['weight'] < t['weight'], 'program label must be smaller and lighter than exercise title'
+        assert p['scroll'] <= p['height'] + 1 and t['scroll'] <= t['height'] + 1, 'title clipping'
+        capture('training-cards-' + ('long' if long_titles else 'short'))
+    passed.append('short and long training titles use aligned rows, readable exercise names and lighter program labels')
 
     if review:
         open_screen("knowledge")

@@ -9,27 +9,21 @@ out.mkdir(parents=True, exist_ok=True)
 errors, results = [], []
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get('TASSLA_UI_CHROMIUM', '/usr/bin/chromium'), args=['--no-sandbox', '--disable-dev-shm-usage'])
-    for width, height, state, large in [(375,844,'ready',False),(430,844,'ready',False),(375,667,'ready',True),(375,844,'loading',False),(375,844,'error',False)]:
+    for width, height, state in [(375,844,'ready'), (430,844,'ready'), (375,667,'ready'), (375,844,'loading'), (375,844,'error')]:
         page = browser.new_page(viewport={'width':width,'height':height})
         page.on('pageerror',lambda error: errors.append(str(error)))
         page.goto(base + f'/?screen=home&homeScenario=reflection-training&trainingScenario=unstarted&progression=empty&state={state}')
-        if large:
-            page.evaluate("""() => document.querySelectorAll('[dir=auto]').forEach(el => {
-              const s = getComputedStyle(el), f = parseFloat(s.fontSize), l = parseFloat(s.lineHeight);
-              if (Number.isFinite(f)) el.style.fontSize = `${f*1.4}px`;
-              if (Number.isFinite(l)) el.style.lineHeight = `${l*1.4}px`;
-            })""")
         card = page.get_by_test_id('home-reflection')
         expect(card.get_by_text('Delmål · Utforska i egen takt · 26 oktober', exact=True)).to_be_visible()
         expect(card.get_by_role('progressbar')).to_have_count(0)
         card.scroll_into_view_if_needed()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
-        page.screenshot(path=str(out / (f'synthetic-milestone-{state}-{width}x{height}' + ('-text140' if large else '') + '.png')))
-        if large:
+        page.screenshot(path=str(out / (f'synthetic-milestone-{state}-{width}x{height}' + '.png')))
+        if height == 667:
             shortcuts = page.get_by_text('Kunskap', exact=True).first
             shortcuts.scroll_into_view_if_needed()
             expect(shortcuts).to_be_visible()
-            page.screenshot(path=str(out / 'synthetic-milestone-text140-bottom.png'))
+            page.screenshot(path=str(out / 'synthetic-milestone-bottom.png'))
         if state == 'ready' and width == 375:
             page.get_by_role('button',name=re.compile('Senaste delmål.*Utforska i egen takt.*Öppna Träning')).click()
             modal = page.get_by_test_id('center-modal-bottom-sheet')
