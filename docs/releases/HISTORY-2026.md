@@ -808,3 +808,7 @@ Native DatePicker har granskats mot installerat SDK57 och Tasslas befintliga dat
 
 ### ROUTINE-SAVED-NOT-SELECTED-01 — lokal checkpoint 2026-11-05
 Sparad engångsrutin som appen inte hann lägga på ursprungsdagen får ett tydligt besked utan duplicerad sparning. Bekräftad återkontroll använder samma operation; skärm och scope har testats syntetiskt. Live RPC/RLS, native och processåterstart är inte verifierade.
+
+### IOS-UX-APP-01, IOS-UX-FINISH-01 och IOS-UX-TOUR-PASS-01 — 2026-12-05
+
+Appändringarna och normaltextbilderna finns i `c0bb721973823f6cfe19ba7c40004bfc6dd82043`. Leveransen omfattar trådens reviderade vardagsflöden, startguiden vid huvudmenyn, den horisontella progressbaren i Dagens framsteg och Tassla-pass som A4-rapport. `pnpm check` och avgränsade webbläsarprov passerade. Syntetiskt loggexempel visar vad ett framtida vardagsavsnitt kan innehålla. Betans information och rättsliga grund behöver granskas före aktivering med ägardata. Fysisk iPhone, systemdelning och TestFlight har ingen verifierad build i denna leverans. [Skärmbilder och PDF](../design/evidence/ios-ux-tour-pass-01/README.md)

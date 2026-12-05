@@ -16531,6 +16531,67 @@
         }
       ],
       "next_step": "Synthetic RN Web 390x844 DPR 2, 60% bar for 3/5 and 20pt checkbox; motion runner PASS for confirm, failure, undo and reduced motion. Independent QA and Reviewer PASS."
+    },
+    {
+      "id": "IOS-UX-TOUR-PASS-01-C",
+      "title": "Formgiven A4-rapport och märkt syntetiskt loggexempel",
+      "risk_class": "L",
+      "mvp_requirement": "Befintlig PDF-export och ägarens beställning 2026-12-01",
+      "plan": "docs/tasks/dev/IOS-UX-TOUR-PASS-01.md",
+      "write_paths": [
+        "src/features/passport/passport-model.ts",
+        "src/features/passport/README.md",
+        "tools/visual-check/render-passport-example.mjs",
+        "tools/visual-check/render-tour-pass-evidence.py",
+        "docs/design/evidence/ios-ux-tour-pass-01/README.md"
+      ],
+      "acceptance": [
+        "Ordinarie A4 återger fryst avsnittsurval",
+        "Hälsotabell fortsätter med upprepade rubriker",
+        "Vardagsmönster visas endast i ett märkt syntetiskt exempel"
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "rendera två enkelsidiga A4-rapporter och ett långhistorikprov"
+      ],
+      "depends_on": [
+        "IOS-UX-TOUR-PASS-01-B"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "C1 Critic PROCEED. C2 endast syntetiskt exempel enligt Compliance och avgränsad plan."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Skrivägaren färdigställde rapportens modell och verktyg."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Visa aktuella A4-utskrifter och upprepade tabellrubriker. Visual Critic såg utskrifterna och tassymbolen verifierades i den sista renderingen."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS med 32 riktade tester, båda utskrifterna och syntetiskt avgränsade loggmönster."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS. Produktcommit c0bb721. Native PDF och systemdelning återstår som separata prov."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS. Produktcommit c0bb721. Native PDF och systemdelning återstår som separata prov."
     }
   ]
 }
