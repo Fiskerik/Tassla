@@ -525,3 +525,11 @@ Verifierade den påbörjade kompakta layouten i Logga och Insikter. I Insikter v
 ### IOS-UX-FINISH-01-C — lokal slutcheckpoint 2026-11-30
 
 Planerad hälsa, Tassla-pass och Betainfo fick kompaktare läsordning. Hemmets fas och FAQ:s öppna eller stängda läge exponeras för hjälpmedel. Resterande ytor granskades inom befintliga flöden. UI Critic, oberoende QA och Reviewer gav scoped PASS. 937 Node-tester, lokala browserprov och publik iOS JavaScript-export passerade. Enhets- och liveprov kvarstår. [Bildöversikt och resultat](../design/evidence/ios-ux-finish-01/README.md)
+
+### APP-TYPOGRAPHY-01 — lokal slutcheckpoint 2026-12-12
+
+På ägarens beställning om ett mjukare typsnitt använder appen Nunito i rubriker, löptext, navigation och formulär. Sex statiska vikter följer med via befintlig Expo Font-plugin. UI Critic såg samtliga åtta paneler och tre stödytor. Oberoende QA och Reviewer gav PASS. `pnpm check` 939/939, syntetisk RN Web och genererade fontresurser för iOS och Android passerade. Fysisk enhet återstår. Erik beställde en gemensam commit med de verifierade stillbilderna ur Tasslas bildbibliotek. [Plan och verifiering](../tasks/dev/APP-TYPOGRAPHY-01.md)
+
+### LIBRARY-STILLS-01 — lokal slutcheckpoint 2026-12-12
+
+På ägarens beställning används fem befintliga stillbilder ur Tasslas bildbibliotek. Första mötet visas vid inloggningen, Träning hemma och En stunds vila i Kom igång. I Kunskap ligger vila, promenad och pälsvård vid respektive ämne. Lokala webbresor, UI Critic REVIEW, oberoende QA och Reviewer gav godkänt inom den avgränsade ändringen. `pnpm check` 939/939 och diffkontroll passerade. Fysisk iPhone återstår som separat prov. [Plan och verifiering](../tasks/dev/LIBRARY-STILLS-01.md)

@@ -13,6 +13,7 @@ import {
 import { localDate } from '../onboarding/dog';
 import { MotionPressable } from '../../components/ui/Motion';
 import { tokens } from '../../theme/tokens';
+import { editorialSans } from '../../theme/editorial';
 import { Button, Dialog } from '../../components/ui';
 
 type LoadState = 'loading' | 'ready' | 'error';
@@ -197,7 +198,7 @@ export function HealthHistoryScreen({
       </>}
       <Dialog visible={Boolean(deleteTarget)} title="Radera hälsohändelse?" compactActions onRequestClose={() => setDeleteTarget(null)}
         onConfirm={() => { if (deleteTarget) void deleteRecord(deleteTarget); }}>
-        <Text>{deleteTarget ? `${typeLabel(deleteTarget.event_type)} · ${deleteTarget.occurred_on} tas bort från hundens historik.` : ''}</Text>
+        <Text style={{ fontFamily: editorialSans }}>{deleteTarget ? `${typeLabel(deleteTarget.event_type)} · ${deleteTarget.occurred_on} tas bort från hundens historik.` : ''}</Text>
       </Dialog>
     </View>
   );

@@ -8,7 +8,7 @@ import { shiftCalendarMonth } from './calendar-month';
 import { useReducedMotion } from './ui/Motion';
 import { ModalSwipeHandle, useModalSwipeDismiss } from './ui/modal-swipe-dismiss';
 import { theme, tokens } from '../theme/tokens';
-import { editorial } from '../theme/editorial';
+import { editorial, editorialSans } from '../theme/editorial';
 
 export function AppScreen({ children, footer, scrollKey, preserveScrollKey, scrollMemoryScope, refreshing = false, onRefresh, refreshAccessibilityLabel = 'Uppdatera sidan' }: { children: ReactNode; footer?: ReactNode; scrollKey?: string; preserveScrollKey?: string; scrollMemoryScope?: string; refreshing?: boolean; onRefresh?: () => void; refreshAccessibilityLabel?: string }) {
   const scroll = useRef<ScrollView>(null);
@@ -309,29 +309,29 @@ const styles = StyleSheet.create({
   title: { ...editorial.typography.section, color: editorial.colors.ink },
   description: { ...tokens.typography.body, color: editorial.colors.muted, marginTop: tokens.spacing.sm },
   fieldGroup: { marginBottom: 18 },
-  fieldLabel: { color: theme.colors.text, fontSize: 15, fontWeight: '700', marginBottom: 8 },
-  input: { minHeight: 56, paddingHorizontal: 16, borderRadius: theme.radius.button, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.text, fontSize: 17 },
+  fieldLabel: { color: theme.colors.text, fontFamily: editorialSans, fontSize: 15, fontWeight: '700', marginBottom: 8 },
+  input: { minHeight: 56, paddingHorizontal: 16, borderRadius: theme.radius.button, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.surface, color: theme.colors.text, fontFamily: editorialSans, fontSize: 17 },
   messageCard: { padding: 16, borderRadius: theme.radius.card, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: '#EFE8DA', marginTop: 18 },
-  messageText: { color: theme.colors.text, fontSize: 15, lineHeight: 22 },
+  messageText: { color: theme.colors.text, fontFamily: editorialSans, fontSize: 15, lineHeight: 22 },
   errorCard: { borderColor: '#D5A5A0', backgroundColor: '#F7EAE7' },
   errorText: { color: theme.colors.error },
   modalBackdrop: { flex: 1, justifyContent: 'center', padding: 20, backgroundColor: '#0008' },
   dateModalBackdrop: { flex: 1, justifyContent: 'center', paddingHorizontal: tokens.spacing.sm, paddingVertical: tokens.spacing.lg, backgroundColor: '#0008' },
   modalCard: { maxHeight: '85%', padding: 20, borderRadius: theme.radius.card, backgroundColor: theme.colors.surface },
   dateModalCard: { maxHeight: '85%', padding: tokens.spacing.sm, borderRadius: theme.radius.card, backgroundColor: theme.colors.surface },
-  modalTitle: { color: theme.colors.text, fontSize: 20, fontWeight: '800', marginBottom: 12 },
+  modalTitle: { color: theme.colors.text, fontFamily: editorialSans, fontSize: 20, fontWeight: '800', marginBottom: 12 },
   modalScroll: { flexShrink: 1 },
   modalContent: { paddingBottom: 8 },
   feedbackCard: { padding: 14, marginTop: 12, borderRadius: theme.radius.button, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: '#EAF3EC' },
   datePickerField: { marginBottom: 18 },
   datePickerRow: { minHeight: 54, flexDirection: 'row', alignItems: 'center', borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.button, backgroundColor: theme.colors.surface },
-  datePickerInput: { flex: 1, minHeight: 52, paddingHorizontal: 14, color: theme.colors.text, fontSize: 17 },
+  datePickerInput: { flex: 1, minHeight: 52, paddingHorizontal: 14, color: theme.colors.text, fontFamily: editorialSans, fontSize: 17 },
   pickerButton: { width: tokens.size.touchMin, minWidth: tokens.size.touchMin, minHeight: 52, paddingHorizontal: tokens.spacing.sm, alignItems: 'center', justifyContent: 'center', borderLeftWidth: 1, borderLeftColor: theme.colors.border },
   calendarHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  calendarMonth: { color: theme.colors.text, fontSize: 16, fontWeight: '800', textTransform: 'capitalize' },
+  calendarMonth: { color: theme.colors.text, fontFamily: editorialSans, fontSize: 16, fontWeight: '800', textTransform: 'capitalize' },
   calendarGrid: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 10 },
   calendarDay: { width: tokens.size.touchMin, height: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center' },
-  calendarDayText: { color: theme.colors.text, fontSize: 16, fontWeight: '700' },
+  calendarDayText: { color: theme.colors.text, fontFamily: editorialSans, fontSize: 16, fontWeight: '700' },
   timeModalBackdrop: { flex: 1, backgroundColor: tokens.colors.overlay },
   timeModalKeyboard: { flex: 1 },
   timeModalFrame: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: tokens.layout.pageInset, paddingVertical: tokens.spacing.md },

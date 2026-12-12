@@ -7,6 +7,7 @@ const EDITORIAL_IMAGES = [
   require('../../../assets/images/knowledge-card-puppy-sheltie-window.jpg'),
   require('../../../assets/images/knowledge-card-puppy-cocker-coast.jpg'),
 ] as const satisfies readonly ImageSourcePropType[];
+const LIBRARY_REST = require('../../../assets/images/library-rest.jpg') as ImageSourcePropType;
 
 const REVIEW_IMAGE_BY_GUIDE_VERSION = new Map<string, number>([
   ['review-v1:training:trygg-start:1', 0],
@@ -20,7 +21,8 @@ const REVIEW_IMAGE_BY_GUIDE_VERSION = new Map<string, number>([
 const KNOWLEDGE_IMAGE_BY_GUIDE_VERSION = new Map<string, ImageSourcePropType>([
   ['61000000-0000-4000-8000-000000000002:1', require('../../../assets/images/knowledge-card-puppy-sheltie-window.jpg')],
   ['61000000-0000-4000-8000-000000000003:1', require('../../../assets/images/knowledge-card-puppy-cocker-coast.jpg')],
-  ['61000000-0000-4000-8000-000000000004:1', require('../../../assets/images/knowledge-guide-handling.jpg')],
+  ['61000000-0000-4000-8000-000000000004:1', require('../../../assets/images/library-grooming.jpg')],
+  ['61000000-0000-4000-8000-000000000005:1', require('../../../assets/images/library-walk.jpg')],
   ['61000000-0000-4000-8000-000000000006:1', require('../../../assets/images/puppy-resting-carousel.jpg')],
   ['61000000-0000-4000-8000-000000000007:1', require('../../../assets/images/knowledge-guide-weight.jpg')],
   ['61000000-0000-4000-8000-000000000008:1', require('../../../assets/images/knowledge-guide-vet.jpg')],
@@ -29,7 +31,8 @@ const KNOWLEDGE_IMAGE_BY_GUIDE_VERSION = new Map<string, ImageSourcePropType>([
 const GUIDE_IMAGE_FOCUS_BY_VERSION = new Map<string, KnowledgeImageFocus>([
   ['61000000-0000-4000-8000-000000000002:1', { x: 0.5, y: 0.4, zoom: 1.2, aspectRatio: 1.5 }],
   ['61000000-0000-4000-8000-000000000003:1', { x: 0.34, y: 0.36, zoom: 1.35, aspectRatio: 1.5 }],
-  ['61000000-0000-4000-8000-000000000004:1', { x: 0.66, y: 0.62, zoom: 1.3, aspectRatio: 1.5 }],
+  ['61000000-0000-4000-8000-000000000004:1', { x: 0.57, y: 0.42, zoom: 1, aspectRatio: 1.5 }],
+  ['61000000-0000-4000-8000-000000000005:1', { x: 0.73, y: 0.43, zoom: 1, aspectRatio: 1.5 }],
   ['61000000-0000-4000-8000-000000000006:1', { x: 0.61, y: 0.55, zoom: 1.2, aspectRatio: 1.5 }],
   ['61000000-0000-4000-8000-000000000007:1', { x: 0.4, y: 0.4, zoom: 1.2, aspectRatio: 1.5 }],
   ['61000000-0000-4000-8000-000000000008:1', { x: 0.5, y: 0.5, zoom: 1.15, aspectRatio: 1.5 }],
@@ -46,7 +49,7 @@ export function knowledgeImageForGuide(item: Pick<HomeContent, 'contentId' | 've
   if (!item.contentId || !Number.isSafeInteger(item.version) || item.version < 1) return null;
   const articleImage = item.slug === 'forsta-dygnet-hemma' ? EDITORIAL_IMAGES[0]
     : item.slug === 'rumsrenhet' ? EDITORIAL_IMAGES[2]
-      : item.slug === 'valpens-somn' ? EDITORIAL_IMAGES[1] : null;
+      : item.slug === 'valpens-somn' ? LIBRARY_REST : null;
   if (articleImage) return articleImage;
   const identity = `${item.contentId}:${item.version}`;
   const reviewIndex = REVIEW_IMAGE_BY_GUIDE_VERSION.get(identity);
@@ -63,9 +66,9 @@ export function knowledgeImageFocusForGuide(
   const guideFocus = GUIDE_IMAGE_FOCUS_BY_VERSION.get(identity);
   if (guideFocus) return guideFocus;
 
+  if (item.slug === 'valpens-somn') return { x: 0.36, y: 0.45, zoom: 1, aspectRatio: 1.5 };
   const editorialIndex = item.slug === 'forsta-dygnet-hemma' ? 0
-    : item.slug === 'valpens-somn' ? 1
-      : item.slug === 'rumsrenhet' ? 2 : EDITORIAL_IMAGES.indexOf(source as typeof EDITORIAL_IMAGES[number]);
+    : item.slug === 'rumsrenhet' ? 2 : EDITORIAL_IMAGES.indexOf(source as typeof EDITORIAL_IMAGES[number]);
   return editorialIndex >= 0 ? EDITORIAL_IMAGE_FOCUS[editorialIndex] : { x: 0.5, y: 0.5, zoom: 1.15, aspectRatio: 1.5 };
 }
 

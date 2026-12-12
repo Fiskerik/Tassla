@@ -5,7 +5,7 @@ import { AppScreen, FormField, MessageCard, PrimaryButton } from '../../componen
 import { editorial } from '../../theme/editorial';
 import { tokens } from '../../theme/tokens';
 
-const welcomePhoto = require('../../../assets/images/dog-welcome.jpg');
+const welcomePhoto = require('../../../assets/images/library-first-meeting.jpg');
 
 export function SignInScreenView({ cancelGoogleSignIn, googlePending, sendMagicLink, signInWithGoogle, signOutWarning, status }: {
   cancelGoogleSignIn: () => void;
@@ -55,7 +55,7 @@ export function SignInScreenView({ cancelGoogleSignIn, googlePending, sendMagicL
 
   return <AppScreen>
     <View style={styles.welcomeCard}>
-      <Image source={welcomePhoto} contentFit="cover" contentPosition="top" style={styles.welcomePhoto}
+      <Image source={welcomePhoto} contentFit="contain" style={styles.welcomePhoto}
         accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
       <View style={styles.welcomeCopy}>
         <Text accessibilityRole="header" style={styles.welcomeTitle}>Välkommen till Tassla</Text>
@@ -94,7 +94,7 @@ function SecondaryButton({ title, onPress, disabled = false }: { title: string; 
 
 const styles = StyleSheet.create({
   welcomeCard: { marginBottom: tokens.spacing.md, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: editorial.colors.line, backgroundColor: editorial.colors.paper, overflow: 'hidden' },
-  welcomePhoto: { width: '100%', height: 112, backgroundColor: tokens.colors.selectedSurface },
+  welcomePhoto: { width: '100%', height: 112, backgroundColor: editorial.colors.canvas },
   welcomeCopy: { padding: tokens.spacing.md },
   welcomeTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink },
   welcomeDescription: { ...tokens.typography.body, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },

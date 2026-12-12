@@ -2,6 +2,8 @@
 
 Uppdaterad 2026-11-27. Kanonisk instruktion för nya och reviderade UI-uppgifter, på Eriks beställning av ett sammanhängande regelverk och byggunderlag mot [vision_rev02.jpg](../vision_rev02.jpg).
 
+**Typografi:** Erik bad 2026-12-11 om en mjukare textfamilj i hela appen. Implementationens val är Nunito. Det ersätter äldre serif- och systemfontval i referensbilder och äldre panelbeskrivningar. Behåll storlekar, radavstånd, vikter och textskalning. Övriga färg- och layoutkontrakt gäller fortsatt.
+
 ## 0. Auktoritet och leveransstatus
 
 `vision_rev02.jpg` är aktuell visuell målbild. Dess åtta paneler är enligt Eriks beslut 2026-10-15 obligatoriska funktionella MVP-mål, men är inte åtta redan verifierade funktioner. `vision_rev01.jpg` och äldre paketspecifikationer är historik. Detta regelverk ersätter motstridiga äldre visuella anvisningar för kommande arbete; tidigare leveranser skrivs inte om retroaktivt.

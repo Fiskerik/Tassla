@@ -1,5 +1,4 @@
-import { Platform } from 'react-native';
-import { editorial } from './editorial';
+import { editorial, editorialSans } from './editorial';
 
 const primitives = {
   white: '#FFFFFF', cream: '#F7F1E7', ink: '#1C3027', muted: '#536257',
@@ -93,12 +92,12 @@ const supportColors = {
 const typography = {
   title: { ...editorial.typography.section, fontSize: 26, lineHeight: 32 },
   screenTitle: { ...editorial.typography.section, fontSize: 24, lineHeight: 30, fontWeight: '700' as const },
-  heading: { fontFamily: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }), fontSize: 20, lineHeight: 28, fontWeight: '700' as const },
-  body: { fontFamily: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }), fontSize: 16, lineHeight: 24, fontWeight: '400' as const },
-  caption: { fontFamily: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }), fontSize: 14, lineHeight: 20, fontWeight: '400' as const },
-  smallCaption: { fontFamily: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }), fontSize: 12, lineHeight: 16, fontWeight: '400' as const },
-  eyebrow: { fontFamily: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }), fontSize: 12, lineHeight: 16, fontWeight: '700' as const, letterSpacing: 0.8 },
-  label: { fontFamily: Platform.select({ ios: 'System', android: 'sans-serif', default: 'System' }), fontSize: 16, lineHeight: 24, fontWeight: '700' as const },
+  heading: { fontFamily: editorialSans, fontSize: 20, lineHeight: 28, fontWeight: '700' as const },
+  body: { fontFamily: editorialSans, fontSize: 16, lineHeight: 24, fontWeight: '400' as const },
+  caption: { fontFamily: editorialSans, fontSize: 14, lineHeight: 20, fontWeight: '400' as const },
+  smallCaption: { fontFamily: editorialSans, fontSize: 12, lineHeight: 16, fontWeight: '400' as const },
+  eyebrow: { fontFamily: editorialSans, fontSize: 12, lineHeight: 16, fontWeight: '700' as const, letterSpacing: 0.8 },
+  label: { fontFamily: editorialSans, fontSize: 16, lineHeight: 24, fontWeight: '700' as const },
 };
 
 export const tokens = {

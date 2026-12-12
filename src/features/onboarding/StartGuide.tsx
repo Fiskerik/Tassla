@@ -4,6 +4,7 @@ import { MotionPressable } from '../../components/ui/Motion';
 import type { BottomNavDestination } from '../../components/ui/BottomNav';
 import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
+import { EditorialImage } from '../../components/ui/EditorialImage';
 
 const steps: readonly { tab: BottomNavDestination; title: string; description: string }[] = [
   { tab: 'home', title: 'Börja på Hem', description: 'Dagens vy samlar det som är relevant nu.' },
@@ -23,6 +24,11 @@ export function StartGuide({ activeTab, expanded, onExpand, onNavigate, onClose 
   const stepIndex = Math.max(0, steps.findIndex(({ tab }) => tab === activeTab));
   const currentStep = steps[stepIndex];
   const nextStep = steps[stepIndex + 1];
+  const illustration = activeTab === 'training' ? 'training'
+    : activeTab === 'knowledge' ? 'knowledge' : null;
+  const illustrationSource = illustration === 'training'
+    ? require('../../../assets/images/library-home-training.jpg')
+    : illustration === 'knowledge' ? require('../../../assets/images/library-rest.jpg') : null;
 
   function continueGuide() {
     if (nextStep) onNavigate(nextStep.tab);
@@ -31,11 +37,22 @@ export function StartGuide({ activeTab, expanded, onExpand, onNavigate, onClose 
 
   return <View testID="start-guide" style={styles.bubble} accessibilityLabel={`Startguide, steg ${stepIndex + 1} av ${steps.length}`}>
     {expanded ? <>
-      <View style={styles.copy}>
+      {illustration ? <>
+        <View style={styles.stepLabel}>
+          <Text style={styles.kicker}>KOM IGÅNG · {stepIndex + 1} AV {steps.length}</Text>
+        </View>
+        <View style={styles.stepContent}>
+          <View style={styles.stepCopy}>
+            <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.title}>{currentStep.title}</Text>
+            <Text style={styles.description}>{currentStep.description}</Text>
+          </View>
+          {illustrationSource && <EditorialImage testID="start-guide-still" source={illustrationSource} resizeMode="cover" style={styles.illustration} />}
+        </View>
+      </> : <View style={styles.copy}>
         <Text style={styles.kicker}>KOM IGÅNG · {stepIndex + 1} AV {steps.length}</Text>
         <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.title}>{currentStep.title}</Text>
         <Text style={styles.description}>{currentStep.description}</Text>
-      </View>
+      </View>}
       <View style={styles.actions}>
         <MotionPressable accessibilityRole="button" accessibilityLabel="Hoppa över guiden" onPress={onClose} style={({ pressed }) => [styles.action, pressed && styles.pressed]}>
           <Text style={styles.secondaryLabel}>Hoppa över</Text>
@@ -66,6 +83,10 @@ const styles = StyleSheet.create({
   teaserDismiss: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center' },
   teaserTitle: { ...tokens.typography.label, color: editorial.colors.moss },
   copy: { gap: tokens.spacing.xs },
+  stepLabel: { alignSelf: 'stretch' },
+  stepContent: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
+  illustration: { width: 96, height: 64, flexShrink: 0, borderRadius: tokens.radius.md },
+  stepCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
   kicker: { ...tokens.typography.caption, color: editorial.colors.moss, fontWeight: '700', letterSpacing: 0.6 },
   title: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
   description: { ...tokens.typography.caption, color: tokens.colors.textSecondary },

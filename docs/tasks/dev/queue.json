@@ -16592,6 +16592,144 @@
         }
       ],
       "next_step": "Oberoende Reviewer PASS. Produktcommit c0bb721. Native PDF och systemdelning återstår som separata prov."
+    },
+    {
+      "id": "APP-TYPOGRAPHY-01",
+      "title": "Mjuk enhetlig typografi i hela appen",
+      "risk_class": "M",
+      "mvp_requirement": "Ägarens instruktion 2026-12-11. Gemensamma typografiroller enligt designreglerna.",
+      "plan": "docs/tasks/dev/APP-TYPOGRAPHY-01.md",
+      "write_paths": [
+        "app.json",
+        "src/theme/editorial.ts",
+        "src/theme/tokens.ts",
+        "src/components/AppPrimitives.tsx",
+        "src/features/health/HealthHistoryScreen.tsx",
+        "tools/visual-check/build.cjs",
+        "docs/design-rules.md",
+        "docs/design/vision-rev02-screen-contracts.md",
+        "assets/fonts/nunito/README.md",
+        "assets/fonts/nunito/OFL.txt",
+        "assets/fonts/nunito/Nunito-Regular.ttf",
+        "assets/fonts/nunito/Nunito-Medium.ttf",
+        "assets/fonts/nunito/Nunito-SemiBold.ttf",
+        "assets/fonts/nunito/Nunito-Bold.ttf",
+        "assets/fonts/nunito/Nunito-ExtraBold.ttf",
+        "assets/fonts/nunito/Nunito-Black.ttf"
+      ],
+      "acceptance": [
+        "Gemensam font för rubriker, löptext, navigation och formulär",
+        "God läsbarhet i normal iPhone-layout och verifierad svensk teckentäckning",
+        "Sex vikter och spårbar licens i offline-konfigurationen"
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "Syntetisk RN Web för åtta paneler och tre stödytor",
+        "Native-konfiguration för fontresurser"
+      ],
+      "depends_on": [],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE och Critic PROCEED för v1.1. UI Critic såg Hem, Träning och Kunskap före kod."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Skrivägare type_impl. Nästa steg fonter, tema och konfiguration."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Skrivägare frös de 16 tilldelade filerna. Fontmetadata, native-konfiguration, elva webbrenderingar och UI Critic REVIEW är kontrollerade. Nästa steg oberoende QA."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS med verifierade webbfamiljer, huvudmeny och kort formulär. Elva renderingar, installerad Expo Font-plugin och 939 av 939 tester dokumenterade. Nästa steg oberoende Reviewer."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS. 216 textprov och elva lokala vyer, sex vikter i genererad iOS- och Android-konfiguration samt 939 av 939 tester dokumenterade. Fysisk enhet separat. Nästa steg avgränsad commit och push enligt Eriks uppdrag."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS. 216 textprov och elva lokala vyer, sex vikter i genererad iOS- och Android-konfiguration samt 939 av 939 tester dokumenterade. Fysisk enhet separat. Nästa steg avgränsad commit och push enligt Eriks uppdrag."
+    },
+    {
+      "id": "LIBRARY-STILLS-01",
+      "title": "Befintliga illustrationer från Tasslas bildbibliotek",
+      "risk_class": "L",
+      "mvp_requirement": "Eriks förtydligande 2026-12-12. Återanvänd bibliotekets stillbilder i appens befintliga bildytor.",
+      "plan": "docs/tasks/dev/LIBRARY-STILLS-01.md",
+      "write_paths": [
+        "assets/images/library-first-meeting.jpg",
+        "assets/images/library-walk.jpg",
+        "assets/images/library-home-training.jpg",
+        "assets/images/library-rest.jpg",
+        "assets/images/library-grooming.jpg",
+        "assets/images/README.md",
+        "src/features/account/SignInScreenView.tsx",
+        "src/features/onboarding/StartGuide.tsx",
+        "src/features/onboarding/StartGuideIllustration.tsx",
+        "src/features/knowledge/editorial-image-assignment.ts",
+        "tests/knowledge-search-screen.test.mjs",
+        "docs/design/evidence/knowledge-image-focus-2026-10-25/image-focus-inventory.json",
+        "docs/design/start-guide-illustrations.md"
+      ],
+      "acceptance": [
+        "Fem spårbara stillbilder i rätt befintliga bildytor",
+        "Version och layout i Kunskap bevaras",
+        "Commit innehåller Nunito och stillbilderna"
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "Syntetisk RN Web och lokal iOS-export"
+      ],
+      "depends_on": [],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE och Critic PROCEED för plan v1. UI Critic har granskat förebilderna och bildbiblioteket."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Skrivägare stills_impl på de tolv godkända vägarna. Nästa steg matcha original och verifiera render."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Fryst implementation, fem verifierade lokala originalbaserade bilder, 13 riktade och 939 fulla tester, RN Web-resor och UI Critic REVIEW. Nästa steg oberoende QA."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS med laddade stillbilder och verifierad dekorativ roll. Lokal syntetisk webbresurs och testsvit pass. Fysisk enhet separat. Nästa steg oberoende Reviewer."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS: de fem motiven, deklarerade skrivvägar, befintliga bildkomponenter, dekorativ semantik och versionsbunden mappning. Oberoende QA och visuell review av lokala vyer samt pnpm check 939/939 och diffkontroll passerade. Fysisk iPhone verifieras separat."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS: de fem motiven, deklarerade skrivvägar, befintliga bildkomponenter, dekorativ semantik och versionsbunden mappning. Oberoende QA och visuell review av lokala vyer samt pnpm check 939/939 och diffkontroll passerade. Fysisk iPhone verifieras separat."
     }
   ]
 }

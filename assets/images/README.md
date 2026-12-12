@@ -1,5 +1,19 @@
 # Tillfälliga bildassets
 
+## Bildbibliotekets stillbilder — LIBRARY-STILLS-01
+
+Fem tidigare framtagna illustrationer från `Tasslas bildbibliotek` återanvänds i appen. Lokala kopior är hela 1200 × 800 JPEG-bilder, komprimerade proportionerligt utan beskärning. Originalnamn och SHA-256 för källfilerna finns i den lokala asset-provenansen från urvalet. De avsedda användningarna och artikelversionernas fokus anges i `src/features/knowledge/editorial-image-assignment.ts`.
+
+| Appfil | Biblioteksmotiv | Användning |
+|---|---|---|
+| `library-first-meeting.jpg` | `forsta-motet.png` · `exec-07561a15-edbd-45d2-af6e-b6c73bbb03e1.png` · SHA-256 `e00f47d26c801972885ee1855aaa7d32ad9243b5dc911b753eabd34d3fb33b33` | Inloggningens välkomstbild, hela motivet visas inom ramen. |
+| `library-walk.jpg` | `promenad.png` · `exec-29292ef6-b2d6-40fc-9f72-bf562f560dd1.png` · SHA-256 `12490256367e8c04a8da89222929cc37196e6dcfeb2ff3e38d8c61bc86c98c51` | Checklista-versionen Trygghet i nya miljöer. |
+| `library-home-training.jpg` | `traning.png` · `exec-154c984f-3a0d-405e-9612-5ab1b7db462d.png` · SHA-256 `0961188ec496712b2ac89c53a51b15a87aa044e1c1f2dd315c4671eef6e8dec5` | Träningssteget i Kom igång. |
+| `library-rest.jpg` | `vila.png` · `exec-975cc59a-29d9-4215-824e-b23c1a7b0d45.png` · SHA-256 `f0ae45cb2e82f4a22636cf27dee5ebd2af4f754f05e72bb16c4a210daf993e2b` | Valpens sömn-guide och Kunskapssteget i Kom igång. |
+| `library-grooming.jpg` | `vardagsvard.png` · `exec-8b15139a-4f53-4043-a048-144fa7e9aacf.png` · SHA-256 `3ce648304227f8a59bdb9c021d3e0e3e3d816d2965a24c46adda4c8b9c9cc97a` | Artikelversionen Trygg hantering bygger på frivillighet. |
+
+Bilderna är dekorativa, inte användarens hundar eller bevis på genomförd träning. Guidetext och versions-/publiceringsgränser ägs fortsatt av innehållslagret. De tas in lokalt med befintliga React Native/Expo-bildkomponenter; inget nytt paket eller fjärranrop krävs.
+
 Två dekorativa AI-genererade foton, skapade 2026-10-04 med inbyggda imagegen-verktyget. De är inte foton av användarens hund och ska användas på välkomst-/innehållskort, inte som ett påstått profilfoto. Originalen sparas i Codex generated_images; kopiorna här följer projektet. Inga fjärrbilder eller användaruppgifter används.
 
 ## Prompter
