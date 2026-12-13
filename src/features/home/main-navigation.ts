@@ -25,7 +25,7 @@ export type ProfileInsightsOrigin = {
   selectionKey: string;
   accountGeneration: number;
   dogId: string;
-  profileReturnPage: 'more' | 'training';
+  profileReturnPage: 'home' | 'more' | 'training';
 };
 
 export type InsightsOrigin = { kind: 'log' } | ProfileInsightsOrigin;

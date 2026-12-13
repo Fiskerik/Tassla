@@ -165,7 +165,7 @@ test('confirmed exercise status is concise, confirmation does not duplicate a su
   assert.match(screen, /testID="training-exercise-banner"/);
   assert.match(screen, /testID="training-exercise-step-position" style=\{styles\.timelineStatus\}>Steg/);
   assert.match(screen, /label=\{journeyStepProgressLabel\(selectedJourneyView\.confirmedMilestones, selectedProgram\.steps\.length\)\}/);
-  assert.match(screen, /testID="training-ai-origin"/);
+  assert.doesNotMatch(screen, /training-ai-origin|AI-genererat innehåll/);
   assert.match(screen, /!selectedStep \? <Text style=\{styles\.note\}>Anpassa efter din hund och pausa när det behövs\.<\/Text>/);
   assert.match(screen, /progressionMessage\?\.programId === program\.id \? <Text accessibilityLiveRegion="polite" style=\{styles\.progressionMessage\}/);
 });

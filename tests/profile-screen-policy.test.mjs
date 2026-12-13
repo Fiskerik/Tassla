@@ -74,6 +74,23 @@ test('profile exit routing uses one scope-aware guard for tab, return, dog switc
   assert.match(flow, /result\.kind === 'resume' \? result\.snapshot\.entryPoint/);
 });
 
+test('read-only dog profile and edit route preserve return origin across dog switches', () => {
+  const workspace = readFileSync('src/features/home/ProductWorkspace.tsx', 'utf8');
+  const flow = readFileSync('src/features/home/AppFlow.tsx', 'utf8');
+  const readProfile = readFileSync('src/features/onboarding/DogProfileScreen.tsx', 'utf8');
+  assert.match(workspace, /profileReturnPage === 'home' \? 'Tillbaka till Hem' : 'Tillbaka till Mer'/);
+  assert.match(workspace, /profileReturnPage === 'home' \? 'home' : 'more'/);
+  assert.match(workspace, /startGuideVisible && isMainTabDestination\(activeTabPage\) && isMainTabDestination\(visiblePage\)/);
+  assert.match(workspace, /onSelectDog\?\.\(destination\.dogId, profileReturnPage\)/);
+  assert.match(workspace, /initialProfileReturnPage\?: 'home' \| 'more'/);
+  assert.match(workspace, /backLabel=\{profileReturnPage === 'training' \? 'Tillbaka till Träning' : 'Tillbaka till Hundprofil'\}/);
+  assert.match(flow, /useState<'home' \| 'more' \| null>/);
+  assert.match(flow, /initialProfileReturnPage=\{openDogProfileOnReturn \?\? 'more'\}/);
+  assert.match(readProfile, /onSelectDog=\{onSelectDog\}/);
+  assert.match(readProfile, /Födelsedatum saknas/);
+  assert.doesNotMatch(readProfile, /dog\.breed_id/);
+});
+
 test('breed picker keeps the searchable list outside BottomSheet ScrollView only for its own route', () => {
   const picker = readFileSync('src/features/onboarding/BreedPickerField.tsx', 'utf8');
   const sheet = readFileSync('src/components/ui/BottomSheet.tsx', 'utf8');

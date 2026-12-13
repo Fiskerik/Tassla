@@ -18,7 +18,7 @@ import { developmentTitle } from './development-title';
 
 type GuideState = 'loading' | 'ready' | 'error';
 
-export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesState, phaseTemplates = [], phaseState = 'loading', onRetryPhases, onBack, onOpenGuide, onRetryGuides }: {
+export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesState, phaseTemplates = [], phaseState = 'loading', onRetryPhases, onBack, backLabel = 'Tillbaka till Hem', onOpenGuide, onRetryGuides }: {
   dogName: string;
   birthDate: string | null;
   today: string;
@@ -28,6 +28,7 @@ export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesSta
   phaseState?: GuideState;
   onRetryPhases?: () => void;
   onBack: () => void;
+  backLabel?: string;
   onOpenGuide: (contentId: string) => void;
   onRetryGuides: () => void;
 }) {
@@ -43,7 +44,7 @@ export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesSta
 
   return <View style={styles.page} testID="development-screen">
     <View style={styles.heroSection}>
-      <AppBar mode="Back" title={developmentTitle(dogName)} actionLabel="Tillbaka till Hem" onAction={onBack} variant="compact" titleVariant="screen" />
+      <AppBar mode="Back" title={developmentTitle(dogName)} actionLabel={backLabel} onAction={onBack} variant="compact" titleVariant="screen" />
 
       <View style={styles.hero} testID="development-hero" onLayout={(event) => setHeroWidth(event.nativeEvent.layout.width)}>
         <Ionicons name="paw-outline" size={tokens.size.chipLg} color={editorial.colors.gold} accessibilityElementsHidden />
@@ -111,7 +112,6 @@ export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesSta
       </View> : null}
       {phaseState === 'ready' && phase ? <>
         <Text style={styles.phaseTitle}>{phase.title}</Text>
-        <Text style={styles.phaseCaption}>AI-genererat innehåll</Text>
         {phase.items.map((item, index) => <View key={item.key} testID={`development-phase-item-${item.key}`}>
           {index > 0 ? <View style={styles.phaseDivider} /> : null}
           <View style={styles.phaseRow}>
@@ -225,7 +225,6 @@ const styles = StyleSheet.create({
   phaseToggle: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.sm },
   phaseToggleCopy: { flex: 1, gap: tokens.spacing.xs },
   phaseContent: { gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.md, paddingBottom: tokens.spacing.md },
-  phaseCaption: { ...tokens.typography.smallCaption, color: tokens.colors.home.textMuted },
   contextChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
   contextChoice: { minHeight: tokens.size.touchMin, justifyContent: 'center', paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.full, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
   contextSelected: { backgroundColor: tokens.colors.home.greenStrong, borderColor: tokens.colors.home.greenStrong },

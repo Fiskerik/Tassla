@@ -1,6 +1,6 @@
 import { EditorialImage as Image } from '../../components/ui/EditorialImage';
 import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Card, DailyActivityItem, DestinationTile, Skeleton } from '../../components/ui';
 import { MotionPressable } from '../../components/ui/Motion';
@@ -15,7 +15,6 @@ import type { LogEvent } from '../puppy-log/log-model';
 import { homeGreetingAt } from './home-greeting';
 import { latestHomeReflection, type TrainingReflection } from './home-reflection';
 import { DailyActivityManagerSheet } from './DailyActivityManagerSheet';
-import { DogProfileSwitcherSheet } from './DogProfileSwitcherSheet';
 import type { RoutineDraft, RoutineDraftConflict, RoutineDraftRecovery } from './daily-activity-recovery';
 import { homeTrainingJourneyDisplay, type HomeTrainingProgressionSummary, type PendingTrainingProgression } from '../training/training-progression';
 
@@ -37,13 +36,13 @@ export type HomeDailyFixtureItem = {
   routineLabel?: string;
 };
 
-export function HomeScreen({ dog, breed, content, contentState, events, logState = 'loading', logPendingOrUnknown = false, trainingState = 'loading', nextStep, reviewTrainingStep = false, today: todayValue,
-  ownedDogs = [dog], onSelectDog, onAddDog, openDogSwitcherInitially = false, onDogSwitcherInitiallyOpened,
+export function HomeScreen({ dog, content, contentState, events, logState = 'loading', logPendingOrUnknown = false, trainingState = 'loading', nextStep, reviewTrainingStep = false, today: todayValue,
+  onOpenDogProfile,
   dailyFixture, dailyState = 'hidden', dailyDateKey = '', dailyScopeKey, dailyActivities = [], routineTemplates = [], routineDaySkips = [], dailyTrainingOptions = [], dailyTrainingOptionsState = 'ready',
   dailyRefreshing = false, dailyRefreshError = false,
   dailyMutationBusy = false, dailyMutationKey = '', dailyMutationMessage = '', dailyMutationError = false, onRetryDaily,
   routineRecovery = null, onRoutineRecoveryChange,
-  onOpenChecklist, onOpenProgress, onOpenTrainingStep, onOpenDevelopment,
+  onOpenChecklist, onOpenProgress, onOpenTrainingStep,
   onCreateRoutine, onUpdateRoutine, onDeleteRoutine, onAddRoutineToDay, onRemoveRoutineFromDay,
   onSetRoutineCompletion, onAddTrainingToDay, onRemoveTrainingFromDay, onRetryDailyMutation, onGo, onOpenContent, onRetryContent,
   trainingProgression, trainingProgressionState = 'ready', pendingProgression, trainingReflection = null, nextTrainingSuggestion, onOpenTrainingJourney, onOpenLogEvent, onRetryProgression, onRetryTrainingProgressionRead }: {
@@ -90,6 +89,7 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
   onOpenChecklist?: () => void;
   onOpenProgress?: () => void;
   onOpenDevelopment?: () => void;
+  onOpenDogProfile?: () => void;
   onOpenTrainingStep?: (programId: string, stepId: string, returnPage: 'home' | 'checklist') => void;
   onOpenTrainingJourney?: (programVersionId: string, stepId?: string) => void;
   onOpenLogEvent?: (eventId: string) => void;
@@ -114,12 +114,10 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
   const [managerVisible, setManagerVisible] = useState(() => Boolean(routineRecovery?.draft));
   const [focusRoutineId, setFocusRoutineId] = useState<string | null>(() => routineRecovery?.draft.routineId ?? null);
   const [reviewCompletion, setReviewCompletion] = useState<Record<string, boolean>>(() => Object.fromEntries((dailyFixture ?? []).map((item) => [item.id, item.completed])));
-  const [dogSwitcherVisible, setDogSwitcherVisible] = useState(openDogSwitcherInitially);
   const { width: viewportWidth, fontScale } = useWindowDimensions();
   const compactDailyHeading = viewportWidth <= 360 || fontScale >= 1.25;
   const today = todayValue ?? localDate();
   const age = automaticDogAge(dog.birth_date, today);
-  const breedLabel = breed?.trim() || dog.breed_id;
   const relevantContent = contentState === 'ready'
     ? content.find((item) => item.contentType !== 'training_program')
     : undefined;
@@ -151,10 +149,6 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
     ? 'Historiken kunde inte hämtas just nu.' : logPendingOrUnknown ? 'En ändring i loggen behöver kontrolleras.' : reflection
       ? `${reflection.label} · ${reflection.date}` : 'Ingen sparad aktivitet att visa.';
 
-  useEffect(() => {
-    if (openDogSwitcherInitially) onDogSwitcherInitiallyOpened?.();
-  }, [onDogSwitcherInitiallyOpened, openDogSwitcherInitially]);
-
   function openManager(routineId: string | null = null) {
     setFocusRoutineId(routineId);
     setManagerVisible(true);
@@ -168,19 +162,13 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
             <Text style={styles.greetingTitle} accessibilityRole="header">{homeGreetingAt(new Date())}</Text>
             {viewportWidth > 360 ? <Ionicons name="sunny" size={tokens.size.iconSm} color={tokens.colors.home.sun} accessibilityElementsHidden /> : null}
           </View>
-          <Text style={styles.dogMeta}>{dog.name}{age ? ` · ${age.label}` : ` · ${breedLabel}`}</Text>
-          {age ? <MotionPressable testID="home-development-phase" accessibilityRole="button" accessibilityLabel={`${age.stage}. Visa utveckling för ${dog.name}`}
-            accessibilityHint="Hundens fas är ungefärlig."
-            onPress={onOpenDevelopment} style={({ pressed }) => [styles.dogPhaseAction, pressed && styles.headingPressed]}>
-            <Text style={styles.dogPhase}>{age.stage.charAt(0) + age.stage.slice(1).toLocaleLowerCase('sv-SE')}</Text>
-            <Ionicons name="chevron-forward" size={tokens.size.iconSm - tokens.spacing.xs} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
-          </MotionPressable> : null}
+          <Text style={styles.dogMeta}>{dog.name} · {age?.label ?? 'Ålder saknas'}</Text>
         </View>
       </View>
       <MotionPressable style={({ pressed }) => [styles.dogPortrait, pressed && styles.portraitPressed]}
-        accessibilityRole="button" accessibilityLabel={`Byt hund. ${dog.name} är vald`}
-        accessibilityHint="Visar dina hundprofiler och möjligheten att lägga till en hund"
-        onPress={() => setDogSwitcherVisible(true)} testID="home-dog-portrait"
+        accessibilityRole="button" accessibilityLabel={`Öppna hundprofil för ${dog.name}`}
+        accessibilityHint="Visa hundens uppgifter och redigeringsval"
+        onPress={onOpenDogProfile} testID="home-dog-portrait"
         >
         <View style={styles.portraitPhotoClip}>
           <Image source={require('../../../assets/images/home-dog-portrait-placeholder.jpg')}
@@ -383,10 +371,6 @@ export function HomeScreen({ dog, breed, content, contentState, events, logState
       onRetryMutation={onRetryDailyMutation} onCreateRoutine={onCreateRoutine} onUpdateRoutine={onUpdateRoutine}
       onDeleteRoutine={onDeleteRoutine} onAddRoutineToDay={onAddRoutineToDay} onRemoveRoutineFromDay={onRemoveRoutineFromDay}
       onAddTrainingToDay={onAddTrainingToDay} onRemoveTrainingFromDay={onRemoveTrainingFromDay} onGoTraining={() => onGo('training')} />
-    <DogProfileSwitcherSheet visible={dogSwitcherVisible} dogs={ownedDogs} activeDogId={dog.id}
-      onRequestClose={() => setDogSwitcherVisible(false)}
-      onSelectDog={(dogId) => { setDogSwitcherVisible(false); onSelectDog?.(dogId); }}
-      onAddDog={() => { setDogSwitcherVisible(false); onAddDog?.(); }} />
   </View>;
 }
 
@@ -453,8 +437,6 @@ const styles = StyleSheet.create({
   greetingTitleRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
   greetingTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink, flexShrink: 1 },
   dogMeta: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700' },
-  dogPhaseAction: { minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, flexDirection: 'row', alignSelf: 'flex-start', alignItems: 'center', gap: tokens.spacing.xs, borderRadius: tokens.radius.sm },
-  dogPhase: { ...tokens.typography.caption, color: tokens.colors.home.greenStrong, fontWeight: '700', flexShrink: 1 },
   dogPortrait: { width: portraitSize, height: portraitSize, flexShrink: 0, borderRadius: tokens.radius.full },
   portraitPressed: { opacity: 0.84 },
   portraitPhotoClip: { width: portraitSize, height: portraitSize, overflow: 'hidden', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.canvas },

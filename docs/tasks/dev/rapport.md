@@ -1582,3 +1582,11 @@ Tester passerade i det lokala produktbygget. `pnpm check` 937/937, startguide 8 
 Bas `1c2883723552a63812d324f6c75ff12c9267c567` med IOS-UX-APP-01 och IOS-UX-FINISH-01 i samma lokala UX-arbetsyta. Guiden visas i `AppFlow`, `ProductWorkspace`, `BottomNav` och `StartGuide`. Tolv kontroller i syntetisk RN Web verifierade menyn, omstart, avfärdning och statisk pulsmarkering vid Minska rörelse. I `DailyProgressScreen` visas bekräftat antal med horisontell progress och kvadratiska träningsmarkeringar. Rörelseprovet omfattade bekräftad skrivning, fel, ångra och Minska rörelse. Båda fick oberoende QA och Reviewer PASS.
 
 `passport-model.ts` renderar det frysta urvalet i en A4-rapport med läsbara faktaytor och hälsotabell. Ordinarie export och ett märkt syntetiskt loggexempel provades som en sida vardera. Vid 50 hälsorader återkom tabellhuvudet på senare sidor och hela historiken fanns i PDF-texten. Rapportlayouten fick oberoende Reviewer PASS. Loggexemplet använder enbart testdata. Aktivering för riktiga loggar behöver hanteras mot betainformationen och rättslig grund. Fysisk iPhone, livekonto och iOS systemdelning har separata kontroller. [Aktuella renderar och PDF-exempel](../design/evidence/ios-ux-tour-pass-01/README.md)
+
+## 2026-12-12 — APP-FEEDBACK-DEC12
+
+Verifierad lokal checkpoint för Logga, PDF-urval, läsbar hundprofil, Hemikoner, rutinexempel och Kunskapsbiblioteket. Tre bildikoner kommer från ägarens ikonark. Oberoende QA och Reviewer gav PASS för avgränsat lokalt scope. `pnpm check` 942/942, diffkontroll och syntetiska browserprov inklusive första hundregistreringen. Planen anger publiceringsvillkoret för borttagen ursprungsetikett och kvarstående native-/liveprov. [Uppgift och bevis](APP-FEEDBACK-DEC12.md)
+
+## 2026-12-13 — APP-ICON-FAMILY-01
+
+Gemensam ikonfamilj på Hem, i bottenmenyn och i Logga. Syntetiska webbresor kontrollerade aktiv flik, likformiga tryckytor, snabbval, bekräftelse och redigering på 390 × 844 och riktat 375 × 667. UI Critic, oberoende QA och Reviewer godkände den lokala avgränsningen. `pnpm check` 942/942 och diffkontroll passerade. [Uppgift och bevis](APP-ICON-FAMILY-01.md)

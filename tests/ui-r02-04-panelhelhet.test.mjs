@@ -118,5 +118,6 @@ test('navigation names stay single line with full accessible names and minimum t
   assert.match(nav, /numberOfLines=\{1\}/);
   assert.match(nav, /accessibilityRole="tab" accessibilityLabel=\{item.label\}/);
   assert.match(nav, /minWidth: tokens.size.touchMin/);
-  assert.match(nav, /key: 'knowledge'[^\n]*labelFlex: 1.3/);
+  assert.match(nav, /<TasslaIcon name=\{item\.key\} size=\{30\}/);
+  assert.match(nav, /iconSelected: \{ backgroundColor: tokens\.colors\.selectedSurface, borderColor: tokens\.colors\.primary \}/);
 });

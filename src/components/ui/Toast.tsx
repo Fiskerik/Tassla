@@ -4,6 +4,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { tokens } from '../../theme/tokens';
 import { Button } from './Button';
 import { useReducedMotion } from './Motion';
+import { TasslaIcon } from './TasslaIcon';
 
 export type ToastTone = 'success' | 'error' | 'neutral' | 'uncertain';
 type ToastBaseProps = {
@@ -14,13 +15,14 @@ type ToastBaseProps = {
   onRetry?: () => void;
   onCancel?: () => void;
   confirmed?: boolean;
+  successIcon?: 'default' | 'tassla';
   autoDismissMs?: number;
   onAutoDismiss?: () => void;
   onExitComplete?: () => void;
 };
 type ToastProps = ToastBaseProps & ({ tone: 'uncertain'; onRetry: () => void } | { tone: Exclude<ToastTone, 'uncertain'>; onRetry?: () => void });
 
-export function Toast({ visible, tone, message, onUndo, onRetry, onCancel, confirmed = false, autoDismissMs, onAutoDismiss, onExitComplete }: ToastProps) {
+export function Toast({ visible, tone, message, onUndo, onRetry, onCancel, confirmed = false, successIcon = 'default', autoDismissMs, onAutoDismiss, onExitComplete }: ToastProps) {
   const reduced = useReducedMotion();
   const initiallyVisible = useRef(visible);
   const previousVisible = useRef(visible);
@@ -130,7 +132,7 @@ export function Toast({ visible, tone, message, onUndo, onRetry, onCancel, confi
   const translateY = motion.interpolate({ inputRange: [0, 1], outputRange: [tokens.motion.distance, 0] });
   return <Animated.View accessibilityElementsHidden={!exposed} importantForAccessibility={exposed ? 'auto' : 'no-hide-descendants'}
     pointerEvents={exposed ? 'auto' : 'none'} style={[styles.toast, (displayContent.tone === 'error' && displayContent.onCancel) && styles.withCancel, displayContent.tone === 'error' && styles.error, displayContent.tone === 'success' && styles.success, displayContent.tone === 'uncertain' && styles.uncertain, { opacity, transform: [{ translateY }] }]}>
-    {displayContent.tone === 'success' ? <Ionicons name="checkmark-circle" size={tokens.size.iconSm} color={tokens.colors.success} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
+    {displayContent.tone === 'success' ? successIcon === 'tassla' ? <TasslaIcon name="saved" size={tokens.size.iconSm} /> : <Ionicons name="checkmark-circle" size={tokens.size.iconSm} color={tokens.colors.success} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
     <Text accessible accessibilityRole="alert" accessibilityLiveRegion="polite" style={[styles.message, displayContent.tone === 'success' && styles.successMessage]}>{displayContent.message}</Text>
     {action ? <Button variant={action.iconName ? 'icon' : 'tertiary'} label={action.label} accessibilityLabel={action.accessibilityLabel} iconName={action.iconName} onPress={action.onPress} disabled={action.disabled || !exposed} /> : null}
     {displayContent.tone === 'error' && displayContent.onCancel ? <Button variant="secondary" label="Avbryt" accessibilityLabel="Avbryt" onPress={displayContent.onCancel} disabled={!exposed} /> : null}

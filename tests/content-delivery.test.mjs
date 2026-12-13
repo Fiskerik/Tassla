@@ -162,8 +162,8 @@ test('guide-body helper renders supported headings and lists as plain text and p
   assert.doesNotMatch(preview, /[#*-]/);
   assert.ok(Array.from(guideBody.getGuidePreviewText('😀'.repeat(40), 12)).length <= 12);
   assert.match(knowledgeSource, /parseGuideBody\(selectedItem\.body\)\.map/);
-  assert.match(knowledgeSource, /selectedItem\.isAiGenerated\s*\?\s*<Text[^>]*>AI-genererat innehåll<\/Text>/);
-  assert.match(trainingSource, /selectedProgram\?\.is_ai_generated\s*\?\s*<Text[^>]*>AI-genererat innehåll<\/Text>/);
+  assert.doesNotMatch(knowledgeSource, /AI-genererat innehåll/);
+  assert.doesNotMatch(trainingSource, /AI-genererat innehåll/);
   assert.match(knowledgeSource, /renderGuideCard\(cardItems\[0\], true\)/);
   assert.match(knowledgeSource, /<Text[^>]*>\{item\.title\}<\/Text>/);
   assert.doesNotMatch(knowledgeSource, /articleText|personalizeArticle|dogName|dogSex/);

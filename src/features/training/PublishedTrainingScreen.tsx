@@ -147,7 +147,6 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     && programResetFingerprint(currentResetProgram) === resetTarget.fingerprint);
   if (resetTarget && !resetTargetIsCurrent) setResetTarget(null);
   const selectedProgram = visiblePrograms.find((program) => program.id === (focusStep?.programId ?? selection?.programId));
-  const aiOriginText = selectedProgram?.is_ai_generated ? <Text style={styles.aiDisclosureText}>AI-genererat innehåll</Text> : null;
   const selectedStep = selectedProgram?.steps.find((step) => step.id === (focusStep?.stepId ?? selection?.stepId));
   const selectedJourneyView = selectedProgram && progressionState === 'ready'
     ? trainingProgressionPresentation(progression, selectedProgram.id, selectedProgram.steps) : null;
@@ -691,7 +690,6 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     </View> : <View style={styles.focusedCard}>
       <Text style={styles.stepMeta}>{historicalDetail.detail.programTitle} · {formatHistoricalDate(focusStep.dateKey)}</Text>
       <Text accessibilityRole="header" style={styles.sheetHeading}>{historicalDetail.detail.stepTitle}</Text>
-      {historicalDetail.detail.isAiGenerated ? <Text style={styles.note}>AI-genererat innehåll</Text> : null}
       <TrainingInstruction title={historicalDetail.detail.stepTitle} instruction={historicalDetail.detail.instruction} />
       <Text style={styles.note}>{focusStep.completed ? 'Markerad som genomförd' : 'Inte markerad för den dagen'} · Endast läsning</Text>
     </View>}
@@ -708,7 +706,6 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     </View> : <View style={styles.focusedCard}>
       <Text style={styles.stepMeta}>{selectedProgram.title}</Text>
       <Text accessibilityRole="header" style={styles.sheetHeading}>{selectedStep.title}</Text>
-      {selectedProgram.is_ai_generated ? <Text style={styles.note}>AI-genererat innehåll</Text> : null}
       <TrainingInstruction title={selectedStep.title} instruction={selectedStep.instruction} />
       <Text style={styles.note}>Anpassa efter din hund och pausa när det behövs.</Text>
       {selectedProgram.completedStepIds.includes(selectedStep.id) ? <>
@@ -963,10 +960,6 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
         {selectedJourneyData && selectedProgram && selectedJourneyView && !pendingProgressions[selectedProgram.id] ? <Progress value={selectedProgram.steps.length > 0 ? selectedJourneyView.confirmedMilestones / selectedProgram.steps.length * 100 : 0}
           label={journeyStepProgressLabel(selectedJourneyView.confirmedMilestones, selectedProgram.steps.length)} /> : null}
       </View> : null}
-      {selectedProgram?.is_ai_generated ? <View testID="training-ai-origin" style={styles.aiDisclosure}>
-        <Ionicons name="sparkles-outline" size={tokens.size.iconSm} color={tokens.colors.training.accent} accessibilityElementsHidden />
-        {aiOriginText}
-      </View> : null}
       {selectedStep && !compactExerciseStage ? <TrainingInstruction title={selectedStep.title} instruction={selectedStep.instruction} />
         : compactExerciseStage ? null : <Text style={styles.body}>{selectedProgram?.body}</Text>}
       {!selectedStep ? <Text style={styles.note}>Anpassa efter din hund och pausa när det behövs.</Text> : null}
@@ -1207,7 +1200,5 @@ const styles = StyleSheet.create({
   exerciseBanner: { height: tokens.size.trainingBannerHeight, width: '100%', borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.training.card },
   compactExerciseBanner: { height: 76 },
   exerciseProgress: { gap: tokens.spacing.xs },
-  aiDisclosure: { alignSelf: 'flex-start', minHeight: tokens.size.touchMin - tokens.spacing.xs * 2, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.training.continueSurface },
-  aiDisclosureText: { ...tokens.typography.smallCaption, color: tokens.colors.training.accent, fontWeight: '700' },
   progressionMessage: { ...tokens.typography.caption, color: tokens.colors.danger },
 });

@@ -60,7 +60,7 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
   const [addEntryPoint, setAddEntryPoint] = useState<'home' | 'settings'>('home');
   const [pendingAddRecoverySnapshot, setPendingAddRecoverySnapshot] = useState<DogCreationRecoverySnapshot | null>(null);
   const [openDogSwitcherOnReturn, setOpenDogSwitcherOnReturn] = useState(false);
-  const [openDogProfileOnReturn, setOpenDogProfileOnReturn] = useState(false);
+  const [openDogProfileOnReturn, setOpenDogProfileOnReturn] = useState<'home' | 'more' | null>(null);
   const [startGuideVisible, setStartGuideVisible] = useState(false);
   const hasHadDogInWorkspace = useRef(false);
 
@@ -147,7 +147,8 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
     setAddingDog(false);
     setPendingAddRecoverySnapshot(null);
     setOpenDogSwitcherOnReturn(false);
-    setOpenDogProfileOnReturn(addEntryPoint === 'settings');
+    if (addingDog) setOpenDogProfileOnReturn(addEntryPoint === 'home' ? 'home' : 'more');
+    else setOpenDogProfileOnReturn(null);
     if (isFirstDogCreatedDuringRegistration) setStartGuideVisible(true);
     setState('ready');
     void fetchOwnedDogs(client).then((loadedDogs) => {
@@ -173,7 +174,7 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
     setAddingDog(false);
     setAddEntryPoint(returnEntryPoint);
     setOpenDogSwitcherOnReturn(returnEntryPoint === 'home');
-    setOpenDogProfileOnReturn(returnEntryPoint === 'settings');
+    setOpenDogProfileOnReturn(returnEntryPoint === 'home' ? 'home' : 'more');
     setState('loading');
     try {
       const loadedDogs = await fetchOwnedDogs(client);
@@ -215,11 +216,16 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
         dogsRef.current = nextDogs;
         setDogs(nextDogs);
       }}
-      onSelectDog={(dogId) => { if (dogsRef.current.some((dog) => dog.id === dogId)) selectDog(dogId); }}
+      onSelectDog={(dogId, openProfile) => {
+        if (!dogsRef.current.some((dog) => dog.id === dogId)) return;
+        if (openProfile && activeDogIdRef.current !== dogId) setOpenDogProfileOnReturn(openProfile);
+        selectDog(dogId);
+      }}
       onAddDog={startAddingDog} openDogSwitcherInitially={openDogSwitcherOnReturn}
       onDogSwitcherInitiallyOpened={() => setOpenDogSwitcherOnReturn(false)}
       initialPage={openDogProfileOnReturn ? 'profile' : 'home'}
-      onInitialPageOpened={() => setOpenDogProfileOnReturn(false)}
+      initialProfileReturnPage={openDogProfileOnReturn ?? 'more'}
+      onInitialPageOpened={() => setOpenDogProfileOnReturn(null)}
       initialStartGuideVisible={startGuideVisible}
       onInitialStartGuideOpened={() => setStartGuideVisible(false)}
     />

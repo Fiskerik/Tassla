@@ -1,42 +1,61 @@
-import { StyleSheet, Text, View } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { tokens } from '../../theme/tokens';
+import { StyleSheet, View } from 'react-native';
+import { Button, DogCard } from '../../components/ui';
 import type { OwnedDog } from '../../data/app-data';
+import { tokens } from '../../theme/tokens';
+import { DogProfileSwitcherSheet } from '../home/DogProfileSwitcherSheet';
 import { formatDogAge, localDate } from './dog';
 import { ProfileScreenHeader } from './ProfileScreenHeader';
 
-export function DogProfileScreen({ dog, breed, onBack }: { dog: OwnedDog; breed?: string; onBack: () => void }) {
-  return <View>
-    <ProfileScreenHeader onBack={onBack} />
+export function DogProfileScreen({ dog, dogs, breed, backLabel, onBack, onEdit, onOpenDevelopment, onSelectDog, onAddDog, switcherVisible, onShowSwitcher, onHideSwitcher }: {
+  dog: OwnedDog;
+  dogs: readonly OwnedDog[];
+  breed?: string;
+  backLabel: string;
+  onBack: () => void;
+  onEdit: () => void;
+  onOpenDevelopment: () => void;
+  onSelectDog: (dogId: string) => void;
+  onAddDog: () => void;
+  switcherVisible: boolean;
+  onShowSwitcher: () => void;
+  onHideSwitcher: () => void;
+}) {
+  const hasBirthDate = isValidCalendarDate(dog.birth_date);
+  const age = hasBirthDate ? safeDogAge(dog.birth_date, dog.age_display_unit) : 'Ålder saknas';
+  const birthDate = hasBirthDate ? `Född ${dog.birth_date}` : 'Födelsedatum saknas';
+
+  return <View style={styles.screen}>
+    <ProfileScreenHeader onBack={onBack} backLabel={backLabel} />
     <View style={styles.profileCard}>
-      <Text style={styles.cardTitle} accessibilityRole="header">Hundens uppgifter</Text>
-      <ProfileFact label="Hundens namn" value={dog.name} icon="heart-outline" />
-      <ProfileFact label="Ras" value={breed || dog.breed_id} icon="paw-outline" />
-      <ProfileFact label="Ålder" value={formatDogAge(dog.birth_date, localDate(), dog.age_display_unit)} icon="hourglass-outline" />
-      <ProfileFact label="Födelsedatum" value={dog.birth_date} icon="calendar-outline" last />
+      <DogCard name={dog.name} breed={breed ?? 'Rasnamn ej tillgängligt'}
+        age={`${age} · ${birthDate}`} />
     </View>
+    <View style={styles.actions}>
+      <Button label="Redigera uppgifter" accessibilityLabel="Redigera hundens uppgifter" onPress={onEdit} />
+      <Button variant="secondary" label="Byt hund" accessibilityLabel="Välj en annan hund" onPress={onShowSwitcher} />
+      <Button variant="tertiary" label="Visa utveckling" accessibilityLabel={`Visa utveckling för ${dog.name}`} onPress={onOpenDevelopment} />
+    </View>
+    <DogProfileSwitcherSheet visible={switcherVisible} dogs={dogs} activeDogId={dog.id}
+      onRequestClose={onHideSwitcher} onSelectDog={onSelectDog} onAddDog={onAddDog} />
   </View>;
 }
 
-function ProfileFact({ label, value, icon, last = false }: { label: string; value: string; icon: 'heart-outline' | 'paw-outline' | 'calendar-outline' | 'hourglass-outline'; last?: boolean }) {
-  return <View style={[styles.fact, !last && styles.factBorder]}>
-    <View style={styles.factIcon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Ionicons name={icon} size={tokens.size.iconSm} color={tokens.colors.support.profile.fg} />
-    </View>
-    <View style={styles.factCopy}>
-      <Text style={styles.factLabel}>{label}</Text>
-      <Text style={styles.factValue}>{value}</Text>
-    </View>
-  </View>;
+function safeDogAge(birthDate: string, unit: OwnedDog['age_display_unit']): string {
+  try {
+    return formatDogAge(birthDate, localDate(), unit);
+  } catch {
+    return 'Ålder saknas';
+  }
+}
+
+function isValidCalendarDate(value: string): boolean {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+  const timestamp = Date.parse(`${value}T00:00:00Z`);
+  return Number.isFinite(timestamp) && new Date(timestamp).toISOString().slice(0, 10) === value;
 }
 
 const styles = StyleSheet.create({
-  profileCard: { padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.surface, borderColor: tokens.colors.border, borderWidth: tokens.size.stroke, marginBottom: tokens.spacing.md },
-  cardTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.sm },
-  fact: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, paddingVertical: tokens.spacing.sm },
-  factBorder: { borderBottomWidth: tokens.size.stroke, borderBottomColor: tokens.colors.border },
-  factIcon: { width: tokens.size.chipMd, minHeight: tokens.size.chipMd, borderRadius: tokens.radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.support.profile.bg },
-  factCopy: { flex: 1 },
-  factLabel: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
-  factValue: { ...tokens.typography.label, color: tokens.colors.textPrimary, marginTop: tokens.spacing.xs },
+  screen: { gap: tokens.spacing.md },
+  profileCard: { paddingHorizontal: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.surface, borderColor: tokens.colors.border, borderWidth: tokens.size.stroke },
+  actions: { gap: tokens.spacing.xs },
 });

@@ -25,7 +25,7 @@ with sync_playwright() as p:
         card.click()
         reader=page.get_by_test_id('knowledge-article-reader')
         expect(reader.get_by_role('heading',name='Trygghet i nya miljöer')).to_be_visible()
-        expect(reader.get_by_text('AI-genererat innehåll')).to_be_visible()
+        expect(reader.get_by_text('AI-genererat innehåll')).to_have_count(0)
         expect(reader.get_by_role('checkbox')).to_have_count(0)
         page.screenshot(path=str(out/(f'reader-top-{width}x{height}.png')))
         for text in ['Börja på en lugn plats','Plocka undan sådant','Låt nya vardagsintryck','Låt valpen titta, nosa','Avsluta och skapa mer avstånd']:

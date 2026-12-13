@@ -6,9 +6,10 @@ const read = (path) => readFileSync(path, 'utf8');
 const toast = read('src/components/ui/Toast.tsx');
 const logScreen = read('src/features/puppy-log/LogScreen.tsx').replace(/\r\n?/g, '\n');
 
-test('only confirmed success receives the decorative green check and compact success styles', () => {
+test('only confirmed success receives its selected decorative icon and compact success styles', () => {
   assert.match(toast, /effectiveTone = tone === 'success' && !confirmed \? 'uncertain' : tone/);
-  assert.match(toast, /displayContent\.tone === 'success' \? <Ionicons name="checkmark-circle"[^>]*color=\{tokens\.colors\.success\} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"/);
+  assert.match(toast, /displayContent\.tone === 'success' \? successIcon === 'tassla' \? <TasslaIcon name="saved"/);
+  assert.match(toast, /: <Ionicons name="checkmark-circle"[^>]*color=\{tokens\.colors\.success\} accessibilityElementsHidden importantForAccessibility="no-hide-descendants"/);
   assert.match(toast, /success: \{ paddingVertical: tokens\.spacing\.xs, paddingHorizontal: tokens\.spacing\.sm, gap: tokens\.spacing\.xs, backgroundColor: tokens\.colors\.successSurface, borderColor: tokens\.colors\.success \}/);
   assert.match(toast, /successMessage: \{ \.\.\.tokens\.typography\.caption/);
   assert.match(toast, /<Text accessible accessibilityRole="alert" accessibilityLiveRegion="polite"[^>]*>\{displayContent\.message\}<\/Text>/);
@@ -34,6 +35,7 @@ test('LogScreen puts every confirmed mutation result after the normal grid and b
   const expandedTiles = logScreen.indexOf('{!layoutEditing && moreVisible ? <View style={styles.grid} accessibilityLabel="Fler loggtyper"', more);
   assert.ok(expandedTiles > more, 'expanded quick-log choices follow the success feedback');
   assert.match(logScreen.slice(logScreen.indexOf('const successToast ='), logScreen.indexOf('\n  return <View', logScreen.indexOf('const successToast ='))), /visible=\{mutation\?\.status === 'saved'/);
+  assert.match(logScreen, /tone="success" confirmed successIcon="tassla"/);
   assert.match(logScreen, /mutation\.kind === 'add' \? `\$\{LOG_EVENT_LABELS\[mutation\.type\]\} loggat` : mutation\.kind === 'update' \? 'Ändring sparad' : 'Händelsen är raderad'/);
   assert.doesNotMatch(logScreen, /DogMascot|dogReaction/);
   assert.match(logScreen, /onUndo=\{mutation\?\.status === 'saved' && mutation\.kind === 'add'/);

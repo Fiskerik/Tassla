@@ -14,6 +14,20 @@ Fem tidigare framtagna illustrationer från `Tasslas bildbibliotek` återanvänd
 
 Bilderna är dekorativa, inte användarens hundar eller bevis på genomförd träning. Guidetext och versions-/publiceringsgränser ägs fortsatt av innehållslagret. De tas in lokalt med befintliga React Native/Expo-bildkomponenter; inget nytt paket eller fjärranrop krävs.
 
+### Bildytor i Kunskap
+
+I **Kunskap → Biblioteket** grupperas inlästa guider under **Vardag**, **Träning** och **Skötsel och hälsa**. En ny guide utan ämnesmappning visas under **Fler guider**. Lägg dess slug i `src/features/knowledge/guide-topics.ts` när ämnet är känt. Koppla godkänt motiv till guidens innehålls-ID och version i `src/features/knowledge/editorial-image-assignment.ts`. Kontrollera bildfokus både i listans miniatyr och i läsvyn. För dig och fritextsökning använder samma befintliga kort och bilder.
+
+### Hemgenvägarnas ikoner
+
+Ägarens ikonark från 2026-12-12, SHA-256 `1f46873ce1a50bc416727d3527a000bd1631ec9ca823d064e0e1d4c805a5e6bb`, är källa för `home-shortcut-log.png` (tass), `home-shortcut-training.png` (hatt) och `home-shortcut-knowledge.png` (bok). De tre bildrutorna från arkets översta rad är skalade till 144 × 144 px. `DestinationTile` visar dem dekorativt i Hemvarianten med riktiga textetiketter.
+
+### Gemensamma ikoner för navigation och Logga
+
+`TasslaIcon.tsx` laddar lokala PNG-motiv via `EditorialImage`. Samma tass, hatt och bok används i Hemgenvägarna och deras tre bottenflikar. I `icons/` ligger exporterna i 120 × 120 px. `pee.png`, `water.png` och `saved.png` är beskurna ur ägarens befintliga ikonark. Nio kompletterande motiv kommer från originalet `exec-8d2384ad-0a7b-4e06-8552-fabf50c0d98f.png`, SHA-256 `31a5c3bd5d073cfc6d239c54e6360549a19efc071e26ad3cbc75dfd0dcafc049`. Originalet finns i Codex bildyta.
+
+Bildprompt för det kompletterande arket, med ägarens ikonark som stilreferens. Nio separata ikoner i ett regelbundet 3 × 3-ark. Varje motiv har en ren, tydlig silhuett, matt skulpterad form, mjukt riktat ljus och avrundad pastellruta. Storleken matchar de befintliga motiven och ska vara läsbar runt 24 pt. Överst grönt hus med ljus dörr, fyra gröna rutor och brun staplad bajssymbol. Mitten grön matskål med krämfärgad kant, lila månskära och grönt öga. Nederst två terrakottafärgade tasspår, ljust frågetecken på skiffergrön cirkel och grönt plus på varmt gult. Inbyggt bildverktyg, sedan exakta utsnitt utan omritning eller bildtexter. Bilderna är dekorativa utom där olyckans kategori läses via den omslutande kontrollen.
+
 Två dekorativa AI-genererade foton, skapade 2026-10-04 med inbyggda imagegen-verktyget. De är inte foton av användarens hund och ska användas på välkomst-/innehållskort, inte som ett påstått profilfoto. Originalen sparas i Codex generated_images; kopiorna här följer projektet. Inga fjärrbilder eller användaruppgifter används.
 
 ## Prompter

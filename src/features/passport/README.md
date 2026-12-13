@@ -8,7 +8,7 @@
 
 Installed Expo versions: `expo-print ~57.0.2`, `expo-sharing ~57.0.22`, and `expo-file-system ~57.0.7`. Run `pnpm check` for typecheck, lint, and tests.
 
-UI-RESET: förhandsvisningen är huvudvy och delningsval öppnas med Välj vad som delas i en sheet. Dela som PDF använder samma snapshot, spärrar och native-export som tidigare. Stäng/tillbaka till Mer är en högerställd knapp med minst 44 pt träffyta. Saknat hundfoto visas med tass, inte med ett påstått foto. Nya foder-/medicin-/allergifält eller delningslänkar införs inte.
+UI-RESET: förhandsvisningen är huvudvy. Knappen Välj vad som delas ligger under hela förhandsvisningen och direkt före Dela som PDF. Delningsval öppnas i en sheet. Dela som PDF använder samma snapshot, spärrar och native-export som tidigare. Stäng/tillbaka till Mer är en högerställd knapp med minst 44 pt träffyta. Saknat hundfoto visas med tass, inte med ett påstått foto. Nya foder-/medicin-/allergifält eller delningslänkar införs inte.
 
 R02-4D använder en vänsterställd rubrik, varm previewyta och den opt-in lila `tokens.colors.support.passport` accenten för urval och preview-avsnitt. Kryssrutor, snapshotfält och primärdelning behåller befintlig betydelse. Renderingsrapport och fixtures finns i `docs/design/evidence/vision-rev02/r02-4d/`; webben verifierar inte native PDF/share-sheet.
 

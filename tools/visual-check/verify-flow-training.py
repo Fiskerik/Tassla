@@ -272,8 +272,7 @@ with sync_playwright() as playwright:
     assert banner_box and 108 <= banner_box["height"] <= 116, f"exercise banner should stay low: {banner_box}"
     expect(page.get_by_test_id("training-exercise-step-position")).to_have_text("Steg 2/3")
     expect(page.get_by_role("progressbar", name="1 av 3 delmål bekräftade")).to_be_visible()
-    expect(page.get_by_test_id("training-ai-origin")).to_be_visible()
-    expect(page.get_by_text("AI-genererat innehåll", exact=True)).to_be_visible()
+    expect(page.get_by_text("AI-genererat innehåll", exact=True)).to_have_count(0)
     expect(page.get_by_text("Anpassa efter din hund och pausa när det behövs.", exact=True)).to_have_count(0)
     expect(page.get_by_test_id("center-modal-bottom-sheet").get_by_text("När hunden är lugn kan den själv få nosa eller närma sig samma sak.", exact=False)).to_be_visible()
     capture("active-exercise-modal-375x844")

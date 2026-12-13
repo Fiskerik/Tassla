@@ -11,6 +11,8 @@ const toast = readFileSync('src/components/ui/Toast.tsx', 'utf8');
 test('quick log uses the approved page heading, date navigator, two column grid and more tile', () => {
   assert.match(screen, /<Text accessibilityRole="header" style=\{styles\.pageTitle\}>Logga<\/Text>/);
   assert.match(screen, /<View style=\{styles\.dateNavigator\}>/);
+  assert.match(screen, /<View style=\{styles\.navigationRow\}>[\s\S]*?<\/View>\s*\{!loading && !loadError \? <>\s*\{dateNavigator\}\s*\{isHistoricalDate/);
+  assert.ok(screen.indexOf('{dateNavigator}') < screen.indexOf('<SectionHeader title={quickLogTitle} />'));
   assert.match(screen, /dateCalendarIconWrap: \{ width: tokens\.size\.iconMd, height: tokens\.size\.touchMin/);
   assert.match(screen, /dateLabelButton: \{[^}]*justifyContent: 'center', gap: tokens\.spacing\.md/);
   assert.match(screen, /accessibilityLabel="Visa föregående dag"/);
@@ -23,7 +25,7 @@ test('quick log uses the approved page heading, date navigator, two column grid 
   assert.match(screen, /LayoutAnimation\.configureNext/);
   assert.doesNotMatch(screen, /<BottomSheet[^>]*title="Fler loggtyper"/);
   assert.match(screen, /title="Lägg till händelse"[\s\S]*?accessibilityLabel="Välj händelsetyp"/);
-  assert.match(screen, /accessibilityLabel="Lägg till händelse" accessibilityHint="Välj typ, datum och tid"/);
+  assert.match(screen, /accessibilityLabel=\{isHistoricalDate \? `Lägg till händelse \$\{formatSelectedDate\(selectedDate, todayDate\)\}` : 'Lägg till händelse'\} accessibilityHint=\{isHistoricalDate \? 'Välj typ, tid och kontrollera datumet innan du sparar' : 'Välj typ, datum och tid'\}/);
   assert.match(screen, /parseLocalDateTime\(manualDraft\.date, manualDraft\.time\)/);
   assert.match(screen, /label="Fler typer"[\s\S]*?icon=\{/);
   assert.match(screen, /const stackActions = windowWidth < 360\b/);

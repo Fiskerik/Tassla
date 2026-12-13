@@ -269,6 +269,11 @@ export function EditDogProfileScreen({
       <Text style={styles.activeDogChange}>Byt</Text>
       <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
     </Pressable>
+    {onOpenInsights ? <View style={styles.insightsEntry}>
+      <Button variant="secondary" label="Insikter" accessibilityLabel="Insikter"
+        disabled={!canOpenInsights} onPress={() => onOpenInsights(canOpenInsights)} />
+      {insightsDisabledReason ? <Text style={styles.insightsDisabledReason}>{insightsDisabledReason}</Text> : null}
+    </View> : null}
     {showStatusMessage ? <MessageCard tone={statusError ? 'error' : 'neutral'}>{statusMessage}</MessageCard> : null}
     {draftDiffers && !pending && !busy ? <MessageCard tone="neutral">Ändringarna är inte sparade.</MessageCard> : null}
     {pending && <>
@@ -330,23 +335,6 @@ export function EditDogProfileScreen({
       <PrimaryButton title={busy ? 'Sparar…' : statusError && !pending ? 'Försök igen' : 'Spara profil'}
         disabled={blocked || !canSaveBreed} onPress={() => { void save(); }} />
       <Toast visible={toastVisible} tone="success" confirmed message={toastMessage ?? undefined} autoDismissMs={2500} onAutoDismiss={() => setToastVisible(false)} onExitComplete={() => setToastMessage(null)} />
-    </View>
-    <View style={styles.insightsCard}>
-      <Pressable accessibilityRole="button" accessibilityLabel="Insikter"
-        accessibilityHint="Visar hundens loggade händelser över tid"
-        accessibilityState={{ disabled: !canOpenInsights }} disabled={!canOpenInsights}
-        onPress={() => onOpenInsights?.(canOpenInsights)}
-        style={({ pressed }) => [styles.insightsAction, !canOpenInsights && styles.insightsActionDisabled, pressed && canOpenInsights && styles.dogProfilePressed]}>
-        <View style={styles.insightsIcon} accessible={false} importantForAccessibility="no-hide-descendants">
-          <Ionicons name="bar-chart-outline" size={tokens.size.iconMd} color={tokens.colors.primary} />
-        </View>
-        <View style={styles.insightsCopy}>
-          <Text style={styles.insightsTitle}>Insikter</Text>
-          <Text style={styles.insightsDescription}>Öppna hundens loggöversikt.</Text>
-        </View>
-        <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={canOpenInsights ? tokens.colors.textSecondary : tokens.colors.borderStrong} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-      </Pressable>
-      {insightsDisabledReason ? <Text style={styles.insightsDisabledReason}>{insightsDisabledReason}</Text> : null}
     </View>
     <View style={styles.attributionCard}>
       <Pressable accessibilityRole="button" accessibilityState={{ expanded: showAttributionDetails }} onPress={() => setAttributionExpanded((expanded) => !expanded)} style={styles.attributionHeader}>
@@ -434,13 +422,7 @@ const styles = StyleSheet.create({
   activeDogCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
   activeDogLabel: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   activeDogChange: { ...tokens.typography.label, color: tokens.colors.primary },
-  insightsCard: { marginTop: tokens.spacing.md, padding: tokens.spacing.md, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface, gap: tokens.spacing.sm },
-  insightsAction: { minHeight: tokens.size.buttonHeight, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
-  insightsIcon: { width: tokens.size.chipLg, height: tokens.size.chipLg, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.md, backgroundColor: tokens.colors.support.profile.bg },
-  insightsCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
-  insightsTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
-  insightsDescription: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
-  insightsActionDisabled: { opacity: 0.62 },
+  insightsEntry: { gap: tokens.spacing.xs, marginBottom: tokens.spacing.sm },
   insightsDisabledReason: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   dogProfilePressed: { opacity: 0.78 },
   dogProfileAvatar: { width: tokens.size.chipMd, height: tokens.size.chipMd, borderRadius: tokens.radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.support.profile.bg },

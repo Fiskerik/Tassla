@@ -59,11 +59,13 @@ test('Home follows the rev02 content order without duplicate Today groups', () =
   assert.match(gallery, /<DestinationTile destination="knowledge"/);
 });
 
-test('public and review Home share a generic portrait and expose the dog switcher action', () => {
+test('public and review Home share a generic portrait that opens the read-only dog profile', () => {
   assert.match(home, /source=\{require\('\.\.\/\.\.\/\.\.\/assets\/images\/home-dog-portrait-placeholder\.jpg'\)\}/);
   assert.doesNotMatch(home, /review-puppy-portrait|dog-mascot\.png/);
-  assert.match(home, /accessibilityRole="button" accessibilityLabel=\{`Byt hund\. \$\{dog\.name\} är vald`\}/);
-  assert.match(home, /accessibilityHint="Visar dina hundprofiler och möjligheten att lägga till en hund"/);
+  assert.match(home, /accessibilityRole="button" accessibilityLabel=\{`Öppna hundprofil för \$\{dog\.name\}`\}/);
+  assert.match(home, /accessibilityHint="Visa hundens uppgifter och redigeringsval"/);
+  assert.match(home, /onPress=\{onOpenDogProfile\}/);
+  assert.doesNotMatch(home, />\s*(?:Valp|Unghund|Vuxen)\s*</);
   assert.match(home, /<Image source=\{require\('\.\.\/\.\.\/\.\.\/assets\/images\/home-dog-portrait-placeholder\.jpg'\)\}[\s\S]*?accessible=\{false\}/);
   assert.doesNotMatch(home, /home-portrait-standard-label|Standardbild|Granskningsdata/);
   assert.doesNotMatch(home, /HomeAgeStrip|home-week-strip|homeAgeStrip/);
@@ -114,10 +116,24 @@ test('rev02 uses tokenized warm and blue green purple Home surfaces with opt-in 
 });
 
 test('destination tiles route to existing Home destinations and gallery keeps defaults available', () => {
-  assert.match(destinationTile, /log: \{ label: 'Logga', icon: 'create-outline'/);
-  assert.match(destinationTile, /training: \{ label: 'Träna', icon: 'school-outline'/);
-  assert.match(destinationTile, /knowledge: \{ label: 'Kunskap', icon: 'book-outline'/);
+  assert.match(destinationTile, /justifyContent: 'center'/);
+  assert.match(destinationTile, /textAlign: 'center'/);
+  assert.match(destinationTile, /<Text style=\{styles\.label\}>\{item\.label\}<\/Text>/);
   assert.match(home, /onPress=\{\(\) => onGo\('log'\)\}/);
   assert.match(home, /onPress=\{\(\) => onGo\('training'\)\}/);
   assert.match(home, /onPress=\{\(\) => onGo\('knowledge'\)\}/);
+});
+
+test('Home portrait opens read-only profile with an explicit edit action and preserves its entry route', () => {
+  const profile = source('../src/features/onboarding/DogProfileScreen.tsx');
+  const appFlow = source('../src/features/home/AppFlow.tsx');
+  assert.match(workspace, /onOpenDogProfile=\{\(\) => \{\s*setProfileReturnPage\('home'\);\s*setPage\('profile'\);/);
+  assert.match(workspace, /if \(page === 'profile-edit' && onDogUpdated\) return <EditDogProfileScreen/);
+  assert.match(workspace, /if \(page === 'profile'\) return <DogProfileScreen/);
+  assert.match(workspace, /else setPage\('profile'\)/);
+  assert.match(profile, /<DogCard name=\{dog\.name\}/);
+  assert.match(profile, /label="Redigera uppgifter"/);
+  assert.match(profile, /Födelsedatum saknas/);
+  assert.match(workspace, /initialProfileReturnPage/);
+  assert.match(appFlow, /setOpenDogProfileOnReturn\(openProfile\)/);
 });

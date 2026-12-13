@@ -533,3 +533,11 @@ På ägarens beställning om ett mjukare typsnitt använder appen Nunito i rubri
 ### LIBRARY-STILLS-01 — lokal slutcheckpoint 2026-12-12
 
 På ägarens beställning används fem befintliga stillbilder ur Tasslas bildbibliotek. Första mötet visas vid inloggningen, Träning hemma och En stunds vila i Kom igång. I Kunskap ligger vila, promenad och pälsvård vid respektive ämne. Lokala webbresor, UI Critic REVIEW, oberoende QA och Reviewer gav godkänt inom den avgränsade ändringen. `pnpm check` 939/939 och diffkontroll passerade. Fysisk iPhone återstår som separat prov. [Plan och verifiering](../tasks/dev/LIBRARY-STILLS-01.md)
+
+### APP-FEEDBACK-DEC12 — lokal checkpoint 2026-12-12
+
+Datumväljaren ligger först i Logga och delningsvalet efter Tassla-passets förhandsvisning. Hemporträttet öppnar hundens läsprofil med separat redigering och ingångar till hundbyte och Utveckling. Hemgenvägarna visar ägarens tass, hatt och bok med centrerade etiketter. Rutinlistan har tre redigerbara exempel. Kunskapsbiblioteket grupperar publicerade guider efter ämne. Synlig ursprungsetikett är borttagen i den lokala appen. Versionsdata och källor ligger kvar. UI Critic, oberoende QA och Reviewer gav godkänt för den lokala avgränsningen. `pnpm check` 942/942, diffkontroll och riktade webbresor passerade. Innan extern distribution behöver granskning och redaktionellt ansvar verifieras för berörda texter. [Plan och verifiering](../tasks/dev/APP-FEEDBACK-DEC12.md)
+
+### APP-ICON-FAMILY-01 — lokal checkpoint 2026-12-13
+
+På ägarens begäran delar Hem och bottenmenyn tass, hatt och bok ur ikonarket. Hus och fyra rutor kompletterar menyn. Vald flik visas med mörk ram och fet etikett. Logga använder en fast symbol per kategori i snabbval, historik och redigering. Flödet behåller etiketter, datum och befintlig sparlogik. UI Critic, oberoende QA och Reviewer gav godkänt för det lokala omfånget. `pnpm check` 942/942 och diffkontroll passerade. Fysisk iPhone och VoiceOver återstår som separata prov. [Plan och verifiering](../tasks/dev/APP-ICON-FAMILY-01.md)

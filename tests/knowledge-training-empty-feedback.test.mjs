@@ -29,11 +29,11 @@ test('FAQ and Checklistor return to the guide view through their compact back ac
 
 test('unknown Training age opens the existing profile editor and returns only after an explicit back or confirmed save', () => {
   assert.ok(training.includes('label="Lägg till födelsedatum"'));
-  assert.ok(workspace.includes("onAddBirthDate={() => { setProfileReturnPage('training'); setPage('profile'); }}"));
+  assert.ok(workspace.includes("onAddBirthDate={() => { setProfileReturnPage('training'); setPage('profile-edit'); }}"));
   assert.ok(workspace.includes('onBack={returnFromProfile} onSave={async (changes, knownBreeds) => {'));
   assert.ok(workspace.includes('const saved = await saveDogProfile(changes, knownBreeds);'));
-  assert.ok(workspace.includes("if (saved && profileReturnPage === 'training') returnFromProfile();"));
-  assert.ok(workspace.includes("backLabel={profileReturnPage === 'training' ? 'Tillbaka till Träning' : 'Tillbaka till Mer'}"));
+  assert.ok(workspace.includes("if (profileReturnPage === 'training') returnFromProfile();"));
+  assert.ok(workspace.includes("backLabel={profileReturnPage === 'training' ? 'Tillbaka till Träning' : 'Tillbaka till Hundprofil'}"));
   assert.ok(profileEditor.includes("backLabel = 'Tillbaka till Mer'"));
   assert.ok(profileEditor.includes('<ProfileScreenHeader onBack={onBack} backLabel={backLabel}'));
   assert.ok(profileHeader.includes("backLabel = 'Tillbaka till Mer'"));

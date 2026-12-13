@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { groupLibraryGuides } from '../src/features/knowledge/guide-topics.ts';
 
 const screenPath = new URL('../src/features/knowledge/KnowledgeScreen.tsx', import.meta.url);
 const workspacePath = new URL('../src/features/home/ProductWorkspace.tsx', import.meta.url);
@@ -66,9 +67,24 @@ test('recommendations are labeled, library view and search include unmatched con
   assert.match(screen, /<Tabs[\s\S]*items=\{\['För dig', 'Biblioteket'\]\}[\s\S]*accessibilityLabel="Visa biblioteket"/);
   assert.match(screen, /!hasSearchQuery && !showAllGuides \? <Text accessibilityRole="header" style=\{styles\.recommendationHeading\}>\{stackCategoryLinks \? 'För er just nu' : 'Rekommenderat för er just nu'\}/);
   assert.match(screen, /recommendationHeading: \{ \.\.\.editorial\.typography\.compactCardTitle, color: editorial\.colors\.ink/);
-  assert.match(screen, /hasSearchQuery \|\| showAllGuides\s*\? <View style=\{styles\.articleGrid\}>/);
+  assert.match(screen, /\{hasSearchQuery\s*\? <View style=\{styles\.articleGrid\}>[\s\S]*?: showAllGuides \? groupLibraryGuides\(cardItems\)/);
   assert.match(screen, /getGuidePreviewText\(item\.body, 120\)/);
   assert.doesNotMatch(screen, /getGuidePreviewText\(item\.body\)/);
+});
+
+test('library topics keep every available guide once and omit empty sections', () => {
+  const sleep = { slug: 'valpens-somn', title: 'Sömn' };
+  const walk = { slug: 'environment-checklist', title: 'Nya miljöer' };
+  const handling = { slug: 'handling-guide', title: 'Hantering' };
+  const other = { slug: undefined, title: 'Ny guide' };
+  assert.deepEqual(groupLibraryGuides([walk, sleep, other, handling]), [
+    { title: 'Vardag', guides: [sleep] },
+    { title: 'Träning', guides: [walk] },
+    { title: 'Skötsel och hälsa', guides: [handling] },
+    { title: 'Fler guider', guides: [other] },
+  ]);
+  assert.deepEqual(groupLibraryGuides([sleep]), [{ title: 'Vardag', guides: [sleep] }]);
+  assert.deepEqual(groupLibraryGuides([]), []);
 });
 
 test('knowledge shortcuts follow search, and the guide feed uses one featured card then compact full-title rows', async () => {

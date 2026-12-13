@@ -42,6 +42,7 @@ test('only the first confirmed dog registration automatically offers the guide',
   assert.ok(accountGuard >= 0 && firstDogDecision > accountGuard);
   assert.ok(markProfileKnown > firstDogDecision && markProfileKnown < dogsRefUpdate);
   assert.ok(firstDogDecision < dogsRefUpdate && trigger > dogsRefUpdate);
+  assert.match(callback, /if \(addingDog\) setOpenDogProfileOnReturn\([^\n]+\);\s*else setOpenDogProfileOnReturn\(null\);/);
   assert.equal(appFlow.match(/setStartGuideVisible\(true\)/g)?.length, 1);
   assert.match(appFlow, /if \(loadedDogs\.length > 0\) hasHadDogInWorkspace\.current = true;/);
   assert.match(appFlow, /initialStartGuideVisible=\{startGuideVisible\}/);

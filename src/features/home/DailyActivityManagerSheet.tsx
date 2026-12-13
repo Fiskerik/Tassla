@@ -12,6 +12,7 @@ import { ChecklistIconPickerChoices, ChecklistIconPickerTrigger } from '../check
 import { dailyRoutineChecklistDisplayIcon, dailyRoutineChecklistIconTone, isDailyRoutineChecklistIcon, type DailyRoutineChecklistIcon } from './daily-routine-checklist-icons';
 import type { DailyRoutine, DailyRoutineChecklistItem, DailyRoutineCreateInput, DailyRoutineDay, DailyRoutineDaySkip, DailyRoutineRepeatValues, DailyTrainingSelection } from './daily-activity-data';
 import { dailyRoutineRepeatSummary, isoWeekdayForDateKey, type HomeDailyActivity } from './daily-activity-model';
+import { DAILY_ROUTINE_EXAMPLES, type DailyRoutineExample } from './daily-routine-examples';
 import { routineConflictAfterWrite, routineConflictForDraft, routineDraftAfterWrite, routineConflictMessage, routineEditDraftFromConflict, type RoutineDraft, type RoutineDraftConflict, type RoutineDraftRecovery } from './daily-activity-recovery';
 import type { HomeDailyTrainingOption } from './HomeScreen';
 
@@ -120,6 +121,7 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
   const [savingDraft, setSavingDraft] = useState(false);
   const [openedRoutineId, setOpenedRoutineId] = useState<string | null>(null);
   const [showDiscardConfirmation, setShowDiscardConfirmation] = useState(false);
+  const [showRoutineExamples, setShowRoutineExamples] = useState(false);
   const [managerSection, setManagerSection] = useState<'Rutiner' | 'Träning'>('Rutiner');
   const [routineConflict, setRoutineConflictState] = useState<RoutineDraftConflict | null>(() => routineRecovery?.conflict ?? null);
   const recoveryState = useRef({ draft: routineRecovery?.draft ?? null, conflict: routineRecovery?.conflict ?? null });
@@ -205,6 +207,32 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
       initialLabel: '', initialChecklist: [firstItem], initialRepeat: { repeat_unit: null, repeat_interval: null, repeat_weekdays: null }, anchorDate, newAnchorDate: anchorDate,
       label: '', checklist: [firstItem], repeat: { repeat_unit: null, repeat_interval: null, repeat_weekdays: null } };
     updateRecovery(nextDraft, null);
+  }
+
+  function startRoutineExample(example: DailyRoutineExample) {
+    if (selectionLocked) return;
+    setOpenedRoutineId(null);
+    setIconPickerItemId(null);
+    const anchorDate = localDateKeyToday();
+    const initialItem = { id: Crypto.randomUUID(), label: '' };
+    const checklist = example.checklist.map((item) => ({ ...item, id: Crypto.randomUUID() }));
+    const repeat = { ...example.repeat, repeat_weekdays: example.repeat.repeat_weekdays ? [...example.repeat.repeat_weekdays] : null };
+    updateRecovery({
+      mode: 'create',
+      submissionId: Crypto.randomUUID(),
+      routineId: null,
+      baseRevision: null,
+      sourceRoutine: null,
+      initialLabel: '',
+      initialChecklist: [initialItem],
+      initialRepeat: { repeat_unit: null, repeat_interval: null, repeat_weekdays: null },
+      anchorDate,
+      newAnchorDate: anchorDate,
+      label: example.label,
+      checklist,
+      repeat,
+    }, null);
+    setShowRoutineExamples(false);
   }
 
   const startEdit = useCallback((routine: DailyRoutine, focusItemId?: string | null) => {
@@ -317,7 +345,16 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
           onRemove={() => { const row = selectedRoutines.get(focusedRoutine.id); if (row) onRemoveRoutineFromDay?.(row, focusedRoutine); }} />
         : managerSection === 'Rutiner' ? <View style={styles.section}>
           <Button label="Skapa rutin" iconName="add-outline" accessibilityLabel="Skapa en ny rutin" disabled={unresolvedMutation || Boolean(draft)} onPress={startCreate} />
-          {visibleRoutines.length ? <View style={styles.routineList}>{visibleRoutines.map((routine, index) => <MotionPressable key={routine.id}
+          {showRoutineExamples ? <>
+            <View style={styles.exampleHeading}>
+              <Text style={styles.sectionTitle} accessibilityRole="header">Börja med ett exempel</Text>
+              <Text style={styles.muted}>Ändra punkterna innan du sparar.</Text>
+            </View>
+            <RoutineExampleRows disabled={selectionLocked} onSelect={startRoutineExample} />
+            {visibleRoutines.length > 0 ? <Button variant="tertiary" label="Tillbaka till rutiner" accessibilityLabel="Tillbaka till dina rutiner"
+              disabled={selectionLocked} onPress={() => setShowRoutineExamples(false)} /> : null}
+          </> : visibleRoutines.length ? <>
+            <View style={styles.routineList}>{visibleRoutines.map((routine, index) => <MotionPressable key={routine.id}
             accessibilityRole="button" accessibilityLabel={`Öppna rutin ${routine.label}`} disabled={selectionLocked}
             style={({ pressed }) => [styles.summaryRow, index < visibleRoutines.length - 1 && styles.routineGroupSeparator, pressed && styles.pressed]}
             onPress={() => setOpenedRoutineId(routine.id)}>
@@ -326,11 +363,16 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
               <Text style={styles.muted}>{routine.checklist.length} {routine.checklist.length === 1 ? 'punkt' : 'punkter'} · {routine.repeat_unit === null ? 'Utan upprepning' : dailyRoutineRepeatSummary(routine)}</Text>
               {selectedRoutines.has(routine.id) ? <Text style={styles.todayLabel}>Med idag</Text> : null}</View>
             <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden />
-          </MotionPressable>)}</View> : <View style={styles.emptyState}>
-            <ThemedIcon name="list-outline" tone={dailyRoutineChecklistIconTone('list-outline')} size="medium" />
-            <Text style={styles.sectionTitle}>Samla vardagens små saker</Text>
-            <Text style={styles.muted}>Skapa en egen lista och välj när den ska återkomma.</Text>
-          </View>}
+          </MotionPressable>)}</View>
+            <Button variant="tertiary" label="Fler färdiga rutiner" accessibilityLabel="Visa färdiga exempelrutiner"
+              disabled={selectionLocked} onPress={() => setShowRoutineExamples(true)} />
+          </> : focusedRoutineOnly || upcomingRoutineOnly ? null : <>
+            <View style={styles.exampleHeading}>
+              <Text style={styles.sectionTitle} accessibilityRole="header">Börja med ett exempel</Text>
+              <Text style={styles.muted}>Ändra punkterna innan du sparar.</Text>
+            </View>
+            <RoutineExampleRows disabled={selectionLocked} onSelect={startRoutineExample} />
+          </>}
         </View> : <View style={styles.section}>
           {selectedTraining.length ? <View style={styles.section}>
             <Text style={styles.sectionTitle} accessibilityRole="header">Valt idag</Text>
@@ -353,6 +395,30 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
       <Text style={styles.body}>Dina osparade ändringar försvinner.</Text>
     </Dialog>
   </>;
+}
+
+function RoutineExampleRows({ disabled, onSelect }: {
+  disabled: boolean;
+  onSelect: (example: DailyRoutineExample) => void;
+}) {
+  return <View style={styles.routineList}>
+    {DAILY_ROUTINE_EXAMPLES.map((example, index) => {
+      const firstItem = example.checklist[0];
+      return <MotionPressable key={example.id}
+        accessibilityRole="button"
+        accessibilityLabel={`Använd exemplet ${example.label}, ${example.checklist.length} punkter`}
+        disabled={disabled}
+        style={({ pressed }) => [styles.summaryRow, index < DAILY_ROUTINE_EXAMPLES.length - 1 && styles.routineGroupSeparator, pressed && styles.pressed]}
+        onPress={() => onSelect(example)}>
+        <ThemedIcon name={firstItem.icon} tone={dailyRoutineChecklistIconTone(firstItem.icon)} size="medium" />
+        <View style={styles.copy}>
+          <Text style={styles.routineName}>{example.label}</Text>
+          <Text style={styles.muted}>{example.checklist.length} punkter</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden />
+      </MotionPressable>;
+    })}
+  </View>;
 }
 
 function CreateRoutineForm({ draft, disabled, iconPickerItemId, onToggleIconPicker, onSelectChecklistIcon, onChange }: {
@@ -583,7 +649,7 @@ const styles = StyleSheet.create({
   backLabel: { ...tokens.typography.label, color: tokens.colors.primary },
   summaryRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, padding: tokens.spacing.md },
   todayLabel: { ...tokens.typography.smallCaption, color: tokens.colors.primary, fontWeight: '600' },
-  emptyState: { alignItems: 'center', gap: tokens.spacing.sm, paddingVertical: tokens.spacing.xl },
+  exampleHeading: { gap: tokens.spacing.xs },
   trainingChoice: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingVertical: tokens.spacing.sm, borderBottomWidth: tokens.size.stroke, borderBottomColor: tokens.colors.border },
   trainingSelect: { width: tokens.size.activityChoiceActionWidth },
   trainingImage: { width: tokens.size.activityChoiceImage, height: tokens.size.activityChoiceImage, borderRadius: tokens.radius.sm, overflow: 'hidden' },

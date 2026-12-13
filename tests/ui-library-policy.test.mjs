@@ -39,8 +39,13 @@ test('category identity and accessible example copy are centrally defined', () =
   assert.match(source('IconChip.tsx'), /const peeDropPaths = \[/);
   assert.match(source('IconChip.tsx'), /peeDropPaths\.map\(\(path, index\) => <Path/);
   assert.doesNotMatch(source('IconChip.tsx'), /peeDrop(?:Top|Left|Right)|rotate\(45deg\)/);
-  assert.match(source('IconChip.tsx'), /decorativeLogPee = category === 'pee' && variant === 'rev02-log'/);
-  assert.match(source('IconChip.tsx'), /accessibilityElementsHidden=\{decorativeLogPee\}/);
+  assert.match(source('IconChip.tsx'), /decorativeLogImage = variant === 'rev02-log'/);
+  assert.match(source('IconChip.tsx'), /accessibilityElementsHidden=\{decorativeLogImage\}/);
+  const tasslaIcon = source('TasslaIcon.tsx');
+  for (const name of ['home', 'more', 'pee', 'poop', 'food', 'sleep', 'awake', 'walk', 'water', 'accident', 'add', 'saved']) {
+    assert.match(tasslaIcon, new RegExp(`${name}: require\\(`));
+  }
+  assert.match(tasslaIcon, /resizeMode="contain"/);
   assert.match(source('PoopIcon.tsx'), /accessibilityElementsHidden/);
   const gallery = ['ComponentGalleryScreen.tsx', 'Toast.tsx', 'EmptyState.tsx', 'Field.tsx', 'Dialog.tsx', 'BottomSheet.tsx'].map(source).join('\n');
   for (const phrase of ['Loggat', 'Ångra', 'Kunde inte spara', 'Försök igen', 'Påminnelsen är avstängd', 'Inget här än', 'Lägg till den första händelsen', 'Kontrollera datumet', 'Radera händelsen?', 'Det går inte att ångra.', 'Dela som PDF']) {

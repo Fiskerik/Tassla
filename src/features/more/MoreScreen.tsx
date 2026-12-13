@@ -14,7 +14,7 @@ type DestinationRowData = { id: Destination | 'start-guide'; icon: IconName; tit
 const dogDestinations: readonly (DestinationRowData & { id: Destination })[] = [
   { id: 'health', icon: 'heart-outline', title: 'Hälsa', detail: 'Vikt, hälsohistorik och planer', color: tokens.colors.support.health },
   { id: 'passport', icon: 'id-card-outline', title: 'Tassla-pass', detail: 'Hundens uppgifter som PDF', color: tokens.colors.support.passport },
-  { id: 'profile', icon: 'paw-outline', title: 'Hundprofil', detail: 'Byt hund eller redigera uppgifter', color: tokens.colors.support.profile },
+  { id: 'profile', icon: 'paw-outline', title: 'Hundprofil', detail: 'Se och redigera hundens uppgifter', color: tokens.colors.support.profile },
 ];
 
 const appDestinations: readonly DestinationRowData[] = [

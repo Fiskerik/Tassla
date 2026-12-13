@@ -12,6 +12,7 @@ import { MotionPressable } from '../../components/ui/Motion';
 import { getSafeContentSourceUrl } from './source-links';
 import { getGuidePreviewText, parseGuideBody } from './guide-body';
 import { guideSearchScopeKey, guideSearchValueForScope, normalizeGuideSearchText, searchGuideItems, type ScopedGuideSearchState } from './guide-search';
+import { groupLibraryGuides } from './guide-topics';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { PuppyChecklistScreen } from './PuppyChecklistScreen';
 import { checklistReadCacheScope } from './checklist-data';
@@ -252,9 +253,12 @@ export function KnowledgeScreen({
 
       {showGuideScreen && !selectedItem && contentState === 'ready' && visibleItems.length > 0 && displayedItems.length > 0 ? <View style={styles.guideList}>
         {!hasSearchQuery && !showAllGuides ? <Text accessibilityRole="header" style={styles.recommendationHeading}>{stackCategoryLinks ? 'För er just nu' : 'Rekommenderat för er just nu'}</Text> : null}
-        {hasSearchQuery || showAllGuides
+        {hasSearchQuery
           ? <View style={styles.articleGrid}>{cardItems.map((item) => renderGuideCard(item, false))}</View>
-          : <>
+          : showAllGuides ? groupLibraryGuides(cardItems).map(({ title, guides }) => <View key={title} style={styles.articleGrid}>
+            <Text accessibilityRole="header" style={styles.recommendationHeading}>{title}</Text>
+            {guides.map((item) => renderGuideCard(item, false))}
+          </View>) : <>
             {cardItems[0] ? renderGuideCard(cardItems[0], true) : null}
             {cardItems.length > 1 ? <View style={styles.articleGrid}>{cardItems.slice(1).map((item) => renderGuideCard(item, false))}</View> : null}
           </>}
@@ -267,7 +271,6 @@ export function KnowledgeScreen({
         </View> : null}
         <View style={styles.articleCopy}>
         <Text style={styles.articleTitle} accessibilityRole="header">{selectedItem.title}</Text>
-        {selectedItem.isAiGenerated ? <Text style={styles.aiOriginLabel}>AI-genererat innehåll</Text> : null}
         <View style={styles.articleBody}>
           {parseGuideBody(selectedItem.body).map((block, index) => {
             if (block.type === 'heading') return <Text
@@ -376,7 +379,6 @@ const styles = StyleSheet.create({
   calloutLabel: { ...tokens.typography.label, color: tokens.colors.textPrimary, flex: 1 },
   calloutText: { ...tokens.typography.body, color: tokens.colors.textPrimary },
   articleTitle: { ...tokens.typography.title, color: tokens.colors.primary, textAlign: 'left' },
-  aiOriginLabel: { ...tokens.typography.caption, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },
   articleBody: { marginTop: tokens.spacing.md },
   bodyHeading: { ...tokens.typography.heading, color: tokens.colors.primary, marginTop: tokens.spacing.xl, textAlign: 'left' },
   bodySubheading: { ...tokens.typography.label, color: tokens.colors.primary, marginTop: tokens.spacing.lg, textAlign: 'left' },

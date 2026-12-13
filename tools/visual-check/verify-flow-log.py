@@ -86,12 +86,12 @@ with sync_playwright() as playwright:
     page.get_by_role("button", name="Visa föregående dag", exact=True).click()
     expect(page.get_by_role("heading", name="Snabblogga idag", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name="Logga kiss idag", exact=True)).to_be_visible()
-    expect(page.get_by_role("button", name="Lägg till händelse", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name=re.compile(r"^Lägg till händelse(?: |$)"))).to_be_visible()
     expect(page.get_by_text("Snabbval sparar idag. Lägg till kan sparas på valt datum.", exact=True)).to_be_visible()
     page.get_by_role("button", name="Visa fler loggtyper", exact=True).click()
     expect(page.get_by_role("button", name="Logga promenad idag", exact=True)).to_be_visible()
     page.get_by_role("button", name="Dölj fler loggtyper", exact=True).click()
-    page.get_by_role("button", name="Lägg till händelse", exact=True).click()
+    page.get_by_role("button", name=re.compile(r"^Lägg till händelse(?: |$)")).click()
     add_sheet = page.get_by_test_id("center-modal-bottom-sheet")
     expect(add_sheet.get_by_role("heading", name="Lägg till händelse", exact=True)).to_be_visible()
     expect(page.get_by_text("Välj vad du vill lägga till.", exact=True)).to_be_visible()
@@ -100,7 +100,7 @@ with sync_playwright() as playwright:
     assert page.evaluate("window.__tasslaLogWrites ?? 0") == 0, "Opening and closing historical-day controls must not write"
     passed("Historical empty day says quick logs save today; Fler and add sheet open/close without writes")
 
-    page.get_by_role("button", name="Lägg till händelse", exact=True).click()
+    page.get_by_role("button", name=re.compile(r"^Lägg till händelse(?: |$)")).click()
     page.get_by_role("button", name="Välj kiss", exact=True).click()
     manual_sheet = page.get_by_test_id("center-modal-bottom-sheet")
     manual_date = manual_sheet.get_by_role("textbox", name="Datum, år-månad-dag")
@@ -193,46 +193,22 @@ with sync_playwright() as playwright:
     expect(quick_kiss.get_by_role("img", name="Kiss-ikon")).to_have_count(0)
     expect(history_kiss.get_by_role("img", name="Kiss-ikon")).to_have_count(0)
 
-    def assert_pee_glyph(container, location):
-        icon = container.evaluate("""element => {
-          const nodes = [element, ...element.querySelectorAll('*')];
-          const backgrounds = nodes.map(node => getComputedStyle(node).backgroundColor);
-          const paths = [...element.querySelectorAll('svg path')];
-          const drops = paths.map(path => {
-            const bounds = path.getBBox();
-            return {fill: getComputedStyle(path).fill, d: path.getAttribute('d'), width: bounds.width, height: bounds.height};
-          });
-          return {backgrounds, drops};
-        }""")
-        assert len(icon["drops"]) == 3, f"Kiss needs exactly three filled drop paths in {location}: {icon}"
-        assert all(" C" in drop["d"] and " A" in drop["d"] and drop["height"] > drop["width"] for drop in icon["drops"]), f"Kiss paths must read as upright teardrops in {location}: {icon}"
-        return icon
+    def assert_tassla_icon(container, location):
+        image = container.locator("img").first
+        expect(image).to_be_visible()
+        result = image.evaluate("element => ({src: element.currentSrc || element.src, width: element.naturalWidth, height: element.naturalHeight})")
+        assert result["src"] and result["width"] > 0 and result["height"] > 0, f"Tassla icon image did not load in {location}: {result}"
+        return result["src"]
 
-    def assert_pee_icon(container, location):
-        icon = assert_pee_glyph(container, location)
-        assert 'rgb(245, 231, 191)' in icon["backgrounds"], f"Kiss amber surface missing in {location}: {icon}"
-        assert all(drop["fill"] == 'rgb(120, 87, 22)' for drop in icon["drops"]), f"Kiss amber drop fill missing in {location}: {icon}"
-
-    def assert_food_green(container, location):
-        result = container.evaluate("""element => {
-          const nodes = [element, ...element.querySelectorAll('*')];
-          return {
-            backgrounds: nodes.map(node => getComputedStyle(node).backgroundColor),
-            colors: nodes.map(node => getComputedStyle(node).color),
-          };
-        }""")
-        assert 'rgb(232, 239, 232)' in result["backgrounds"], f"Mat green surface missing in {location}: {result}"
-        assert 'rgb(24, 106, 77)' in result["colors"], f"Mat green icon missing in {location}: {result}"
-
-    assert_pee_icon(quick_kiss, "quick tile")
-    assert_pee_icon(history_kiss, "history")
+    pee_src = assert_tassla_icon(quick_kiss, "quick tile")
+    assert assert_tassla_icon(history_kiss, "history") == pee_src, "Kiss must use the same local icon asset in quick tile and history"
     quick_mat = page.get_by_role("button", name="Logga mat", exact=True)
     history_mat = page.get_by_role("button", name=re.compile(r"^Mat 12:05"))
-    assert_food_green(quick_mat, "quick tile")
-    assert_food_green(history_mat, "history")
+    assert_tassla_icon(quick_mat, "quick tile")
+    assert_tassla_icon(history_mat, "history")
     water_row = page.get_by_role("button", name=re.compile(r"^Vatten 13:00"))
-    expect(water_row.get_by_role("img", name="Vatten-ikon")).to_be_visible()
-    assert 'rgb(228, 238, 244)' in water_row.evaluate("element => [element, ...element.querySelectorAll('*')].map(node => getComputedStyle(node).backgroundColor)"), "Water must keep its blue surface"
+    water_src = assert_tassla_icon(water_row, "water history")
+    assert water_src != pee_src, "Water and Kiss must use separate family assets"
     quick_bounds = quick_kiss.bounding_box()
     assert quick_bounds is not None
     page.mouse.move(quick_bounds["x"] + quick_bounds["width"] / 2, quick_bounds["y"] + quick_bounds["height"] / 2)
@@ -245,11 +221,11 @@ with sync_playwright() as playwright:
     expect(layout_kiss).to_be_visible()
     expect(layout_mat).to_be_visible()
     expect(layout_kiss.get_by_role("img", name="Kiss-ikon")).to_have_count(0)
-    assert_pee_icon(layout_kiss, "long-press layout editor")
-    assert_food_green(layout_mat, "long-press layout editor")
+    assert assert_tassla_icon(layout_kiss, "long-press layout editor") == pee_src
+    assert_tassla_icon(layout_mat, "long-press layout editor")
     accident_with_pee = page.get_by_role("button", name=re.compile(r"^Olycka 11:00"))
     expect(accident_with_pee).to_be_visible()
-    assert_pee_glyph(accident_with_pee, "small Kiss mark inside Olycka")
+    assert_tassla_icon(accident_with_pee, "classified accident")
     page.screenshot(path=str(output / "log-layout-editor-kiss-375.png"))
     passed("Kiss uses the same amber surface in quick tile, history, and long-press layout editor")
 
@@ -259,17 +235,17 @@ with sync_playwright() as playwright:
     page.wait_for_timeout(350)
     expect(page.get_by_role("heading", name="Ändra händelse", exact=True)).to_be_visible()
     type_trigger = page.get_by_role("button", name="Händelsetyp: Kiss", exact=True)
-    assert_pee_icon(type_trigger, "event type trigger")
+    assert assert_tassla_icon(type_trigger, "event type trigger") == pee_src
     type_trigger.click()
     page.wait_for_timeout(120)
     kiss_option = page.get_by_role("radio", name="Kiss", exact=True)
     expect(kiss_option).to_be_visible()
     expect(kiss_option.get_by_role("img", name="Kiss-ikon")).to_have_count(0)
-    assert_pee_icon(kiss_option, "event type selector")
+    assert assert_tassla_icon(kiss_option, "event type selector") == pee_src
     food_option = page.get_by_role("radio", name="Mat", exact=True)
-    assert_food_green(food_option, "event type selector")
+    assert_tassla_icon(food_option, "event type selector")
     page.screenshot(path=str(output / "log-event-type-selector-kiss-375.png"))
-    passed("Kiss keeps the same amber three-drop icon in the event type trigger and selector")
+    passed("Kiss keeps the same Tassla illustration in the event type trigger and selector")
 
     # Check actual scroll-bottom clearance with the final action and expanded quick actions.
     open_log(page, 360)

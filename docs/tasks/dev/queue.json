@@ -16730,6 +16730,182 @@
         }
       ],
       "next_step": "Oberoende Reviewer PASS: de fem motiven, deklarerade skrivvägar, befintliga bildkomponenter, dekorativ semantik och versionsbunden mappning. Oberoende QA och visuell review av lokala vyer samt pnpm check 939/939 och diffkontroll passerade. Fysisk iPhone verifieras separat."
+    },
+    {
+      "id": "APP-FEEDBACK-DEC12",
+      "title": "Vardagsfeedback på Logga, Hundprofil, Hem, rutiner och Kunskap",
+      "status": "done",
+      "risk": "M",
+      "depends_on": [
+        "LIBRARY-STILLS-01"
+      ],
+      "mvp_requirement": "Ägarens uttryckliga iPhone-feedback 2026-12-12 inom befintliga rutter och dataflöden.",
+      "plan": "docs/tasks/dev/APP-FEEDBACK-DEC12.md",
+      "write_paths": [
+        "assets/images/README.md",
+        "assets/images/home-shortcut-knowledge.png",
+        "assets/images/home-shortcut-log.png",
+        "assets/images/home-shortcut-training.png",
+        "docs/design/vision-rev02-screen-contracts.md",
+        "docs/tasks/dev/APP-FEEDBACK-DEC12.md",
+        "src/components/ui/DestinationTile.tsx",
+        "src/features/home/AppFlow.tsx",
+        "src/features/home/DailyActivityManagerSheet.tsx",
+        "src/features/home/DevelopmentScreen.tsx",
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/ProductWorkspace.tsx",
+        "src/features/home/README.md",
+        "src/features/home/daily-routine-examples.ts",
+        "src/features/home/main-navigation.ts",
+        "src/features/knowledge/KnowledgeScreen.tsx",
+        "src/features/knowledge/guide-topics.ts",
+        "src/features/more/MoreScreen.tsx",
+        "src/features/onboarding/DogProfileScreen.tsx",
+        "src/features/onboarding/README.md",
+        "src/features/passport/PassportScreen.tsx",
+        "src/features/passport/README.md",
+        "src/features/puppy-log/LogScreen.tsx",
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/training/README.md",
+        "tests/content-delivery.test.mjs",
+        "tests/home-log-empty-feedback.test.mjs",
+        "tests/home-vision.test.mjs",
+        "tests/knowledge-search-screen.test.mjs",
+        "tests/knowledge-training-empty-feedback.test.mjs",
+        "tests/log-screen-policy.test.mjs",
+        "tests/profile-screen-policy.test.mjs",
+        "tests/start-guide.test.mjs",
+        "tests/training-screen-policy.test.mjs",
+        "tools/visual-check/verify-flow-training.py",
+        "tools/visual-check/verify-knowledge-read-checklist.py"
+      ],
+      "acceptance": [
+        "Datum först i Logga och PDF-val efter passförhandsvisningen.",
+        "Läsbar hundprofil från Hem och Mer, uttrycklig redigering och rätt återgång.",
+        "Tre egna exempelrutiner via ordinarie formulär och skrivväg.",
+        "Ämnesavsnitt med riktiga guider och synlig copy enligt lokalt scope.",
+        "Tre motiv från ägarens ikonark på Hemgenvägarna."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "Syntetiska RN Web-resor, jämförelse mot rev02, oberoende QA och Reviewer"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Arkitektur för separat läsprofil och bevarad redigerings- och hundavgränsning godkänd med specificerade v1.1-villkor. Critic PROCEED med dokumenterade förtydliganden. Bildplaceringarna i v1.2 följer ägarens exakta ikonbilaga."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Del A–C implementerade av respektive skrivägare. Koordinator slutförde biblioteksavsnitt, lokal copy och ägarens tre bildikoner i del D–E."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Fryst lokal diff jämförd med skrivvägar. pnpm check 942/942, diffkontroll, RN Web A–E och första hundregistreringen. Visuella bevis i planens checkpoint."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS för avgränsad syntetisk RN Web A–E och första hundregistreringen. Native och live Supabase kvar separat. UI Critic såg före/efter och rev02."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS A–E, Security ACCEPT i profildelen, UI Critic såg samtliga berörda ytor, oberoende QA PASS lokalt. Syntetisk första hundregistrering efter slutlig korrigering, pnpm check 942/942 och diffkontroll. Fysisk iPhone, native PDF och live Supabase provas separat. Extern distribution med borttagen etikett förutsätter verifierad redaktionell granskningsprocess."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS A–E, Security ACCEPT i profildelen, UI Critic såg samtliga berörda ytor, oberoende QA PASS lokalt. Syntetisk första hundregistrering efter slutlig korrigering, pnpm check 942/942 och diffkontroll. Fysisk iPhone, native PDF och live Supabase provas separat. Extern distribution med borttagen etikett förutsätter verifierad redaktionell granskningsprocess."
+    },
+    {
+      "id": "APP-ICON-FAMILY-01",
+      "title": "Sammanhållen ikonfamilj på Hem, i bottenmenyn och Logga",
+      "status": "done",
+      "risk": "L",
+      "depends_on": [
+        "APP-FEEDBACK-DEC12"
+      ],
+      "mvp_requirement": "Ägarens uttryckliga iPhone-feedback 2026-12-13 för Hem, bottenmenyn och Logga.",
+      "plan": "docs/tasks/dev/APP-ICON-FAMILY-01.md",
+      "write_paths": [
+        "assets/images/README.md",
+        "assets/images/icons/accident.png",
+        "assets/images/icons/add.png",
+        "assets/images/icons/awake.png",
+        "assets/images/icons/food.png",
+        "assets/images/icons/home.png",
+        "assets/images/icons/more.png",
+        "assets/images/icons/pee.png",
+        "assets/images/icons/poop.png",
+        "assets/images/icons/saved.png",
+        "assets/images/icons/sleep.png",
+        "assets/images/icons/walk.png",
+        "assets/images/icons/water.png",
+        "docs/design/vision-rev02-screen-contracts.md",
+        "docs/tasks/dev/APP-ICON-FAMILY-01.md",
+        "src/components/ui/BottomNav.tsx",
+        "src/components/ui/DestinationTile.tsx",
+        "src/components/ui/IconChip.tsx",
+        "src/components/ui/TasslaIcon.tsx",
+        "src/components/ui/Toast.tsx",
+        "src/features/puppy-log/LogScreen.tsx",
+        "tests/log-calendar-policy.test.mjs",
+        "tests/toast-compact-policy.test.mjs",
+        "tests/ui-library-policy.test.mjs",
+        "tests/ui-r02-04-panelhelhet.test.mjs",
+        "tools/visual-check/verify-flow-log.py"
+      ],
+      "acceptance": [
+        "Gemensamma ikoner och tydligt flikval",
+        "Samma kategorimotiv i snabbval, tidslinje och redigering",
+        "Bevarad navigation, loggsparning och tillgänglighet"
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "Syntetisk lokal RN Web jämförelse mot panel 1 och 5, QA och Reviewer"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "L-risk i befintliga komponenter. Critic PROCEED med förtydliganden, v1.1 avgränsar sparbock och skrivägare. UI Critic såg Hem, Logga och atlas före kod."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Fryst bildförarbete med källor. En skrivägare för integration och test."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Den gemensamma ikonfamiljen är inkopplad i deklarerade UI-vägar. pnpm check 942/942, diffkontroll och riktad render- och loggresor passerade."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS med syntetisk RN Web 390 × 844 och 375 × 667, värden för kontrast och tryckytor samt nav- och logginteraktion. UI Critic såg före/efter och gav Ja i samtliga §14-dimensioner. Native iPhone och VoiceOver ej provat."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS. Fryst lokal diff: 942/942 pnpm check, diffkontroll, syntetisk appresa och hela verify-flow-log.py passerade. Visuell REVIEW och oberoende QA PASS lokalt; native iPhone och VoiceOver återstår separat."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS. Fryst lokal diff: 942/942 pnpm check, diffkontroll, syntetisk appresa och hela verify-flow-log.py passerade. Visuell REVIEW och oberoende QA PASS lokalt; native iPhone och VoiceOver återstår separat."
     }
   ]
 }

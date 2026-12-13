@@ -4,6 +4,7 @@ import Svg, { Path } from 'react-native-svg';
 import { categoryColors, tokens } from '../../theme/tokens';
 import { PoopIcon } from './PoopIcon';
 import { PillIcon } from './PillIcon';
+import { TasslaIcon, type TasslaIconName } from './TasslaIcon';
 
 const peeDropPaths = [
   'M12 2.5 C10.3 5.3 9 7 9 8.8 A3 3 0 0 0 15 8.8 C15 7 13.7 5.3 12 2.5 Z',
@@ -37,21 +38,26 @@ export function IconChip({ category, size = 'medium', variant = 'default', accid
   const accidentIconSize = size === 'large' ? tokens.size.iconSm : tokens.spacing.md;
   const color = variant === 'rev02-log' ? tokens.colors.log.category[category] : categoryColors[category];
   const icon = categoryIcons[category];
-  const decorativeLogPee = category === 'pee' && variant === 'rev02-log';
+  const logImage: Partial<Record<IconCategory, TasslaIconName>> = {
+    pee: 'pee', poop: 'poop', food: 'food', sleep: 'sleep', awake: 'awake', walk: 'walk', water: 'water', accident: 'accident',
+  };
+  const decorativeLogImage = variant === 'rev02-log' && logImage[category] !== undefined && category !== 'accident';
   const preciseAccident = category === 'accident' && variant === 'rev02-log' && accidentKinds !== undefined;
+  const logImageSize = decorativeLogImage ? dimension : iconSize;
   const accidentLabel = !preciseAccident ? `${categoryLabels[category]}-ikon`
     : accidentKinds === null || accidentKinds.length === 0 ? 'Olycka, typ okänd'
       : `Olycka: ${accidentKinds.map((kind) => kind === 'pee' ? 'Kiss' : 'Bajs').join(' och ')}`;
   return (
-    <View accessibilityElementsHidden={decorativeLogPee} importantForAccessibility={decorativeLogPee ? 'no-hide-descendants' : 'auto'} accessibilityRole={decorativeLogPee ? undefined : 'image'} accessibilityLabel={decorativeLogPee ? undefined : accidentLabel} style={[styles.chip, { width: dimension, minHeight: dimension, backgroundColor: color.bg, borderRadius: tokens.radius.full }]}>
+    <View accessibilityElementsHidden={decorativeLogImage} importantForAccessibility={decorativeLogImage ? 'no-hide-descendants' : 'auto'} accessibilityRole={decorativeLogImage ? undefined : 'image'} accessibilityLabel={decorativeLogImage ? undefined : accidentLabel} style={[styles.chip, { width: dimension, minHeight: dimension, backgroundColor: decorativeLogImage ? 'transparent' : color.bg, borderRadius: tokens.radius.full }]}>
       {category === 'accident' && preciseAccident ? accidentKinds === null || accidentKinds.length === 0
-        ? <Ionicons name="help-circle-outline" size={iconSize} color={color.fg} />
+        ? <TasslaIcon name="accident" size={iconSize} />
         : <View style={styles.accidentIcons}>
-          {accidentKinds.includes('pee') ? <PeeIcon color={color.fg} size={accidentIconSize} /> : null}
-          {accidentKinds.includes('poop') ? <PoopIcon color={color.fg} size={accidentIconSize} /> : null}
+          {accidentKinds.includes('pee') ? <TasslaIcon name="pee" size={accidentIconSize} /> : null}
+          {accidentKinds.includes('poop') ? <TasslaIcon name="poop" size={accidentIconSize} /> : null}
         </View>
+        : category === 'accident' && variant === 'rev02-log' ? <TasslaIcon name="accident" size={iconSize} />
         : category === 'accident' ? <View style={styles.accidentIcons}><PeeIcon color={color.fg} size={accidentIconSize} /><PoopIcon color={color.fg} size={accidentIconSize} /></View>
-        : category === 'pee' && variant === 'rev02-log' ? <PeeIcon color={color.fg} size={iconSize} />
+        : variant === 'rev02-log' && logImage[category] ? <TasslaIcon name={logImage[category]} size={logImageSize} />
         : icon === 'poop' ? <PoopIcon color={color.fg} size={iconSize} /> : icon === 'medical-outline' ? <PillIcon color={color.fg} size={iconSize} /> : <Ionicons name={icon} size={iconSize} color={color.fg} />}
     </View>
   );

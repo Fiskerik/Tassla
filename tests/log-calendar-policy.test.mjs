@@ -41,18 +41,18 @@ test('calendar exposes day and status semantics and keeps day selection availabl
   assert.match(source, /disabled=\{nextDisabled\}/);
 });
 
-test('pee and water use different icon paths and pressed quick-log treatment does not fade contrast', async () => {
+test('Logga uses shared Tassla image motifs for pee and water and pressed quick-log treatment does not fade contrast', async () => {
   const icon = await readFile(new URL('../src/components/ui/IconChip.tsx', import.meta.url), 'utf8');
   const tile = await readFile(new URL('../src/components/ui/QuickLogTile.tsx', import.meta.url), 'utf8');
   const listRow = await readFile(new URL('../src/components/ui/ListRow.tsx', import.meta.url), 'utf8');
-  assert.match(icon, /category === 'pee' && variant === 'rev02-log' \? <PeeIcon/);
-  const peeIcon = icon.slice(icon.indexOf('function PeeIcon'), icon.indexOf('export type IconCategory'));
-  const drops = [...icon.matchAll(/^\s*'(M[^']+ Z)',?$/gm)].map((match) => match[1]);
-  assert.equal(drops.length, 3, 'Kiss must render three explicit filled drop paths');
-  assert.ok(drops.every((drop) => drop.includes(' C') && drop.includes(' A') && drop.endsWith('Z')), 'each Kiss path needs a tapered tip and curved droplet body');
-  assert.match(peeIcon, /<Svg width=\{size\} height=\{size\} viewBox="0 0 24 24"/);
-  assert.match(peeIcon, /peeDropPaths\.map\(\(path, index\) => <Path key=.* d=\{path\} fill=\{color\} \/>/);
-  assert.doesNotMatch(peeIcon, /transform/);
+  assert.match(icon, /pee: 'pee', poop: 'poop', food: 'food', sleep: 'sleep', awake: 'awake', walk: 'walk', water: 'water', accident: 'accident'/);
+  assert.match(icon, /variant === 'rev02-log' && logImage\[category\] !== undefined/);
+  const image = await readFile(new URL('../src/components/ui/TasslaIcon.tsx', import.meta.url), 'utf8');
+  assert.match(image, /pee: require\('\.\.\/\.\.\/\.\.\/assets\/images\/icons\/pee\.png'\)/);
+  assert.match(image, /water: require\('\.\.\/\.\.\/\.\.\/assets\/images\/icons\/water\.png'\)/);
+  assert.match(icon, /accidentKinds\.includes\('pee'\) \? <TasslaIcon name="pee"/);
+  assert.match(icon, /accidentKinds\.includes\('poop'\) \? <TasslaIcon name="poop"/);
+  assert.match(icon, /accidentKinds === null \|\| accidentKinds\.length === 0\s*\? <TasslaIcon name="accident"/);
   assert.match(icon, /pee: 'water-outline'/);
   assert.match(icon, /water: 'water-outline'/);
   assert.match(tile, /logPressed: \{ borderWidth: 2, borderColor: tokens\.colors\.primary \}/);

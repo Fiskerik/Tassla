@@ -163,9 +163,6 @@ export function PassportScreen(props: PassportScreenProps) {
         </MotionPressable>
       </View>
       {!props.client || !dog ? <MessageCard>Hunduppgifter är inte tillgängliga. Ingen PDF kan skapas.</MessageCard> : <>
-        <View style={styles.sectionChoice}>
-          <Button variant="secondary" label="Välj vad som delas" accessibilityLabel="Välj avsnitt att dela" disabled={busy} onPress={() => setOptionsVisible(true)} />
-        </View>
         {selection.profile && currentBreedState === 'loading' && <MessageCard>Hämtar rasnamnet till hundprofilen…</MessageCard>}
         {selection.profile && currentBreedState === 'error' && <>
           <MessageCard tone="error">Rasnamnet kunde inte hämtas. Försök igen eller välj bort hundprofilen.</MessageCard>
@@ -186,6 +183,9 @@ export function PassportScreen(props: PassportScreenProps) {
           {selection.healthHistory && history.length >= 50 && <Text style={styles.limitNotice}>Visar högst 50 av de senast hämtade händelserna. Äldre uppgifter kan saknas.</Text>}
           <Text style={styles.disclaimer}>Uppgifterna är registrerade av hundägaren. Tassla-pass är ingen officiell journal, legitimation eller vaccinationshandling.</Text>
           {visibleSnapshot && <Text style={styles.createdOn}>Skapad {visibleSnapshot.createdOn}</Text>}
+        </View>
+        <View style={styles.sectionChoice}>
+          <Button variant="secondary" label="Välj vad som delas" accessibilityLabel="Välj avsnitt att dela" disabled={busy} onPress={() => setOptionsVisible(true)} />
         </View>
         <BottomSheet visible={optionsVisible} title="Välj avsnitt" onRequestClose={() => setOptionsVisible(false)} onPrimaryAction={() => setOptionsVisible(false)} primaryLabel="Klar">
         <SelectionRow iconsLoaded={iconsLoaded} icon="person-outline" title="Hundprofil" detail="Namn, ras och födelsedatum" checked={selection.profile} disabled={busy} onPress={() => toggleSelection('profile')} />

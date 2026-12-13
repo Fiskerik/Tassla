@@ -173,7 +173,7 @@ import { reminderService, type ReminderContext, type ReminderReconcileResult } f
 
 const reviewContentEnabled = process.env.EXPO_PUBLIC_TASSLA_REVIEW_CONTENT === 'true';
 
-type ProductPage = 'home' | 'development' | 'progress' | 'checklist' | 'home-training-detail' | 'log' | 'training' | 'more' | 'health' | 'planned-health' | 'knowledge' | 'passport' | 'profile' | 'notification-settings' | 'account-settings' | 'beta-info';
+type ProductPage = 'home' | 'development' | 'progress' | 'checklist' | 'home-training-detail' | 'log' | 'training' | 'more' | 'health' | 'planned-health' | 'knowledge' | 'passport' | 'profile' | 'profile-edit' | 'notification-settings' | 'account-settings' | 'beta-info';
 type HomeTrainingFocus = { selectionKey: string; dailyLifetime: string; programId: string; stepId: string; returnPage: 'home' | 'checklist' | 'progress'; readOnly?: boolean; dateKey?: string; completed?: boolean };
 type WorkspaceEditorScope = { ownerId: string; accountGeneration: number; selectionKey: string; dogId: string; lifetime: string };
 type ScopedEditorRecovery<T> = WorkspaceEditorScope & { value: T };
@@ -248,35 +248,36 @@ type UpcomingRoutineLookup = { status: 'ready'; routine: DailyRoutine } | { stat
 type ProfileExitDestination = { kind: 'return' } | { kind: 'tab'; page: ProductPage } | { kind: 'switchDog'; dogId: string } | { kind: 'addDog' };
 type ProfileExitDialogState = { destination: ProfileExitDestination };
 
-function profileExitDestinationLabel(destination: ProfileExitDestination, returnPage: 'more' | 'training', dogs: readonly OwnedDog[]): string {
-  if (destination.kind === 'return') return returnPage === 'training' ? 'Träning' : 'Mer';
+function profileExitDestinationLabel(destination: ProfileExitDestination, returnPage: 'home' | 'more' | 'training', dogs: readonly OwnedDog[]): string {
+  if (destination.kind === 'return') return returnPage === 'training' ? 'Träning' : 'Hundprofil';
   if (destination.kind === 'addDog') return 'Lägg till hund';
   if (destination.kind === 'switchDog') return dogs.find((dog) => dog.id === destination.dogId)?.name ?? 'en annan hund';
   const labels: Partial<Record<ProductPage, string>> = { home: 'Hem', log: 'Logg', training: 'Träning', more: 'Mer', knowledge: 'Kunskap', development: 'Utveckling' };
   return labels[destination.page] ?? 'nästa vy';
 }
 
-function profileExitPrompt(destination: ProfileExitDestination, returnPage: 'more' | 'training', dogs: readonly OwnedDog[]) {
+function profileExitPrompt(destination: ProfileExitDestination, returnPage: 'home' | 'more' | 'training', dogs: readonly OwnedDog[]) {
   const target = profileExitDestinationLabel(destination, returnPage, dogs);
   const title = destination.kind === 'switchDog' ? `Byta till ${target}?`
     : destination.kind === 'addDog' ? 'Lägga till hund?'
-      : destination.kind === 'return' ? `Lämna hundprofilen till ${target}?`
+      : destination.kind === 'return' ? 'Lämna redigeringen?'
         : `Byta till ${target}?`;
   return { title, body: 'Ändringarna i Hundprofilen är inte sparade. Om du lämnar nu går de förlorade. Uppgifter som redan har sparats påverkas inte.' };
 }
 
-export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog], onSelectDog, onAddDog, dogSelectionGeneration = 0, onDogDeleted, openDogSwitcherInitially = false, onDogSwitcherInitiallyOpened, initialPage = 'home', onInitialPageOpened, initialStartGuideVisible = false, onInitialStartGuideOpened }: {
+export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog], onSelectDog, onAddDog, dogSelectionGeneration = 0, onDogDeleted, openDogSwitcherInitially = false, onDogSwitcherInitiallyOpened, initialPage = 'home', initialProfileReturnPage = 'more', onInitialPageOpened, initialStartGuideVisible = false, onInitialStartGuideOpened }: {
   client: SupabaseClient;
   dog: OwnedDog;
   onDogUpdated?: (updated: OwnedDog) => void;
   ownedDogs?: readonly OwnedDog[];
-  onSelectDog?: (dogId: string) => void;
+  onSelectDog?: (dogId: string, profileReturnPage?: 'home' | 'more') => void;
   onAddDog?: (entryPoint: 'home' | 'settings') => void;
   dogSelectionGeneration?: number;
   onDogDeleted?: (dogId: string, selectionGeneration: number, remainingDogs: OwnedDog[] | null) => void;
   openDogSwitcherInitially?: boolean;
   onDogSwitcherInitiallyOpened?: () => void;
   initialPage?: 'home' | 'profile';
+  initialProfileReturnPage?: 'home' | 'more';
   onInitialPageOpened?: () => void;
   initialStartGuideVisible?: boolean;
   onInitialStartGuideOpened?: () => void;
@@ -333,12 +334,23 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       ? current
       : { page: nextPage, previousPage: current.page });
   }, []);
-  const [profileReturnPage, setProfileReturnPage] = useState<'more' | 'training'>('more');
+  const [profileReturnPage, setProfileReturnPage] = useState<'home' | 'more' | 'training'>(initialPage === 'profile' ? initialProfileReturnPage : 'more');
   const requestProfileExitRef = useRef<(destination: ProfileExitDestination) => void>(() => undefined);
   const [profileExitDialog, setProfileExitDialog] = useState<ProfileExitDialogState | null>(null);
   const profileExitSnapshot = useRef<ProfileExitSnapshot | null>(null);
+  const [dogSwitcherVisible, setDogSwitcherVisible] = useState(openDogSwitcherInitially);
+  const dogSwitcherInitiallyConsumed = useRef(false);
+  useEffect(() => {
+    if (page !== 'profile' || !openDogSwitcherInitially || dogSwitcherInitiallyConsumed.current) return;
+    dogSwitcherInitiallyConsumed.current = true;
+    setDogSwitcherVisible(true);
+    onDogSwitcherInitiallyOpened?.();
+  }, [onDogSwitcherInitiallyOpened, openDogSwitcherInitially, page]);
   function returnFromProfile() {
     requestProfileExitRef.current({ kind: 'return' });
+  }
+  function returnFromDogProfile() {
+    setPage(profileReturnPage === 'training' ? 'training' : profileReturnPage);
   }
   const [breeds, setBreeds] = useState<BreedOption[]>([]);
   useEffect(() => {
@@ -352,7 +364,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   const [faqRead, setFaqRead] = useState<{ selectionKey: string; state: 'loading' | 'ready' | 'error'; items: PublishedFaq[] } | null>(null);
   const [faqRetry, setFaqRetry] = useState(0);
   const [knowledgeFocus, setKnowledgeFocus] = useState<{ selectionKey: string; contentId: string | null; returnPage: 'home' | 'more' | 'training' | 'development' } | null>(null);
-  const [developmentFocus, setDevelopmentFocus] = useState<{ selectionKey: string } | null>(null);
+  const [developmentFocus, setDevelopmentFocus] = useState<{ selectionKey: string; returnPage?: 'home' | 'profile' } | null>(null);
   const [knowledgeDetailOpen, setKnowledgeDetailOpen] = useState(false);
   const navigateMainTabNow = useCallback((destination: ProductPage) => {
     if (destination === 'log' && page === 'log') {
@@ -374,7 +386,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     setPage(destination);
   }, [page, setPage]);
   const navigateMainTab = useCallback((destination: ProductPage) => {
-    if (page === 'profile') {
+    if (page === 'profile-edit') {
       requestProfileExitRef.current({ kind: 'tab', page: destination });
       return;
     }
@@ -790,7 +802,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   }, []);
 
   const openInsightsFromProfile = useCallback((canOpen: boolean) => {
-    if (!canOpen || page !== 'profile' || profileBusy || profilePending || profileConflict
+    if (!canOpen || page !== 'profile-edit' || profileBusy || profilePending || profileConflict
       || attributionBusy || attributionWriteUnresolved) return;
     setInsightsOrigin({
       kind: 'profile', selectionKey: currentSelectionKey, accountGeneration,
@@ -807,7 +819,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   const returnToProfileFromInsights = useCallback(() => {
     if (profileInsightsOriginMatches(insightsOrigin, currentSelectionKey, accountGeneration, dog.id)) {
       setInsightsOrigin(null);
-      setPage('profile');
+      setPage('profile-edit');
     } else {
       setInsightsOrigin(null);
       setLogView('today');
@@ -2039,15 +2051,17 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   function commitProfileExit(destination: ProfileExitDestination) {
     setProfileExitDialog(null);
     if (destination.kind === 'return') {
-      const returnPage = profileReturnPage;
-      setProfileReturnPage('more');
-      navigateMainTabNow(returnPage);
+      if (profileReturnPage === 'training') {
+        setProfileReturnPage('more');
+        navigateMainTabNow('training');
+      } else setPage('profile');
     } else if (destination.kind === 'tab') {
       navigateMainTabNow(destination.page);
     } else if (destination.kind === 'switchDog') {
-      onSelectDog?.(destination.dogId);
+      if (profileReturnPage !== 'training') onSelectDog?.(destination.dogId, profileReturnPage);
+      else onSelectDog?.(destination.dogId);
     } else {
-      onAddDog?.('settings');
+      onAddDog?.(profileReturnPage === 'home' ? 'home' : 'settings');
     }
   }
 
@@ -3679,17 +3693,18 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
 
   useLayoutEffect(() => {
     requestProfileExitRef.current = requestProfileExit;
-    if (page !== 'profile') profileExitSnapshot.current = null;
+    if (page !== 'profile-edit') profileExitSnapshot.current = null;
   });
 
   useEffect(() => {
-    if (page !== 'profile') return;
+    if (page !== 'profile-edit' && page !== 'profile') return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      requestProfileExitRef.current({ kind: 'return' });
+      if (page === 'profile-edit') requestProfileExitRef.current({ kind: 'return' });
+      else setPage(profileReturnPage);
       return true;
     });
     return () => subscription.remove();
-  }, [page]);
+  }, [page, profileReturnPage, setPage]);
 
   if (!fontsLoaded && !fontError) return <AppScreen><MessageCard>Laddar Tasslas ikoner…</MessageCard></AppScreen>;
   if (fontError) return <AppScreen><MessageCard tone="error">Ikonerna kunde inte laddas. Starta om appen och försök igen.</MessageCard></AppScreen>;
@@ -3742,9 +3757,10 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   const pendingProfileExitPrompt = profileExitDialog
     ? profileExitPrompt(profileExitDialog.destination, profileReturnPage, ownedDogs) : null;
   const activeTabPage = visiblePage === 'knowledge' && knowledgeFocus?.selectionKey === currentSelectionKey && knowledgeFocus.returnPage === 'development'
-    ? 'development' : visiblePage;
+    ? 'development' : visiblePage === 'profile' || visiblePage === 'profile-edit'
+      ? profileReturnPage === 'training' ? 'training' : profileReturnPage : visiblePage;
   const activeGuideTab = activeMainTabDestination(activeTabPage);
-  const showStartGuideBubble = startGuideVisible && isMainTabDestination(activeTabPage)
+  const showStartGuideBubble = startGuideVisible && isMainTabDestination(activeTabPage) && isMainTabDestination(visiblePage)
     && !(activeTabPage === 'log' && logView === 'overview') && !(visiblePage === 'knowledge' && knowledgeDetailOpen);
   return <AppScreen scrollKey={routeScroll.scrollKey} preserveScrollKey={routeScroll.preserveScrollKey} scrollMemoryScope={`${currentSelectionKey}:${currentDailyLifetime}`}
     footer={accountDeleteBusy || accountDeleteStatus === 'confirmed' || accountDeleteStatus === 'unknown' ? undefined : <>
@@ -3908,9 +3924,9 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       dailyMutationMessage={dailyMutationMessageForView}
       dailyMutationError={dailyMutationErrorForView}
       onRetryDaily={() => { void reloadDailyActivity(true); }}
-      onOpenDevelopment={() => {
-        setDevelopmentFocus({ selectionKey: currentSelectionKey });
-        setPage('development');
+      onOpenDogProfile={() => {
+        setProfileReturnPage('home');
+        setPage('profile');
       }}
       onOpenProgress={openHomeProgress}
       onOpenChecklist={openHomeChecklist}
@@ -3963,9 +3979,11 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       today={homeToday}
       guides={recommendedDevelopmentReading(visibleContent)}
       guidesState={visibleContentState}
+      backLabel={developmentFocus?.returnPage === 'profile' ? 'Tillbaka till Hundprofil' : 'Tillbaka till Hem'}
       onBack={() => {
+        const returnPage = developmentFocus?.selectionKey === currentSelectionKey ? developmentFocus.returnPage ?? 'home' : 'home';
         setDevelopmentFocus(null);
-        setPage('home');
+        setPage(returnPage);
       }}
       onOpenGuide={(contentId) => {
         setKnowledgeDetailOpen(false);
@@ -4008,7 +4026,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
         onInitialProgramFocusApplied={() => setTrainingProgramFocus(null)}
         onContinue={() => setTrainingError('')} onResetProgram={(program) => { void resetProgram(program); }}
         onRetry={() => { void retryTraining(); }}
-        onAddBirthDate={() => { setProfileReturnPage('training'); setPage('profile'); }}
+        onAddBirthDate={() => { setProfileReturnPage('training'); setPage('profile-edit'); }}
         onOpenKnowledge={() => {
           setKnowledgeDetailOpen(false);
           setKnowledgeFocus({ selectionKey: currentSelectionKey, contentId: null, returnPage: 'training' });
@@ -4059,8 +4077,10 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
         setPage('notification-settings');
       } else if (destination === 'account') setPage('account-settings');
       else {
-        if (destination === 'profile') setProfileReturnPage('more');
-        setPage(destination);
+        if (destination === 'profile') {
+          setProfileReturnPage('more');
+          setPage('profile');
+        } else setPage(destination);
       }
     }} signOutError={signOutError} signingOut={signingOut} onSignOut={confirmSignOut} />;
     if (page === 'account-settings') return <AccountSettingsScreen ownerId={session?.user.id ?? ''} onBack={() => setPage('more')}
@@ -4217,10 +4237,10 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       profilePending={profilePending}
       profileConflict={Boolean(profileConflict)}
     />;
-    if (onDogUpdated) return <EditDogProfileScreen key={`${dog.id}:${dog.name}:${dog.breed_id}:${dog.birth_date}:${dog.age_display_unit}:${dog.expected_homecoming_date ?? ''}:${dog.sex ?? ''}`}
+    if (page === 'profile-edit' && onDogUpdated) return <EditDogProfileScreen key={`${dog.id}:${dog.name}:${dog.breed_id}:${dog.birth_date}:${dog.age_display_unit}:${dog.expected_homecoming_date ?? ''}:${dog.sex ?? ''}`}
       client={client} dog={dog} busy={profileBusy} pending={profilePending} statusMessage={profileMessage}
       statusError={profileMessageError} conflict={profileConflict ?? undefined}
-      backLabel={profileReturnPage === 'training' ? 'Tillbaka till Träning' : 'Tillbaka till Mer'}
+      backLabel={profileReturnPage === 'training' ? 'Tillbaka till Träning' : 'Tillbaka till Hundprofil'}
       ownedDogs={ownedDogs} activeDogId={dog.id} exitScope={currentProfileExitScope}
       onExitStateChange={(snapshot) => {
         if (profileExitScopeKey(snapshot.scope) === profileExitScopeKey(currentProfileExitScope)) profileExitSnapshot.current = snapshot;
@@ -4232,14 +4252,28 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       attributionMessage={attributionMessage} attributionMessageError={attributionMessageError}
       onBack={returnFromProfile} onSave={async (changes, knownBreeds) => {
         const saved = await saveDogProfile(changes, knownBreeds);
-        if (saved && profileReturnPage === 'training') returnFromProfile();
+        if (saved) {
+          if (profileReturnPage === 'training') returnFromProfile();
+          else setPage('profile');
+        }
         return saved;
       }}
       onSaveAttribution={saveDogAttribution} onRetryAttribution={() => { void retryDogAttribution(); }}
       onOpenInsights={openInsightsFromProfile}
       onRetryStatus={() => { void retryProfileStatus(); }} onAcceptCurrent={() => { void acceptCurrentProfile(); }}
       onDeleteDog={removeDogProfile} onCheckDogDeletionStatus={readDogDeletionStatus} />;
-    return <DogProfileScreen dog={dog} breed={breeds.find((breed) => breed.id === dog.breed_id)?.name} onBack={returnFromProfile} />;
+    if (page === 'profile') return <DogProfileScreen dog={dog} dogs={ownedDogs}
+      breed={breeds.find((breed) => breed.id === dog.breed_id)?.name}
+      backLabel={profileReturnPage === 'home' ? 'Tillbaka till Hem' : 'Tillbaka till Mer'}
+      onBack={returnFromDogProfile} onEdit={() => setPage('profile-edit')}
+      onOpenDevelopment={() => {
+        setDevelopmentFocus({ selectionKey: currentSelectionKey, returnPage: 'profile' });
+        setPage('development');
+      }}
+      onSelectDog={(dogId) => onSelectDog?.(dogId, profileReturnPage === 'home' ? 'home' : 'more')}
+      onAddDog={() => onAddDog?.(profileReturnPage === 'home' ? 'home' : 'settings')} switcherVisible={dogSwitcherVisible}
+      onShowSwitcher={() => setDogSwitcherVisible(true)} onHideSwitcher={() => setDogSwitcherVisible(false)} />;
+    return null;
   }
 
 }
