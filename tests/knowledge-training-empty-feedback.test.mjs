@@ -24,7 +24,7 @@ test('FAQ and Checklistor return to the guide view through their compact back ac
   assert.match(knowledge, /tab === 'Checklistor' && !checklistDetailOpen \? <AppBar[^\n]+variant="compact"/);
   assert.match(knowledge, /actionLabel="Tillbaka till biblioteket" onAction=\{\(\) => changeTab\('För dig'\)\}/);
   assert.ok(knowledge.includes("onBack={() => changeTab('För dig')}"));
-  assert.ok(knowledge.includes("tab === 'För dig' && !selectedItem ? <View style={styles.shortcuts}>"));
+  assert.ok(knowledge.includes("tab === 'För dig' && !selectedItem && !showAllGuides && !hasSearchQuery ? <View style={styles.shortcuts}>"));
 });
 
 test('unknown Training age opens the existing profile editor and returns only after an explicit back or confirmed save', () => {

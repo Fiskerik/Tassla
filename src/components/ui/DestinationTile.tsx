@@ -30,7 +30,7 @@ export function DestinationTile({ destination, onPress, compact = false, variant
 const styles = StyleSheet.create({
   tile: { minHeight: tokens.size.quickLogCompactHeight, flex: 1, alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs, padding: tokens.spacing.sm, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.md },
   compactTile: { minHeight: tokens.size.touchMin + tokens.spacing.md, paddingVertical: tokens.spacing.xs },
-  homeTile: { minHeight: tokens.size.homeDestinationTile + tokens.spacing.md, minWidth: tokens.size.touchMin, padding: tokens.spacing.sm, borderWidth: 0 },
+  homeTile: { minHeight: 68, minWidth: tokens.size.touchMin, paddingVertical: tokens.spacing.xs, paddingHorizontal: tokens.spacing.xs, gap: 2, borderWidth: 0 },
   icon: { width: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full },
   compactIcon: { width: tokens.size.touchMin - tokens.spacing.xs, minHeight: tokens.size.touchMin - tokens.spacing.xs },
   label: { ...tokens.typography.caption, color: tokens.colors.textPrimary, fontWeight: '700', textAlign: 'center', flexShrink: 1 },

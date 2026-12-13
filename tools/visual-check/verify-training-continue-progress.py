@@ -92,10 +92,10 @@ with sync_playwright() as p:
     hero_box = page.get_by_test_id('training-continue-card').bounding_box()
     assert action_box and nav_box and shortcuts_box and hero_box
     assert action_box['y'] + action_box['height'] <= nav_box['y'], (action_box, nav_box)
-    assert shortcuts_box['y'] + shortcuts_box['height'] <= hero_box['y'], (shortcuts_box, hero_box)
+    assert hero_box['y'] + hero_box['height'] <= shortcuts_box['y'], (shortcuts_box, hero_box)
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.screenshot(path=str(out / 'layout-320x667.png'), full_page=True)
-    results.append('320x667: shortcuts remain above hero and the yellow action stays above navigation')
+    results.append('320x667: shortcuts follow the next exercise and the yellow action stays above navigation')
     page.close()
     browser.close()
 

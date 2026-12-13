@@ -9,7 +9,7 @@ const source = (file) => readFileSync(path.join(uiDir, file), 'utf8');
 
 test('shared tokens retain the legacy theme while exposing the design foundations', () => {
   const tokenSource = readFileSync(path.join(root, 'src/theme/tokens.ts'), 'utf8');
-  for (const required of ['#186A4D', 'background:', 'primary:', 'categoryColors', 'xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32', 'touchMin: 44', 'buttonHeight: 56', 'display: typography.title']) {
+  for (const required of ['#186A4D', 'background:', 'primary:', 'categoryColors', 'xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32', 'touchMin: 44', 'buttonHeight: 48', 'display: typography.title']) {
     assert.ok(tokenSource.includes(required), `missing token contract: ${required}`);
   }
   assert.match(tokenSource, /theme\s*=\s*\{[\s\S]*?spacing:\s*\{ small: 8, medium: 16, large: 24 \}/);

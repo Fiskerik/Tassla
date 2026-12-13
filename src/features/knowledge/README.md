@@ -1,6 +1,6 @@
 # Kunskap
 
-`KnowledgeScreen.tsx` har en vänsterställd Kunskapstitel, integrerad sökning och en tvålägesväxel: `För dig` och `Biblioteket`. FAQ och Checklistor ligger direkt under sökfältet som jämbördiga, kompakta länkar. Inga ämnesfilter visas eftersom innehållsurvalet saknar ämnestaxonomi. `För dig` visar rubriken `Rekommenderat för er just nu`, ett större bildkort med test-ID `knowledge-featured-guide` och därefter högst två kompakta rader med små bilder, befintlig metadata och fulla titlar. `Biblioteket` och aktiv sökning visar hela redan laddade biblioteket i motsvarande radform; sökning söker även poster som inte rekommenderas för hunden och döljer därför rekommendationsrubriken. Det framhävda bildkortet använder 16:9 med versionsbunden fokusbeskärning. Innehåll sorteras efter svensk titel. Checklistor och FAQ behåller sina egna vyer, exakt valda destinations-ID:n och återväg till biblioteket.
+I `KnowledgeScreen.tsx` visar **För dig** en huvudartikel under rubriken **För er just nu**, följd av högst två korta artikelrader. Huvudbilden använder artikelversionens fokuspunkt. Här finns även genvägar till Checklistor och Vanliga frågor. I **Biblioteket** grupperar `guide-topics.ts` guiderna efter ämne och sorteringen inom varje ämne följer svensk titelordning. När det finns flera ämnen kan läsaren välja ett filter. Valet finns kvar efter läsning. Sökfältet söker i hela det laddade biblioteket och återgår till det valda ämnet när sökningen rensas.
 
 ## Artikelläsare och relaterade artiklar
 

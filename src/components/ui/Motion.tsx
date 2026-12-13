@@ -73,8 +73,8 @@ export function MotionPressable({ style, onPressIn, onPressOut, onHoverIn, onHov
     style={[resolvedStyle, { transform: [{ scale }] }]} />;
 }
 
-export function ScreenTransition({ children, transitionKey, direction = 'forward', axis = 'y', distance = tokens.motion.distance, duration = tokens.motion.enter, opacityFrom = 0 }: {
-  children: ReactNode; transitionKey: string; direction?: 'forward' | 'backward'; axis?: 'x' | 'y'; distance?: number; duration?: number; opacityFrom?: number;
+export function ScreenTransition({ children, testID = 'screen-transition', preserveChildren = false, transitionKey, direction = 'forward', axis = 'y', distance = tokens.motion.distance, duration = tokens.motion.enter, opacityFrom = 0 }: {
+  children: ReactNode; testID?: string; preserveChildren?: boolean; transitionKey: string; direction?: 'forward' | 'backward'; axis?: 'x' | 'y'; distance?: number; duration?: number; opacityFrom?: number;
 }) {
   const reduced = useReducedMotion();
   const [progress] = useState(() => new Animated.Value(1));
@@ -92,5 +92,5 @@ export function ScreenTransition({ children, transitionKey, direction = 'forward
   const shift = direction === 'forward' ? distance : -distance;
   const translation = reduced ? 0 : progress.interpolate({ inputRange: [0, 1], outputRange: [shift, 0] });
   const opacity = reduced ? 1 : progress.interpolate({ inputRange: [0, 1], outputRange: [opacityFrom, 1] });
-  return <Animated.View key={transitionKey} testID="screen-transition" style={{ opacity, transform: [axis === 'x' ? { translateX: translation } : { translateY: translation }] }}>{children}</Animated.View>;
+  return <Animated.View key={preserveChildren ? undefined : transitionKey} testID={testID} style={{ opacity, transform: [axis === 'x' ? { translateX: translation } : { translateY: translation }] }}>{children}</Animated.View>;
 }

@@ -1017,17 +1017,17 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
         record(f'Knowledge uses a real two-option recommendation/library switch at {width}px',
                page.get_by_role('tablist', name='Visa biblioteket').get_by_role('tab', name='För dig', exact=True).get_attribute('aria-selected') == 'true'
                and page.get_by_role('tablist', name='Visa biblioteket').get_by_role('tab', name='Biblioteket', exact=True).get_attribute('aria-selected') == 'false'
-               and page.get_by_role('heading', name='Rekommenderat för er just nu', exact=True).is_visible(),
+               and page.get_by_role('heading', name='För er just nu', exact=True).is_visible(),
                {'tabs': page.get_by_role('tablist', name='Visa biblioteket').inner_text()})
-        tabs_box = page.get_by_role('tablist', name='Visa biblioteket').bounding_box()
-        recommendation_box = page.get_by_role('heading', name='Rekommenderat för er just nu', exact=True).bounding_box()
+        shortcuts_end = page.get_by_role('button', name='Öppna Vanliga frågor', exact=True).bounding_box()
+        recommendation_box = page.get_by_role('heading', name='För er just nu', exact=True).bounding_box()
         featured_box = page.get_by_role('button', name='Läs Kontakt och namn', exact=True).bounding_box()
-        tabs_to_heading = recommendation_box['y'] - (tabs_box['y'] + tabs_box['height']) if tabs_box and recommendation_box else None
+        shortcuts_to_heading = recommendation_box['y'] - (shortcuts_end['y'] + shortcuts_end['height']) if shortcuts_end and recommendation_box else None
         heading_to_feature = featured_box['y'] - (recommendation_box['y'] + recommendation_box['height']) if recommendation_box and featured_box else None
         record(f'Knowledge keeps recommendation spacing compact at {width}px',
-               tabs_to_heading is not None and 18 <= tabs_to_heading <= 30
+               shortcuts_to_heading is not None and 6 <= shortcuts_to_heading <= 18
                and heading_to_feature is not None and 6 <= heading_to_feature <= 18,
-               {'tabs_to_heading': tabs_to_heading, 'heading_to_feature': heading_to_feature})
+               {'shortcuts_to_heading': shortcuts_to_heading, 'heading_to_feature': heading_to_feature})
         expected_ratios = [16 / 9 if guide.get_attribute('data-testid') == 'knowledge-featured-guide' else 1 for guide in guide_cards]
         record(f'Knowledge uses one 16:9 feature and compact square thumbnails at {width}px',
                expected_ratios.count(16 / 9) == 1
@@ -1057,11 +1057,11 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
         expect(page.get_by_role('button', name='Läs En artikel utan hundmatchning', exact=True)).to_have_count(0)
         page.get_by_role('textbox', name='Sök i biblioteket', exact=True).fill('utan hundmatchning')
         expect(page.get_by_role('button', name='Läs En artikel utan hundmatchning', exact=True)).to_be_visible()
-        expect(page.get_by_role('heading', name='Rekommenderat för er just nu', exact=True)).to_have_count(0)
+        expect(page.get_by_role('heading', name='För er just nu', exact=True)).to_have_count(0)
         record(f'Knowledge search reaches non-recommended library content without a false recommendation heading at {width}px',
                page.get_by_role('tablist', name='Visa biblioteket').get_by_role('tab', name='För dig', exact=True).get_attribute('aria-selected') == 'true'
                and page.get_by_role('button', name='Läs En artikel utan hundmatchning', exact=True).is_visible()
-               and page.get_by_role('heading', name='Rekommenderat för er just nu', exact=True).count() == 0, {})
+               and page.get_by_role('heading', name='För er just nu', exact=True).count() == 0, {})
         page.get_by_role('textbox', name='Sök i biblioteket', exact=True).fill('')
         page.get_by_role('tablist', name='Visa biblioteket').get_by_role('tab', name='För dig', exact=True).click()
         guide_cards[0].click()
@@ -1087,7 +1087,7 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
     page_errors: list[str] = []
     page.on('pageerror', lambda error: page_errors.append(str(error)))
     page.goto(image_fixture_url('knowledge'), wait_until='networkidle')
-    expect(page.get_by_role('heading', name='Rekommenderat för er just nu', exact=True)).to_be_visible()
+    expect(page.get_by_role('heading', name='För er just nu', exact=True)).to_be_visible()
     expect(page.get_by_role('tablist', name='Huvudmeny').get_by_role('tab', name='Kunskap', exact=True)).to_be_visible()
     short_view_ok = page.evaluate('document.documentElement.scrollWidth <= innerWidth') and not page_errors
     record('Knowledge stays readable and avoids horizontal overflow at 375×667', short_view_ok,
@@ -1113,7 +1113,7 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
     expect(page.get_by_role('button', name='Tillbaka till biblioteket', exact=True)).to_be_visible()
     record('Knowledge enters the Checklistor destination and retains its return path', True)
     page.get_by_role('button', name='Tillbaka till biblioteket', exact=True).click()
-    expect(page.get_by_role('heading', name='Rekommenderat för er just nu', exact=True)).to_be_visible()
+    expect(page.get_by_role('heading', name='För er just nu', exact=True)).to_be_visible()
     page.screenshot(path=str(OUT / 'knowledge-shortcuts-375x667.png'), full_page=True)
     page.close()
 
@@ -1461,7 +1461,7 @@ def verify_first_day_journey(browser) -> None:
     for width in (375, 430):
         page = browser.new_page(viewport={'width': width, 'height': 844})
         page.goto(first_day_url(), wait_until='networkidle')
-        expect(page.get_by_text('Skapa en rutin eller välj ett träningssteg att ha med idag.', exact=True)).to_be_visible()
+        expect(page.get_by_text('Inget planerat idag.', exact=True)).to_be_visible()
         expect(page.get_by_test_id('home-open-checklist')).to_be_visible()
         expect(page.get_by_role('progressbar')).to_have_count(0)
         record(f'first-day empty Home retains the approved compact entry at {width}px',
@@ -1502,7 +1502,7 @@ def verify_first_day_journey(browser) -> None:
     page.wait_for_timeout(400)
     page.screenshot(path=str(OUT / 'home-first-day-completed-375.png'), full_page=True)
     page.evaluate('window.__homeFirstDayAdvance()')
-    expect(page.get_by_text('Skapa en rutin eller välj ett träningssteg att ha med idag.', exact=True)).to_be_visible()
+    expect(page.get_by_text('Inget planerat idag.', exact=True)).to_be_visible()
     expect(page.get_by_text('Första rundan', exact=True)).to_have_count(0)
     expect(page.get_by_role('checkbox')).to_have_count(0)
     record('first-day routine appears once, completion agrees across Home/Checklistor/Framsteg, and the old day is absent next day',
@@ -1825,7 +1825,7 @@ with sync_playwright() as playwright:
             expect(page.get_by_label('2 av 5 dagsuppgifter klara', exact=True)).to_be_visible()
             expect(page.get_by_role('button', name='Öppna Checklistor', exact=True)).to_be_visible()
         else:
-            expect(page.get_by_text('Skapa en rutin eller välj ett träningssteg att ha med idag.', exact=True)).to_be_visible()
+            expect(page.get_by_text('Inget planerat idag.', exact=True)).to_be_visible()
             record(f'public empty day has no 0/0 progress at {width}px', page.locator('[role="progressbar"][aria-label$="dagsuppgifter klara"]').count() == 0)
         page.screenshot(path=str(OUT / f'home-default-{width}.png'), full_page=True)
 
@@ -1883,7 +1883,7 @@ with sync_playwright() as playwright:
     # Loading, empty, error, unknown and partial source states keep the full-list control visible.
     for scenario, message in (
         ('loading', None),
-        ('empty', 'Skapa en rutin eller välj ett träningssteg att ha med idag.'),
+        ('empty', 'Inget planerat idag.'),
         ('error', 'Dagens uppgifter kunde inte hämtas. Ingen status räknas just nu.'),
         ('unknown', 'Dagens uppgifter är inte tillgängliga ännu.'),
         ('partial', 'Dagens uppgifter är inte tillgängliga ännu.'),

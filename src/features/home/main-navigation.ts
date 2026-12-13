@@ -72,7 +72,8 @@ export function productRouteScrollKeys(page: string, knowledgeReturnPage?: strin
   if (page === 'knowledge' && knowledgeContentId) {
     return {
       scrollKey: `knowledge-article:${knowledgeContentId}`,
-      preserveScrollKey: knowledgeReturnPage === 'development' ? 'home-development-flow' : 'knowledge',
+      preserveScrollKey: knowledgeReturnPage === 'home' ? 'home-detail-flow'
+        : knowledgeReturnPage === 'development' ? 'home-development-flow' : 'knowledge',
     };
   }
   if (page === 'knowledge' && knowledgeReturnPage === 'development') {

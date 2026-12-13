@@ -15,7 +15,8 @@ const manager = source('../src/features/home/DailyActivityManagerSheet.tsx');
 const development = source('../src/features/home/DevelopmentScreen.tsx');
 
 test('Home follows the rev02 content order without duplicate Today groups', () => {
-  assert.match(home, /homeGreetingAt\(new Date\(\)\)/);
+  assert.match(home, /homeGreetingAt\(now\)/);
+  assert.match(home, /evening \? 'moon' : 'sunny'/);
   assert.match(home, /currentCardEyebrowText\}>Just nu med \{dog\.name\}/);
   assert.match(home, /tipTitle\}>\{relevantContent\.title\}/, 'The whole tip title can wrap as text scales');
   assert.match(home, /Dagens att göra/);
@@ -41,12 +42,12 @@ test('Home follows the rev02 content order without duplicate Today groups', () =
   assert.ok(justNowPosition < trainingJourneyPosition && trainingJourneyPosition < reflectionPosition);
   assert.ok(home.indexOf('testID="home-reflection"') < home.indexOf('<DailyActivityManagerSheet'));
   assert.match(home, /ProgressControl[\s\S]*?\$\{completed\} av \$\{total\} · Framsteg/);
-  assert.match(home, /source=\{require\('\.\.\/\.\.\/\.\.\/assets\/images\/dog-resting\.jpg'\)\}/);
+  assert.match(home, /knowledgeImageForGuide\(relevantContent\) \?\? editorialImageForGuide\(relevantContent\)/);
   assert.match(home, /accessibilityLabel="Öppna Checklistor"[\s\S]*?Visa checklistan[\s\S]*?onPress=\{onPress\}/);
   assert.match(home, /const suggestedTraining = contentState === 'ready' && !relevantContent/);
   assert.match(home, /availableTrainingSuggestion && !suggestedTraining/);
   assert.match(home, /relevantContent \? \(\) => onOpenContent\(relevantContent\.id\)/);
-  assert.match(home, /<Image source=\{require\('\.\.\/\.\.\/\.\.\/assets\/images\/dog-resting\.jpg'\)\}[\s\S]*?accessible=\{false\}/);
+  assert.match(home, /<Image source=\{tipImage\}[\s\S]*?accessible=\{false\}/);
   assert.doesNotMatch(home, /relevantContent\.body/, 'article details are available in the reader');
   assert.match(home, /accessibilityLabel=\{`Tips för \$\{dog\.name\}`\}/);
   assert.match(home, /trainingReflection\?\.kind === 'milestone' \? 'Senaste delmål' : 'Senast tränat'/);
@@ -132,7 +133,7 @@ test('Home portrait opens read-only profile with an explicit edit action and pre
   assert.match(workspace, /if \(page === 'profile'\) return <DogProfileScreen/);
   assert.match(workspace, /else setPage\('profile'\)/);
   assert.match(profile, /<DogCard name=\{dog\.name\}/);
-  assert.match(profile, /label="Redigera uppgifter"/);
+  assert.match(profile, /label="Redigera" accessibilityLabel="Redigera hundens uppgifter"/);
   assert.match(profile, /Födelsedatum saknas/);
   assert.match(workspace, /initialProfileReturnPage/);
   assert.match(appFlow, /setOpenDogProfileOnReturn\(openProfile\)/);

@@ -8,15 +8,19 @@ const quickTile = readFileSync('src/components/ui/QuickLogTile.tsx', 'utf8');
 const listRow = readFileSync('src/components/ui/ListRow.tsx', 'utf8');
 const toast = readFileSync('src/components/ui/Toast.tsx', 'utf8');
 
-test('quick log uses the approved page heading, date navigator, two column grid and more tile', () => {
+test('quick log uses the approved page heading, date navigator, adaptive grid and more tile', () => {
   assert.match(screen, /<Text accessibilityRole="header" style=\{styles\.pageTitle\}>Logga<\/Text>/);
   assert.match(screen, /<View style=\{styles\.dateNavigator\}>/);
-  assert.match(screen, /<View style=\{styles\.navigationRow\}>[\s\S]*?<\/View>\s*\{!loading && !loadError \? <>\s*\{dateNavigator\}\s*\{isHistoricalDate/);
+  assert.match(screen, /<View style=\{styles\.navigationRow\}>[\s\S]*?<\/View>\s*\{!loading && !loadError \? <>\s*\{dateNavigator\}/);
   assert.ok(screen.indexOf('{dateNavigator}') < screen.indexOf('<SectionHeader title={quickLogTitle} />'));
   assert.match(screen, /dateCalendarIconWrap: \{ width: tokens\.size\.iconMd, height: tokens\.size\.touchMin/);
   assert.match(screen, /dateLabelButton: \{[^}]*justifyContent: 'center', gap: tokens\.spacing\.md/);
   assert.match(screen, /accessibilityLabel="Visa föregående dag"/);
   assert.match(screen, /DEFAULT_QUICK_LOG_LAYOUT/);
+  assert.match(screen, /windowWidth >= 375 && fontScale <= 1\.1 \? 4 : 2/);
+  assert.match(screen, /if \(isHistoricalDate\) \{\s*setMoreVisible\(false\);\s*openManualEntry\(type\);\s*return;/);
+  assert.match(screen, /setManualDraft\(\{ type, date: selectedDate/);
+  assert.match(screen, /accessibilityLabel="Tillbaka till idag"[\s\S]*?setSelectedDate\(todayDate\)/);
   assert.match(screen, /layout\.primary/);
   assert.match(screen, /layout\.more/);
   assert.match(screen, /label="Olycka"|LOG_EVENT_LABELS/);
@@ -36,7 +40,7 @@ test('quick log uses the approved page heading, date navigator, two column grid 
 });
 
 test('quick log has truthful loading, empty, failure, mutation and confirmed undo states', () => {
-  for (const copy of ['Loggen kunde inte hämtas.', 'Försök igen', 'Inga händelser den här dagen', 'Snabbval sparar idag. Lägg till kan sparas på valt datum.', 'Välj ett snabbval eller lägg till en händelse.', 'Sparar…', 'Kunde inte spara']) {
+  for (const copy of ['Loggen kunde inte hämtas.', 'Försök igen', 'Inga händelser den här dagen', 'Välj en händelse och ange tiden.', 'Välj ett snabbval eller lägg till en händelse.', 'Sparar…', 'Kunde inte spara']) {
     assert.ok(screen.includes(copy), `missing state copy: ${copy}`);
   }
   assert.match(screen, /mutation\?\.status === 'unsure'/);
@@ -59,11 +63,13 @@ test('delete snapshot replaces its source row and exits only after a token-match
   assert.match(screen, /handledEntryMutationKey\.current = key/);
 });
 
-test('quick log hides sparse patterns and keeps edit/delete inside the row editor', () => {
+test('quick log hides sparse patterns and offers confirmation from both the editor and swipe action', () => {
   assert.match(screen, /summarizePottyPatterns\(events\)\.filter\(\(item\) => item\.count >= 2\)/);
   assert.match(screen, /onPress=\{deleting \? undefined : \(\) => \{ firstUseTip\.dismiss\(\); editorSubmitRef\.current = null; setEditorActionState\(\{ canSave: false, saving: false, dirty: false \}\); setEditingId\(event\.id\); setEditorMinimized\(false\); \}\}/);
   assert.match(screen, /<Button variant="icon" label="Radera" iconName="trash-outline"/);
-  assert.match(screen, /\{deleteTarget \? <Dialog visible title="Radera loggpost\?"/);
+  assert.match(screen, /const deleteDialog = deleteTarget \? <Dialog visible title="Radera loggpost\?"/);
+  assert.match(screen, /<SwipeLogRow[\s\S]*?onDelete=\{\(\) => askToDelete\(event\)\}/);
+  assert.match(screen, /onDelete && !disabled && !deleting && !editorRecovery/);
   assert.doesNotMatch(screen, /SPARAD|ActionFeedbackModal/);
 });
 
@@ -73,7 +79,7 @@ test('Logg uses the same opt-in kiss icon in the editor and a two-level pattern 
   assert.match(screen, /<IconChip category=\{item\.type\} variant="rev02-log"\s*\/>/);
   assert.match(screen, /<IconChip category=\{type\} size="medium" variant="rev02-log"\s*\/>/);
   assert.match(screen, /<IconChip category=\{option\} size="medium" variant="rev02-log"\s*\/>/);
-  assert.match(screen, /accessibilityLabel=\{`Logga \$\{LOG_EVENT_LABELS\[type\]\.toLocaleLowerCase\('sv-SE'\)\}\$\{isHistoricalDate \? ' idag' : ''\}`\}/);
+  assert.match(screen, /accessibilityLabel=\{`Logga \$\{LOG_EVENT_LABELS\[type\]\.toLocaleLowerCase\('sv-SE'\)\}\$\{isHistoricalDate \? ' i efterhand' : ''\}`\}/);
   assert.match(screen, /patternCategory: \{[^}]*textPrimary/);
   assert.match(screen, /patternCount: \{[^}]*typography\.caption/);
   assert.match(screen, /patternInterval: \{[^}]*textSecondary/);
@@ -122,7 +128,7 @@ test('duplicate dialog uses the approved full copy', () => {
 });
 
 test('quick add labels, rapid-tap guard, retry propagation and Swedish decimal format stay explicit', () => {
-  assert.equal((screen.match(/accessibilityLabel=\{`Logga \$\{LOG_EVENT_LABELS\[type\]\.toLocaleLowerCase\('sv-SE'\)\}\$\{isHistoricalDate \? ' idag' : ''\}`\}/g) ?? []).length, 1);
+  assert.equal((screen.match(/accessibilityLabel=\{`Logga \$\{LOG_EVENT_LABELS\[type\]\.toLocaleLowerCase\('sv-SE'\)\}\$\{isHistoricalDate \? ' i efterhand' : ''\}`\}/g) ?? []).length, 1);
   assert.match(screen, /const lastSubmitAt = useRef<number \| null>\(null\)/);
   assert.match(screen, /lastSubmitAt\.current = timestamp/);
   assert.match(workspace, /onRetry=\{retryLogMutation\}/);
@@ -137,11 +143,11 @@ test('quick add labels, rapid-tap guard, retry propagation and Swedish decimal f
 });
 
 
-test('delete and discard confirmations are conditionally owned by the mounted editor sheet', () => {
+test('the editor owns its dialogs and the timeline reuses the same confirmation outside the editor', () => {
   const editor = screen.slice(screen.indexOf('{editingEvent && !editorMinimized'), screen.indexOf('{editorRecovery && mutation'));
-  assert.match(editor, /\{deleteTarget \? <Dialog visible title="Radera loggpost\?"/);
+  assert.match(editor, /\{deleteDialog\}[\s\S]*?<\/BottomSheet> : deleteDialog\}/);
   assert.match(editor, /\{discardEditorVisible \? <Dialog visible title="Lämna utan att spara\?"/);
-  assert.match(editor, /onRequestClose=\{\(\) => setDeleteTarget\(null\)\} onConfirm=\{confirmDelete\}/);
+  assert.match(screen, /onRequestClose=\{\(\) => setDeleteTarget\(null\)\} onConfirm=\{confirmDelete\}/);
   assert.match(editor, /onRequestClose=\{\(\) => setDiscardEditorVisible\(false\)\} onConfirm=\{discardEditor\}/);
   assert.match(editor, /<LogEventEditor key=\{editingEvent.id\}/);
 });

@@ -11,8 +11,8 @@ test('Training overview exposes compact secondary destinations and local return 
   assert.match(screen, /testID="training-open-all"[^\n]+accessibilityLabel="Alla övningar"[^\n]+setSelectedView\('all'\)/);
   assert.match(screen, /testID="training-open-mine"[^\n]+accessibilityLabel="Min träning"[^\n]+setSelectedView\('mine'\)/);
   assert.match(screen, /actionLabel="Tillbaka till Träning" onAction=\{\(\) => setSelectedView\('recommended'\)\}/);
-  assert.ok(screen.indexOf('testID="training-program-links"') < screen.indexOf('testID="training-continue-card"'),
-    'the two shortcuts appear before the hero for immediate access');
+  assert.ok(screen.indexOf('testID="training-program-links"') > screen.indexOf('testID="training-continue-card"'),
+    'the two shortcuts follow the primary exercise');
   assert.match(screen, /testID="training-recommended-view"/);
   assert.match(screen, /testID="training-all-view"/);
   assert.match(screen, /testID="training-mine-view"/);

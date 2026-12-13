@@ -1,6 +1,6 @@
 import { MotionPressable, useReducedMotion } from './Motion';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
 import { TasslaIcon } from './TasslaIcon';
@@ -17,6 +17,21 @@ const items: Item[] = [
 
 export function BottomNav({ active = 'home', onChange, guideHintActive = false }: { active?: BottomNavDestination; onChange: (destination: BottomNavDestination) => void; guideHintActive?: boolean }) {
   const reducedMotion = useReducedMotion();
+  const index = items.findIndex((item) => item.key === active);
+  const [position] = useState(() => new Animated.Value(index));
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    if (reducedMotion) {
+      position.setValue(index);
+      return;
+    }
+    const slide = Animated.timing(position, {
+      toValue: index, duration: tokens.motion.mainTabEnter,
+      easing: Easing.out(Easing.cubic), useNativeDriver: true,
+    });
+    slide.start();
+    return () => slide.stop();
+  }, [index, position, reducedMotion]);
   const [pulse] = useState(() => new Animated.Value(1));
   useEffect(() => {
     pulse.stopAnimation();
@@ -31,7 +46,13 @@ export function BottomNav({ active = 'home', onChange, guideHintActive = false }
     animation.start();
     return () => animation.stop();
   }, [active, guideHintActive, pulse, reducedMotion]);
-  return <View accessibilityRole="tablist" accessibilityLabel="Huvudmeny" style={styles.nav}>
+  const tabWidth = width / items.length;
+  const indicatorOffset = useMemo(() => Animated.multiply(position, tabWidth), [position, tabWidth]);
+  return <View accessibilityRole="tablist" accessibilityLabel="Huvudmeny" style={styles.nav}
+    onLayout={(event) => setWidth(event.nativeEvent.layout.width)}>
+    {width > 0 ? <Animated.View testID="main-nav-indicator" pointerEvents="none"
+      accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={[styles.indicator, { left: (tabWidth - 24) / 2, transform: [{ translateX: indicatorOffset }] }]} /> : null}
     {items.map((item) => {
       const selected = item.key === active;
       return <MotionPressable key={item.key} accessibilityRole="tab" accessibilityLabel={item.label} accessibilityState={{ selected }} aria-selected={selected} onPress={() => onChange(item.key)} style={({ pressed }) => [styles.item, pressed && styles.pressed]}>
@@ -47,6 +68,7 @@ export function BottomNav({ active = 'home', onChange, guideHintActive = false }
 
 const styles = StyleSheet.create({
   nav: { alignSelf: 'stretch', minHeight: tokens.size.navHeight, flexDirection: 'row', backgroundColor: tokens.colors.surface, borderTopWidth: tokens.size.stroke, borderTopColor: tokens.colors.border },
+  indicator: { position: 'absolute', top: 0, height: 3, width: 24, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.moss },
   item: { flex: 1, minWidth: tokens.size.touchMin, minHeight: tokens.size.navHeight, alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs, paddingVertical: tokens.spacing.xs },
   iconFrame: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.md, borderWidth: 1, borderColor: 'transparent' },
   iconSelected: { backgroundColor: tokens.colors.selectedSurface, borderColor: tokens.colors.primary },

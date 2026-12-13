@@ -21,6 +21,9 @@ test('a Development guide keeps the Development parent and ordinary Knowledge st
   assert.deepEqual(productRouteScrollKeys('knowledge', 'more', undefined, 'article-v1'), {
     scrollKey: 'knowledge-article:article-v1', preserveScrollKey: 'knowledge',
   });
+  assert.deepEqual(productRouteScrollKeys('knowledge', 'home', undefined, 'article-v1'), {
+    scrollKey: 'knowledge-article:article-v1', preserveScrollKey: 'home-detail-flow',
+  });
   assert.deepEqual(productRouteScrollKeys('knowledge', 'development', undefined, 'guide-v1'), {
     scrollKey: 'knowledge-article:guide-v1', preserveScrollKey: 'home-development-flow',
   });

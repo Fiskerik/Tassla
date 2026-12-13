@@ -733,19 +733,6 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     <Toast visible={Boolean(error) && !selectedProgram} tone="error" message={error || undefined} onRetry={onRetry} />
     <Toast visible={Boolean(successMessage) && !selectedProgram} tone="success" confirmed message={successMessage} autoDismissMs={2500} onAutoDismiss={() => setSuccessMessage('')} />
 
-    {selectedView === 'recommended' && !openProgram ? <View testID="training-program-links" style={[styles.editorialProgramLinks, compactOverview && styles.compactProgramLinks]}>
-      <MotionPressable testID="training-open-all" accessibilityRole="button" accessibilityLabel="Alla övningar" onPress={() => setSelectedView('all')}
-        style={({ pressed }) => [styles.editorialProgramLink, pressed && styles.pressed]}>
-        <Ionicons name="albums-outline" size={tokens.size.iconSm} color={editorial.colors.ink} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-        <Text style={styles.editorialProgramLinkText}>Alla övningar</Text>
-      </MotionPressable>
-      <MotionPressable testID="training-open-mine" accessibilityRole="button" accessibilityLabel="Min träning" onPress={() => setSelectedView('mine')}
-        style={({ pressed }) => [styles.editorialProgramLink, pressed && styles.pressed]}>
-        <Ionicons name="time-outline" size={tokens.size.iconSm} color={editorial.colors.ink} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-        <Text style={styles.editorialProgramLinkText}>Min träning</Text>
-      </MotionPressable>
-    </View> : null}
-
     {openProgram ? <>
       {renderSavedSession(openProgram)}
       {renderJourneyOverview(openProgram)}
@@ -755,7 +742,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       <View style={styles.programActions}>
         <MotionPressable accessibilityRole="button" accessibilityLabel={`Läs om ${openProgram.title} och dess källor`} onPress={() => { setSourceMessage(''); setSelection({ programId: openProgram.id, stepId: '' }); }} style={({ pressed }) => [styles.programInfoAction, pressed && styles.pressed]}>
           <Ionicons name="information-circle-outline" size={tokens.size.iconSm} color={tokens.colors.training.accent} />
-          <Text style={styles.programInfoLabel}>Om programmet och källor</Text>
+          <Text style={styles.programInfoLabel}>Om programmet</Text>
         </MotionPressable>
         {completedCount(openProgram) > 0 ? <MotionPressable accessibilityRole="button" accessibilityLabel={`Börja om med ${openProgram.title}`}
           accessibilityHint="Öppnar en bekräftelse innan markeringarna tas bort."
@@ -802,6 +789,19 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
           </View>
           {heroTextBeforeImage ? <OverviewImage source={trainingHeroImageSource} icon="school-outline" style={[styles.heroPhotoFrame, styles.compactHeroPhotoFrame]} testID="training-hero-image" /> : null}
         </MotionPressable> : null}
+
+        <View testID="training-program-links" style={[styles.editorialProgramLinks, compactOverview && styles.compactProgramLinks]}>
+          <MotionPressable testID="training-open-all" accessibilityRole="button" accessibilityLabel="Alla övningar" onPress={() => setSelectedView('all')}
+            style={({ pressed }) => [styles.editorialProgramLink, pressed && styles.pressed]}>
+            <Ionicons name="albums-outline" size={tokens.size.iconSm} color={editorial.colors.ink} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+            <Text style={styles.editorialProgramLinkText}>Alla övningar</Text>
+          </MotionPressable>
+          <MotionPressable testID="training-open-mine" accessibilityRole="button" accessibilityLabel="Min träning" onPress={() => setSelectedView('mine')}
+            style={({ pressed }) => [styles.editorialProgramLink, pressed && styles.pressed]}>
+            <Ionicons name="time-outline" size={tokens.size.iconSm} color={editorial.colors.ink} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+            <Text style={styles.editorialProgramLinkText}>Min träning</Text>
+          </MotionPressable>
+        </View>
 
         {alternativePrograms.length > 0 && ageWeeks !== null ? <Text accessibilityRole="header"
           style={[styles.editorialSectionTitle, compactOverview && styles.compactEditorialSectionTitle]}>Prova något nytt</Text> : null}
@@ -1085,8 +1085,8 @@ const styles = StyleSheet.create({
   compactPage: { gap: tokens.spacing.xs, paddingBottom: tokens.spacing.md },
   focusedPage: { gap: tokens.spacing.md, paddingBottom: tokens.spacing.xl },
   focusedCard: { padding: tokens.spacing.lg, gap: tokens.spacing.sm, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.training.continueSurface, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
-  screenTitle: { ...editorial.typography.screenTitle, color: editorial.colors.ink, marginBottom: tokens.spacing.xs },
-  compactScreenTitle: { ...editorial.typography.compactScreenTitle, marginBottom: 0 },
+  screenTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink, marginBottom: tokens.spacing.xs },
+  compactScreenTitle: { marginBottom: 0 },
   editorialOverview: { gap: tokens.spacing.md },
   compactEditorialOverview: { gap: tokens.spacing.sm },
   heroCard: { overflow: 'hidden', borderRadius: tokens.radius.lg, backgroundColor: editorial.colors.moss },
@@ -1103,14 +1103,14 @@ const styles = StyleSheet.create({
   compactHeroDescription: { ...editorial.typography.compactBody },
   heroFooter: { minHeight: tokens.size.touchMin, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm, marginTop: tokens.spacing.xs },
   compactHeroFooter: { flexDirection: 'column', alignItems: 'stretch', justifyContent: 'flex-start', gap: tokens.spacing.xs, marginTop: 0 },
-  heroActionPill: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.md, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold },
+  heroActionPill: { minHeight: 32, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.md, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold },
   heroActionText: { ...editorial.typography.button, color: editorial.colors.moss },
   heroProgressWrap: { flexShrink: 1, gap: tokens.spacing.xs / 2, minWidth: 74 },
   heroProgress: { ...tokens.typography.caption, flexShrink: 1, color: editorial.colors.paper },
   heroProgressTrack: { flexDirection: 'row', gap: 3, width: '100%', height: 5 },
   heroProgressSegment: { flex: 1, overflow: 'hidden', borderRadius: tokens.radius.full, backgroundColor: 'rgba(255, 252, 246, 0.35)' },
   heroProgressSegmentFill: { height: '100%', borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold },
-  editorialSectionTitle: { ...editorial.typography.section, color: editorial.colors.ink },
+  editorialSectionTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
   compactEditorialSectionTitle: { ...editorial.typography.compactSection },
   editorialRecommendationList: { overflow: 'hidden', borderWidth: tokens.size.stroke, borderColor: editorial.colors.line, borderRadius: tokens.radius.md, backgroundColor: editorial.colors.paper },
   editorialRecommendationRow: { minHeight: 65, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, padding: tokens.spacing.xs, backgroundColor: editorial.colors.paper },

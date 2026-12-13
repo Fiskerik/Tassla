@@ -8,7 +8,8 @@ import { MessageCard, PrimaryButton, QuietButton } from '../../components/AppPri
 import { AppBar, Skeleton, Tabs } from '../../components/ui';
 import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
-import { MotionPressable } from '../../components/ui/Motion';
+import { HorizontalGestureRegion } from '../../components/ui/MainSwipeNavigation';
+import { MotionPressable, ScreenTransition } from '../../components/ui/Motion';
 import { getSafeContentSourceUrl } from './source-links';
 import { getGuidePreviewText, parseGuideBody } from './guide-body';
 import { guideSearchScopeKey, guideSearchValueForScope, normalizeGuideSearchText, searchGuideItems, type ScopedGuideSearchState } from './guide-search';
@@ -25,7 +26,7 @@ import { ContentSources } from './ContentSources';
 
 type ContentState = 'loading' | 'ready' | 'error';
 type KnowledgeTab = 'För dig' | 'Checklistor' | 'FAQ';
-type ScopedGuideViewState = ScopedGuideSearchState & { showAll: boolean };
+type ScopedGuideViewState = ScopedGuideSearchState & { showAll: boolean; topic?: string };
 
 export function KnowledgeScreen({
   onBack,
@@ -46,10 +47,12 @@ export function KnowledgeScreen({
   onDetailChange,
   returnToTraining = false,
   returnToDevelopment = false,
+  returnToHome = false,
 }: {
   onBack: () => void;
   returnToTraining?: boolean;
   returnToDevelopment?: boolean;
+  returnToHome?: boolean;
   items?: readonly HomeContent[];
   contentState?: ContentState;
   faqItems?: readonly PublishedFaq[];
@@ -99,6 +102,9 @@ export function KnowledgeScreen({
     title: item.title, body: item.body })), searchQuery).map((item) => item.id));
   const displayedItems = candidates.filter((item) => matchingIds.has(item.id));
   const cardItems = hasSearchQuery || showAllGuides ? displayedItems : displayedItems.slice(0, 3);
+  const topics = showAllGuides && !hasSearchQuery ? groupLibraryGuides(cardItems) : [];
+  const activeTopic = topics.find(({ title }) => title === guideViewState.topic)?.title;
+  const listedTopics = activeTopic ? topics.filter(({ title }) => title === activeTopic) : topics;
   const hasMoreGuides = !hasSearchQuery && !showAllGuides && recommendedItems.length > 3;
   const detailOpen = Boolean(selectedItem) || (tab === 'Checklistor' && checklistDetailOpen);
   useEffect(() => { onDetailChange?.(detailOpen); }, [detailOpen, onDetailChange]);
@@ -146,7 +152,7 @@ export function KnowledgeScreen({
         {featured && !stackCategoryLinks ? <Text style={styles.guidePreview} numberOfLines={2}>{getGuidePreviewText(item.body, 120)}</Text> : null}
         <View style={styles.metadataRow}>
           <Text style={[styles.metadataPill, featured && styles.featuredMetadata]}>{readingMinutes(item.body)} min</Text>
-          <Text style={[styles.metadataPill, featured && styles.featuredMetadata]}>{item.contentType === 'checklist' ? 'Checklista' : item.contentType === 'guide' ? 'Guide' : 'Artikel'}</Text>
+          {featured ? <Text style={[styles.metadataPill, styles.featuredMetadata]}>{item.contentType === 'checklist' ? 'Checklista' : item.contentType === 'guide' ? 'Guide' : 'Artikel'}</Text> : null}
           {featured ? <Ionicons name="arrow-forward" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} style={styles.featuredArrow} accessibilityElementsHidden /> : null}
         </View>
       </View>
@@ -176,11 +182,15 @@ export function KnowledgeScreen({
     </MotionPressable>;
   }
 
-  return (
+  const screenContent = (
     <View style={[styles.screen, selectedItem && styles.articleScreen]}>
       {selectedItem ? <AppBar mode="Back" title="Kunskap" variant="compact"
-        actionLabel={returnToDevelopment ? 'Tillbaka till Utveckling' : 'Tillbaka till biblioteket'}
-        onAction={() => { setOpenedId(null); onSelectContent(null); if (returnToDevelopment) onBack(); }} /> : null}
+        actionLabel={returnToHome ? 'Tillbaka till Hem' : returnToDevelopment ? 'Tillbaka till Utveckling' : 'Tillbaka till biblioteket'}
+        onAction={() => {
+          setOpenedId(null);
+          onSelectContent(null);
+          if (returnToDevelopment || returnToHome) onBack();
+        }} /> : null}
       {!selectedItem && tab === 'För dig'
         ? returnToTraining
           ? <AppBar mode="Back" title="Kunskap" variant="compact" actionLabel="Tillbaka till Träning" onAction={onBack} />
@@ -207,7 +217,16 @@ export function KnowledgeScreen({
         </View>
       </View> : null}
 
-      {tab === 'För dig' && !selectedItem ? <View style={styles.shortcuts}><View style={[styles.categoryLinks, stackCategoryLinks && styles.categoryLinksStacked]}>
+      {tab === 'För dig' && !selectedItem ? <Tabs
+        items={['För dig', 'Biblioteket']}
+        active={showAllGuides ? 'Biblioteket' : 'För dig'}
+        variant="rev02-segmented"
+        activeTone="home"
+        accessibilityLabel="Visa biblioteket"
+        onChange={(value) => setGuideViewState((current) => ({ ...current, scopeKey: searchScopeKey, showAll: value === 'Biblioteket' }))}
+      /> : null}
+
+      {tab === 'För dig' && !selectedItem && !showAllGuides && !hasSearchQuery ? <View style={styles.shortcuts}><View style={[styles.categoryLinks, stackCategoryLinks && styles.categoryLinksStacked]}>
         <MotionPressable accessibilityRole="button" accessibilityLabel="Öppna Checklistor" onPress={() => changeTab('Checklistor')}
           style={({ pressed }) => [styles.categoryLink, pressed && styles.categoryLinkPressed]}>
           {iconsLoaded ? <Ionicons name="list-outline" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
@@ -221,15 +240,6 @@ export function KnowledgeScreen({
           {iconsLoaded ? <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
         </MotionPressable>
       </View></View> : null}
-
-      {tab === 'För dig' && !selectedItem ? <Tabs
-        items={['För dig', 'Biblioteket']}
-        active={showAllGuides ? 'Biblioteket' : 'För dig'}
-        variant="rev02-segmented"
-        activeTone="home"
-        accessibilityLabel="Visa biblioteket"
-        onChange={(value) => setGuideViewState((current) => ({ ...current, scopeKey: searchScopeKey, showAll: value === 'Biblioteket' }))}
-      /> : null}
 
       {showGuideScreen && contentState === 'loading' && <Skeleton shape="card" lines={4} />}
       {showGuideScreen && contentState === 'error' && <>
@@ -252,16 +262,33 @@ export function KnowledgeScreen({
         state={faqState} onRetry={onRetryFaq} onOpenSource={openSource} sourceMessage={sourceMessage} /> : null}
 
       {showGuideScreen && !selectedItem && contentState === 'ready' && visibleItems.length > 0 && displayedItems.length > 0 ? <View style={styles.guideList}>
-        {!hasSearchQuery && !showAllGuides ? <Text accessibilityRole="header" style={styles.recommendationHeading}>{stackCategoryLinks ? 'För er just nu' : 'Rekommenderat för er just nu'}</Text> : null}
-        {hasSearchQuery
-          ? <View style={styles.articleGrid}>{cardItems.map((item) => renderGuideCard(item, false))}</View>
-          : showAllGuides ? groupLibraryGuides(cardItems).map(({ title, guides }) => <View key={title} style={styles.articleGrid}>
-            <Text accessibilityRole="header" style={styles.recommendationHeading}>{title}</Text>
-            {guides.map((item) => renderGuideCard(item, false))}
-          </View>) : <>
-            {cardItems[0] ? renderGuideCard(cardItems[0], true) : null}
-            {cardItems.length > 1 ? <View style={styles.articleGrid}>{cardItems.slice(1).map((item) => renderGuideCard(item, false))}</View> : null}
-          </>}
+        {!hasSearchQuery && !showAllGuides ? <Text accessibilityRole="header" style={styles.recommendationHeading}>För er just nu</Text> : null}
+        {topics.length > 1 ? <HorizontalGestureRegion>
+          <ScrollView horizontal directionalLockEnabled showsHorizontalScrollIndicator={false}
+            accessibilityLabel="Ämnen i biblioteket" contentContainerStyle={styles.topicFilters}>
+            {['Alla', ...topics.map(({ title }) => title)].map((title) => {
+              const selected = title === (activeTopic ?? 'Alla');
+              return <MotionPressable key={title} accessibilityRole="button"
+                accessibilityLabel={`Filtrera på ${title}`} accessibilityState={{ selected }} aria-pressed={selected}
+                onPress={() => setGuideViewState((current) => ({ ...current, topic: title === 'Alla' ? undefined : title }))}
+                style={styles.topicTarget}>
+                <Text style={[styles.topicLabel, selected && styles.topicSelected]}>{title}</Text>
+              </MotionPressable>;
+            })}
+          </ScrollView>
+        </HorizontalGestureRegion> : null}
+        <ScreenTransition testID="knowledge-list-transition" transitionKey={hasSearchQuery ? 'search' : showAllGuides ? activeTopic ?? 'all' : 'recommended'}
+          distance={6} duration={170} opacityFrom={0.88}>
+          {hasSearchQuery
+            ? <View style={styles.articleGrid}>{cardItems.map((item) => renderGuideCard(item, false))}</View>
+            : showAllGuides ? listedTopics.map(({ title, guides }) => <View key={title} style={[styles.articleGrid, styles.topicGroup]}>
+              {!activeTopic ? <Text accessibilityRole="header" style={styles.recommendationHeading}>{title}</Text> : null}
+              {guides.map((item) => renderGuideCard(item, false))}
+            </View>) : <View style={styles.articleGrid}>
+              {cardItems[0] ? renderGuideCard(cardItems[0], true) : null}
+              {cardItems.length > 1 ? <View style={styles.articleGrid}>{cardItems.slice(1).map((item) => renderGuideCard(item, false))}</View> : null}
+            </View>}
+        </ScreenTransition>
         {hasMoreGuides ? <QuietButton title="Visa biblioteket" onPress={() => setGuideViewState((current) => ({ ...current, scopeKey: searchScopeKey, showAll: true }))} /> : null}
       </View> : null}
 
@@ -321,6 +348,11 @@ export function KnowledgeScreen({
       </View> : null}
     </View>
   );
+  return <ScreenTransition testID="knowledge-reader-transition" transitionKey={selectedItem?.id ?? 'index'}
+      direction={selectedItem ? 'forward' : 'backward'} axis="x" distance={14}
+      duration={tokens.motion.enter} opacityFrom={0.94} preserveChildren>
+    {screenContent}
+  </ScreenTransition>;
 }
 
 function compareGuideTitle(left: HomeContent, right: HomeContent) {
@@ -364,6 +396,11 @@ const styles = StyleSheet.create({
   articleGrid: { flexDirection: 'column', alignItems: 'stretch', gap: tokens.spacing.sm },
   smallCard: { width: '100%', minWidth: 0, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', backgroundColor: tokens.colors.home.card, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.md, overflow: 'hidden' },
   smallImageFrame: { width: tokens.size.activityChoiceImage, height: tokens.size.activityChoiceImage, flexShrink: 0, alignItems: 'center', justifyContent: 'center', marginLeft: tokens.spacing.sm, borderRadius: tokens.radius.sm, overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
+  topicFilters: { alignItems: 'center', gap: tokens.spacing.xs },
+  topicTarget: { minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, justifyContent: 'center' },
+  topicLabel: { ...tokens.typography.caption, color: editorial.colors.ink, textAlign: 'center', paddingHorizontal: tokens.spacing.sm, paddingVertical: tokens.spacing.xs, borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.surface },
+  topicSelected: { backgroundColor: editorial.colors.moss, color: tokens.colors.onPrimary, fontWeight: '700' },
+  topicGroup: { marginBottom: tokens.spacing.md },
   guideList: { gap: tokens.spacing.md },
   guideTitle: { ...editorial.typography.compactCardTitle, color: editorial.colors.ink },
   smallGuideTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },

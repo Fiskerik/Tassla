@@ -30,6 +30,50 @@ def open_log(page, width, height=844, scenario="markers"):
         page.wait_for_timeout(80)
 
 
+def swipe_row(page, session, row, distance):
+    box = row.bounding_box()
+    x, y = box["x"] + box["width"] * 0.63, box["y"] + box["height"] / 2
+    session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": [{"x": x, "y": y}]})
+    for step in range(1, 9):
+        session.send("Input.dispatchTouchEvent", {
+            "type": "touchMove", "touchPoints": [{"x": x + step * distance / 8, "y": y}],
+        })
+        page.wait_for_timeout(16)
+    session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+    page.wait_for_timeout(280)
+
+
+def verify_swipe_delete(browser):
+    page = browser.new_page(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    session = page.context.new_cdp_session(page)
+    page.goto(f"{base_url}?screen=log")
+    row = page.get_by_role("button", name=re.compile(r"^Mat .*tryck för att ändra"))
+    delete = page.get_by_role("button", name=re.compile(r"^Radera Mat "))
+    confirmation = page.get_by_text("Radera loggpost?", exact=True)
+    expect(row).to_be_visible()
+    swipe_row(page, session, row, -110)
+    expect(delete).to_be_enabled()
+    page.screenshot(path=str(output / "log-swipe-390.png"))
+    swipe_row(page, session, row, 86)
+    expect(delete).to_have_count(0)
+    for action in ("Avbryt", "Radera"):
+        swipe_row(page, session, row, -108)
+        delete.tap()
+        expect(confirmation).to_be_visible()
+        assert page.evaluate("window.__tasslaLogWrites ?? 0") == 0
+        page.get_by_role("button", name=action, exact=True).tap()
+        expect(confirmation).to_have_count(0)
+        if action == "Avbryt":
+            page.wait_for_timeout(360)
+            expect(row).to_be_visible()
+    expect(row).to_have_count(0)
+    assert page.evaluate("window.__tasslaLogWrites") == 1
+    expect(page.get_by_role("tab", name="Logg", exact=True)).to_have_attribute("aria-selected", "true")
+    page.close()
+    passed("Swipe a row, close, cancel, then confirm exactly one deletion without leaving Logg")
+
+
 def scroll_to_bottom(page):
     page.evaluate("""() => {
       const candidates = [...document.querySelectorAll('*')].filter((node) => {
@@ -80,25 +124,25 @@ with sync_playwright() as playwright:
         page.screenshot(path=str(output / f"log-more-{width}.png"))
         passed(f"Logga quick actions and Fler at {width}px; calendar gap {gap:.1f}px and centered date")
 
-    # Historical-day affordances clarify today's date before any add operation.
+    # Historical quick actions prefill a draft and require an explicit save.
     open_log(page, 375, scenario="empty")
     page.evaluate("window.__tasslaLogWrites = 0")
     page.get_by_role("button", name="Visa föregående dag", exact=True).click()
-    expect(page.get_by_role("heading", name="Snabblogga idag", exact=True)).to_be_visible()
-    expect(page.get_by_role("button", name="Logga kiss idag", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="Logga i efterhand", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Logga kiss i efterhand", exact=True)).to_be_visible()
     expect(page.get_by_role("button", name=re.compile(r"^Lägg till händelse(?: |$)"))).to_be_visible()
-    expect(page.get_by_text("Snabbval sparar idag. Lägg till kan sparas på valt datum.", exact=True)).to_be_visible()
+    expect(page.get_by_text("Välj en händelse och ange tiden.", exact=True)).to_be_visible()
     page.get_by_role("button", name="Visa fler loggtyper", exact=True).click()
-    expect(page.get_by_role("button", name="Logga promenad idag", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Logga promenad i efterhand", exact=True)).to_be_visible()
     page.get_by_role("button", name="Dölj fler loggtyper", exact=True).click()
     page.get_by_role("button", name=re.compile(r"^Lägg till händelse(?: |$)")).click()
     add_sheet = page.get_by_test_id("center-modal-bottom-sheet")
     expect(add_sheet.get_by_role("heading", name="Lägg till händelse", exact=True)).to_be_visible()
-    expect(page.get_by_text("Välj vad du vill lägga till.", exact=True)).to_be_visible()
+    expect(add_sheet.get_by_role("button", name="Välj kiss", exact=True)).to_be_visible()
     add_sheet.get_by_role("button", name="Stäng", exact=True).click()
     expect(add_sheet).to_have_count(0)
     assert page.evaluate("window.__tasslaLogWrites ?? 0") == 0, "Opening and closing historical-day controls must not write"
-    passed("Historical empty day says quick logs save today; Fler and add sheet open/close without writes")
+    passed("Historical controls open and close without writes")
 
     page.get_by_role("button", name=re.compile(r"^Lägg till händelse(?: |$)")).click()
     page.get_by_role("button", name="Välj kiss", exact=True).click()
@@ -121,20 +165,25 @@ with sync_playwright() as playwright:
     open_log(page, 375)
     page.evaluate("window.__tasslaLogWrites = 0")
     page.get_by_role("button", name="Visa föregående dag", exact=True).click()
-    expect(page.get_by_role("heading", name="Snabblogga idag", exact=True)).to_be_visible()
-    expect(page.get_by_role("button", name="Logga kiss idag", exact=True)).to_be_visible()
+    expect(page.get_by_role("heading", name="Logga i efterhand", exact=True)).to_be_visible()
+    expect(page.get_by_role("button", name="Logga kiss i efterhand", exact=True)).to_be_visible()
     expect(page.get_by_text("Öppna en händelse för att ändra datum.", exact=True)).to_be_visible()
     expected_local_time = page.evaluate("new Intl.DateTimeFormat('sv-SE', {hour: '2-digit', minute: '2-digit', hourCycle: 'h23'}).format(new Date())")
-    page.get_by_role("button", name="Logga kiss idag", exact=True).click()
+    page.get_by_role("button", name="Logga kiss i efterhand", exact=True).click()
+    expect(manual_date).to_have_value("2026-10-10")
+    assert page.evaluate("window.__tasslaLogWrites ?? 0") == 0
+    manual_sheet.get_by_role("button", name="Stäng", exact=True).click()
+    page.get_by_role("button", name="Tillbaka till idag", exact=True).click()
+    page.get_by_role("button", name="Logga kiss", exact=True).click()
     expect(page.get_by_role("button", name=re.compile(r"^Valt datum Idag · .*Öppna kalender$"))).to_be_visible()
     kiss_row = page.get_by_role("button", name=re.compile(rf"^Kiss {re.escape(expected_local_time)}"))
     expect(kiss_row).to_be_visible()
-    assert page.evaluate("window.__tasslaLogWrites ?? 0") == 1, "One historical quick Kiss should start exactly one write"
+    assert page.evaluate("window.__tasslaLogWrites ?? 0") == 1, "Quick logging today should start exactly one write"
     page.screenshot(path=str(output / "log-historical-quick-kiss-today-375.png"))
     page.get_by_role("button", name="Ångra: Kiss loggat", exact=True).click()
     expect(kiss_row).to_have_count(0)
     assert page.evaluate("window.__tasslaLogWrites ?? 0") == 1, "Undo removes the confirmed fixture row without a second add write"
-    passed("One historical quick Kiss switches to today, writes once, and confirmed undo removes its row")
+    passed("Historical quick log uses the selected date, Today restores one-tap logging and undo")
 
     # The retrospective pattern card handles both categories at supported widths and sparse data.
     for width, height in ((375, 844), (430, 844), (375, 667)):
@@ -310,6 +359,7 @@ with sync_playwright() as playwright:
     page.screenshot(path=str(output / "log-calendar-markers-360.png"))
     passed(f"Rendered calendar day target at 360px: {narrow_target['width']:.2f}×{narrow_target['height']:.2f}px")
 
+    verify_swipe_delete(browser)
     assert not errors, errors
     browser.close()
 

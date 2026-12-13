@@ -31,10 +31,10 @@ export function DogProfileScreen({ dog, dogs, breed, backLabel, onBack, onEdit, 
         age={`${age} · ${birthDate}`} />
     </View>
     <View style={styles.actions}>
-      <Button label="Redigera uppgifter" accessibilityLabel="Redigera hundens uppgifter" onPress={onEdit} />
-      <Button variant="secondary" label="Byt hund" accessibilityLabel="Välj en annan hund" onPress={onShowSwitcher} />
-      <Button variant="tertiary" label="Visa utveckling" accessibilityLabel={`Visa utveckling för ${dog.name}`} onPress={onOpenDevelopment} />
+      <Button compact label="Redigera" accessibilityLabel="Redigera hundens uppgifter" onPress={onEdit} />
+      <Button compact variant="secondary" label="Byt hund" accessibilityLabel="Välj en annan hund" onPress={onShowSwitcher} />
     </View>
+    <Button variant="tertiary" label="Visa utveckling" accessibilityLabel={`Visa utveckling för ${dog.name}`} onPress={onOpenDevelopment} />
     <DogProfileSwitcherSheet visible={switcherVisible} dogs={dogs} activeDogId={dog.id}
       onRequestClose={onHideSwitcher} onSelectDog={onSelectDog} onAddDog={onAddDog} />
   </View>;
@@ -57,5 +57,5 @@ function isValidCalendarDate(value: string): boolean {
 const styles = StyleSheet.create({
   screen: { gap: tokens.spacing.md },
   profileCard: { paddingHorizontal: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.surface, borderColor: tokens.colors.border, borderWidth: tokens.size.stroke },
-  actions: { gap: tokens.spacing.xs },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm },
 });

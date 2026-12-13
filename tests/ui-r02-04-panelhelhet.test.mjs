@@ -53,7 +53,7 @@ test('training reset is presentation-only, exact-program, single-flight and expl
   assert.match(training, /testID="training-program-links"/);
   assert.match(training, /editorialRecommendationTitle/);
   assert.match(training, /editorialRecommendationImage: \{ width: 56, height: 52/);
-  assert.ok(training.indexOf('testID="training-program-links"') < training.indexOf('testID="training-continue-card"'));
+  assert.ok(training.indexOf('testID="training-continue-card"') < training.indexOf('testID="training-program-links"'));
   assert.doesNotMatch(training, /Tillfälligt exempel|Syntetisk övning för layoutgranskning/);
 });
 

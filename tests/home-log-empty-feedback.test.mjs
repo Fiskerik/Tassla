@@ -24,8 +24,8 @@ test('Home training errors point to the existing Träna destination and its same
 test('Home daily empty state keeps its arrow to Checklistor and successful selections are confirmed by a scoped reread', () => {
   assert.match(home, /accessibilityLabel="Öppna Checklistor"[\s\S]*?onPress=\{onPress\}/);
   assert.doesNotMatch(home, /accessibilityLabel="Hantera rutiner och dagens aktiviteter"/);
-  assert.match(home, /dailyProgress\.coverage === 'empty'[\s\S]*?Skapa en rutin eller välj ett träningssteg att ha med idag\./);
-  assert.match(home, /\{onCreateRoutine \? <Button variant="secondary" label="Hantera dagens aktiviteter" accessibilityLabel="Öppna hantering av dagens aktiviteter" onPress=\{\(\) => openManager\(\)\} \/> : null\}/);
+  assert.match(home, /dailyProgress\.coverage === 'empty'[\s\S]*?Inget planerat idag\./);
+  assert.match(home, /emptyDay && onCreateRoutine \? <MotionPressable[\s\S]*?onPress=\{\(\) => openManager\(\)\}[\s\S]*?Planera dagen/);
   assert.match(home, /activities=\{dailyActivities\}/);
   assert.match(workspace, /onRetryDaily=\{\(\) => \{ void reloadDailyActivity\(true\); \}\}/);
   assert.match(workspace, /if \(outcome\.status === 'saved'\)[\s\S]*?const refreshed = await reloadDailyActivity\(true, true\)/);
@@ -33,7 +33,7 @@ test('Home daily empty state keeps its arrow to Checklistor and successful selec
 });
 
 test('Log empty feedback points to the add-event sheet while partial paging keeps its own state', () => {
-  assert.match(log, /dayReadComplete && timelineItems\.length === 0[\s\S]*?Snabbval sparar idag\. Lägg till kan sparas på valt datum\./);
+  assert.match(log, /dayReadComplete && timelineItems\.length === 0[\s\S]*?Välj en händelse och ange tiden\./);
   assert.match(log, /accessibilityLabel=\{isHistoricalDate \? `Lägg till händelse \$\{formatSelectedDate\(selectedDate, todayDate\)\}` : 'Lägg till händelse'\}[^\n]*setAddEventVisible\(true\)/);
   assert.match(log, /const dayReadComplete = !hasMore \|\| hasOlderDateBoundary/);
   assert.match(log, /!dayReadComplete && !loadMoreError[\s\S]*?Söker efter fler händelser/);

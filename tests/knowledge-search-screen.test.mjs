@@ -65,9 +65,9 @@ test('recommendations are labeled, library view and search include unmatched con
   assert.match(screen, /title="Visa biblioteket"/);
   assert.match(screen, /displayedItems\.length === 1 \? '1 träff' : `\$\{displayedItems\.length\} träffar`/);
   assert.match(screen, /<Tabs[\s\S]*items=\{\['För dig', 'Biblioteket'\]\}[\s\S]*accessibilityLabel="Visa biblioteket"/);
-  assert.match(screen, /!hasSearchQuery && !showAllGuides \? <Text accessibilityRole="header" style=\{styles\.recommendationHeading\}>\{stackCategoryLinks \? 'För er just nu' : 'Rekommenderat för er just nu'\}/);
+  assert.match(screen, /!hasSearchQuery && !showAllGuides \? <Text accessibilityRole="header" style=\{styles\.recommendationHeading\}>För er just nu<\/Text>/);
   assert.match(screen, /recommendationHeading: \{ \.\.\.editorial\.typography\.compactCardTitle, color: editorial\.colors\.ink/);
-  assert.match(screen, /\{hasSearchQuery\s*\? <View style=\{styles\.articleGrid\}>[\s\S]*?: showAllGuides \? groupLibraryGuides\(cardItems\)/);
+  assert.match(screen, /\{hasSearchQuery\s*\? <View style=\{styles\.articleGrid\}>[\s\S]*?: showAllGuides \? listedTopics\.map/);
   assert.match(screen, /getGuidePreviewText\(item\.body, 120\)/);
   assert.doesNotMatch(screen, /getGuidePreviewText\(item\.body\)/);
 });
@@ -93,8 +93,8 @@ test('knowledge shortcuts follow search, and the guide feed uses one featured ca
   const shortcuts = screen.indexOf('accessibilityLabel="Öppna Checklistor"');
   const tabs = screen.indexOf("items={['För dig', 'Biblioteket']}");
   const featured = screen.indexOf('testID={featured ? \'knowledge-featured-guide\' : undefined}');
-  assert.ok(search >= 0 && search < shortcuts && shortcuts < tabs,
-    'FAQ and checklist shortcuts sit immediately after search and before the guide tabs');
+  assert.ok(search >= 0 && search < tabs && tabs < shortcuts,
+    'the guide tabs stay in place when the FAQ and checklist shortcuts hide');
   assert.match(screen, /const stackCategoryLinks = viewportWidth < 350\b/);
   assert.match(screen, /stackCategoryLinks && styles\.categoryLinksStacked/,
     'shortcut labels get full width when the viewport is narrow');
@@ -163,7 +163,8 @@ test('loading, errors, no published guides and zero matches stay distinct; guide
   assert.match(screen, /onPress=\{onRetry\}/);
   assert.match(screen, /items\.find\(\(item\) => item\.id === openedId\)/);
   assert.match(screen, /function openArticle\(id: string\)/);
-  assert.match(screen, /setOpenedId\(null\); onSelectContent\(null\)/);
+  assert.match(screen, /setOpenedId\(null\);\s*onSelectContent\(null\)/);
+  assert.match(screen, /if \(returnToDevelopment \|\| returnToHome\) onBack\(\)/);
   assert.doesNotMatch(screen, /function openArticle\([^)]*\)\s*\{[^}]*setGuideViewState/s);
   assert.match(screen, /Inget rekommenderat innehåll för/);
   assert.match(screen, /Inget innehåll matchar/);

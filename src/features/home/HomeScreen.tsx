@@ -12,6 +12,8 @@ import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
 import { automaticDogAge, localDate } from '../onboarding/dog';
 import type { LogEvent } from '../puppy-log/log-model';
+import { knowledgeImageForGuide, knowledgeImageFocusForGuide, editorialImageForGuide } from '../knowledge/editorial-image-assignment';
+import { KnowledgeImage } from '../knowledge/KnowledgeImage';
 import { homeGreetingAt } from './home-greeting';
 import { latestHomeReflection, type TrainingReflection } from './home-reflection';
 import { DailyActivityManagerSheet } from './DailyActivityManagerSheet';
@@ -116,6 +118,8 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
   const [reviewCompletion, setReviewCompletion] = useState<Record<string, boolean>>(() => Object.fromEntries((dailyFixture ?? []).map((item) => [item.id, item.completed])));
   const { width: viewportWidth, fontScale } = useWindowDimensions();
   const compactDailyHeading = viewportWidth <= 360 || fontScale >= 1.25;
+  const now = new Date();
+  const evening = now.getHours() < 5 || now.getHours() >= 18;
   const today = todayValue ?? localDate();
   const age = automaticDogAge(dog.birth_date, today);
   const relevantContent = contentState === 'ready'
@@ -149,6 +153,13 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
     ? 'Historiken kunde inte hämtas just nu.' : logPendingOrUnknown ? 'En ändring i loggen behöver kontrolleras.' : reflection
       ? `${reflection.label} · ${reflection.date}` : 'Ingen sparad aktivitet att visa.';
 
+  const emptyDay = !dailyFixture && dailyState === 'ready' && checklistCoverage === 'empty';
+  const featureArticle = emptyDay ? relevantContent : undefined;
+  const showHistory = showTrainingReflection || Boolean(reflection) || logState !== 'ready' || logPendingOrUnknown;
+  const tipImage = relevantContent
+    ? knowledgeImageForGuide(relevantContent) ?? editorialImageForGuide(relevantContent)
+    : require('../../../assets/images/library-home-training.jpg');
+
   function openManager(routineId: string | null = null) {
     setFocusRoutineId(routineId);
     setManagerVisible(true);
@@ -159,8 +170,9 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
       <View style={styles.greeting}>
         <View style={styles.greetingCopy}>
           <View style={styles.greetingTitleRow}>
-            <Text style={styles.greetingTitle} accessibilityRole="header">{homeGreetingAt(new Date())}</Text>
-            {viewportWidth > 360 ? <Ionicons name="sunny" size={tokens.size.iconSm} color={tokens.colors.home.sun} accessibilityElementsHidden /> : null}
+            <Text style={styles.greetingTitle} accessibilityRole="header">{homeGreetingAt(now)}</Text>
+            {viewportWidth > 360 ? <Ionicons name={evening ? 'moon' : 'sunny'} size={tokens.size.iconSm}
+              color={evening ? tokens.colors.destination.knowledge.icon : tokens.colors.home.sun} accessibilityElementsHidden /> : null}
           </View>
           <Text style={styles.dogMeta}>{dog.name} · {age?.label ?? 'Ålder saknas'}</Text>
         </View>
@@ -206,8 +218,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
         </> : dailyProgress.coverage === 'empty' ? <>
           <View style={styles.dailyState}>
               {dailyRefreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.home.textMuted} /> : null}
-              <Text style={styles.emptyText}>Skapa en rutin eller välj ett träningssteg att ha med idag.</Text>
-              {onCreateRoutine ? <Button variant="secondary" label="Hantera dagens aktiviteter" accessibilityLabel="Öppna hantering av dagens aktiviteter" onPress={() => openManager()} /> : null}
+              <Text style={styles.emptyText}>Inget planerat idag.</Text>
           </View>
         </> : dailyProgress.coverage === 'complete' ? <>
           <View accessibilityRole="progressbar" accessibilityLabel={`${dailyProgress.completedCount} av ${dailyProgress.totalCount} dagsuppgifter klara`}
@@ -238,7 +249,15 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
           </View>
         </> : null}
       </View>
-      <ChecklistControl onPress={onOpenChecklist} />
+      <View style={styles.dayActions}>
+        {emptyDay && onCreateRoutine ? <MotionPressable accessibilityRole="button"
+          accessibilityLabel="Planera dagen" accessibilityHint="Öppnar rutiner och aktiviteter" onPress={() => openManager()}
+          style={({ pressed }) => [styles.planDay, pressed && styles.portraitPressed]}>
+          <Ionicons name="add" size={tokens.size.iconSm} color={editorial.colors.ink} accessibilityElementsHidden />
+          <Text style={styles.planDayLabel}>Planera dagen</Text>
+        </MotionPressable> : null}
+        <ChecklistControl onPress={onOpenChecklist} />
+      </View>
     </Card>
 
     <View style={styles.actionsSection} accessibilityLabel="Vad vill du göra nu?">
@@ -252,25 +271,29 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
     <Card variant="home" accessibilityLabel={`Tips för ${dog.name}`} onPress={contentState !== 'ready' ? undefined : relevantContent ? () => onOpenContent(relevantContent.id)
       : suggestedTraining ? () => onOpenTrainingJourney?.(suggestedTraining.programId, suggestedTraining.stepId)
         : showJustNowTraining ? () => onGo('training') : undefined}>
-      <View style={styles.currentTip} testID="home-just-now">
-        <Image source={require('../../../assets/images/dog-resting.jpg')} style={styles.tipImage} resizeMode="cover"
-          accessible={false} accessibilityElementsHidden importantForAccessibility="no" />
-        <View style={styles.tipCopy}>
-          <View style={styles.currentCardEyebrow}>
-            <Ionicons name="bulb" size={tokens.size.iconSm} color={tokens.colors.home.bulb} accessibilityElementsHidden />
-            <Text style={styles.currentCardEyebrowText}>Just nu med {dog.name}</Text>
+      <View style={[styles.currentTip, featureArticle && styles.featuredTip]} testID="home-just-now">
+        {featureArticle ? <View style={styles.featuredTipImage}>
+          <KnowledgeImage source={tipImage} focus={knowledgeImageFocusForGuide(featureArticle, tipImage)} />
+        </View> : <Image source={tipImage} style={styles.tipImage} resizeMode="cover"
+          accessible={false} accessibilityElementsHidden importantForAccessibility="no" />}
+        <View style={[styles.tipDetailRow, featureArticle && styles.featuredTipDetails]}>
+          <View style={styles.tipCopy}>
+            <View style={styles.currentCardEyebrow}>
+              <Ionicons name="bulb" size={tokens.size.iconSm} color={tokens.colors.home.bulb} accessibilityElementsHidden />
+              <Text style={styles.currentCardEyebrowText}>Just nu med {dog.name}</Text>
+            </View>
+            {relevantContent ? <Text style={styles.tipTitle}>{relevantContent.title}</Text>
+              : suggestedTraining ? <Text style={styles.tipTitle} numberOfLines={2}>{suggestedTraining.stepTitle}</Text>
+                : showJustNowTraining ? <Text style={styles.tipTitle}>Utforska träning</Text> : null}
+            {contentState === 'loading' ? <Skeleton shape="line" lines={1} /> : null}
+            {contentState === 'error' ? <Text style={styles.body}>Artiklarna kunde inte hämtas just nu.</Text> : null}
+            {!relevantContent && contentState === 'ready' && trainingState === 'loading' && !suggestedTraining ? <Skeleton shape="line" lines={1} /> : null}
+            {!relevantContent && contentState === 'ready' && trainingState === 'error' && !suggestedTraining ? <Text style={styles.body}>Träningen kunde inte hämtas just nu. Öppna Träna för att försöka igen.</Text> : null}
+            {!relevantContent && !suggestedTraining && contentState === 'ready' && trainingState === 'ready' && !showJustNowTraining ? <Text style={styles.body}>Inget nytt innehåll att visa just nu.</Text> : null}
+            {contentState === 'error' ? <Button variant="tertiary" label="Hämta guider igen" accessibilityLabel="Hämta guider igen" onPress={onRetryContent} /> : null}
           </View>
-          {relevantContent ? <Text style={styles.tipTitle}>{relevantContent.title}</Text>
-            : suggestedTraining ? <Text style={styles.tipTitle} numberOfLines={2}>{suggestedTraining.stepTitle}</Text>
-              : showJustNowTraining ? <Text style={styles.tipTitle}>Utforska träning</Text> : null}
-          {contentState === 'loading' ? <Skeleton shape="line" lines={1} /> : null}
-          {contentState === 'error' ? <Text style={styles.body}>Artiklarna kunde inte hämtas just nu.</Text> : null}
-          {!relevantContent && contentState === 'ready' && trainingState === 'loading' && !suggestedTraining ? <Skeleton shape="line" lines={1} /> : null}
-          {!relevantContent && contentState === 'ready' && trainingState === 'error' && !suggestedTraining ? <Text style={styles.body}>Träningen kunde inte hämtas just nu. Öppna Träna för att försöka igen.</Text> : null}
-          {!relevantContent && !suggestedTraining && contentState === 'ready' && trainingState === 'ready' && !showJustNowTraining ? <Text style={styles.body}>Inget nytt innehåll att visa just nu.</Text> : null}
-          {contentState === 'error' ? <Button variant="tertiary" label="Hämta guider igen" accessibilityLabel="Hämta guider igen" onPress={onRetryContent} /> : null}
+          {hasJustNowAction ? <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden /> : null}
         </View>
-        {hasJustNowAction ? <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden /> : null}
       </View>
     </Card>
 
@@ -346,7 +369,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
         <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
       </MotionPressable> : null}
 
-    <MotionPressable onPress={() => {
+    {showHistory ? <MotionPressable onPress={() => {
       if (showTrainingReflection && trainingReflection) onOpenTrainingJourney?.(trainingReflection.programVersionId, trainingReflection.stepId);
       else if (reflection && onOpenLogEvent) onOpenLogEvent(reflection.eventId);
       else onGo('log');
@@ -361,7 +384,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
           : <Text style={styles.historyText}>{reflectionMessage}</Text>}
       </View>
       <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
-    </MotionPressable>
+    </MotionPressable> : null}
 
     <DailyActivityManagerSheet key={`${dailyScopeKey ?? ''}:${dailyDateKey}:${focusRoutineId ?? 'all'}:${managerVisible}`}
       visible={managerVisible} dailyScopeKey={dailyScopeKey} onClose={() => setManagerVisible(false)} focusRoutineId={focusRoutineId}
@@ -377,7 +400,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
 function ReviewDailyFixture({ items, completion, refreshing, onCompletionChange, onGo, onOpenRoutine }: { items: readonly HomeDailyFixtureItem[]; completion: Readonly<Record<string, boolean>>; refreshing: boolean; onCompletionChange: (update: (current: Record<string, boolean>) => Record<string, boolean>) => void; onGo: (page: Destination) => void; onOpenRoutine: (routineId?: string | null) => void }) {
   const fixtureActivities = items.map((item) => ({ ...item, completed: completion[item.id] ?? item.completed }));
   const progress = selectDailyProgress(fixtureActivities, 'ready');
-  if (progress.coverage === 'empty') return <View style={styles.dailyState}><Text style={styles.emptyText}>Skapa en rutin eller välj ett träningssteg att ha med idag.</Text></View>;
+  if (progress.coverage === 'empty') return <View style={styles.dailyState}><Text style={styles.emptyText}>Inget planerat idag.</Text></View>;
   return <View style={styles.dailyList}>
     {refreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.home.textMuted} /> : null}
     <View accessibilityRole="progressbar" accessibilityLabel={`${progress.completedCount} av ${progress.totalCount} dagsuppgifter klara`}
@@ -416,7 +439,7 @@ function ProgressControl({ coverage, completed, total, onPress }: {
     accessibilityHint="Visar dagens sammanställning och hela aktivitetslistan."
     onPress={onPress} style={({ pressed }) => [styles.progressControl, pressed && styles.headingPressed]}>
     <Ionicons name="stats-chart-outline" size={tokens.spacing.md} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
-    <Text style={styles.progressControlText}>{complete ? `${completed} av ${total} · Framsteg` : 'Se framsteg'}</Text>
+    <Text style={styles.progressControlText}>{complete ? `${completed} av ${total} · Framsteg` : 'Framsteg'}</Text>
   </MotionPressable>;
 }
 
@@ -443,7 +466,11 @@ const styles = StyleSheet.create({
   dogImage: { width: portraitSize, height: portraitSize, transform: [{ scale: 1.08 }] },
   currentCard: { minWidth: 0 },
   currentTip: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
-  tipImage: { width: tokens.size.chipLg + tokens.spacing.xl, height: tokens.size.chipLg + tokens.spacing.xl, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.home.canvas },
+  featuredTip: { flexDirection: 'column', alignItems: 'stretch' },
+  featuredTipImage: { width: '100%', aspectRatio: 2.5, maxHeight: 180, borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.home.canvas },
+  tipDetailRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  featuredTipDetails: { flex: 0, flexBasis: 'auto' },
+  tipImage: { width: 92, height: 82, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.home.canvas },
   tipCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs / 2 },
   tipTitle: { ...editorial.typography.compactCardTitle, color: tokens.colors.home.text },
   currentCardEyebrow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
@@ -471,6 +498,9 @@ const styles = StyleSheet.create({
   dailyHeadingActions: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: tokens.spacing.xs / 2 },
   dailyTitle: { ...editorial.typography.compactCardTitle, color: editorial.colors.ink, flex: 1 },
   dailyCount: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, flexShrink: 0 },
+  dayActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacing.sm },
+  planDay: { minHeight: tokens.size.touchMin, flexDirection: 'row', gap: tokens.spacing.xs, alignItems: 'center', paddingHorizontal: tokens.spacing.md, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold },
+  planDayLabel: { ...tokens.typography.caption, color: editorial.colors.ink, fontWeight: '700' },
   progressControl: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs / 2, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.selectedSurface, flexShrink: 0 },
   progressControlText: { ...tokens.typography.smallCaption, color: tokens.colors.home.greenStrong, fontWeight: '700' },
   showChecklist: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.sm },

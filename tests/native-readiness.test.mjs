@@ -85,7 +85,12 @@ test('installed Expo packages provide the real declared native APIs and splash p
   assert.match(awake, /deactivateKeepAwake\(tag\?: string\): Promise<void>/);
   const config = JSON.parse(await readFile(new URL('../app.json', import.meta.url), 'utf8'));
   const plugin = config.expo.plugins.find((entry) => Array.isArray(entry) && entry[0] === 'expo-splash-screen');
-  assert.equal(plugin[1].backgroundColor, '#F7F1E7');
+  assert.equal(plugin[1].backgroundColor, '#194C35');
   assert.equal(plugin[1].image, './assets/images/tassla-icon.png');
+  assert.equal(config.expo.icon, plugin[1].image);
+  const icon = await readFile(new URL('../assets/images/tassla-icon.png', import.meta.url));
+  assert.equal(icon.readUInt32BE(16), 1024);
+  assert.equal(icon.readUInt32BE(20), 1024);
+  assert.equal(icon[25], 2, 'the app icon is an opaque RGB PNG');
   assert.match(await readFile(new URL('../app/_layout.tsx', import.meta.url), 'utf8'), /setOptions\(\{ duration: 0, fade: false \}\)/);
 });

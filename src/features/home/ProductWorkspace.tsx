@@ -375,7 +375,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     if (page === 'checklist' || page === 'home-training-detail') setChecklistFilter('Idag');
     setPlannedHealthChecklistFocus(null);
     if (page === 'home-training-detail') setHomeTrainingFocus(null);
-    const enteringKnowledge = page !== 'knowledge' && destination === 'knowledge';
+    const enteringKnowledge = destination === 'knowledge' && (page !== 'knowledge' || knowledgeFocus?.returnPage === 'home');
     const leavingKnowledge = page === 'knowledge' && destination !== 'knowledge';
     if (enteringKnowledge || leavingKnowledge) {
       setKnowledgeFocus(null);
@@ -384,7 +384,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     setInsightsOrigin(null);
     if (destination === 'log') setLogView('today');
     setPage(destination);
-  }, [page, setPage]);
+  }, [knowledgeFocus?.returnPage, page, setPage]);
   const navigateMainTab = useCallback((destination: ProductPage) => {
     if (page === 'profile-edit') {
       requestProfileExitRef.current({ kind: 'tab', page: destination });
@@ -3756,7 +3756,9 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     : defaultRouteScroll;
   const pendingProfileExitPrompt = profileExitDialog
     ? profileExitPrompt(profileExitDialog.destination, profileReturnPage, ownedDogs) : null;
-  const activeTabPage = visiblePage === 'knowledge' && knowledgeFocus?.selectionKey === currentSelectionKey && knowledgeFocus.returnPage === 'development'
+  const homeArticleOpen = visiblePage === 'knowledge' && knowledgeFocus?.selectionKey === currentSelectionKey
+    && knowledgeFocus.returnPage === 'home' && Boolean(knowledgeRouteContentId);
+  const activeTabPage = homeArticleOpen ? 'home' : visiblePage === 'knowledge' && knowledgeFocus?.selectionKey === currentSelectionKey && knowledgeFocus.returnPage === 'development'
     ? 'development' : visiblePage === 'profile' || visiblePage === 'profile-edit'
       ? profileReturnPage === 'training' ? 'training' : profileReturnPage : visiblePage;
   const activeGuideTab = activeMainTabDestination(activeTabPage);
@@ -4067,7 +4069,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
         onCloseStep={returnToSource} onContinue={returnToSource} onResetProgram={(program) => { void resetProgram(program); }}
         onRetry={() => { void retryTraining(); }} />;
     }
-    if (page === 'more') return <MoreScreen onStartGuide={() => {
+    if (page === 'more') return <MoreScreen dogName={dog.name} onStartGuide={() => {
       setStartGuideExpanded(true);
       setStartGuideVisible(true);
       navigateMainTab('home');
@@ -4189,7 +4191,8 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       editorRecovery={visiblePlannedHealthEditorRecovery}
       onEditorRecoveryChange={onPlannedHealthEditorRecoveryChange}
     />;
-    if (page === 'knowledge') return <KnowledgeScreen
+    if (page === 'knowledge') return <KnowledgeScreen key={homeArticleOpen ? 'home-article' : 'knowledge'}
+      returnToHome={homeArticleOpen}
       onBack={() => setPage(knowledgeFocus?.selectionKey === currentSelectionKey ? knowledgeFocus.returnPage : 'more')}
       returnToTraining={knowledgeFocus?.selectionKey === currentSelectionKey && knowledgeFocus.returnPage === 'training'}
       returnToDevelopment={knowledgeFocus?.selectionKey === currentSelectionKey && knowledgeFocus.returnPage === 'development'}

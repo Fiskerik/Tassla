@@ -18,7 +18,7 @@ test('only main-tab changes receive the dedicated duration, distance and light f
   assert.match(workspace, /const transitionDuration = mainTabToMainTab \? tokens\.motion\.mainTabEnter : tokens\.motion\.enter/);
   assert.match(workspace, /const transitionOpacityFrom = mainTabToMainTab \? tokens\.motion\.mainTabOpacityFrom : 0/);
   assert.match(workspace, /<ScreenTransition transitionKey=\{page\} direction=\{transitionDirection\} axis="x" distance=\{transitionDistance\}[\s\S]*?duration=\{transitionDuration\} opacityFrom=\{transitionOpacityFrom\}>/);
-  assert.match(tokens, /mainTabEnter: 300, mainTabDistance: 44, mainTabOpacityFrom: 0\.9/);
+  assert.match(tokens, /mainTabEnter: 210, mainTabDistance: 18, mainTabOpacityFrom: 0\.96/);
   assert.match(tokens, /pageDistance: 28/);
 });
 

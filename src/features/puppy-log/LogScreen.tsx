@@ -1,4 +1,4 @@
-import { MotionPressable, useReducedMotion } from '../../components/ui/Motion';
+import { MotionPressable, ScreenTransition, useReducedMotion } from '../../components/ui/Motion';
 import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as ExpoCrypto from 'expo-crypto';
@@ -13,6 +13,7 @@ import { canonicalAccidentKinds, decideQuickLogPress, hasRecentCategoryLog, isCa
 import { loadQuickLogLayout, saveQuickLogLayout } from './quick-log-layout-storage';
 import { DEFAULT_QUICK_LOG_LAYOUT, moveQuickLogType, type QuickLogLayout, type QuickLogLayoutType } from './quick-log-layout';
 import { LogDateCalendar } from './LogDateCalendar';
+import { SwipeLogRow } from './SwipeLogRow';
 import { localMonthKey } from './log-calendar-model';
 import { InsightsScreen, type InsightsLoadState } from './InsightsScreen';
 import type { InsightsPeriod } from './insights-model';
@@ -83,6 +84,7 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
   const [editorMinimized, setEditorMinimized] = useState(false);
   const [discardEditorVisible, setDiscardEditorVisible] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<LogEvent | null>(null);
+  const [revealedId, setRevealedId] = useState<string | null>(null);
   const [editorActionState, setEditorActionState] = useState<EditorActionState>({ canSave: false, saving: false, dirty: false });
   const editorSubmitRef = useRef<(() => Promise<void>) | null>(null);
   const updateEditorActionState = useCallback((state: EditorActionState) => {
@@ -128,6 +130,9 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
   const handledFocus = useRef<number | null>(null);
   const [focusMessage, setFocusMessage] = useState('');
   const previousScopeKey = useRef(scopeKey);
+  if (revealedId && (busy || editingId || view !== 'today' || !selectedDateEvents.some((event) => event.id === revealedId))) {
+    setRevealedId(null);
+  }
   useEffect(() => {
     if (previousScopeKey.current === scopeKey) return;
     previousScopeKey.current = scopeKey;
@@ -139,6 +144,10 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
     setMoreVisible(false);
     setDuplicate(null);
     setAccidentDraft(null);
+    setRevealedId(null);
+    setDeleteTarget(null);
+    setDeleteSnapshot(null);
+    deleteToken.current += 1;
   }, [scopeKey]);
   useEffect(() => {
     const decision = resolveLogEventFocus(initialEventFocus, handledFocus.current, events,
@@ -237,9 +246,14 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
   }, [loadingMore, loadError, loadMoreError, needsDatePage, onLoadMore, loadedThrough, selectedDate, view]);
 
   function selectType(type: LogEventType, timestamp: number, force = false) {
+    if (disabled) return;
+    if (isHistoricalDate) {
+      setMoreVisible(false);
+      openManualEntry(type);
+      return;
+    }
     setAddEventVisible(false);
     if (type === 'accident') {
-      if (disabled) return;
       accidentSubmitLocked.current = false;
       setAccidentDraft({ kinds: ['pee'], error: '', submitting: false });
       setMoreVisible(false);
@@ -262,7 +276,6 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
     lastSubmitAt.current = timestamp;
     setDuplicate(null);
     setMoreVisible(false);
-    if (selectedDate !== todayDate) setSelectedDate(todayDate);
     firstUseTip.dismiss();
     onAdd(type);
   }
@@ -394,7 +407,8 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
   const disabled = busy || Boolean(mutation && mutation.status !== 'saved');
   const isHistoricalDate = selectedDate !== todayDate;
   const canEditHistoricalEvents = isHistoricalDate && dayReadComplete && selectedDateEvents.length > 0 && Boolean(onUpdate) && !disabled;
-  const quickLogTitle = 'Snabblogga idag';
+  const quickColumns = windowWidth >= 375 && fontScale <= 1.1 ? 4 : 2;
+  const quickLogTitle = isHistoricalDate ? 'Logga i efterhand' : 'Snabblogga idag';
   const dateNavigator = <View style={styles.dateNavigator}>
     <MotionPressable accessibilityRole="button" accessibilityLabel="Visa föregående dag" onPress={() => setSelectedDate((date) => shiftLocalDate(date, -1))} style={({ pressed }) => [styles.dateButton, pressed && styles.datePressed]}>
       <Ionicons name="chevron-back" size={tokens.size.iconMd} color={editorial.colors.ink} />
@@ -418,19 +432,26 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
     key={type}
     variant="rev02-log"
     label={LOG_EVENT_LABELS[type]}
-    accessibilityLabel={`Logga ${LOG_EVENT_LABELS[type].toLocaleLowerCase('sv-SE')}${isHistoricalDate ? ' idag' : ''}`}
+    accessibilityLabel={`Logga ${LOG_EVENT_LABELS[type].toLocaleLowerCase('sv-SE')}${isHistoricalDate ? ' i efterhand' : ''}`}
     accessibilityHint="Håll inne för att ändra vilka snabbval som visas först"
     category={type}
+    iconAbove={quickColumns === 4}
     compact
     disabled={disabled}
     onLongPress={() => { firstUseTip.dismiss(); startLayoutEdit(); }}
     onPress={(event) => { firstUseTip.dismiss(); selectType(type, event.nativeEvent.timestamp); }}
   />;
-  const renderRows = (types: readonly QuickLogLayoutType[]) => Array.from({ length: Math.ceil(types.length / 2) }, (_, index) => (
-    <View key={`${types[index * 2]}-${types[index * 2 + 1] ?? 'single'}`} style={styles.gridRow}>
-      {types.slice(index * 2, index * 2 + 2).map(renderQuickTile)}
-    </View>
-  ));
+  function renderRows(types: readonly QuickLogLayoutType[]) {
+    const rows = [];
+    for (let offset = 0; offset < types.length; offset += quickColumns) {
+      const row = types.slice(offset, offset + quickColumns);
+      rows.push(<View key={row[0]} style={styles.gridRow}>
+        {row.map(renderQuickTile)}
+        {Array.from({ length: quickColumns - row.length }, (_, slot) => <View key={slot} style={styles.emptySlot} />)}
+      </View>);
+    }
+    return rows;
+  }
 
   function saveEdit(event: LogEvent, changes: LogEventChanges): boolean | Promise<boolean> {
     return onUpdate?.(event.id, changes) ?? false;
@@ -446,13 +467,14 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
   }
 
   function askToDelete(event: LogEvent) {
+    setRevealedId(null);
     setDeleteTarget(event);
   }
 
   function confirmDelete() {
     const event = deleteTarget;
     setDeleteTarget(null);
-    if (!event || !onDelete) return;
+    if (!event || !onDelete || disabled || !events.some((item) => item.id === event.id && item.dogId === event.dogId)) return;
     const token = ++deleteToken.current;
     setDeleteSnapshot({ token, event, phase: 'pending' });
     void Promise.resolve(onDelete(event.id)).then((saved) => {
@@ -488,6 +510,9 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
   }
 
   const successMutationKey = mutation?.status === 'saved' ? `${mutation.kind}:${mutation.mutationId}` : '';
+  const deleteDialog = deleteTarget ? <Dialog visible title="Radera loggpost?" compactActions onRequestClose={() => setDeleteTarget(null)} onConfirm={confirmDelete}>
+    <Text style={styles.deleteSummary}>{LOG_EVENT_LABELS[deleteTarget.type]} · {localDateTimeParts(deleteTarget.occurredAt).date} kl. {localDateTimeParts(deleteTarget.occurredAt).time}</Text>
+  </Dialog> : null;
   const successToast = <Toast visible={mutation?.status === 'saved' && dismissedMutationKey !== successMutationKey} tone="success" confirmed successIcon="tassla" message={mutation?.status === 'saved' ? mutation.kind === 'add' ? `${LOG_EVENT_LABELS[mutation.type]} loggat` : mutation.kind === 'update' ? 'Ändring sparad' : 'Händelsen är raderad' : ''}
     onUndo={mutation?.status === 'saved' && mutation.kind === 'add' ? () => { firstUseTip.dismiss(); onUndo?.(mutation.id); } : undefined} autoDismissMs={2500}
     onAutoDismiss={() => setDismissedMutationKey(successMutationKey)} />;
@@ -498,7 +523,6 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
     </View>
     {!loading && !loadError ? <>
       {dateNavigator}
-      {isHistoricalDate ? <Text style={styles.historicalDateHint}>Snabbval sparar idag · Händelselistan visar {formatSelectedDate(selectedDate, todayDate)}</Text> : null}
     </> : null}
     {focusMessage ? <View accessibilityLiveRegion="polite"><MessageCard>{focusMessage}</MessageCard></View> : null}
     {editorRecovery && !editingEvent && (!mutation || mutation.status === 'saved') ? <View style={styles.recoveryCard}>
@@ -508,7 +532,7 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
         onPress={() => { setEditingId(editorRecovery.eventId); setEditorMinimized(false); }} />
     </View> : null}
     {profileOrigin ? <Button variant="tertiary" label="Tillbaka till Hundprofil" accessibilityLabel="Tillbaka till Hundprofil" onPress={() => onReturnToProfile?.()} /> : null}
-    {firstUseTip.visible ? <FirstUseTip text="Tryck på Fler typer för att se alla loggval." onDismiss={firstUseTip.dismiss} /> : null}
+    {firstUseTip.visible ? <FirstUseTip text="Håll inne för att välja dina snabbval." onDismiss={firstUseTip.dismiss} /> : null}
     <Toast visible={loadMoreError} tone="error" message="Äldre poster kunde inte hämtas" onRetry={onLoadMore ? () => { firstUseTip.dismiss(); return onLoadMore(); } : undefined} />
     <Toast visible={!editingEvent && mutation?.status === 'failed'} tone="error" message="Kunde inte spara" onRetry={() => { firstUseTip.dismiss(); return retryMutation(); }} onCancel={() => { firstUseTip.dismiss(); onCancel?.(); if (mutation && mutation.kind !== 'add') setEditingId(null); }} />
     <Toast visible={!editingEvent && mutation?.status === 'unsure'} tone="uncertain" onRetry={() => { firstUseTip.dismiss(); return retryMutation(); }} />
@@ -524,7 +548,13 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
         <MessageCard tone="error">Loggen kunde inte uppdateras. Dina visade händelser är kvar.</MessageCard>
         <Button variant="tertiary" label="Försök igen" accessibilityLabel="Försök uppdatera loggen igen" onPress={() => { firstUseTip.dismiss(); onReload?.(); }} />
       </View> : null}
-      <SectionHeader title={quickLogTitle} />
+      <View style={styles.quickHeader}>
+        <Text accessibilityRole="header" style={styles.historyTitle}>{quickLogTitle}</Text>
+        {isHistoricalDate ? <MotionPressable accessibilityRole="button" accessibilityLabel="Tillbaka till idag"
+          onPress={() => setSelectedDate(todayDate)} style={({ pressed }) => [styles.todayAction, pressed && styles.datePressed]}>
+          <Text style={styles.todayLabel}>Idag</Text>
+        </MotionPressable> : null}
+      </View>
       <View style={styles.grid}>
         {layoutEditing ? <LayoutEditor layout={layout} onMove={moveLayoutType} onDone={() => setLayoutEditing(false)} error={layoutError} /> : renderRows(layout.primary)}
       </View>
@@ -557,13 +587,11 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
         <Toast visible={mutation?.status === 'failed'} tone="error" message="Kunde inte spara" onRetry={() => { firstUseTip.dismiss(); return retryMutation(); }} onCancel={() => { firstUseTip.dismiss(); onCancel?.(); if (mutation && mutation.kind !== 'add') setEditingId(null); }} />
         <Toast visible={mutation?.status === 'unsure'} tone="uncertain" onRetry={() => { firstUseTip.dismiss(); return retryMutation(); }} />
         <LogEventEditor key={editingEvent.id} event={editingEvent} initialDraft={recoveryForEditor?.draft} disabled={editLocked} onDraftChange={saveEditorDraft} onSave={(changes) => { firstUseTip.dismiss(); return saveEdit(editingEvent, changes); }} onSaved={() => { setEditingId(null); setEditorMinimized(false); onEditorRecoveryChange?.(null); }} onDelete={() => { firstUseTip.dismiss(); askToDelete(editingEvent); }} submitRef={editorSubmitRef} onActionStateChange={updateEditorActionState} />
-        {deleteTarget ? <Dialog visible title="Radera loggpost?" compactActions onRequestClose={() => setDeleteTarget(null)} onConfirm={confirmDelete}>
-          <MessageCard>{deleteTarget ? `${LOG_EVENT_LABELS[deleteTarget.type]} · ${localDateTimeParts(deleteTarget.occurredAt).date} tas bort.` : ''}</MessageCard>
-        </Dialog> : null}
+        {deleteDialog}
         {discardEditorVisible ? <Dialog visible title="Lämna utan att spara?" confirmLabel="Lämna utan att spara" compactActions onRequestClose={() => setDiscardEditorVisible(false)} onConfirm={discardEditor}>
           <MessageCard>Ändringen är inte sparad. Dina tidigare loggposter påverkas inte.</MessageCard>
         </Dialog> : null}
-      </BottomSheet> : null}
+      </BottomSheet> : deleteDialog}
       {editorRecovery && mutation?.id === editorRecovery.eventId && mutation.status !== 'saved' ? <View style={styles.recoveryCard}>
         <MessageCard tone={mutation.status === 'failed' ? 'error' : 'neutral'}>{mutation.status === 'failed' ? 'Ändringen kunde inte sparas. Utkastet finns kvar.' : 'Ändringen väntar på kontroll. Samma utkast finns kvar.'}</MessageCard>
         <View style={styles.recoveryActions}>
@@ -583,27 +611,33 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
           onSelectDate={(date) => { setSelectedDate(date); closeCalendar(); }}
           onRetry={() => onLoadCalendarMonth?.(calendarMonth)} />
       </BottomSheet>
-      {canEditHistoricalEvents ? <Text style={styles.historicalEditHelp}>Öppna en händelse för att ändra datum.</Text> : null}
-      {timelineItems.length > 0 ? <View style={styles.historyRows}>{timelineItems.map((item, index) => {
-        if (item.kind === 'pending') {
-          const parts = localDateTimeParts(item.event.occurredAt);
-          return <ListRow key={`pending-${item.event.mutationId}`} variant="log-timeline" showDivider={index < timelineItems.length - 1} title={LOG_EVENT_LABELS[item.event.type]} meta="Sparar…" time={parts.time} category={item.event.type} accidentKinds={item.event.accidentKinds ?? null} accessibilityLabel={`${LOG_EVENT_LABELS[item.event.type]} ${parts.time}, sparar`} chevron={false} />;
-        }
-        const event = item.event;
+      <ScreenTransition testID="log-day-transition" transitionKey={selectedDate} distance={6} duration={170} opacityFrom={0.88}>
+        {canEditHistoricalEvents ? <Text style={styles.historicalEditHelp}>Öppna en händelse för att ändra datum.</Text> : null}
+        {timelineItems.length > 0 ? <View style={styles.historyRows}>{timelineItems.map((item, index) => {
+          if (item.kind === 'pending') {
+            const parts = localDateTimeParts(item.event.occurredAt);
+            return <ListRow key={`pending-${item.event.mutationId}`} variant="log-timeline" showDivider={index < timelineItems.length - 1} title={LOG_EVENT_LABELS[item.event.type]} meta="Sparar…" time={parts.time} category={item.event.type} accidentKinds={item.event.accidentKinds ?? null} accessibilityLabel={`${LOG_EVENT_LABELS[item.event.type]} ${parts.time}, sparar`} chevron={false} />;
+          }
+          const event = item.event;
           const rowPending = mutation?.id === event.id && mutation.status === 'pending';
           const deleting = deleteSnapshot?.event.id === event.id;
           const detail = [event.note, rowPending ? 'Sparar…' : null].filter(Boolean).join(' · ');
           const parts = localDateTimeParts(event.occurredAt);
           if (deleting && deleteSnapshot.phase === 'exiting') return <DeleteExitRow key={event.id} token={deleteSnapshot.token} event={event} reduceMotion={reduceMotion} onFinished={onDeleteAnimationEnd} />;
           const row = <ListRow variant="log-timeline" showDivider={index < timelineItems.length - 1} title={LOG_EVENT_LABELS[event.type]} accessibilityLabel={`${LOG_EVENT_LABELS[event.type]} ${parts.time}${event.note ? `, ${event.note}` : ''}${deleting ? ', raderar' : rowPending ? ', sparar' : ''}${deleting ? '' : ', tryck för att ändra'}`} accessibilityState={deleting && deleteSnapshot.phase === 'pending' ? { busy: true, disabled: true } : undefined} category={event.type} accidentKinds={event.accidentKinds} time={parts.time} detail={deleting ? 'Raderar…' : detail || undefined} onPress={deleting ? undefined : () => { firstUseTip.dismiss(); editorSubmitRef.current = null; setEditorActionState({ canSave: false, saving: false, dirty: false }); setEditingId(event.id); setEditorMinimized(false); }} disabled={deleting || busy || Boolean(mutation && mutation.status !== 'saved')} />;
+          const entry = onDelete && !disabled && !deleting && !editorRecovery
+            ? <SwipeLogRow label={`${LOG_EVENT_LABELS[event.type]} ${parts.time}`} reduced={reduceMotion}
+                eventId={event.id} open={revealedId === event.id} onReveal={setRevealedId}
+                onDelete={() => askToDelete(event)}>{row}</SwipeLogRow>
+            : row;
           const entryTarget = entryAnimationTarget?.eventId === event.id ? entryAnimationTarget : null;
-          if (entryTarget) return <LogEntryTransition key={event.id} transitionKey={consumedEntryAnimationKey === entryTarget.key ? undefined : entryTarget.key} reduceMotion={reduceMotion} onAnimationStart={consumeEntryAnimation}>{row}</LogEntryTransition>;
-          return <View key={event.id}>{row}</View>;
-      })}</View> : null}
-      {!dayReadComplete && !loadMoreError ? <View style={styles.loadingOlder} accessibilityLiveRegion="polite"><ActivityIndicator color={tokens.colors.primary} size="small" /><Text style={styles.loadingOlderText}>{loadingMore ? 'Hämtar fler händelser…' : 'Söker efter fler händelser…'}</Text></View> : null}
-      {dayReadComplete && timelineItems.length === 0 ? <View style={styles.empty}><Text style={styles.emptyTitle}>Inga händelser den här dagen</Text><Text style={styles.emptyBody}>{isHistoricalDate ? 'Snabbval sparar idag. Lägg till kan sparas på valt datum.' : 'Välj ett snabbval eller lägg till en händelse.'}</Text></View> : null}
+          if (entryTarget) return <LogEntryTransition key={event.id} transitionKey={consumedEntryAnimationKey === entryTarget.key ? undefined : entryTarget.key} reduceMotion={reduceMotion} onAnimationStart={consumeEntryAnimation}>{entry}</LogEntryTransition>;
+          return <View key={event.id}>{entry}</View>;
+        })}</View> : null}
+        {!dayReadComplete && !loadMoreError ? <View style={styles.loadingOlder} accessibilityLiveRegion="polite"><ActivityIndicator color={tokens.colors.primary} size="small" /><Text style={styles.loadingOlderText}>{loadingMore ? 'Hämtar fler händelser…' : 'Söker efter fler händelser…'}</Text></View> : null}
+        {dayReadComplete && timelineItems.length === 0 ? <View style={styles.empty}><Text style={styles.emptyTitle}>Inga händelser den här dagen</Text><Text style={styles.emptyBody}>{isHistoricalDate ? 'Välj en händelse och ange tiden.' : 'Välj ett snabbval eller lägg till en händelse.'}</Text></View> : null}
+      </ScreenTransition>
       <BottomSheet visible={addEventVisible} title="Lägg till händelse" onRequestClose={() => setAddEventVisible(false)}>
-        <Text style={styles.addEventHelp}>Välj vad du vill lägga till.</Text>
         <View style={styles.grid} accessibilityLabel="Välj händelsetyp">
           {Array.from({ length: Math.ceil(LOG_ENTRY_TYPES.length / 2) }, (_, index) => <View key={`manual-${index}`} style={styles.gridRow}>
             {LOG_ENTRY_TYPES.slice(index * 2, index * 2 + 2).map((type) => <QuickLogTile key={type} variant="rev02-log" compact category={type} label={LOG_EVENT_LABELS[type]} accessibilityLabel={`Välj ${LOG_EVENT_LABELS[type].toLocaleLowerCase('sv-SE')}`} onPress={() => openManualEntry(type)} />)}
@@ -866,7 +900,10 @@ const styles = StyleSheet.create({
   accidentValidation: { ...tokens.typography.caption, color: tokens.colors.danger },
   accidentActions: { flexDirection: 'row', gap: tokens.spacing.sm }, accidentAction: { flex: 1 },
   dateNavigator: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.selectedSurface },
-  historicalDateHint: { ...tokens.typography.smallCaption, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },
+  quickHeader: { minHeight: tokens.size.touchMin, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between' },
+  todayAction: { paddingHorizontal: tokens.spacing.md, minHeight: tokens.size.touchMin, justifyContent: 'center', borderRadius: tokens.radius.full },
+  todayLabel: { ...tokens.typography.label, color: tokens.colors.primary },
+  deleteSummary: { ...tokens.typography.body, color: tokens.colors.textPrimary },
   dateButton: { width: tokens.size.touchMin, minHeight: tokens.size.touchMin, flexShrink: 0, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full },
   datePressed: { backgroundColor: tokens.colors.primaryPressed },
   dateUnavailable: { opacity: 0.45 },
@@ -874,7 +911,8 @@ const styles = StyleSheet.create({
   dateCalendarIconWrap: { width: tokens.size.iconMd, height: tokens.size.touchMin, flexShrink: 0, alignItems: 'center', justifyContent: 'center' },
   selectedDate: { ...tokens.typography.label, minWidth: 0, flexShrink: 1, color: editorial.colors.ink, textAlign: 'center' },
   grid: { gap: tokens.spacing.sm }, gridRow: { flexDirection: 'row', gap: tokens.spacing.sm }, actionsRow: { flexDirection: 'row', alignItems: 'stretch', gap: tokens.spacing.sm }, actionsStacked: { flexDirection: 'column' }, actionsItem: { flexGrow: 1, flexBasis: 0, minWidth: 0 },
-  addEventButton: { minHeight: tokens.size.buttonHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.warning, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold }, addEventPressed: { opacity: 0.85, borderColor: editorial.colors.ink }, addEventDisabled: { opacity: 0.55 }, addEventLabel: { ...tokens.typography.label, color: editorial.colors.ink, flexShrink: 1 }, addEventHelp: { ...tokens.typography.body, color: tokens.colors.textSecondary },
+  emptySlot: { flex: 1 },
+  addEventButton: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.warning, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold }, addEventPressed: { opacity: 0.85, borderColor: editorial.colors.ink }, addEventDisabled: { opacity: 0.55 }, addEventLabel: { ...tokens.typography.label, color: editorial.colors.ink, flexShrink: 1 },
   loadingOlder: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm }, loadingOlderText: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   patternList: { gap: tokens.spacing.xs },
   patternRow: { gap: tokens.spacing.xs, paddingVertical: tokens.spacing.xs },

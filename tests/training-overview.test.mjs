@@ -112,8 +112,8 @@ test('the editorial overview presents the next exercise, alternatives, and clear
   const pageTitleIndex = screen.indexOf('style={[styles.screenTitle, compactOverview');
   const continuationIndex = screen.indexOf('testID="training-recommended-view"');
   const recommendationIndex = screen.indexOf('Prova något nytt');
-  assert.ok(pageTitleIndex >= 0 && shortcutsIndex >= 0 && continuationIndex >= 0 && pageTitleIndex < shortcutsIndex && shortcutsIndex < continuationIndex && heroIndex < recommendationIndex,
-    'secondary destinations sit just below the page title, before the hero and recommendations');
+  assert.ok(pageTitleIndex >= 0 && shortcutsIndex >= 0 && continuationIndex >= 0 && pageTitleIndex < continuationIndex && continuationIndex < heroIndex && heroIndex < shortcutsIndex && shortcutsIndex < recommendationIndex,
+    'the next exercise comes first, with secondary destinations before recommendations');
   assert.match(screen, /accessibilityLabel=\{overviewAccessibilityLabel\}/,
     'hero action exposes the truthful status and confirmed progress');
   assert.match(screen, /overviewMustOpen \? setOpenProgramId\(overviewProgram\.id\) : setSelection\(\{ programId: overviewProgram\.id, stepId: overviewStep\.id \}\)/,

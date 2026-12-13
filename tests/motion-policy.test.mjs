@@ -89,7 +89,8 @@ test('published training only animates the exact identity returned after refresh
   assert.match(screen, /current\?\.key === key \? null : current/);
   assert.match(log, /consumedEntryAnimationKey === entryTarget\.key \? undefined : entryTarget\.key/);
   assert.match(log, /setConsumedEntryAnimationKey\(key\)/);
-  assert.doesNotMatch(log, /ScreenTransition/);
+  assert.deepEqual([...log.matchAll(/<ScreenTransition[^>]*?transitionKey=\{([^}]+)\}/g)].map(([, key]) => key), ['selectedDate'],
+    'switching days moves the timeline once while saves animate only the confirmed entry');
   assert.match(row, /complete \? `\$\{baseLabel\}, Genomförd` : baseLabel/);
   assert.doesNotMatch(row, /selected:\s*complete/);
 });
