@@ -6,6 +6,7 @@ import { SupportScreenHeader } from '../../components/ui';
 import { Button } from '../../components/ui/Button';
 import { Toast } from '../../components/ui/Toast';
 import { MotionPressable } from '../../components/ui/Motion';
+import { SettingsIcon } from '../../components/ui/SettingsIcon';
 import { tokens } from '../../theme/tokens';
 import type { NotificationPreferences } from '../../notifications/notification-model';
 import { nextPhaseFireTime } from '../../notifications/notification-model';
@@ -88,9 +89,7 @@ export function NotificationSettingsScreen({
     <SupportScreenHeader title="Påminnelser" backLabel="Tillbaka till Mer" accent="reminders" disabled={busy} onBack={onBack} />
     <View style={styles.permissionGroup}>
     <View style={styles.hero}>
-      <View style={styles.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Ionicons name="notifications-outline" size={tokens.size.iconMd} color={tokens.colors.support.reminders.fg} />
-      </View>
+      <SettingsIcon name="reminders" size={tokens.size.chipLg} />
       <View style={styles.heroCopy}>
         <Text style={styles.sectionTitle}>Telefonens notiser</Text>
         <Text style={styles.intro} accessibilityLiveRegion="polite">{permissionState === 'granted' ? 'Tillåtna' : permissionState === 'denied' ? 'Avstängda i telefonen' : 'Tillstånd ej kontrollerat'}</Text>
@@ -180,7 +179,6 @@ const styles = StyleSheet.create({
   infoBody: { ...tokens.typography.body, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.md },
   permissionGroup: { borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.home.card, overflow: 'hidden', marginBottom: tokens.spacing.md },
   hero: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, marginTop: tokens.spacing.sm, padding: tokens.spacing.lg, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.support.reminders.bg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
-  icon: { width: tokens.size.chipLg, height: tokens.size.chipLg, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.surface, alignItems: 'center', justifyContent: 'center' },
   heroCopy: { flex: 1 },
   settingsCard: { marginTop: tokens.spacing.md, padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface, gap: tokens.spacing.xs },
   permissionCard: { marginTop: tokens.spacing.sm, gap: tokens.spacing.sm },

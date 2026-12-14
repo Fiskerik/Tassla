@@ -42,10 +42,22 @@ test('category identity and accessible example copy are centrally defined', () =
   assert.match(source('IconChip.tsx'), /decorativeLogImage = variant === 'rev02-log'/);
   assert.match(source('IconChip.tsx'), /accessibilityElementsHidden=\{decorativeLogImage\}/);
   const tasslaIcon = source('TasslaIcon.tsx');
-  for (const name of ['home', 'more', 'pee', 'poop', 'food', 'sleep', 'awake', 'walk', 'water', 'accident', 'add', 'saved']) {
+  for (const name of ['home', 'more', 'pee', 'poop', 'food', 'sleep', 'awake', 'walk', 'water', 'accident', 'add', 'saved', 'log', 'training', 'knowledge']) {
     assert.match(tasslaIcon, new RegExp(`${name}: require\\(`));
   }
-  assert.match(tasslaIcon, /resizeMode="contain"/);
+  assert.match(tasslaIcon, /useId\(\)\.replace\(\/\[\^a-zA-Z0-9_-\]\/g, ''\)/);
+  assert.match(tasslaIcon, /<Defs><ClipPath id=\{clipId\}><Path d=\{path\} \/><\/ClipPath><\/Defs>/);
+  assert.match(tasslaIcon, /<SvgImage href=\{iconSources\[name\]\}[^>]+clipPath=\{`url\(#\$\{clipId\}\)`\}/);
+  assert.match(tasslaIcon, /aria-hidden=\{true\}/);
+  const shapes = source('tassla-icon-shapes.ts');
+  for (const name of ['home', 'more', 'pee', 'poop', 'food', 'sleep', 'awake', 'walk', 'water', 'accident', 'add', 'saved', 'log', 'training', 'knowledge']) {
+    assert.match(shapes, new RegExp(`${name}: \\{ size: (?:120|144), path:`));
+  }
+  for (const name of ['log', 'training', 'knowledge']) assert.match(shapes, new RegExp(`${name}: \\{ size: 144, path:`));
+  const settingsIcon = source('SettingsIcon.tsx');
+  for (const motif of ['health', 'passport', 'reminders', 'guide', 'account', 'information', 'support']) assert.match(settingsIcon, new RegExp(`name === '${motif}'`));
+  assert.match(settingsIcon, /x2="100%" y2="100%"/);
+  assert.match(settingsIcon, /aria-hidden=\{true\}/);
   assert.match(source('PoopIcon.tsx'), /accessibilityElementsHidden/);
   const gallery = ['ComponentGalleryScreen.tsx', 'Toast.tsx', 'EmptyState.tsx', 'Field.tsx', 'Dialog.tsx', 'BottomSheet.tsx'].map(source).join('\n');
   for (const phrase of ['Loggat', 'Ångra', 'Kunde inte spara', 'Försök igen', 'Påminnelsen är avstängd', 'Inget här än', 'Lägg till den första händelsen', 'Kontrollera datumet', 'Radera händelsen?', 'Det går inte att ångra.', 'Dela som PDF']) {

@@ -70,7 +70,7 @@ test('Manager keeps routine and training sections separate and hides all other c
   assert.match(manager, /creating && activeDraft \? <CreateRoutineForm/);
   assert.match(manager, /focusedRoutine \? <RoutineTemplateRow/);
   assert.match(manager, /managerSection === 'Rutiner'/);
-  assert.match(manager, /footer=\{<>\{message\}\{activeDraft \? <Button label="Spara rutin"/);
+  assert.match(manager, /footer=\{<>\{message\}[\s\S]*?\{activeDraft \? <Button label=\{quickAddToday \? 'Lägg till idag' : 'Spara rutin'\}/);
   assert.doesNotMatch(manager, /onPrimaryAction=/);
   assert.match(manager, /requestLeave\(action: \(\) => void\)/);
 });

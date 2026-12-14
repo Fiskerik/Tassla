@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { AccessibilityInfo, Animated, Easing, Pressable, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { AccessibilityInfo, Animated, Easing, Pressable, type PressableProps, type StyleProp, type View, type ViewStyle } from 'react-native';
 import { tokens } from '../../theme/tokens';
 
 export function useReducedMotionPreference() {
@@ -28,9 +28,10 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 type MotionPressableProps = Omit<PressableProps, 'style'> & {
   style?: StyleProp<ViewStyle> | ((state: { pressed: boolean; hovered: boolean }) => StyleProp<ViewStyle>);
+  accessibilityRef?: (node: View | null) => void;
 };
 
-export function MotionPressable({ style, onPressIn, onPressOut, onHoverIn, onHoverOut, ...props }: MotionPressableProps) {
+export function MotionPressable({ style, accessibilityRef, onPressIn, onPressOut, onHoverIn, onHoverOut, ...props }: MotionPressableProps) {
   const reduced = useReducedMotion();
   const [pressed, setPressed] = useState(false);
   const [hovered, setHovered] = useState(false);
@@ -65,7 +66,7 @@ export function MotionPressable({ style, onPressIn, onPressOut, onHoverIn, onHov
   const resolvedStyle = typeof style === 'function'
     ? style(styleState)
     : style;
-  return <AnimatedPressable {...props}
+  return <AnimatedPressable {...props} ref={accessibilityRef}
     onPressIn={(event) => { const isPressed = !props.disabled; setPressed(isPressed); animate(isPressed); onPressIn?.(event); }}
     onPressOut={(event) => { setPressed(false); animate(false); onPressOut?.(event); }}
     onHoverIn={(event) => { const isHovered = !props.disabled; setHovered(isHovered); onHoverIn?.(event); }}

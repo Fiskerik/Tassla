@@ -17,6 +17,7 @@ import { KnowledgeImage } from '../knowledge/KnowledgeImage';
 import { homeGreetingAt } from './home-greeting';
 import { latestHomeReflection, type TrainingReflection } from './home-reflection';
 import { DailyActivityManagerSheet } from './DailyActivityManagerSheet';
+import { firstDayRoutineItemId } from './routine-first-day';
 import type { RoutineDraft, RoutineDraftConflict, RoutineDraftRecovery } from './daily-activity-recovery';
 import { homeTrainingJourneyDisplay, type HomeTrainingProgressionSummary, type PendingTrainingProgression } from '../training/training-progression';
 
@@ -115,6 +116,8 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
 }) {
   const [managerVisible, setManagerVisible] = useState(() => Boolean(routineRecovery?.draft));
   const [focusRoutineId, setFocusRoutineId] = useState<string | null>(() => routineRecovery?.draft.routineId ?? null);
+  const [firstDayFlowScope, setFirstDayFlowScope] = useState('');
+  const [firstDayFocusItemId, setFirstDayFocusItemId] = useState<string | null>(null);
   const [reviewCompletion, setReviewCompletion] = useState<Record<string, boolean>>(() => Object.fromEntries((dailyFixture ?? []).map((item) => [item.id, item.completed])));
   const { width: viewportWidth, fontScale } = useWindowDimensions();
   const compactDailyHeading = viewportWidth <= 360 || fontScale >= 1.25;
@@ -160,8 +163,9 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
     ? knowledgeImageForGuide(relevantContent) ?? editorialImageForGuide(relevantContent)
     : require('../../../assets/images/library-home-training.jpg');
 
-  function openManager(routineId: string | null = null) {
+  function openManager(routineId: string | null = null, firstDay = false) {
     setFocusRoutineId(routineId);
+    setFirstDayFlowScope(firstDay ? `${dailyScopeKey ?? ''}:${dog.id}:${dailyDateKey}` : '');
     setManagerVisible(true);
   }
 
@@ -233,6 +237,8 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
                   const itemMutation = Boolean(itemMutationKey && dailyMutationKey === itemMutationKey);
                   const isReadbackError = itemMutation && dailyMutationMessage.startsWith('Ändringen sparades, men dagens lista');
                   return <DailyActivityItem key={item.id} variant="home" kind={item.kind} label={item.label} routineLabel={item.routineLabel}
+                    focusCheckbox={item.routineItemId === firstDayFocusItemId && Boolean(firstDayFocusItemId)}
+                    onCheckboxFocused={() => setFirstDayFocusItemId(null)}
                     accessibilityLabel={item.kind === 'routine' ? `Rutin ${item.routineLabel ?? ''}, punkt ${item.label}` : `Träningsuppgift: ${item.label}`}
                     feedbackKey={routineDay ? `${routineDay.dog_id}:${routineDay.date_key}:${routineDay.id}:${item.routineItemId}` : undefined}
                     confirmed={dailyState === 'ready' && !dailyMutationBusy && !dailyMutationError}
@@ -251,7 +257,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
       </View>
       <View style={styles.dayActions}>
         {emptyDay && onCreateRoutine ? <MotionPressable accessibilityRole="button"
-          accessibilityLabel="Planera dagen" accessibilityHint="Öppnar rutiner och aktiviteter" onPress={() => openManager()}
+          accessibilityLabel="Planera dagen" accessibilityHint="Öppnar rutiner och aktiviteter" onPress={() => openManager(null, true)}
           style={({ pressed }) => [styles.planDay, pressed && styles.portraitPressed]}>
           <Ionicons name="add" size={tokens.size.iconSm} color={editorial.colors.ink} accessibilityElementsHidden />
           <Text style={styles.planDayLabel}>Planera dagen</Text>
@@ -387,7 +393,16 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
     </MotionPressable> : null}
 
     <DailyActivityManagerSheet key={`${dailyScopeKey ?? ''}:${dailyDateKey}:${focusRoutineId ?? 'all'}:${managerVisible}`}
-      visible={managerVisible} dailyScopeKey={dailyScopeKey} onClose={() => setManagerVisible(false)} focusRoutineId={focusRoutineId}
+      visible={managerVisible} dailyScopeKey={dailyScopeKey} onClose={() => { setManagerVisible(false); setFirstDayFlowScope(''); }} focusRoutineId={focusRoutineId}
+      firstDayFlow={Boolean(firstDayFlowScope && firstDayFlowScope === `${dailyScopeKey ?? ''}:${dog.id}:${dailyDateKey}`)} dogId={dog.id} dateKey={dailyDateKey} dailyState={dailyState}
+      dailyRefreshing={dailyRefreshing} dailyRefreshError={dailyRefreshError} onConfirmedFirstDay={(intent) => {
+        const itemId = firstDayRoutineItemId(intent, { dailyScopeKey, dogId: dog.id, dateKey: dailyDateKey, activities: dailyActivities });
+        if (itemId) {
+          setFirstDayFocusItemId(itemId);
+          setManagerVisible(false);
+          setFirstDayFlowScope('');
+        }
+      }}
       routineRecovery={routineRecovery} onRoutineRecoveryChange={onRoutineRecoveryChange}
       activities={dailyActivities} routines={routineTemplates} routineDaySkips={routineDaySkips} trainingOptions={dailyTrainingOptions} trainingOptionsState={dailyTrainingOptionsState}
       busy={dailyMutationBusy} mutationMessage={dailyMutationMessage} mutationError={dailyMutationError}

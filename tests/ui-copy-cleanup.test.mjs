@@ -1,8 +1,67 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import ts from 'typescript';
 
 const read = (file) => readFileSync(file, 'utf8');
+
+const AI_STAMP = /\b(?:AI[-\u2010-\u2015\u2212 ](?:genererat|genererad|genererade|skapat|skapad|skrivet|skriven|skrivna)(?:\s+(?:innehåll|text|bild|standardbild|material))?|(?:genererat|genererad|genererade|skapat|skapad|skrivet|skriven|skrivna)\s+(?:av|med)\s+AI|AI\s+har\s+(?:genererat|skapat|skrivit))\b/i;
+
+function typescriptFiles(root) {
+  return readdirSync(root, { withFileTypes: true }).flatMap((entry) => {
+    const path = join(root, entry.name);
+    if (entry.isDirectory()) return typescriptFiles(path);
+    return /\.tsx?$/.test(entry.name) ? [path] : [];
+  });
+}
+
+function userFacingStrings(source, fileName = 'copy.tsx') {
+  const scriptKind = /\.tsx$/i.test(fileName) ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
+  const file = ts.createSourceFile(fileName, source, ts.ScriptTarget.Latest, true, scriptKind);
+  const strings = [];
+  const visit = (node) => {
+    if (ts.isStringLiteralLike(node) || ts.isJsxText(node) || ts.isTemplateLiteralToken(node)) strings.push(node.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(file);
+  return strings;
+}
+
+function findAiStamps(source, fileName) {
+  return userFacingStrings(source, fileName).filter((value) => AI_STAMP.test(value));
+}
+
+test('AI-stamp detector catches visible Swedish labels but permits metadata, sources, draft notices and ads', () => {
+  for (const phrase of [
+    'AI-genererat', 'AI-genererad standardbild', 'AI‑genererat innehåll', 'AI-genererad text',
+    'Skapad av AI', 'Skapad med AI', 'Text genererad av AI',
+  ]) {
+    assert.ok(findAiStamps(`<Text>${phrase}</Text>`).length, `should catch ${phrase}`);
+  }
+  assert.ok(findAiStamps('<Button accessibilityLabel="AI-genererat innehåll" />').length);
+  assert.ok(findAiStamps('<Button accessibilityLabel={`AI-genererat för ${name}`} />').length);
+  assert.ok(findAiStamps('<Button accessibilityHint="Text skapad av AI" />').length);
+  for (const source of [
+    `const ai_origin = 'model-v2';`,
+    `<Text>Källa: Jordbruksverket</Text>`,
+    `<Text>Utkast – ej granskat eller publicerat</Text>`,
+    `<Text>Annons: sponsrat erbjudande</Text>`,
+    `<Text>Reklam från Tasslas partner</Text>`,
+    `const isAiGenerated = true;`,
+    `// AI-genererat innehåll förekommer bara i en intern kommentar`,
+    `<Text>Valpens ägares bild</Text>{/* AI-genererat innehåll i inline-kommentar */}`,
+  ]) assert.deepEqual(findAiStamps(source), [], source);
+});
+
+test('all app and src TypeScript screens, components and copy have no generic AI stamp', () => {
+  for (const root of ['app', 'src']) {
+    for (const file of typescriptFiles(root)) {
+      const matches = findAiStamps(readFileSync(file, 'utf8'), file);
+      assert.deepEqual(matches, [], `${file}: ${matches.join('; ')}`);
+    }
+  }
+});
 const screens = [
   'home/HomeScreen', 'home/DevelopmentScreen', 'home/DailyProgressScreen', 'home/DevelopmentPreview',
   'training/PublishedTrainingScreen', 'training/TrainingScreen', 'knowledge/KnowledgeScreen',

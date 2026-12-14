@@ -1,25 +1,23 @@
 import { MotionPressable } from '../../components/ui/Motion';
-import { type ComponentProps } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { MessageCard, QuietButton } from '../../components/AppPrimitives';
 import { EditorialImage } from '../../components/ui/EditorialImage';
+import { SettingsIcon, type SettingsIconName } from '../../components/ui/SettingsIcon';
 import { tokens } from '../../theme/tokens';
 
-type IconName = ComponentProps<typeof Ionicons>['name'];
 type Destination = 'health' | 'passport' | 'profile' | 'reminders' | 'account';
-type Accent = (typeof tokens.colors.support)[Destination];
-type DestinationRowData = { id: Destination | 'start-guide'; icon: IconName; title: string; detail: string; color: Accent };
+type DestinationRowData = { id: Destination | 'start-guide'; icon: SettingsIconName; title: string; detail: string };
 
 const dogDestinations: readonly (DestinationRowData & { id: Destination })[] = [
-  { id: 'health', icon: 'heart-outline', title: 'Hälsa', detail: 'Vikt, hälsohistorik och planer', color: tokens.colors.support.health },
-  { id: 'passport', icon: 'id-card-outline', title: 'Tassla-pass', detail: 'Hundens uppgifter som PDF', color: tokens.colors.support.passport },
+  { id: 'health', icon: 'health', title: 'Hälsa', detail: 'Vikt, hälsohistorik och planer' },
+  { id: 'passport', icon: 'passport', title: 'Tassla-pass', detail: 'Hundens uppgifter som PDF' },
 ];
 
 const appDestinations: readonly DestinationRowData[] = [
-  { id: 'reminders', icon: 'notifications-outline', title: 'Påminnelser', detail: 'Dina valda påminnelser', color: tokens.colors.support.reminders },
-  { id: 'start-guide', icon: 'compass-outline', title: 'Kom igång', detail: 'En snabb guide till Tassla', color: tokens.colors.support.account },
-  { id: 'account', icon: 'person-circle-outline', title: 'Konto och support', detail: 'Betainfo, support och kontoval', color: tokens.colors.support.account },
+  { id: 'reminders', icon: 'reminders', title: 'Påminnelser', detail: 'Dina valda påminnelser' },
+  { id: 'start-guide', icon: 'guide', title: 'Kom igång', detail: 'En snabb guide till Tassla' },
+  { id: 'account', icon: 'account', title: 'Konto och support', detail: 'Betainfo, support och kontoval' },
 ];
 
 export function MoreScreen({ dogName, onNavigate, onStartGuide, signOutError, signingOut, onSignOut }: {
@@ -42,7 +40,7 @@ export function MoreScreen({ dogName, onNavigate, onStartGuide, signOutError, si
       </View>
       <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden />
     </MotionPressable>
-    <View style={styles.group}>
+      <View style={styles.group}>
       {dogDestinations.map((row, index) => <DestinationRow key={row.id} {...row}
         last={index === dogDestinations.length - 1} onPress={() => onNavigate(row.id)} />)}
     </View>
@@ -59,14 +57,12 @@ export function MoreScreen({ dogName, onNavigate, onStartGuide, signOutError, si
   </View>;
 }
 
-function DestinationRow({ icon, title, detail, color, last, onPress }: {
-  icon: IconName; title: string; detail: string; color: Accent; last: boolean; onPress: () => void;
+function DestinationRow({ icon, title, detail, last, onPress }: {
+  icon: SettingsIconName; title: string; detail: string; last: boolean; onPress: () => void;
 }) {
   return <MotionPressable accessibilityRole="button" accessibilityLabel={`${title}. ${detail}`} onPress={onPress}
     style={({ pressed }) => [styles.row, !last && styles.rowDivider, pressed && styles.pressed]}>
-    <View style={[styles.iconBadge, { backgroundColor: color.bg }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Ionicons name={icon} size={tokens.size.iconMd} color={color.fg} />
-    </View>
+    <SettingsIcon name={icon} size={tokens.size.chipMd} />
     <View style={styles.copy}>
       <Text style={styles.title}>{title}</Text>
     </View>
@@ -85,7 +81,6 @@ const styles = StyleSheet.create({
   group: { overflow: 'hidden', borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },
   row: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, paddingHorizontal: tokens.layout.cardPadding, paddingVertical: tokens.spacing.sm },
   rowDivider: { borderBottomWidth: tokens.size.stroke, borderBottomColor: tokens.colors.border },
-  iconBadge: { width: tokens.size.chipMd, height: tokens.size.chipMd, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full },
   copy: { flex: 1, minWidth: 0 },
   title: { ...tokens.typography.label, color: tokens.colors.textPrimary },
   detail: { ...tokens.typography.caption, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },

@@ -1590,3 +1590,11 @@ Verifierad lokal checkpoint för Logga, PDF-urval, läsbar hundprofil, Hemikoner
 ## 2026-12-13 — APP-ICON-FAMILY-01
 
 Gemensam ikonfamilj på Hem, i bottenmenyn och i Logga. Syntetiska webbresor kontrollerade aktiv flik, likformiga tryckytor, snabbval, bekräftelse och redigering på 390 × 844 och riktat 375 × 667. UI Critic, oberoende QA och Reviewer godkände den lokala avgränsningen. `pnpm check` 942/942 och diffkontroll passerade. [Uppgift och bevis](APP-ICON-FAMILY-01.md)
+
+## 2026-12-14 · TASSLA-JOURNEY-01 och TASSLA-COPY-GUARD-01
+
+[GAP-analys](../../Tassla-GAP-2026-12-14.md) och [teknisk checkpoint](TASSLA-JOURNEY-01.md). Uppdaterade arbetsregler och intäktsförslag. Testet för lokala ursprungsstämplar täcker 177 TS-/TSX-filer vid denna kontroll. Riktat 5/5, `pnpm check` 944/944, diffkontroll och kövalidering passerade. QA och Reviewer gav PASS för det statiska testet. Lokal RN Web med syntetiskt innehåll provades separat. Ingen ny appfunktion eller extern aktivering. Nästa föreslagna UX-prov är att efter bekräftad placering av första rutinen komma direkt till dagens lista.
+
+## 2026-12-14 · TASSLA-ICONS-02 och TASSLA-ROUTINE-01
+
+[Lokalt genomförande, före- och efterprov och återstående GAP-arbete](TASSLA-DAILY-02.md). Frilagda bildmotiv, nya ikoner under Mer och första bocken från tom dag med fyra tryck. UI Critic granskade panelerna. QA och Reviewer gav PASS i lokal omfattning. Riktade prov 40/40, `pnpm check` 947/947, diffkontroll och kövalidering passerade. Fysisk iPhone, VoiceOver och live Supabase återstår. Nästa kodförslag är P0.2 med gemensamt urval av publicerade guider. Registreringens hemkomstdatum och ägarens förståelse av engångsvalet behöver användarprov.

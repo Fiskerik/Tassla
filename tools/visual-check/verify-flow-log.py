@@ -243,10 +243,25 @@ with sync_playwright() as playwright:
     expect(history_kiss.get_by_role("img", name="Kiss-ikon")).to_have_count(0)
 
     def assert_tassla_icon(container, location):
-        image = container.locator("img").first
-        expect(image).to_be_visible()
-        result = image.evaluate("element => ({src: element.currentSrc || element.src, width: element.naturalWidth, height: element.naturalHeight})")
+        svg = container.locator('svg[data-testid^="tassla-icon-"]').first
+        expect(svg).to_be_visible()
+        image = svg.locator("image").first
+        result = image.evaluate("""async element => {
+          const href = element.href?.baseVal || element.getAttribute('href') || element.getAttribute('xlink:href');
+          const decoded = new window.Image();
+          decoded.src = href;
+          await decoded.decode();
+          const clip = element.getAttribute('clip-path') || '';
+          const clipId = clip.match(/^url\(#(.+)\)$/)?.[1];
+          const clipPath = Array.from(element.ownerSVGElement.querySelectorAll('clipPath')).find(node => node.id === clipId);
+          const ids = Array.from(document.querySelectorAll('svg clipPath[id^="tassla-icon-"]')).map(node => node.id);
+          return {src: decoded.currentSrc || decoded.src, width: decoded.naturalWidth, height: decoded.naturalHeight,
+            clip, path: clipPath?.querySelector('path')?.getAttribute('d') || '', viewBox: element.ownerSVGElement.getAttribute('viewBox'),
+            uniqueClipId: ids.filter(id => id === clipId).length === 1};
+        }""")
         assert result["src"] and result["width"] > 0 and result["height"] > 0, f"Tassla icon image did not load in {location}: {result}"
+        assert result["clip"].startswith("url(#") and result["path"], f"Tassla icon motif is not clipped in {location}: {result}"
+        assert result["uniqueClipId"], f"Tassla icon clip id is not unique in {location}: {result}"
         return result["src"]
 
     pee_src = assert_tassla_icon(quick_kiss, "quick tile")

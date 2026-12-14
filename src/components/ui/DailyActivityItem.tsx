@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { AccessibilityInfo, findNodeHandle, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useConfirmedCheckFeedback } from '../../feedback/use-confirmed-check-feedback';
 import { MotionPressable, useReducedMotion } from './Motion';
@@ -31,6 +32,8 @@ export type DailyActivityItemProps = {
   statusMessage?: string;
   statusError?: boolean;
   onRetry?: () => void;
+  focusCheckbox?: boolean;
+  onCheckboxFocused?: () => void;
 };
 
 export function DailyActivityItem(props: DailyActivityItemProps) {
@@ -60,9 +63,20 @@ export function DailyActivityItem(props: DailyActivityItemProps) {
 }
 
 function HomeDailyActivityItem({ label, kind = 'routine', trainingStatusShape = 'circle', routineLabel, icon, showRoutineIcon = false, completed, onToggle, onOpen, onLongPress, accessibilityHint, accessibilityLabel = label,
-  feedbackKey, confirmed = false, pending = false, statusMessage = '', statusError = false, onRetry }: DailyActivityItemProps) {
+  feedbackKey, confirmed = false, pending = false, statusMessage = '', statusError = false, onRetry, focusCheckbox = false, onCheckboxFocused }: DailyActivityItemProps) {
   const reduced = useReducedMotion();
+  const checkboxRef = useRef<View>(null);
   const requestFeedback = useConfirmedCheckFeedback(feedbackKey, completed, confirmed && !pending && !statusError, reduced);
+  useEffect(() => {
+    if (!focusCheckbox || kind !== 'routine') return;
+    const timer = setTimeout(() => {
+      const handle = findNodeHandle(checkboxRef.current);
+      if (handle !== null) AccessibilityInfo.setAccessibilityFocus(handle);
+      (checkboxRef.current as (View & { focus?: () => void }) | null)?.focus?.();
+      onCheckboxFocused?.();
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [focusCheckbox, kind, onCheckboxFocused]);
   const status = pending ? 'Sparar…' : statusMessage;
   const rowLabel = accessibilityLabel + (kind === 'training' ? `, ${completed ? 'klar' : 'inte klar'}, öppna Träning` : '');
   const routineItemLabel = routineLabel ? `Rutin ${routineLabel}, punkt ${label}` : `Egen rutin: ${label}`;
@@ -98,6 +112,7 @@ function HomeDailyActivityItem({ label, kind = 'routine', trainingStatusShape = 
   return <View style={styles.homeRowWrap}>
     <View style={styles.homeRoutineRow}>
       <MotionPressable accessibilityRole="checkbox" aria-checked={completed} accessibilityLabel={`${routineItemLabel}, ${completed ? 'klar' : 'inte klar'}`}
+        accessibilityRef={(node) => { checkboxRef.current = node; }}
         accessibilityState={{ checked: completed, disabled: !onToggle || pending }} disabled={!onToggle || pending}
         onPress={() => { if (onToggle && !pending) { requestFeedback(!completed); onToggle(); } }} style={({ pressed }) => [styles.homeToggleTarget, pressed && styles.pressed]}>
         {routineCheckbox}

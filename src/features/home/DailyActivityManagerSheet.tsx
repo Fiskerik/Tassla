@@ -15,6 +15,7 @@ import { dailyRoutineRepeatSummary, isoWeekdayForDateKey, type HomeDailyActivity
 import { DAILY_ROUTINE_EXAMPLES, type DailyRoutineExample } from './daily-routine-examples';
 import { routineConflictAfterWrite, routineConflictForDraft, routineDraftAfterWrite, routineConflictMessage, routineEditDraftFromConflict, type RoutineDraft, type RoutineDraftConflict, type RoutineDraftRecovery } from './daily-activity-recovery';
 import type { HomeDailyTrainingOption } from './HomeScreen';
+import { firstDayRoutineItemId, type FirstDayRoutineIntent } from './routine-first-day';
 
 type ActionResult = { status: 'saved' | 'failed' | 'unknown' } | { status: 'conflict'; value: DailyRoutine } | void;
 
@@ -86,6 +87,7 @@ function routineDraftHasReadback(draft: RoutineDraft, routines: readonly DailyRo
 }
 
 export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, focusRoutineId, focusRoutineItemId, editFocusedRoutineOnOpen = false, activities, routines, routineDaySkips, trainingOptions, trainingOptionsState = 'ready',
+  firstDayFlow = false, dogId = '', dateKey = '', dailyState = 'hidden', dailyRefreshing = false, dailyRefreshError = false, onConfirmedFirstDay,
   busy, mutationMessage, mutationError, onRetryMutation, onCreateRoutine, onUpdateRoutine, onDeleteRoutine,
   onAddRoutineToDay, onRemoveRoutineFromDay, onAddTrainingToDay, onRemoveTrainingFromDay, onGoTraining, upcomingRoutineOnly = false,
   routineRecovery = null, onRoutineRecoveryChange }: {
@@ -95,6 +97,13 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
   focusRoutineId?: string | null;
   focusRoutineItemId?: string | null;
   editFocusedRoutineOnOpen?: boolean;
+  firstDayFlow?: boolean;
+  dogId?: string;
+  dateKey?: string;
+  dailyState?: 'hidden' | 'loading' | 'ready' | 'partial' | 'error';
+  dailyRefreshing?: boolean;
+  dailyRefreshError?: boolean;
+  onConfirmedFirstDay?: (intent: FirstDayRoutineIntent) => void;
   activities: readonly HomeDailyActivity[];
   routines: readonly DailyRoutine[];
   routineDaySkips: readonly DailyRoutineDaySkip[];
@@ -122,10 +131,13 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
   const [openedRoutineId, setOpenedRoutineId] = useState<string | null>(null);
   const [showDiscardConfirmation, setShowDiscardConfirmation] = useState(false);
   const [showRoutineExamples, setShowRoutineExamples] = useState(false);
+  const [firstDaySubmissionId, setFirstDaySubmissionId] = useState<string | null>(null);
+  const [confirmedFirstDayIntent, setConfirmedFirstDayIntent] = useState<FirstDayRoutineIntent | null>(null);
   const [managerSection, setManagerSection] = useState<'Rutiner' | 'Träning'>('Rutiner');
   const [routineConflict, setRoutineConflictState] = useState<RoutineDraftConflict | null>(() => routineRecovery?.conflict ?? null);
   const recoveryState = useRef({ draft: routineRecovery?.draft ?? null, conflict: routineRecovery?.conflict ?? null });
   const mounted = useRef(true);
+  const consumedFirstDaySubmission = useRef<string | null>(null);
   const leaveAction = useRef<(() => void) | null>(null);
   const autoEditStarted = useRef(false);
   const selectedRoutines = new Map(activities.filter((item) => item.routineDay)
@@ -148,6 +160,9 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
   const editing = activeDraft?.mode === 'edit';
   const formActive = Boolean(activeDraft);
   const unresolvedMutation = busy || Boolean(mutationError && onRetryMutation);
+  const firstDayItemId = visible && confirmedFirstDayIntent && dailyState === 'ready' && !dailyRefreshing && !dailyRefreshError && !activeDraft && !savingDraft && !unresolvedMutation
+    ? firstDayRoutineItemId(confirmedFirstDayIntent, { dailyScopeKey, dogId, dateKey, activities }) : null;
+  const quickAddToday = Boolean(firstDaySubmissionId && activeDraft?.mode === 'create' && activeDraft.repeat.repeat_unit === null);
   const selectionLocked = Boolean(activeDraft) || unresolvedMutation || showDiscardConfirmation;
   const showMutationMessage = Boolean(conflictForDraft) || Boolean(mutationMessage);
   const visibleMutationMessage = conflictForDraft
@@ -158,6 +173,13 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
     mounted.current = true;
     return () => { mounted.current = false; };
   }, []);
+
+  useEffect(() => {
+    if (!firstDayItemId || !confirmedFirstDayIntent || !visible
+      || consumedFirstDaySubmission.current === confirmedFirstDayIntent.submissionId) return;
+    consumedFirstDaySubmission.current = confirmedFirstDayIntent.submissionId;
+    onConfirmedFirstDay?.(confirmedFirstDayIntent);
+  }, [firstDayItemId, confirmedFirstDayIntent, onConfirmedFirstDay, visible]);
 
   const updateRecovery = useCallback((nextDraft: RoutineDraft | null, nextConflict: RoutineDraftConflict | null = recoveryState.current.conflict) => {
     recoveryState.current = { draft: nextDraft, conflict: nextConflict };
@@ -199,13 +221,16 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
   }
 
   function startCreate() {
+    setConfirmedFirstDayIntent(null);
     setOpenedRoutineId(null);
     const firstItem = { id: Crypto.randomUUID(), label: '' };
     const anchorDate = localDateKeyToday();
+    const submissionId = Crypto.randomUUID();
     setIconPickerItemId(null);
-    const nextDraft = { mode: 'create' as const, submissionId: Crypto.randomUUID(), routineId: null, baseRevision: null, sourceRoutine: null,
+    const nextDraft = { mode: 'create' as const, submissionId, routineId: null, baseRevision: null, sourceRoutine: null,
       initialLabel: '', initialChecklist: [firstItem], initialRepeat: { repeat_unit: null, repeat_interval: null, repeat_weekdays: null }, anchorDate, newAnchorDate: anchorDate,
       label: '', checklist: [firstItem], repeat: { repeat_unit: null, repeat_interval: null, repeat_weekdays: null } };
+    setFirstDaySubmissionId(firstDayFlow ? submissionId : null);
     updateRecovery(nextDraft, null);
   }
 
@@ -217,9 +242,11 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
     const initialItem = { id: Crypto.randomUUID(), label: '' };
     const checklist = example.checklist.map((item) => ({ ...item, id: Crypto.randomUUID() }));
     const repeat = { ...example.repeat, repeat_weekdays: example.repeat.repeat_weekdays ? [...example.repeat.repeat_weekdays] : null };
+    const submissionId = Crypto.randomUUID();
+    setConfirmedFirstDayIntent(null);
     updateRecovery({
       mode: 'create',
-      submissionId: Crypto.randomUUID(),
+      submissionId,
       routineId: null,
       baseRevision: null,
       sourceRoutine: null,
@@ -232,11 +259,14 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
       checklist,
       repeat,
     }, null);
+    setFirstDaySubmissionId(firstDayFlow ? submissionId : null);
     setShowRoutineExamples(false);
   }
 
   const startEdit = useCallback((routine: DailyRoutine, focusItemId?: string | null) => {
     if (selectionLocked) return;
+    setFirstDaySubmissionId(null);
+    setConfirmedFirstDayIntent(null);
     setOpenedRoutineId(routine.id);
     const checklist = copyChecklist(routine.checklist);
     setIconPickerItemId(focusItemId && checklist.some((item) => item.id === focusItemId) ? focusItemId : null);
@@ -280,6 +310,10 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
     const label = cleanRoutineLabel(submittedDraft.label);
     const checklist = cleanChecklist(submittedDraft.checklist);
     const repeat = { ...submittedDraft.repeat };
+    const firstDayIntent = firstDayFlow && submittedDraft.repeat.repeat_unit === null
+      && dailyState === 'ready' && !dailyRefreshing && !dailyRefreshError && activities.length === 0
+      && firstDaySubmissionId === submissionId
+      ? { dailyScopeKey: dailyScopeKey ?? '', dogId, dateKey, submissionId } : null;
     setSavingDraft(true);
     try {
       const sourceRoutine = submittedDraft.mode === 'edit'
@@ -289,6 +323,7 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
         : sourceRoutine ? await onUpdateRoutine?.(sourceRoutine, label, checklist, repeat) : undefined;
       if (!mounted.current) return;
       setDraft(routineDraftAfterWrite(recoveryState.current.draft, submissionId, result?.status));
+      if (firstDayIntent && result?.status === 'saved') setConfirmedFirstDayIntent(firstDayIntent);
       if (result?.status === 'conflict') setRoutineConflict(routineConflictAfterWrite(submittedDraft, result, dailyScopeKey ?? ''));
     } finally {
       if (mounted.current) setSavingDraft(false);
@@ -328,7 +363,10 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
         : <Tabs items={['Rutiner', 'Träning']} active={managerSection} variant="rev02-segmented" activeTone="home" accessibilityLabel="Hantera aktiviteter" onChange={(value) => {
           if (value === 'Rutiner' || value === 'Träning') setManagerSection(value);
         }} />}
-      footer={<>{message}{activeDraft ? <Button label="Spara rutin" accessibilityLabel={editing && focusedRoutine ? `Spara rutin ${focusedRoutine.label}` : 'Spara rutin'}
+      footer={<>{message}{quickAddToday ? <Text style={styles.muted}>Bara idag</Text> : null}
+        {confirmedFirstDayIntent && !firstDayItemId && !mutationError && !dailyRefreshError && !unresolvedMutation && !savingDraft
+          ? <Text accessibilityLiveRegion="polite" style={styles.muted}>Dagens lista uppdateras…</Text> : null}
+        {activeDraft ? <Button label={quickAddToday ? 'Lägg till idag' : 'Spara rutin'} accessibilityLabel={editing && focusedRoutine ? `Spara rutin ${focusedRoutine.label}` : quickAddToday ? 'Lägg till idag' : 'Spara rutin'}
         loading={savingDraft || busy} disabled={formDisabled || !routineDraftIsValid(activeDraft) || !routineDraftIsDirty(activeDraft)} onPress={() => { void saveDraft(); }} />
         : <Button variant="tertiary" label="Klar" accessibilityLabel="Klar" disabled={unresolvedMutation || showDiscardConfirmation} onPress={closeSheet} />}</>}>
       {creating && activeDraft ? <CreateRoutineForm draft={activeDraft} disabled={formDisabled}

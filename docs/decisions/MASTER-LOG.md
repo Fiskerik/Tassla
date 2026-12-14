@@ -541,3 +541,13 @@ Datumväljaren ligger först i Logga och delningsvalet efter Tassla-passets för
 ### APP-ICON-FAMILY-01 — lokal checkpoint 2026-12-13
 
 På ägarens begäran delar Hem och bottenmenyn tass, hatt och bok ur ikonarket. Hus och fyra rutor kompletterar menyn. Vald flik visas med mörk ram och fet etikett. Logga använder en fast symbol per kategori i snabbval, historik och redigering. Flödet behåller etiketter, datum och befintlig sparlogik. UI Critic, oberoende QA och Reviewer gav godkänt för det lokala omfånget. `pnpm check` 942/942 och diffkontroll passerade. Fysisk iPhone och VoiceOver återstår som separata prov. [Plan och verifiering](../tasks/dev/APP-ICON-FAMILY-01.md)
+
+### TASSLA-JOURNEY-01 och TASSLA-COPY-GUARD-01 · 14 december 2026
+
+Erik bekräftade i beställningen att Tassla ska vara gratis för hundägaren och finansieras med hjälp av sponsorer och affiliate. Han bad om en genomlysning och lokal visning utan generell AI-stämpel inför senare granskning. [Prioriteringen](../Tassla-GAP-2026-12-14.md) och [första partnerförsöket](../revenue.md) är förslag. Dagens MVP-gräns, reklamidentifiering, granskningskrav och publiceringsstatus består.
+
+Lokalt har vi kontrollerat presentationen från APP-FEEDBACK-DEC12 och lagt till ett statiskt regressionstest. Architect godkände testplan v1.1. Critic begärde preciserade dokumentändringar och bevisgränser, införda i [kontrollunderlaget](../tasks/dev/TASSLA-JOURNEY-01.md). Oberoende QA och Reviewer gav PASS för testfilen. `pnpm check` 944/944 och diffkontroll passerade. Inget live-, iPhone- eller distributionsprov ingick. Granskning per innehållsversion och redaktionellt ansvar återstår inför extern visning.
+
+### TASSLA-ICONS-02 och TASSLA-ROUTINE-01 · 14 december 2026
+
+Erik beställde start enligt GAP-planen och ett enhetligt ikonmanér, särskilt i inställningar och på knappar. Den [första lokala leveransen](../tasks/dev/TASSLA-DAILY-02.md) omfattar navigation, Hem, Logga, Mer, Konto, Påminnelser och snabbvägen till första rutinbocken. Gemensamma bildmotiv visas utan fyrkantiga bildbakgrunder. Den aktiva fliken behåller sin markering. Övriga prioriteringar i GAP-analysen är förslag. Inga nya partneravtal, spårningsflöden eller publiceringsbeslut.

@@ -47,7 +47,7 @@ test('Home offers one permanent checklist entry while keeping its compact summar
   assert.match(home, /dailyProgress\.coverage === 'unknown' \|\| dailyProgress\.coverage === 'partial'/);
   assert.match(home, /Dagens uppgifter är inte tillgängliga ännu\./);
   assert.match(home, /const emptyDay = !dailyFixture && dailyState === 'ready' && checklistCoverage === 'empty'/);
-  assert.match(home, /emptyDay && onCreateRoutine \? <MotionPressable[\s\S]*?onPress=\{\(\) => openManager\(\)\}[\s\S]*?Planera dagen/, 'an empty day opens the activity manager directly');
+  assert.match(home, /emptyDay && onCreateRoutine \? <MotionPressable[\s\S]*?onPress=\{\(\) => openManager\(null, true\)\}[\s\S]*?Planera dagen/, 'a confirmed empty day opens the first-day routine path');
   assert.match(home, /DailyActivityManagerSheet/);
   assert.match(workspace, /dailyStateLifetime === currentDailyLifetime/);
   assert.match(workspace, /dailySnapshotLifetime === currentDailyLifetime/);

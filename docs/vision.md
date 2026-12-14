@@ -321,9 +321,9 @@ Allt knyts till samma hund.
 
 ## Affärsmodell
 
-Tasslas långsiktiga ambition om mycket hög penetration innebär att kärnprodukten bör ha mycket låg eller ingen ekonomisk tröskel för hundägaren.
+Tassla är gratis för hundägaren. Ägaren ska kunna förbereda hemkomsten, följa hundens utveckling, logga, träna och använda sin historik utan köp eller partneravtal. Ett erbjudande får aldrig avgöra vilken hjälp som visas eller vad som räknas som framsteg.
 
-Affärsmodellen ska därför inte primärt vara beroende av konsumentprenumeration.
+Intäkterna ska komma från partners. [Intäktsmodellen](revenue.md) beskriver hur sponsring och affiliate kan prövas efter ett separat beslut. [MVP:n](mvp.md#utanför-mvp) fungerar helt utan kommersiella integrationer.
 
 Intäkter kan istället utvecklas genom ekosystemet runt hundägandet, exempelvis:
 

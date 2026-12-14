@@ -114,7 +114,7 @@ Långa titlar, reviewmarkering, fler uppgifter eller större text får ge naturl
 - Högst en primär handling per vy; Hemmets tre destinationskort är jämställda genvägar.
 - Logga öppnar Logg, Träna öppnar Träning, Kunskap öppnar Kunskap. Dessa kort loggar ingen händelse.
 - Fem huvudflikar: **Hem, Logg, Träning, Kunskap, Mer**. Hälsa och Tassla-pass ligger under Mer.
-- Föreslagna detaljvyer: Utveckling och Dagens framsteg tillhör Hem, Insikter tillhör Logg. Nuvarande navigator mappar ännu alla undersidor till Mer; föräldramappningen måste utökas när dessa vyer byggs.
+- Utveckling och Dagens framsteg hör till Hem. Insikter visas i Logg. Behåll rätt returväg även när en detalj har flera ingångar. Exempelvis ska en artikel från Hem gå tillbaka dit och en guide från Utveckling återgå till Utveckling. Kontrollera [flikval](../src/features/home/main-navigation.ts) och [returväg](../src/features/home/ProductWorkspace.tsx) var för sig.
 - Kunskaps Checklistor och FAQ ska vara lätta att hitta även med nya filterchips.
 - Radtext öppnar detalj; separat checkbox ändrar status där funktionen finns. Undvik nästlade tryckytor med dubbla handlingar.
 - Radera ligger i detalj/åtgärdsmeny med bekräftelse eller fungerande ångra. Bevara återhämtning och inmatning.
@@ -147,6 +147,12 @@ Visa vad användaren kan göra först. Förklarande korttext används när den t
 
 Publicerat, versionsmärkt och ålders-/rasrelevant innehåll driver råd och övningar. ”Tandbyte 20 veckor” i bilden är inte sakgranskat innehåll. Skriv inte ”Milo har blivit tryggare” från loggantal. Återkoppling beskriver registreringen: ”Ni har markerat två aktiviteter idag”.
 
+### Redaktionellt innehåll och reklam
+
+Behåll den lokala appens presentation utan generell ”AI-genererat”-stämpel i text och hjälpmedelsnamn enligt [APP-FEEDBACK-DEC12 del D](tasks/dev/APP-FEEDBACK-DEC12.md). Låt originaltext, källor, intern ursprungsinformation per version och utkastvarning vara kvar. En borttagen etikett ändrar ingen granskningsstatus. Före extern distribution ska ansvar, granskning och eventuella märkningskrav bedömas för de versioner som går att öppna, även äldre träningssteg.
+
+Hela ägarresan ska fungera gratis utan partner. [Partnerförslag](revenue.md) ligger utanför beslutad MVP. I en framtida skiss ska ägaren se och kunna få uppläst **Reklam**, avsändare och eventuell provision före tryck. Särskilj annonsen från råd och dagsuppgifter. Kontrollera att samma kostnadsfria handling går att slutföra utan erbjudandet.
+
 ### Långform: artiklar, guider och träningsläsning
 
 Alla nya och befintliga långformstexter ska vara vänsterställda och stödja snabb skumning i ett F-mönster: bild överst när en relevant redaktionell bild finns, tydlig Tassla-grön titel och feta underrubriker, en kort fet ingress, därefter neutral brödtext i korta stycken och riktiga listor när innehållet kräver dem. Brödtexten får inte centreras eller marginaljusteras. Läsvyn använder sidans normala läsmarginal för text och fyller ut tillgänglig bredd; en artikel får ingen yttre kort-/boxbakgrund eller inre extra textbox. Bilden får fylla appens tillgängliga bredd och ska beskäras mot hunden/ämnets motiv, inte mot en oskarp bakgrundshörna. Använd befintliga Tassla-typografi- och färgtokens; håll färg till rubriker och nödvändiga säkerhets-/Tips/Viktigt-markörer.
@@ -177,7 +183,7 @@ Alla åtta paneler måste nås via riktiga ingångar och ha verkliga destination
 
 [Skärmspecifikationen](design/vision-rev02-spec.md) täcker Hem, Utveckling, Dagens framsteg, daglig Checklista, Logga, Träning, Kunskap och Insikter. Hälsa, Tassla-pass, profil, inställningar och FAQ bevaras som stödresor.
 
-R02-2:s dagliga uppgifter finns i kod och står i QA; detta är inte bevis på verifierad databasaktivering. Kunskapens faschecklista ska inte byta innebörd eller nollställas varje morgon. ”2 av 5” är bara ett granskningsscenario tills fem verkliga uppgifter och två bekräftade slutföranden finns.
+För dagens uppgifter ska Hem, Checklistor och Dagens framsteg visa samma bekräftade resultat för samma hund och dag, även efter återgång. En loggpost ändrar inte i sig antalet avklarade uppgifter. Kunskapens faschecklista följer fasen och nollställs inte varje morgon. Se [aktuell kö](tasks/dev/queue.json) för verifieringsläge. Syntetiska räkneexempel visar layout och beteende.
 
 ## 12. Referens och avvikelser
 

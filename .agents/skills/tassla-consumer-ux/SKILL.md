@@ -21,7 +21,7 @@ Use the repository's `mobile-ios-design` skill when designing iOS-facing UI. App
 
 ## Scope limits
 - Do not add features, tabs, fields, onboarding, personalized feeds, share links, notifications, data collection, or schema changes unless the task explicitly approves them. A picture or a component list is not approval.
-- Product strategy (retention, distribution, feed design) is out of scope here. Ask the owner.
+- For a requested journey audit, use `docs/vision.md` for the intended outcome and `docs/mvp.md` for approved scope. Separate observed behavior, untested assumptions and proposals. A recommendation alone does not authorize implementation.
 - Work only in the approved task scope; declare intended files and protected areas before coding. Do not touch unrelated screens, navigation, copy, data contracts, or components.
 - Reuse and adapt existing components/tokens where they meet the approved design contract. Add named opt-in variants and tokens when that contract requires them. Get plan approval for scope expansion; dependencies follow AGENTS.md and project gates.
 - Do not add new animations, haptics, or sound unless the task asks for them. If asked: subtle, purposeful, 120-350 ms, interruptible, never blocking input, respect reduced motion, never the only feedback channel, and centralize durations as tokens. Haptics need an approved dependency and must not be required for core UX.
@@ -47,6 +47,15 @@ Appearance is still governed by `docs/design-rules.md`, its approved screen cont
 - **Make action priority obvious.** Reserve the filled primary button for the one main action, such as `Spara rutin`; use secondary or tertiary variants for `Avbryt` and optional information. Keep destructive actions contextual and clearly labeled, and only give them dominant styling when the destructive choice itself is the explicit task.
 
 These principles are adapted from [Refactoring UI, “7 Practical Tips for Cheating at Design”](https://medium.com/refactoring-ui/7-practical-tips-for-cheating-at-design-40c736799886). Apply the ideas through Tassla's tokens and review gates; do not copy a visual example blindly.
+
+## Guide the action
+
+For a change to Home, onboarding or contextual guidance, walk the same dog through a first visit and a return. Record the owner's immediate question, what makes an item relevant today, the shortest available action and what actually changes on return. Compare a confirmed empty day with a failed read. Recheck a change of dog, local day or life stage when it affects the selection.
+
+- Distinguish eligibility from priority. Check which published version wins when several match, including when input order changes. A planned homecoming date is a plan. Age alone cannot confirm that the dog has arrived. Keep a useful path when no recommendation matches.
+- Follow the same version from Home into the reader or exercise and back. Reading, logging an event, completing a routine, saving a session and confirming a milestone have different effects. Verify only the corresponding state changes.
+- Preserve the free journey with no partner present. For commercial proposals consult `docs/revenue.md` and keep advertising separate from recommendations and progress. Check that the advertiser and “Reklam” are clear before interaction. Partner offers remain outside the approved MVP.
+- Follow `docs/design-rules.md` §9 for local origin labels and external review. Preserve sources, internal provenance, safety notices and advertising disclosures.
 
 ## Save-state pattern (use for every write)
 ```

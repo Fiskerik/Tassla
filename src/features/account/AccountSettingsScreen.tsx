@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { MessageCard, QuietButton } from '../../components/AppPrimitives';
 import { Button, SupportScreenHeader } from '../../components/ui';
 import { MotionPressable } from '../../components/ui/Motion';
+import { SettingsIcon } from '../../components/ui/SettingsIcon';
 import { tokens } from '../../theme/tokens';
 import { readAccountDeletionMarker, type AccountDeleteResult, type AccountDeletionUnlockResult } from './account-delete';
 
@@ -110,12 +111,12 @@ export function AccountSettingsScreen({
   return <View>
     <SupportScreenHeader title="Konto" backLabel="Tillbaka till Mer" accent="account" disabled={busy} onBack={onBack} />
     <MotionPressable accessibilityRole="button" accessibilityLabel="Information om betan" onPress={onOpenInformation} disabled={busy} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <Ionicons name="information-circle-outline" size={tokens.size.iconMd} color={tokens.colors.support.account.fg} />
+      <SettingsIcon name="information" size={tokens.size.iconMd} />
       <View style={styles.rowCopy}><Text style={styles.rowTitle}>Information om betan</Text><Text style={styles.rowDetail}>Vad Tassla sparar och hur du får hjälp</Text></View>
       <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
     </MotionPressable>
     <MotionPressable accessibilityRole="button" accessibilityLabel="Kontakta support via e-post" onPress={() => { void openSupport(); }} disabled={busy} style={({ pressed }) => [styles.row, pressed && styles.pressed]}>
-      <Ionicons name="mail-outline" size={tokens.size.iconMd} color={tokens.colors.support.account.fg} />
+      <SettingsIcon name="support" size={tokens.size.iconMd} />
       <View style={styles.rowCopy}><Text style={styles.rowTitle}>Kontakta support</Text><Text style={styles.rowDetail}>erimali.ab@gmail.com</Text></View>
       <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
     </MotionPressable>

@@ -25,7 +25,7 @@ test('Home daily empty state keeps its arrow to Checklistor and successful selec
   assert.match(home, /accessibilityLabel="Öppna Checklistor"[\s\S]*?onPress=\{onPress\}/);
   assert.doesNotMatch(home, /accessibilityLabel="Hantera rutiner och dagens aktiviteter"/);
   assert.match(home, /dailyProgress\.coverage === 'empty'[\s\S]*?Inget planerat idag\./);
-  assert.match(home, /emptyDay && onCreateRoutine \? <MotionPressable[\s\S]*?onPress=\{\(\) => openManager\(\)\}[\s\S]*?Planera dagen/);
+  assert.match(home, /emptyDay && onCreateRoutine \? <MotionPressable[\s\S]*?onPress=\{\(\) => openManager\(null, true\)\}[\s\S]*?Planera dagen/);
   assert.match(home, /activities=\{dailyActivities\}/);
   assert.match(workspace, /onRetryDaily=\{\(\) => \{ void reloadDailyActivity\(true\); \}\}/);
   assert.match(workspace, /if \(outcome\.status === 'saved'\)[\s\S]*?const refreshed = await reloadDailyActivity\(true, true\)/);

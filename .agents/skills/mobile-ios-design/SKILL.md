@@ -5,6 +5,12 @@ description: Apply Apple Human Interface Guidelines and iOS platform conventions
 
 > **Tassla adaptation of [wshobson/agents mobile-ios-design](https://github.com/wshobson/agents/tree/main/plugins/ui-design/skills/mobile-ios-design), source commit `931c50668b5ebba95d5eced9e2d28463c94c64e5`.** The source skill is written for SwiftUI. Tassla uses Expo and React Native, so apply the Apple Human Interface Guidelines, accessibility, safe-area, adaptive-layout, and platform-convention principles in the project's existing stack. Treat SwiftUI code, APIs, SF Symbols, and SwiftUI-specific component guidance as reference only. Use Tassla's Expo Router, existing React Native components, Ionicons, and theme tokens. Preserve Android conventions on shared screens. Follow `AGENTS.md`, `docs/design-rules.md`, approved screen contracts, and `tassla-consumer-ux` wherever they are more specific; do not add dependencies or expand scope based on generic examples.
 
+## Check the return path in Tassla
+
+For a cross-screen change, trace the real entry, detail or sheet, and return in `src/features/home/ProductWorkspace.tsx` and `main-navigation.ts` before proposing navigation. The same reader or insights view can have different origins. Check the selected tab, date, scroll position and focus after returning. Restore context only for the same owner and dog. A dog switch must not restore the previous dog's selection.
+
+Use the existing controls with synthetic data. Try the first action with one thumb, close it before saving, then repeat through confirmation and revisit. Check whether the accessible name tells the owner which item will open and whether focus returns to a meaningful control. Report actual taps and any detour. Keep native evidence separate from React Native Web observations. The SwiftUI material below is reference only.
+
 # iOS Mobile Design
 
 Master iOS Human Interface Guidelines (HIG) and SwiftUI patterns to build polished, native iOS applications that feel at home on Apple platforms.

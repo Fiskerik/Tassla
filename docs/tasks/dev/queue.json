@@ -16906,6 +16906,203 @@
         }
       ],
       "next_step": "Oberoende Reviewer PASS. Fryst lokal diff: 942/942 pnpm check, diffkontroll, syntetisk appresa och hela verify-flow-log.py passerade. Visuell REVIEW och oberoende QA PASS lokalt; native iPhone och VoiceOver återstår separat."
+    },
+    {
+      "id": "TASSLA-COPY-GUARD-01",
+      "title": "Kontrollera lokala AI-stämplar i vyer och tillgänglighetstext",
+      "status": "done",
+      "risk": "L",
+      "depends_on": [
+        "APP-FEEDBACK-DEC12"
+      ],
+      "base_commit": "47ab55cbc8c7d6c80ab33883931810e0e7c535fb",
+      "plan_version": "1.1",
+      "mvp_requirement": "Eriks beställning 2026-12-14, behåll lokala användarvyer utan generell AI-stämpel och bevara källor och granskningsgränser enligt APP-FEEDBACK-DEC12 D.",
+      "plan": "docs/tasks/dev/TASSLA-JOURNEY-01.md",
+      "write_paths": [
+        "tests/ui-copy-cleanup.test.mjs"
+      ],
+      "acceptance": [
+        "Automatisk inventering av TypeScript och TSX i både app och src inklusive nya skärmar, delade komponenter och hjälpmedelstext.",
+        "Positiva och negativa prov skiljer svenska AI-stämplar från intern metadata, källor, utkastvarning och reklamidentifiering. Ingen runtimeändring."
+      ],
+      "checks": [
+        "node --test tests/ui-copy-cleanup.test.mjs",
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect APPROVE v1.1 för rekursivt källkodsprov. Critic PROCEED WITH CHANGES, dokumentomfång och bevisgränser preciserade i TASSLA-JOURNEY-01."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Skrivägare Implementer för tests/ui-copy-cleanup.test.mjs. Lokal källkodskontroll utan ändrad app."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "En testfil. 5/5 riktade, pnpm check 944/944 utanför sandlådan efter DNS-fel, git diff --check och kövalidering passerade. Syntetisk RN Web separat från statisk kontroll."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS för testfilen, 5/5 och diffkontroll. Filordning och alla språkvarianter ej bevisade, dynamisk text kräver särskild kontroll."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS för källkodstestet, QA 5/5, pnpm check 944/944. Ingen runtimeändring. Externt innehåll och redaktionell granskning hanteras separat."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS för källkodstestet, QA 5/5, pnpm check 944/944. Ingen runtimeändring. Externt innehåll och redaktionell granskning hanteras separat."
+    },
+    {
+      "id": "TASSLA-ICONS-02",
+      "title": "Frilagda ikonmotiv och sammanhållen stil under Mer",
+      "status": "done",
+      "risk": "L",
+      "depends_on": [
+        "APP-ICON-FAMILY-01"
+      ],
+      "base_commit": "47ab55cbc8c7d6c80ab33883931810e0e7c535fb",
+      "plan_version": "1.1",
+      "mvp_requirement": "Eriks beställning 2026-12-14 efter GAP-analysen. Behåll fungerande resor, etiketter och bekräftad status.",
+      "plan": "docs/tasks/dev/TASSLA-DAILY-02.md",
+      "write_paths": [
+        "src/components/ui/TasslaIcon.tsx",
+        "src/components/ui/tassla-icon-shapes.ts",
+        "src/components/ui/SettingsIcon.tsx",
+        "src/components/ui/IconChip.tsx",
+        "src/features/more/MoreScreen.tsx",
+        "src/features/account/AccountSettingsScreen.tsx",
+        "src/features/notifications/NotificationSettingsScreen.tsx",
+        "assets/images/README.md",
+        "tests/ui-library-policy.test.mjs",
+        "tools/visual-check/verify-flow-log.py"
+      ],
+      "acceptance": [
+        "Inga fyrkantiga bildbakgrunder i Hem, huvudmeny och Logga.",
+        "Mer, Konto och Påminnelser visar sammanhållna mjuka symboler. Befintliga kontroller och funktioner bevaras."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web 390 × 844 samt avgränsat kort prov, visuell review, QA och Reviewer"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect och Critic godkände. UI Critic såg före-läget."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Frilägg befintliga ikonmotiv och samordna kategorimotiv under Mer enligt v1.1."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "9/9 riktade tester, 26 loggprov, 120 ikonvisningar och visuell review."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "QA PASS för ikoner inom avgränsningen. 40/40 gemensamma tester och 26 loggprov."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Reviewer PASS lokalt. 947/947, diffkontroll, UI Critic och QA. iPhone och VoiceOver återstår."
+        }
+      ],
+      "next_step": "Reviewer PASS lokalt. 947/947, diffkontroll, UI Critic och QA. iPhone och VoiceOver återstår."
+    },
+    {
+      "id": "TASSLA-ROUTINE-01",
+      "title": "Första engångsrutinen från Hem till första bock",
+      "status": "done",
+      "risk": "M",
+      "depends_on": [
+        "APP-FEEDBACK-DEC12"
+      ],
+      "base_commit": "47ab55cbc8c7d6c80ab33883931810e0e7c535fb",
+      "plan_version": "1.1",
+      "mvp_requirement": "Eriks beställning 2026-12-14 efter GAP-analysen. Behåll fungerande resor, etiketter och bekräftad status.",
+      "plan": "docs/tasks/dev/TASSLA-DAILY-02.md",
+      "write_paths": [
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/DailyActivityManagerSheet.tsx",
+        "src/features/home/routine-first-day.ts",
+        "src/components/ui/DailyActivityItem.tsx",
+        "src/components/ui/Motion.tsx",
+        "src/features/home/README.md",
+        "tests/home-first-day.test.mjs",
+        "tests/daily-checklist-screen.test.mjs",
+        "tests/daily-activity-ui.test.mjs",
+        "tests/home-log-empty-feedback.test.mjs",
+        "tools/visual-check/verify-first-routine.py"
+      ],
+      "acceptance": [
+        "Fyra tryck till första bock i förifylld engångsrutin från tom dag på Hem.",
+        "Bara idag syns före Lägg till idag. Upprepning visas vid eget val. Fokus till första bocken efter bekräftelse, ingen styrd flytt vid avbrott.",
+        "Verifierad placering för rätt dag och hund före stängning. Behåll felhantering, upprepning och dagslistans hantering."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web 390 × 844 samt avgränsat kort prov, visuell review, QA och Reviewer"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect och Critic godkände v1.1. UI Critic såg före-läget."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Kortare väg till första bock med bekräftad återgång och fokus."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "31/31 riktade tester, fyra tryck och återhämtning i RN Web. Visuell review utan nya avvikelser."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "QA PASS för första rutinen. 40/40 gemensamma tester, 1 av 3 efter återgång."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Reviewer PASS lokalt. 947/947, diffkontroll, QA och visuell review. Nästa kodförslag är P0.2."
+        }
+      ],
+      "next_step": "Reviewer PASS lokalt. 947/947, diffkontroll, QA och visuell review. Nästa kodförslag är P0.2."
     }
   ]
 }
