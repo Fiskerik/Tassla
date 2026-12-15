@@ -17,7 +17,9 @@ const development = source('../src/features/home/DevelopmentScreen.tsx');
 test('Home follows the rev02 content order without duplicate Today groups', () => {
   assert.match(home, /homeGreetingAt\(now\)/);
   assert.match(home, /evening \? 'moon' : 'sunny'/);
-  assert.match(home, /currentCardEyebrowText\}>Just nu med \{dog\.name\}/);
+  assert.match(home, /currentCardEyebrowText\}>\{tipReason \?\? `Just nu med \$\{dog\.name\}`\}/);
+  assert.match(home, /const tipReason = readingReason\(relevantContent\?\.readingMatch\)/);
+  assert.match(home, /item\.recommended !== false\)\.sort\(compareReading\)\[0\]/);
   assert.match(home, /tipTitle\}>\{relevantContent\.title\}/, 'The whole tip title can wrap as text scales');
   assert.match(home, /Dagens att göra/);
   assert.match(home, /dailyHeading:[\s\S]*flexDirection: 'row'/);
@@ -49,7 +51,8 @@ test('Home follows the rev02 content order without duplicate Today groups', () =
   assert.match(home, /relevantContent \? \(\) => onOpenContent\(relevantContent\.id\)/);
   assert.match(home, /<Image source=\{tipImage\}[\s\S]*?accessible=\{false\}/);
   assert.doesNotMatch(home, /relevantContent\.body/, 'article details are available in the reader');
-  assert.match(home, /accessibilityLabel=\{`Tips för \$\{dog\.name\}`\}/);
+  assert.match(home, /const tipLabel = \[`Tips för \$\{dog\.name\}`, relevantContent\?\.title, tipReason\]/);
+  assert.match(home, /accessibilityLabel=\{tipLabel\}/);
   assert.match(home, /trainingReflection\?\.kind === 'milestone' \? 'Senaste delmål' : 'Senast tränat'/);
   for (const removedHeading of ['Idag', 'Loggat idag', 'Nästa träningssteg', 'Planerat idag', 'Vad vill du göra nu?']) {
     assert.doesNotMatch(home, new RegExp(`>${removedHeading}<`));

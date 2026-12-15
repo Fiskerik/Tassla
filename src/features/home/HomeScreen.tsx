@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Card, DailyActivityItem, DestinationTile, Skeleton } from '../../components/ui';
 import { MotionPressable } from '../../components/ui/Motion';
+import { compareReading, readingReason } from '../../content/reading-priority';
 import type { HomeContent, OwnedDog } from '../../data/app-data';
 import type { HealthHistoryRecord, PlannedHealthRecord } from '../../data/workspace-data';
 import type { DailyRoutine, DailyRoutineChecklistItem, DailyRoutineCreateInput, DailyRoutineDay, DailyRoutineDaySkip, DailyRoutineRepeatValues, DailyRoutineWriteResult, DailyTrainingSelection } from './daily-activity-data';
@@ -126,8 +127,10 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
   const today = todayValue ?? localDate();
   const age = automaticDogAge(dog.birth_date, today);
   const relevantContent = contentState === 'ready'
-    ? content.find((item) => item.contentType !== 'training_program')
+    ? content.filter((item) => item.contentType !== 'training_program' && item.recommended !== false).sort(compareReading)[0]
     : undefined;
+  const tipReason = readingReason(relevantContent?.readingMatch);
+  const tipLabel = [`Tips för ${dog.name}`, relevantContent?.title, tipReason].filter(Boolean).join(', ');
   const pageLabel = 'Hem';
   const dailyProgress = selectDailyProgress(dailyActivities, dailyState === 'hidden' ? 'unknown' : dailyState);
   const fixtureProgress = dailyFixture
@@ -274,7 +277,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
       </View>
     </View>
 
-    <Card variant="home" accessibilityLabel={`Tips för ${dog.name}`} onPress={contentState !== 'ready' ? undefined : relevantContent ? () => onOpenContent(relevantContent.id)
+    <Card variant="home" accessibilityLabel={tipLabel} onPress={contentState !== 'ready' ? undefined : relevantContent ? () => onOpenContent(relevantContent.id)
       : suggestedTraining ? () => onOpenTrainingJourney?.(suggestedTraining.programId, suggestedTraining.stepId)
         : showJustNowTraining ? () => onGo('training') : undefined}>
       <View style={[styles.currentTip, featureArticle && styles.featuredTip]} testID="home-just-now">
@@ -286,7 +289,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
           <View style={styles.tipCopy}>
             <View style={styles.currentCardEyebrow}>
               <Ionicons name="bulb" size={tokens.size.iconSm} color={tokens.colors.home.bulb} accessibilityElementsHidden />
-              <Text style={styles.currentCardEyebrowText}>Just nu med {dog.name}</Text>
+              <Text style={styles.currentCardEyebrowText}>{tipReason ?? `Just nu med ${dog.name}`}</Text>
             </View>
             {relevantContent ? <Text style={styles.tipTitle}>{relevantContent.title}</Text>
               : suggestedTraining ? <Text style={styles.tipTitle} numberOfLines={2}>{suggestedTraining.stepTitle}</Text>

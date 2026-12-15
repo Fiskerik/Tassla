@@ -1,4 +1,5 @@
-import { matchesArticleRules } from '../content/article-targeting';
+import { articleMatch } from '../content/article-targeting';
+import { ageMatch, type ReadingMatch } from '../content/reading-priority';
 import { localDate } from '../features/onboarding/dog';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { selectContent } from '../content/select-content';
@@ -1203,6 +1204,7 @@ export async function fetchPublishedFaqs(
 export async function fetchKnowledgeContent(
   client: SupabaseClient, dog: OwnedDog, ageWeeks: number | null,
   timeoutMs = DEFAULT_REQUEST_TIMEOUT_MS, parentSignal?: AbortSignal,
+  today = localDate(),
 ): Promise<HomeContent[]> {
   const rows = await fetchPublishedContentVersions(client, timeoutMs, parentSignal);
   const legacy = new Set(selectContent(rows.map((item) => ({
@@ -1215,11 +1217,17 @@ export async function fetchKnowledgeContent(
     if (row.content_items.slug === 'before-homecoming' || !isDisplayableContentType(contentType)) return [];
     const metadata = row.article_version_metadata;
     const breedMatches = row.content_breed_targets.length === 0 || row.content_breed_targets.some((target) => target.breed_id === dog.breed_id);
-    const recommended = metadata
-      ? contentType === 'article' && breedMatches && matchesArticleRules(metadata.article_targeting_rules, ageWeeks, dog.expected_homecoming_date ?? null, localDate())
-      : legacy.has(row.id);
+    let readingMatch: ReadingMatch | undefined;
+    if (metadata) {
+      if (contentType === 'article' && breedMatches) {
+        readingMatch = articleMatch(metadata.article_targeting_rules, ageWeeks, dog.expected_homecoming_date ?? null, today);
+      }
+    } else if (legacy.has(row.id)) {
+      readingMatch = ageMatch(row.min_age_weeks, row.max_age_weeks);
+    }
     return [{ id: row.id, contentId: row.content_id, version: row.version, title: row.title, body: row.body,
-      contentType, slug: row.content_items.slug, sources: row.sources, isAiGenerated: row.is_ai_generated, recommended }];
+      contentType, slug: row.content_items.slug, sources: row.sources, isAiGenerated: row.is_ai_generated,
+      recommended: readingMatch !== undefined, readingMatch }];
   });
 }
 

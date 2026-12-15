@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { createClient } from '@supabase/supabase-js';
 import * as articleTargeting from '../src/content/article-targeting.ts';
+import { compareReading, readingReason } from '../src/content/reading-priority.ts';
 import { parseGuideBody } from '../src/features/knowledge/guide-body.ts';
 import { createArticleSyncHandler } from '../supabase/functions/sync-drive-article/handler.ts';
 const resolution = registerHooks({ resolve(s, c, next) { return next(s.startsWith('.') && !/\.[a-z0-9]+$/i.test(s) ? `${s}.ts` : s, c); } });
@@ -66,6 +67,41 @@ test('complete library includes nonmatching published articles; recommendations 
     const otherBreed = await fetchKnowledgeContent(client, { id: 'dog', name: 'Nala', breed_id: 'mixed' }, 10);
     assert.equal(otherBreed[1].recommended, false);
     assert.equal(otherBreed.length, 3);
+  } finally { await client.auth.dispose(); }
+});
+
+test('a different dog, local day or age changes the first version without reordering or narrowing the library', async () => {
+  const row = (slug, min = 0, max = null, version = 1) => ({
+    id: slug + '-' + version, content_id: slug, version, status: 'published', title: slug, body: slug,
+    min_age_weeks: min, max_age_weeks: max, sources: [], is_ai_generated: false,
+    content_items: { slug, content_type: 'guide' }, content_breed_targets: [], article_version_metadata: null,
+  });
+  const arrival = { ...row('arrival'), content_items: { slug: 'arrival', content_type: 'article' },
+    article_version_metadata: { article_targeting_rules: articles[0].rules }, content_breed_targets: [{ breed_id: 'mixed' }] };
+  const rows = [row('general'), row('young', 8, 12), row('young', 8, 12, 2), row('older', 13, 16),
+    row('before-homecoming'), arrival, { ...arrival, id: 'invalid', article_version_metadata: { article_targeting_rules: [] } }];
+  const client = createClient('https://synthetic.supabase.invalid', 'synthetic-key', {
+    auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: async () => Response.json(rows) },
+  });
+  const dog = { id: 'a', breed_id: 'mixed', expected_homecoming_date: '2026-12-16' };
+  async function first(profile, age, day) {
+    const library = await fetchKnowledgeContent(client, profile, age, undefined, undefined, day);
+    const [best] = library.filter((item) => item.recommended).sort(compareReading);
+    assert.deepEqual(library.map((item) => item.id), rows.filter((item) => item.content_id !== 'before-homecoming').map((item) => item.id));
+    assert.ok(library.filter((item) => ['invalid', 'young-1'].includes(item.id)).every((item) => !item.recommended && !item.readingMatch));
+    return [best.id, readingReason(best.readingMatch)];
+  }
+  try {
+    for (let pass = 0; pass < 2; pass++) {
+      const day = '2026-12-14';
+      assert.deepEqual(await first(dog, 11, day), ['arrival-1', 'Inför hemkomsten']);
+      assert.deepEqual(await first({ ...dog, id: 'b', expected_homecoming_date: null }, 11, day), ['young-2', '8–12 veckor']);
+      assert.deepEqual(await first({ ...dog, breed_id: 'other' }, 11, day), ['young-2', '8–12 veckor']);
+      assert.deepEqual(await first(dog, 11, '2026-12-17'), ['young-2', '8–12 veckor']);
+      assert.deepEqual(await first(dog, 14, '2026-12-17'), ['older-1', '13–16 veckor']);
+      assert.deepEqual(await first(dog, null, day), ['general-1', undefined]);
+      rows.reverse();
+    }
   } finally { await client.auth.dispose(); }
 });
 

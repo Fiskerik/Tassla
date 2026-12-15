@@ -410,6 +410,33 @@ test('derived content resets on age/breed changes and ignores old generations', 
   cleanupSecond();
 });
 
+test('the workspace forwards its local day and a late response cannot restore yesterday’s tip', async () => {
+  const state = {};
+  const generations = { content: { current: 0 } };
+  const requests = { content: [] };
+  const dog = { ...profile, birth_date: '2026-09-29', expected_homecoming_date: '2026-12-16' };
+  const previous = deferredResult();
+  const current = deferredResult();
+  const start = (homeToday, result) => buildDerivedEffect({
+    state, generations, requests, dog, homeToday, age: dogModel.ageInWeeks(dog.birth_date, homeToday),
+    selectionKey: `${dog.id}:${homeToday}`, homeResult: result.promise,
+  })();
+  const stopPrevious = start('2026-12-16', previous);
+  stopPrevious();
+  const stopCurrent = start('2026-12-17', current);
+  assert.deepEqual(requests.content.map(({ age, today }) => [age, today]), [[11, '2026-12-16'], [11, '2026-12-17']]);
+  assert.equal(requests.content[0].signal.aborted, true);
+  current.resolve([{ id: 'today' }]);
+  await flushMicrotasks();
+  assert.deepEqual(state.content, [{ id: 'today' }]);
+  previous.resolve([{ id: 'yesterday' }]);
+  await flushMicrotasks();
+  assert.deepEqual(state.content, [{ id: 'today' }]);
+  assert.equal(state.contentKey, `${dog.id}:2026-12-17`);
+  assert.equal(state.contentState, 'ready');
+  stopCurrent();
+});
+
 test('failed derived content reads clear stale data and expose an error state for the current profile', async () => {
   const state = { content: ['old content'], contentKey: 'old', contentState: 'ready' };
   const dog = { ...profile, breed_id: 'mixed', birth_date: '2026-08-01' };
@@ -507,7 +534,7 @@ function createProfileHandlerHarness(overrides = {}) {
   return { handlers: makeHandlers(), rebuildHandlers: makeHandlers, calls, state, dependencies };
 }
 
-function buildDerivedEffect({ state, generations, dog, age, selectionKey, homeResult, trainingResult, requests }) {
+function buildDerivedEffect({ state, generations, dog, age, selectionKey, homeResult, homeToday = dogModel.localDate(), requests }) {
   state.selectionKeyRef ??= { current: selectionKey };
   const marker = productWorkspaceSource.indexOf('const generation = ++contentGeneration.current;');
   assert.notEqual(marker, -1, 'expected the current derived-content generation effect');
@@ -545,7 +572,7 @@ function buildDerivedEffect({ state, generations, dog, age, selectionKey, homeRe
   const callEnd = productWorkspaceSource.indexOf(');', bodyEnd);
   assert.notEqual(callEnd, -1);
   const hookSource = productWorkspaceSource.slice(start, callEnd + 2);
-  assert.match(hookSource, /\}, \[age, client, currentSelectionKey, dog\]\);/);
+  assert.match(hookSource, /\}, \[age, client, currentSelectionKey, dog, homeToday\]\);/);
   const compiled = ts.transpileModule(hookSource, {
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
     reportDiagnostics: true,
@@ -559,11 +586,15 @@ function buildDerivedEffect({ state, generations, dog, age, selectionKey, homeRe
     currentSelectionKeyRef: state.selectionKeyRef,
     dog,
     age,
+    homeToday,
     client: {},
     reviewContentEnabled: false,
     REVIEW_TRAINING_PROGRAMS: [],
     mounted: { current: true },
-    fetchKnowledgeContent: async (...args) => { requests.content.push({ dog: args[1], age: args[2], signal: args[4] }); return homeResult; },
+    fetchKnowledgeContent: async (...args) => {
+      requests.content.push({ dog: args[1], age: args[2], signal: args[4], today: args[5] });
+      return homeResult;
+    },
     setContent(value) { state.content = value; },
     setContentSelectionKey(value) { state.contentKey = value; },
     setContentState(value) { state.contentState = value; },

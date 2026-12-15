@@ -1,3 +1,4 @@
+import { compareReading } from '../../content/reading-priority.ts';
 import type { HomeContent } from '../../data/app-data';
 import type { ChecklistContext, ChecklistTemplate } from '../knowledge/checklist-model';
 
@@ -11,5 +12,6 @@ export function developmentPhase(templates: readonly ChecklistTemplate[], ageWee
 }
 
 export function recommendedDevelopmentReading(items: readonly HomeContent[]): HomeContent[] {
-  return items.filter((item) => (item.contentType === 'article' || item.contentType === 'guide') && item.recommended === true);
+  return items.filter((item) => (item.contentType === 'article' || item.contentType === 'guide') && item.recommended === true)
+    .sort(compareReading);
 }

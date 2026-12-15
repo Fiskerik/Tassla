@@ -1598,3 +1598,7 @@ Gemensam ikonfamilj på Hem, i bottenmenyn och i Logga. Syntetiska webbresor kon
 ## 2026-12-14 · TASSLA-ICONS-02 och TASSLA-ROUTINE-01
 
 [Lokalt genomförande, före- och efterprov och återstående GAP-arbete](TASSLA-DAILY-02.md). Frilagda bildmotiv, nya ikoner under Mer och första bocken från tom dag med fyra tryck. UI Critic granskade panelerna. QA och Reviewer gav PASS i lokal omfattning. Riktade prov 40/40, `pnpm check` 947/947, diffkontroll och kövalidering passerade. Fysisk iPhone, VoiceOver och live Supabase återstår. Nästa kodförslag är P0.2 med gemensamt urval av publicerade guider. Registreringens hemkomstdatum och ägarens förståelse av engångsvalet behöver användarprov.
+
+## 2026-12-14 · TASSLA-JOURNEY-02
+
+Steg 1 pushades till `codex/astra-mods` i `7603c572bfa443227afd2174943d3f656db3d134`. [Personlig läsning från Hem, Kunskap och Utveckling](TASSLA-JOURNEY-02.md) är lokalt genomförd. Delat urval för datum och ålder, synlig motivering och samma version när texten passar i alla tre vyer. 15 syntetiska läsresor, sök och bibliotek provade. Första helkörningen fångade två föråldrade profilprov. Efter v1.1 passerade riktat 59/59 och `pnpm check` 952/952. Diffkontroll, kövalidering, UI Critic, Security, QA och Reviewer genomförda. Kvar är prov på fysisk iPhone med VoiceOver och mot verklig Supabase/RLS samt kontroll av faktiskt publicerat utbud. Steg 2 är inte pushat. Nästa förslag är att prova P0.3 med skilda benämningar på dagsuppgifter och faslistor och kontroll av vad en bock respektive loggning ändrar.

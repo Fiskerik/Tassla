@@ -19,6 +19,7 @@ import { PuppyChecklistScreen } from './PuppyChecklistScreen';
 import { checklistReadCacheScope } from './checklist-data';
 import type { PendingChecklistMemory } from './checklist-intent';
 import { FAQScreen } from './FAQScreen';
+import { compareReading, readingReason } from '../../content/reading-priority';
 import { CHECKLIST_DESTINATION_ID, FAQ_DESTINATION_ID } from './review-content';
 import { knowledgeImageForGuide, editorialImageForGuide, knowledgeImageFocusForGuide } from './editorial-image-assignment';
 import { KnowledgeImage } from './KnowledgeImage';
@@ -96,7 +97,7 @@ export function KnowledgeScreen({
   const visibleItems = items
     .filter((item) => item.contentType === 'article' || item.contentType === 'guide' || item.contentType === 'checklist')
     .sort(compareGuideTitle);
-  const recommendedItems = visibleItems.filter((item) => item.recommended !== false);
+  const recommendedItems = visibleItems.filter((item) => item.recommended !== false).sort(compareReading);
   const candidates = showAllGuides || hasSearchQuery ? visibleItems : recommendedItems;
   const matchingIds = new Set(searchGuideItems(candidates.map((item) => ({ ...item,
     title: item.title, body: item.body })), searchQuery).map((item) => item.id));
@@ -133,13 +134,15 @@ export function KnowledgeScreen({
   const showGuideScreen = tab === 'För dig' || Boolean(selectedItem);
 
   function renderGuideCard(item: HomeContent, featured: boolean) {
+    const reason = featured ? readingReason(item.readingMatch) : undefined;
+    const label = `Läs ${item.title}`;
     const image = knowledgeImageForGuide(item) ?? editorialImageForGuide(item);
     const imageFocus = knowledgeImageFocusForGuide(item, image);
     return <MotionPressable
       key={item.id}
       testID={featured ? 'knowledge-featured-guide' : undefined}
       accessibilityRole="button"
-      accessibilityLabel={`Läs ${item.title}`}
+      accessibilityLabel={reason ? `${label}, ${reason}` : label}
       onPress={() => openArticle(item.id)}
       style={featured ? styles.featured : styles.smallCard}
     >
@@ -149,6 +152,7 @@ export function KnowledgeScreen({
       </View> : null}
       <View style={featured ? styles.cardCopy : styles.smallCardCopy}>
         <Text style={featured ? styles.guideTitle : styles.smallGuideTitle}>{item.title}</Text>
+        {reason ? <Text style={styles.guidePreview}>{reason}</Text> : null}
         {featured && !stackCategoryLinks ? <Text style={styles.guidePreview} numberOfLines={2}>{getGuidePreviewText(item.body, 120)}</Text> : null}
         <View style={styles.metadataRow}>
           <Text style={[styles.metadataPill, featured && styles.featuredMetadata]}>{readingMinutes(item.body)} min</Text>
@@ -360,7 +364,7 @@ function compareGuideTitle(left: HomeContent, right: HomeContent) {
 }
 
 function visibleRecommendedArticles(items: readonly HomeContent[]) {
-  return items.filter((item) => item.contentType === 'article' && item.recommended === true).sort(compareGuideTitle);
+  return items.filter((item) => item.contentType === 'article' && item.recommended === true).sort(compareReading);
 }
 
 function readingMinutes(body: string) { return Math.max(1, Math.ceil(body.split(/\s+/).length / 200)); }

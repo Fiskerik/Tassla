@@ -1590,7 +1590,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   useEffect(() => {
     const generation = ++contentGeneration.current;
     const controller = new AbortController();
-    void fetchKnowledgeContent(client, dog, age, undefined, controller.signal).then((items) => {
+    void fetchKnowledgeContent(client, dog, age, undefined, controller.signal, homeToday).then((items) => {
       if (!mounted.current || controller.signal.aborted || contentGeneration.current !== generation || currentSelectionKeyRef.current !== currentSelectionKey) return;
       setContent(items);
       setContentSelectionKey(currentSelectionKey);
@@ -1603,7 +1603,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     });
 
     return () => controller.abort();
-  }, [age, client, currentSelectionKey, dog]);
+  }, [age, client, currentSelectionKey, dog, homeToday]);
 
   useEffect(() => {
     const generation = ++faqGeneration.current;
@@ -2991,7 +2991,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     setContentSelectionKey(null);
     setContentState('loading');
     try {
-      const items = await fetchKnowledgeContent(client, dog, age);
+      const items = await fetchKnowledgeContent(client, dog, age, undefined, undefined, homeToday);
       if (!mounted.current || contentGeneration.current !== generation || currentSelectionKeyRef.current !== selectionKey) return;
       setContent(items);
       setContentSelectionKey(currentSelectionKey);

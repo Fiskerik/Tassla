@@ -812,3 +812,7 @@ Sparad engångsrutin som appen inte hann lägga på ursprungsdagen får ett tydl
 ### IOS-UX-APP-01, IOS-UX-FINISH-01 och IOS-UX-TOUR-PASS-01 — 2026-12-05
 
 Appändringarna och normaltextbilderna finns i `c0bb721973823f6cfe19ba7c40004bfc6dd82043`. Leveransen omfattar trådens reviderade vardagsflöden, startguiden vid huvudmenyn, den horisontella progressbaren i Dagens framsteg och Tassla-pass som A4-rapport. `pnpm check` och avgränsade webbläsarprov passerade. Syntetiskt loggexempel visar vad ett framtida vardagsavsnitt kan innehålla. Betans information och rättsliga grund behöver granskas före aktivering med ägardata. Fysisk iPhone, systemdelning och TestFlight har ingen verifierad build i denna leverans. [Skärmbilder och PDF](../design/evidence/ios-ux-tour-pass-01/README.md)
+
+### TASSLA-JOURNEY-01, TASSLA-COPY-GUARD-01, TASSLA-ICONS-02 och TASSLA-ROUTINE-01 · 2026-12-14
+
+[Genomlysning och presentationskontroll](../tasks/dev/TASSLA-JOURNEY-01.md) samt [ikoner och första rutinen](../tasks/dev/TASSLA-DAILY-02.md) committades och pushades till `codex/astra-mods` i `7603c572bfa443227afd2174943d3f656db3d134`. Kontrollerna före commit och push passerade med 947/947. TestFlight-build okänd. Nästa lokala uppgift TASSLA-JOURNEY-02 ingår inte i denna commit.

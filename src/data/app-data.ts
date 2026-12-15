@@ -1,4 +1,5 @@
 import { validCalendarDate, type DogSex } from '../content/article-targeting';
+import type { ReadingMatch } from '../content/reading-priority';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { selectContent } from '../content/select-content';
 
@@ -56,6 +57,7 @@ export class RetiredDogCreationRequestError extends Error {
 export interface HomeContent {
   slug?: string;
   recommended?: boolean;
+  readingMatch?: ReadingMatch;
   /** Published content-version ID; stable for the selected version. */
   id: string;
   contentId: string;

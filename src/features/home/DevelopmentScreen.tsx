@@ -11,6 +11,7 @@ import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
 import { automaticDogAge } from '../onboarding/dog';
 import { homeAgeInWeeks } from './home-today';
+import { readingReason } from '../../content/reading-priority';
 import { developmentPhase } from './development-content';
 import { ContentSources } from '../knowledge/ContentSources';
 import type { ChecklistContext, ChecklistTemplate } from '../knowledge/checklist-model';
@@ -82,7 +83,8 @@ export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesSta
       {guidesState === 'ready' && guides.length > 0 ? <View style={styles.guideList}>
         {guides.map((guide, index) => <View key={guide.id}>
           {index > 0 ? <View style={styles.guideDivider} /> : null}
-          <GuideRow guide={guide} onPress={() => onOpenGuide(guide.id)} />
+          <GuideRow guide={guide} reason={index === 0 ? readingReason(guide.readingMatch) : undefined}
+            onPress={() => onOpenGuide(guide.id)} />
         </View>)}
       </View> : null}
     </View>
@@ -157,11 +159,13 @@ function AgeTimeline({ progress, currentAge, stage, ageLabelVisible, onShowAge }
   </View>;
 }
 
-function GuideRow({ guide, onPress }: { guide: HomeContent; onPress: () => void }) {
-  return <MotionPressable accessibilityRole="button" accessibilityLabel={`Öppna: ${guide.title}`}
+function GuideRow({ guide, reason, onPress }: { guide: HomeContent; reason?: string; onPress: () => void }) {
+  const label = `Öppna: ${guide.title}`;
+  return <MotionPressable accessibilityRole="button" accessibilityLabel={reason ? `${label}, ${reason}` : label}
     onPress={onPress} style={({ pressed }) => [styles.guideRow, pressed && styles.guidePressed]}>
     <View style={styles.guideCopy}>
       <Text style={styles.guideTitle}>{guide.title}</Text>
+      {reason ? <Text style={styles.guideReason}>{reason}</Text> : null}
     </View>
     <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
   </MotionPressable>;
@@ -242,6 +246,7 @@ const styles = StyleSheet.create({
   guideState: { gap: tokens.spacing.sm },
   guideRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingVertical: tokens.spacing.sm },
   guidePressed: { opacity: 0.72 },
-  guideCopy: { flex: 1 },
+  guideCopy: { flex: 1, gap: tokens.spacing.xs },
+  guideReason: { ...tokens.typography.caption, color: tokens.colors.home.textMuted },
   guideTitle: { ...tokens.typography.label, color: tokens.colors.home.text },
 });

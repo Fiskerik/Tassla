@@ -17103,6 +17103,111 @@
         }
       ],
       "next_step": "Reviewer PASS lokalt. 947/947, diffkontroll, QA och visuell review. Nästa kodförslag är P0.2."
+    },
+    {
+      "id": "TASSLA-JOURNEY-02",
+      "title": "Personlig läsning från Hem, Kunskap och Utveckling",
+      "status": "done",
+      "risk": "M",
+      "depends_on": [
+        "TASSLA-ROUTINE-01",
+        "TASSLA-ICONS-02"
+      ],
+      "base_commit": "7603c572bfa443227afd2174943d3f656db3d134",
+      "plan_version": "1.1",
+      "mvp_requirement": "Steg 2 i Eriks beställning. Relevant läsning för vald hund utifrån ålder och planerad hemkomst.",
+      "plan": "docs/tasks/dev/TASSLA-JOURNEY-02.md",
+      "write_paths": [
+        "src/content/article-targeting.ts",
+        "src/content/reading-priority.ts",
+        "src/data/app-data.ts",
+        "src/data/workspace-data.ts",
+        "src/features/home/ProductWorkspace.tsx",
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/development-content.ts",
+        "src/features/home/DevelopmentScreen.tsx",
+        "src/features/knowledge/KnowledgeScreen.tsx",
+        "src/features/home/README.md",
+        "tests/reading-priority.test.mjs",
+        "tests/profile-edit.test.mjs",
+        "tests/article-delivery.test.mjs",
+        "tests/home-vision.test.mjs",
+        "tests/knowledge-search-screen.test.mjs",
+        "tests/development-content.test.mjs"
+      ],
+      "acceptance": [
+        "Bästa träffade regel styr rekommendationerna med kort motivering och konsekvent versionsval.",
+        "Svensk titelordning vid sök och bläddring. Behåll publiceringsfilter, återgång, avgränsning per hund och dag."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web, UI Critic, QA, Reviewer"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect och Critic godkände v1. UI Critic såg före-render mot panel 1, 2 och 7."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Samordna urval och kort motivering för tre befintliga läsvägar."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Gemensamt urval och motivering införda. Riktat 29/29 och 15 syntetiska läsresor. UI Critic såg samtliga tre paneler. Security ACCEPT. Nästa steg är oberoende QA."
+        },
+        {
+          "from": "qa",
+          "to": "blocked",
+          "actor": "coordinator",
+          "evidence": "949/951 i första pnpm check. Två profiltester förväntar sig äldre beroendelista för innehållshämtning."
+        },
+        {
+          "from": "blocked",
+          "to": "planned",
+          "actor": "coordinator",
+          "evidence": "Plan v1.1 kompletterar tests/profile-edit.test.mjs med arbetsytans lokala dag och kontroll av sena svar."
+        },
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect och Critic godkände v1.1 med test av den faktiska effekten och sent svar efter dagbyte."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Uppdatera profilprovens beroenden och lägg till dagbyteskontrollen."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Plan v1.1 genomförd. Profiltestet kräver arbetsytans datum. Två dygn med samma hund och ålder ger skilda anrop och ett sent svar ignoreras. Riktat 59/59."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "QA gav PASS för lokalt beteende, 15 läsresor och 29/29 samt 30/30 profilprov efter v1.1. Skillnader mot ursprungsbild, native och liveprov redovisas separat."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Reviewer PASS v1.1. pnpm check 952/952, diffkontroll, QA, UI Critic och Security genomförda. Steg 2 är lokalt. Nästa föreslagna prov är P0.3 för dagsuppgifter och faslistor."
+        }
+      ],
+      "next_step": "Reviewer PASS v1.1. pnpm check 952/952, diffkontroll, QA, UI Critic och Security genomförda. Steg 2 är lokalt. Nästa föreslagna prov är P0.3 för dagsuppgifter och faslistor."
     }
   ]
 }

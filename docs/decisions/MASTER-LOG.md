@@ -551,3 +551,7 @@ Lokalt har vi kontrollerat presentationen från APP-FEEDBACK-DEC12 och lagt till
 ### TASSLA-ICONS-02 och TASSLA-ROUTINE-01 · 14 december 2026
 
 Erik beställde start enligt GAP-planen och ett enhetligt ikonmanér, särskilt i inställningar och på knappar. Den [första lokala leveransen](../tasks/dev/TASSLA-DAILY-02.md) omfattar navigation, Hem, Logga, Mer, Konto, Påminnelser och snabbvägen till första rutinbocken. Gemensamma bildmotiv visas utan fyrkantiga bildbakgrunder. Den aktiva fliken behåller sin markering. Övriga prioriteringar i GAP-analysen är förslag. Inga nya partneravtal, spårningsflöden eller publiceringsbeslut.
+
+### TASSLA-JOURNEY-02 · 14 december 2026
+
+Erik beställde commit och push före steg 2. Föregående leverans ligger på `codex/astra-mods` i `7603c572bfa443227afd2174943d3f656db3d134`. [Personlig läsning från tre ingångar](../tasks/dev/TASSLA-JOURNEY-02.md) genomförs lokalt enligt P0.2. Gemensam prioritering utifrån befintliga regler och datum är en implementeringsdetalj. Ingen ny uppgift om faktisk hemkomst, ny insamling eller ändrad publicering. Övriga steg i GAP-analysen kvarstår som förslag.

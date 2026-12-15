@@ -14,6 +14,8 @@ test('Knowledge cards and search contain only already selected article and guide
   const workspace = await readFile(workspacePath, 'utf8');
   assert.match(screen, /items\s*\.filter\(\(item\) => item\.contentType === 'article' \|\| item\.contentType === 'guide' \|\| item\.contentType === 'checklist'\)/);
   assert.match(screen, /\.sort\(compareGuideTitle\)/);
+  assert.match(screen, /const recommendedItems = visibleItems\.filter\(\(item\) => item\.recommended !== false\)\.sort\(compareReading\)/);
+  assert.match(screen, /const reason = featured \? readingReason\(item\.readingMatch\) : undefined/);
   assert.match(screen, /const candidates = showAllGuides \|\| hasSearchQuery \? visibleItems : recommendedItems/);
   assert.match(workspace, /items=\{visibleGuideContent\}/);
   assert.match(workspace, /onSelectContent=\{\(contentId\) => setKnowledgeFocus/);
