@@ -15,7 +15,7 @@ test('Knowledge distinguishes no published guides from a search with no matches 
   assert.ok(knowledge.includes("contentState === 'ready' && displayedItems.length === 0 && !hasSearchQuery && <MessageCard>"));
   assert.ok(knowledge.includes('Inget rekommenderat innehåll för'));
   assert.ok(knowledge.includes("visibleItems.length > 0 && hasSearchQuery && displayedItems.length === 0"));
-  assert.ok(knowledge.includes('accessibilityRole="button" accessibilityLabel="Öppna Checklistor" onPress={() => changeTab(\'Checklistor\')}'));
+  assert.ok(knowledge.includes('accessibilityRole="button" accessibilityLabel="Öppna listor för valpens fas" onPress={() => changeTab(\'Checklistor\')}'));
   assert.ok(knowledge.includes('accessibilityRole="button" accessibilityLabel="Öppna Vanliga frågor" onPress={() => changeTab(\'FAQ\')}'));
 });
 

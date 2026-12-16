@@ -14,6 +14,13 @@ const steps: readonly { tab: BottomNavDestination; title: string; description: s
   { tab: 'more', title: 'Fler verktyg', description: 'Hundprofil och appval finns samlade här.' },
 ];
 
+const illustrations: Partial<Record<BottomNavDestination, number>> = {
+  home: require('../../../assets/images/library-home.jpg'),
+  log: require('../../../assets/images/library-journal.jpg'),
+  training: require('../../../assets/images/library-home-training.jpg'),
+  knowledge: require('../../../assets/images/library-rest.jpg'),
+};
+
 export function StartGuide({ activeTab, expanded, onExpand, onNavigate, onClose }: {
   activeTab: BottomNavDestination;
   expanded: boolean;
@@ -24,11 +31,7 @@ export function StartGuide({ activeTab, expanded, onExpand, onNavigate, onClose 
   const stepIndex = Math.max(0, steps.findIndex(({ tab }) => tab === activeTab));
   const currentStep = steps[stepIndex];
   const nextStep = steps[stepIndex + 1];
-  const illustration = activeTab === 'training' ? 'training'
-    : activeTab === 'knowledge' ? 'knowledge' : null;
-  const illustrationSource = illustration === 'training'
-    ? require('../../../assets/images/library-home-training.jpg')
-    : illustration === 'knowledge' ? require('../../../assets/images/library-rest.jpg') : null;
+  const illustrationSource = illustrations[activeTab];
 
   function continueGuide() {
     if (nextStep) onNavigate(nextStep.tab);
@@ -37,7 +40,7 @@ export function StartGuide({ activeTab, expanded, onExpand, onNavigate, onClose 
 
   return <View testID="start-guide" style={styles.bubble} accessibilityLabel={`Startguide, steg ${stepIndex + 1} av ${steps.length}`}>
     {expanded ? <>
-      {illustration ? <>
+      {illustrationSource ? <>
         <View style={styles.stepLabel}>
           <Text style={styles.kicker}>KOM IGÅNG · {stepIndex + 1} AV {steps.length}</Text>
         </View>
@@ -46,7 +49,7 @@ export function StartGuide({ activeTab, expanded, onExpand, onNavigate, onClose 
             <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={styles.title}>{currentStep.title}</Text>
             <Text style={styles.description}>{currentStep.description}</Text>
           </View>
-          {illustrationSource && <EditorialImage testID="start-guide-still" source={illustrationSource} resizeMode="cover" style={styles.illustration} />}
+          <EditorialImage testID="start-guide-still" source={illustrationSource} resizeMode="cover" style={styles.illustration} />
         </View>
       </> : <View style={styles.copy}>
         <Text style={styles.kicker}>KOM IGÅNG · {stepIndex + 1} AV {steps.length}</Text>

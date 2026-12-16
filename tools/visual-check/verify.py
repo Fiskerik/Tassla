@@ -47,7 +47,7 @@ with sync_playwright() as p:
    open('home')
    expect(page.get_by_text(re.compile(r'^(?:God morgon!|Hej!|God kväll!)$')).first).to_be_visible()
    expect(page.get_by_text('Luna',exact=False).first).to_be_visible()
-   for heading in ['Just nu med Luna','Dagens att göra','Vad vill du göra nu?']:
+   for heading in ['Just nu med Luna','Dagens uppgifter','Vad vill du göra nu?']:
     expect(page.get_by_text(heading,exact=True)).to_be_visible()
    if review_mode:
     expect(page.get_by_text('Idag',exact=True)).to_have_count(0)
@@ -57,7 +57,7 @@ with sync_playwright() as p:
     expect(page.get_by_role('button',name='Miljöträning – nya ljud, inte klar, öppna Träning',exact=True)).to_be_visible()
    else:
     expect(page.get_by_text('Idag',exact=True)).to_have_count(0)
-    expect(page.get_by_role('button',name='Öppna dagens checklista',exact=True)).to_be_visible()
+    expect(page.get_by_role('button',name='Visa listan med dagens uppgifter',exact=True)).to_be_visible()
     expect(page.get_by_role('button',name='Hantera dagens aktiviteter',exact=True)).to_be_visible()
     for heading in ['Loggat idag','Nästa träningssteg','Planerat idag']:
      expect(page.get_by_text(heading,exact=True)).to_have_count(0)
@@ -164,8 +164,8 @@ with sync_playwright() as p:
     fixture_checkboxes.first.click();expect(page.get_by_text('2 av 5 klara',exact=True)).to_be_visible()
     page.screenshot(path=str(out/f'home-review-fixture-scroll-{width}.png'))
    else:
-    above_nav=[page.get_by_text(name,exact=True) for name in ['Just nu med Luna','Dagens att göra','Vad vill du göra nu?']]
-    above_nav += [page.get_by_role('button',name=name,exact=True) for name in ['Öppna dagens checklista','Hantera dagens aktiviteter']]
+    above_nav=[page.get_by_text(name,exact=True) for name in ['Just nu med Luna','Dagens uppgifter','Vad vill du göra nu?']]
+    above_nav += [page.get_by_role('button',name=name,exact=True) for name in ['Visa listan med dagens uppgifter','Hantera dagens aktiviteter']]
     for item in above_nav:
      box=item.bounding_box()
      assert box is not None and box['y']+box['height'] <= nav_box['y']-16,f'{item} lacks 16pt clearance above fixed navigation: {box} / {nav_box}'
@@ -182,7 +182,7 @@ with sync_playwright() as p:
    open('home','&state=loading');page.screenshot(path=str(out/f'home-content-loading-{width}.png'))
    open('home','&state=error');expect(page.get_by_role('button',name='Hämta guider igen')).to_be_visible();page.screenshot(path=str(out/f'home-content-error-{width}.png'))
    open('home','&state=empty&homeScenario=all-complete')
-   expect(page.get_by_role('button',name='Öppna dagens checklista',exact=True)).to_be_visible()
+   expect(page.get_by_role('button',name='Visa listan med dagens uppgifter',exact=True)).to_be_visible()
    expect(page.get_by_role('button',name='Hantera dagens aktiviteter',exact=True)).to_be_visible()
    page.screenshot(path=str(out/f'home-empty-{width}.png'))
    passed(f'Home source states and layout at {width}px')
@@ -285,10 +285,10 @@ with sync_playwright() as p:
   # The checklist link remains available in every Home read state and opens a Home child route.
   for scenario in ['ready','loading','error','empty']:
    open('home','&state='+scenario)
-   expect(page.get_by_role('button',name='Öppna dagens checklista',exact=True)).to_be_visible()
+   expect(page.get_by_role('button',name='Visa listan med dagens uppgifter',exact=True)).to_be_visible()
   page.set_viewport_size({'width':375,'height':home_viewport(844)})
   open('home')
-  page.get_by_role('button',name='Öppna dagens checklista',exact=True).click()
+  page.get_by_role('button',name='Visa listan med dagens uppgifter',exact=True).click()
   expect(page.get_by_test_id('daily-checklist-screen')).to_be_visible()
   expect(page.get_by_role('tab',name='Hem')).to_have_attribute('aria-selected','true')
   expect(page.get_by_text('Checklista',exact=True)).to_be_visible()
@@ -310,11 +310,11 @@ with sync_playwright() as p:
   for scenario in ['loading','error']:
    open('checklist','&checklistCount=7&state='+scenario)
    if scenario=='loading':
-    expect(page.get_by_label('Dagens checklista hämtas')).to_be_visible()
+    expect(page.get_by_label('Dagens uppgifter hämtas')).to_be_visible()
     expect(page.get_by_test_id('daily-checklist-progress')).to_have_count(0)
    else:
-    expect(page.get_by_text('Checklistan kunde inte hämtas',exact=True)).to_be_visible()
-    expect(page.get_by_role('button',name='Hämta checklistan igen',exact=True)).to_be_visible()
+    expect(page.get_by_text('Dagens uppgifter kunde inte hämtas',exact=True)).to_be_visible()
+    expect(page.get_by_role('button',name='Hämta dagens uppgifter igen',exact=True)).to_be_visible()
     expect(page.get_by_test_id('daily-checklist-progress')).to_have_count(0)
    page.screenshot(path=str(out/f'checklist-{scenario}-375.png'))
   passed('Checklist loading and read-error states do not claim an empty or complete list')
@@ -401,7 +401,7 @@ with sync_playwright() as p:
   source_row.click()
   expect(page.get_by_test_id('home-training-step-detail')).to_be_visible()
   expect(page.get_by_role('tab',name='Hem')).to_have_attribute('aria-selected','true')
-  detail_back=page.get_by_role('button',name='Tillbaka till Checklistan',exact=True)
+  detail_back=page.get_by_role('button',name='Tillbaka till uppgifter',exact=True)
   expect(detail_back).to_be_visible()
   detail_back_box=detail_back.bounding_box();assert detail_back_box is not None and detail_back_box['y']<150,f'training detail did not open at the top with its back action visible: {detail_back_box}'
   page.screenshot(path=str(out/'checklist-training-detail-375.png'))
@@ -416,7 +416,7 @@ with sync_playwright() as p:
   passed('Training detail opens at top with a visible back action; lower checklist row returns at its saved scroll position')
   page.get_by_role('button',name='Tillbaka till Hem',exact=True).click()
   expect(page.get_by_text('Just nu med Luna',exact=True)).to_be_visible()
-  page.get_by_role('button',name='Öppna dagens checklista',exact=True).click()
+  page.get_by_role('button',name='Visa listan med dagens uppgifter',exact=True).click()
   reopened_back=page.get_by_role('button',name='Tillbaka till Hem',exact=True)
   expect(reopened_back).to_be_visible()
   reopened_back_box=reopened_back.bounding_box();assert reopened_back_box is not None and reopened_back_box['y']<150,f'Checklist reopened below its top after leaving the flow: {reopened_back_box}'
@@ -427,7 +427,7 @@ with sync_playwright() as p:
   page.get_by_role('button',name='Byt hund i testfixture',exact=True).scroll_into_view_if_needed()
   page.get_by_role('button',name='Byt hund i testfixture',exact=True).click()
   expect(page.get_by_text('Just nu med Milo',exact=True)).to_be_visible()
-  page.get_by_role('button',name='Öppna dagens checklista',exact=True).click()
+  page.get_by_role('button',name='Visa listan med dagens uppgifter',exact=True).click()
   scope_back=page.get_by_role('button',name='Tillbaka till Hem',exact=True)
   expect(scope_back).to_be_visible()
   scope_back_box=scope_back.bounding_box();assert scope_back_box is not None and scope_back_box['y']<150,f'Checklist after scope invalidation reopened below the top: {scope_back_box}'

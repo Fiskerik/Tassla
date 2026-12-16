@@ -33,7 +33,7 @@ export function MoreScreen({ dogName, onNavigate, onStartGuide, signOutError, si
     <MotionPressable accessibilityRole="button" accessibilityLabel={`Hundprofil för ${dogName}`}
       accessibilityHint="Visa uppgifter, redigera eller byt hund" onPress={() => onNavigate('profile')}
       style={({ pressed }) => [styles.profile, pressed && styles.pressed]}>
-      <EditorialImage source={require('../../../assets/images/library-first-meeting.jpg')} style={styles.profileImage} />
+      <EditorialImage source={require('../../../assets/images/library-profile.jpg')} style={styles.profileImage} />
       <View style={styles.copy}>
         <Text style={styles.detail}>Hundprofil</Text>
         <Text style={styles.name}>{dogName}</Text>

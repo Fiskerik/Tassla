@@ -218,7 +218,7 @@ function SelectionRow({ iconsLoaded, icon, title, detail, checked, disabled, onP
 function SnapshotPreview({ snapshot, compact }: { snapshot: PassportSnapshot; compact: boolean }) {
   return <View>
     {snapshot.selected.profile && <View>
-      {snapshot.dog ? <DogCard compact={compact} name={snapshot.dog.name} breed={snapshot.dog.breed} age={`${snapshot.dog.ageLabel} · Född ${snapshot.dog.birthDate}`} /> : <Text style={styles.body}>Hunduppgifter saknas.</Text>}
+      {snapshot.dog ? <DogCard compact={compact} name={snapshot.dog.name} breed={snapshot.dog.breed} age={`${snapshot.dog.ageLabel}\nFödd ${snapshot.dog.birthDate}`} /> : <Text style={styles.body}>Hunduppgifter saknas.</Text>}
     </View>}
     {snapshot.selected.latestWeight && <View style={styles.snapshotSection}>
       <Text style={styles.snapshotHeading}>Senaste vikten</Text>

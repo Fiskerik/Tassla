@@ -36,6 +36,14 @@ def assert_step(page, index):
     expect(page.get_by_role('heading', name=step_titles[index], exact=True)).to_be_visible()
     expect(page.get_by_text(f'KOM IGÅNG · {index + 1} AV 5', exact=True)).to_be_visible()
     expect(page.get_by_role('tab', name=tabs[index], exact=True)).to_have_attribute('aria-selected', 'true')
+    still = page.get_by_test_id('start-guide-still')
+    if index == 4:
+        expect(still).to_have_count(0)
+    else:
+        expect(still).to_be_visible()
+        image = still.locator('img').first
+        expect(image).to_have_count(1)
+        assert image.evaluate('async img => { await img.decode(); return img.naturalWidth === 1200 && img.naturalHeight === 800 }')
 
 
 def capture(page, name):
@@ -52,7 +60,7 @@ with sync_playwright() as playwright:
         page = browser.new_page(viewport={'width': 390, 'height': height}, device_scale_factor=2, reduced_motion='reduce')
         page.on('pageerror', lambda error: page_errors.append(str(error)))
         open_route(page, 'start-guide')
-        home = page.get_by_role('region', name='Dagens att göra', exact=True)
+        home = page.get_by_role('region', name='Dagens uppgifter', exact=True)
         expect(home).to_be_visible()
         menu = assert_menu_visible(page)
         expect(page.get_by_text('Kom igång', exact=True)).to_be_visible()

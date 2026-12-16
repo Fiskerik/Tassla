@@ -87,7 +87,7 @@ with sync_playwright() as playwright:
         for width in (375, 430):
             page = browser.new_page(viewport={'width': width, 'height': 844})
             page.goto(f'{review_base}?screen=home&homeScenario=product-daily&progression=confirmed')
-            expect(page.get_by_text('3/7 · Framsteg', exact=True)).to_be_visible()
+            expect(page.get_by_test_id('home-open-progress').get_by_text('3/7', exact=True)).to_be_visible()
             for label in ('Kissa', 'Fyll på vatten', 'Ta på sele'):
                 expect(page.get_by_text(label, exact=True)).to_be_visible()
             expect(page.get_by_text('Gå en kort runda', exact=True)).to_have_count(0)
@@ -96,7 +96,7 @@ with sync_playwright() as playwright:
                 box = page.get_by_role('button', name=label, exact=True).bounding_box()
                 assert nav and box and box['y'] + box['height'] <= nav['y'] + 1, f'{label} is covered by navigation: {box}, {nav}'
             page.screenshot(path=str(out / f'full-day-journey-{width}-compact.png'))
-            page.get_by_role('button', name='Öppna Checklistor', exact=True).click()
+            page.get_by_role('button', name='Visa listan med dagens uppgifter', exact=True).click()
             expect(page.get_by_text('Gå en kort runda', exact=True)).to_be_visible()
             expect(page.get_by_text('Torka tassar', exact=True)).to_be_visible()
             expect(page.get_by_text('Utforska i egen takt', exact=True)).to_be_visible()

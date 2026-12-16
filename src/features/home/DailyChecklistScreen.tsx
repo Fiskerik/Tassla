@@ -140,8 +140,8 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
   }
 
   return <View testID="daily-checklist-screen" style={styles.page}>
-    <AppBar mode="Back" title="Checklistor" actionLabel="Tillbaka till Hem" onAction={onBack} variant="compact" />
-    <Tabs items={CHECKLIST_FILTERS} active={filter} variant="rev02-segmented" activeTone="home" accessibilityLabel="Filtrera checklistor" stackOnCompact onChange={(value) => {
+    <AppBar mode="Back" title={showingToday ? 'Dagens uppgifter' : 'Uppgifter'} actionLabel="Tillbaka till Hem" onAction={onBack} variant="compact" />
+    <Tabs items={CHECKLIST_FILTERS} active={filter} variant="rev02-segmented" activeTone="home" accessibilityLabel="Filtrera uppgifter" stackOnCompact onChange={(value) => {
       if (isChecklistFilter(value)) {
         upcomingRoutineRequest.current += 1;
         setRoutineSourceLoadingId(null);
@@ -162,16 +162,16 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
       <MessageCard tone="error">{showingUpcoming ? 'Några planerade aktiviteter kunde inte hämtas.' : 'Några sparade uppgifter kunde inte hämtas.'}</MessageCard>
       {onRetryRange ? <Button variant="tertiary" label="Försök igen" accessibilityLabel={showingUpcoming ? 'Hämta planerade aktiviteter igen' : 'Hämta sparade uppgifter igen'} onPress={onRetryRange} /> : null}
     </View> : null}
-    {isLoading ? <View accessibilityLabel={showingToday ? 'Dagens checklista hämtas' : showingUpcoming ? 'Planerade aktiviteter hämtas' : 'Sparade uppgifter hämtas'} style={styles.stateCard}>
+    {isLoading ? <View accessibilityLabel={showingToday ? 'Dagens uppgifter hämtas' : showingUpcoming ? 'Planerade aktiviteter hämtas' : 'Sparade uppgifter hämtas'} style={styles.stateCard}>
       <Skeleton shape="row" lines={4} />
     </View> : null}
     {hasError ? <Card variant="home"><View style={styles.stateCard}>
-      <Text accessibilityRole="header" style={styles.stateTitle}>{showingToday ? 'Checklistan kunde inte hämtas' : showingUpcoming ? 'Planerade aktiviteter kunde inte hämtas' : 'Sparade uppgifter kunde inte hämtas'}</Text>
-      {retry ? <Button variant="tertiary" label="Försök igen" accessibilityLabel={showingToday ? 'Hämta checklistan igen' : showingUpcoming ? 'Hämta planerade aktiviteter igen' : 'Hämta sparade uppgifter igen'} onPress={retry} /> : null}
+      <Text accessibilityRole="header" style={styles.stateTitle}>{showingToday ? 'Dagens uppgifter kunde inte hämtas' : showingUpcoming ? 'Planerade aktiviteter kunde inte hämtas' : 'Sparade uppgifter kunde inte hämtas'}</Text>
+      {retry ? <Button variant="tertiary" label="Försök igen" accessibilityLabel={showingToday ? 'Hämta dagens uppgifter igen' : showingUpcoming ? 'Hämta planerade aktiviteter igen' : 'Hämta sparade uppgifter igen'} onPress={retry} /> : null}
     </View></Card> : null}
     {isEmpty ? <Card variant="home"><View style={styles.stateCard}>
       <Text accessibilityRole="header" style={styles.stateTitle}>{showingToday ? 'Inga aktiviteter idag' : showingUpcoming ? 'Inget planerat den närmaste veckan' : 'Inga sparade uppgifter i perioden'}</Text>
-      {showingToday && refreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens checklista uppdateras" size="small" color={tokens.colors.textSecondary} /> : null}
+      {showingToday && refreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.textSecondary} /> : null}
       {showingToday ? <Button label="Hantera dagens aktiviteter" accessibilityLabel="Hantera dagens aktiviteter" onPress={() => openManager()} /> : null}
     </View></Card> : null}
 
@@ -179,7 +179,7 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
       <View style={styles.summary}>
         <Text accessibilityRole="header" accessibilityLabel={'Idag, ' + dateLabel} style={styles.cardHeading}>Idag</Text>
         <Text style={styles.count}>{completedCount} av {activities.length} klara</Text>
-        {refreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens checklista uppdateras" size="small" color={tokens.colors.textSecondary} /> : null}
+        {refreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.textSecondary} /> : null}
         <MotionPressable accessibilityRole="button" accessibilityLabel="Hantera rutiner och aktiviteter" onPress={() => openManager()}
           style={({ pressed }) => [styles.manageAction, pressed && styles.pressed]}>
           <Ionicons name="settings-outline" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />

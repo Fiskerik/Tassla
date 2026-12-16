@@ -17208,6 +17208,347 @@
         }
       ],
       "next_step": "Reviewer PASS v1.1. pnpm check 952/952, diffkontroll, QA, UI Critic och Security genomförda. Steg 2 är lokalt. Nästa föreslagna prov är P0.3 för dagsuppgifter och faslistor."
+    },
+    {
+      "id": "TASSLA-DAILY-03",
+      "title": "Dagens uppgifter, listor för valpens fas och tydlig utvecklingslänk",
+      "status": "done",
+      "risk": "M",
+      "depends_on": [
+        "TASSLA-JOURNEY-02"
+      ],
+      "base_commit": "a94c7d24e363d0ba6920486b9a3c8bc3bd3dfb92",
+      "plan_version": "1",
+      "mvp_requirement": "P0.3. Skilj dagens uppgifter från faslistor. Gör vägen till utveckling tydligare från Hem och Hundprofil.",
+      "plan": "docs/tasks/dev/TASSLA-DAILY-03.md",
+      "write_paths": [
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/ProductWorkspace.tsx",
+        "src/features/onboarding/DogProfileScreen.tsx",
+        "src/features/home/DailyChecklistScreen.tsx",
+        "src/features/home/DailyProgressScreen.tsx",
+        "src/features/home/daily-activity-recovery.ts",
+        "src/features/home/RoutineNotSelectedNotice.tsx",
+        "src/features/knowledge/KnowledgeScreen.tsx",
+        "src/features/knowledge/PuppyChecklistScreen.tsx",
+        "src/features/health/PlannedHealthScreen.tsx",
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/home/README.md",
+        "tests/home-vision.test.mjs",
+        "tests/profile-screen-policy.test.mjs",
+        "tests/daily-activity-ui.test.mjs",
+        "tests/daily-checklist-route.test.mjs",
+        "tests/daily-checklist-screen.test.mjs",
+        "tests/home-log-empty-feedback.test.mjs",
+        "tests/knowledge-search-screen.test.mjs",
+        "tests/knowledge-training-empty-feedback.test.mjs",
+        "tests/daily-activity-model.test.mjs",
+        "tools/visual-check/render-tour-pass-evidence.py",
+        "tools/visual-check/verify-checklist-filters.py",
+        "tools/visual-check/verify-compact-layout.py",
+        "tools/visual-check/verify-knowledge-read-checklist.py",
+        "tools/visual-check/verify-know02.py",
+        "tools/visual-check/verify-start-guide.py",
+        "tools/visual-check/verify-traction-home.py",
+        "tools/visual-check/verify-ui-copy-cleanup.py",
+        "tools/visual-check/verify-ui-r02-04.py",
+        "tools/visual-check/verify-vision-r02-home-panels.py",
+        "tools/visual-check/verify.py",
+        "tools/visual-check/app.tsx",
+        "tools/visual-check/verify-daily-journey.py"
+      ],
+      "acceptance": [
+        "Utveckling öppnar från Hem och Hundprofil och återgår till rätt ursprung.",
+        "Dagliga uppgifter och listor för valpens fas har skilda ingångar och resultat. Loggning ger ingen bock. Samma bekräftade antal på Hem, i dagsvyn och Framsteg."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web, UI Critic, QA, Reviewer"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Architect och Critic godkände v1. UI Critic såg före-render och stödvyn."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Utvecklingsvägar först. Därefter dagliga uppgifter och listor för valpens fas."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Utvecklingsvägar, uppgifter och listor uppdaterade. UI Critic såg samtliga fem paneler och profilen. Riktat 160/160. Webbresor med dubbeltryck och återhämtning i 390 × 844 samt 375 × 667."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "QA PASS för båda resorna, oberoende 35/35, 953/953 i full kontroll. Verklig iPhone och databastest återstår."
+        },
+        {
+          "from": "review",
+          "to": "blocked",
+          "actor": "coordinator",
+          "evidence": "Reviewer BLOCK. Isolera deltat från äldre filer och rätta feltext i Kunskaps faslista före ny granskning."
+        },
+        {
+          "from": "blocked",
+          "to": "planned",
+          "actor": "coordinator",
+          "evidence": "Erik beställde egen helhetsgranskning. Äldre ändringar avgränsade med startkopior och separat diff."
+        },
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Oförändrad v1 med tidigare arkitektgranskning. Koordinatorn granskar själv enligt Eriks besked."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Rättat faslistans felmeddelande med riktat regressionstest."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "954/954 efter rättning, dagsflöden och profil provade med syntetiska data."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Tidigare QA PASS för resorna följdes av egen omkontroll av feltext, differens och renderade vyer."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen slutgranskning på Eriks uppdrag. Båda fynd åtgärdade. Ingen ny extern reviewer. Nästa del är träningens fortsättningskort."
+        }
+      ],
+      "next_step": "Egen slutgranskning på Eriks uppdrag. Båda fynd åtgärdade. Ingen ny extern reviewer. Nästa del är träningens fortsättningskort."
+    },
+    {
+      "id": "TASSLA-TRAINING-04",
+      "title": "Rätt nästa steg i Träning",
+      "status": "done",
+      "risk": "M",
+      "base_commit": "a94c7d24e363d0ba6920486b9a3c8bc3bd3dfb92",
+      "plan_version": "1",
+      "mvp_requirement": "P1.1. Skilj tidigare aktivitetsmarkeringar från en sparad träningsresa på översikten och vid start.",
+      "plan": "docs/tasks/dev/TASSLA-TRAINING-04.md",
+      "write_paths": [
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/training/README.md",
+        "tests/training-overview.test.mjs",
+        "tests/training-screen-policy.test.mjs",
+        "tools/visual-check/verify-training-continue-progress.py"
+      ],
+      "acceptance": [
+        "Fortsätt kräver bekräftad resa och rätt steg. Öppning och retur ändrar ingen status.",
+        "Förklara första steget vid ny resa med tidigare markering. Prova aktiv, ny, pausad och osäker status."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "Syntetiska RN Web-prov och egen granskning enligt Eriks uppdrag"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Egen planprövning enligt Eriks instruktion. Befintliga datavägar och komponenter behålls."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Föreprov och startkopior sparade. Huvudsessionen är ensam skrivare."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Egen implementation och städning. 75 riktade, 954/954, 12 webbfall."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen kontroll av syntetiskt flöde och återgång. Ingår inte telefonprov."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning på Eriks uttryckliga uppdrag. Öppning behåller markeringar och separat start återgår till rätt steg. Nästa är Påminnelser."
+        }
+      ],
+      "next_step": "Egen granskning på Eriks uttryckliga uppdrag. Öppning behåller markeringar och separat start återgår till rätt steg. Nästa är Påminnelser.",
+      "depends_on": [
+        "TASSLA-DAILY-03"
+      ]
+    },
+    {
+      "id": "TASSLA-SUPPORT-05",
+      "title": "Påminnelser och läsbara hunduppgifter",
+      "status": "done",
+      "risk": "M",
+      "base_commit": "a94c7d24e363d0ba6920486b9a3c8bc3bd3dfb92",
+      "plan_version": "2",
+      "mvp_requirement": "P1.2. Låt ägaren välja vad påminnelsen gäller först. Rätta två stödytefel från genomgången.",
+      "plan": "docs/tasks/dev/TASSLA-SUPPORT-05.md",
+      "write_paths": [
+        "src/features/notifications/NotificationSettingsScreen.tsx",
+        "src/features/notifications/README.md",
+        "src/features/onboarding/DogProfileScreen.tsx",
+        "src/features/passport/PassportScreen.tsx",
+        "tools/visual-check/verify-traction-reminders.py",
+        "tools/visual-check/verify-daily-journey.py",
+        "src/features/home/ProductWorkspace.tsx",
+        "src/notifications/notification-service.ts",
+        "tests/notifications.test.mjs",
+        "tools/visual-check/verify-ui-r02-04.py"
+      ],
+      "acceptance": [
+        "Visa önskemål och spara före telefonens separata kontroll. Ingen automatisk begäran eller påstådd leverans. Prova nekad och tillåten status, lokala val och retur.",
+        "Samma uppgiftsnamn som på Hem. Visa födelsedatum på egen rad i båda hundkorten och bevara datumformat och PDF.",
+        "Avstängt appval ger inget besked om telefonen. Skilj ej avgjort från nekat. Kontrollera redan sparade val efter uttryckligt tillstånd."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "Syntetiska RN Web-prov och egen granskning enligt Eriks uppdrag"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Egen planprövning enligt Eriks instruktion. Befintliga datavägar och komponenter behålls."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Föreprov och startkopior sparade. Huvudsessionen är ensam skrivare."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Egen implementation och städning. 955/955 och prov av behörighet, nekad åtkomst, sparfel, datum och retur."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen kontroll av syntetiskt flöde och återgång. Ingår inte telefonprov."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning på Eriks uttryckliga uppdrag. Sparade val hålls skilda från telefonens behörighet. Nästa lokala prov gäller träningspass, hundbyte och äldre version."
+        }
+      ],
+      "next_step": "Egen granskning på Eriks uttryckliga uppdrag. Sparade val hålls skilda från telefonens behörighet. Nästa lokala prov gäller träningspass, hundbyte och äldre version.",
+      "depends_on": [
+        "TASSLA-TRAINING-04"
+      ]
+    },
+    {
+      "id": "TASSLA-LIBRARY-06",
+      "title": "Framsteg och fler motiv",
+      "status": "done",
+      "risk": "M",
+      "base_commit": "a94c7d24e363d0ba6920486b9a3c8bc3bd3dfb92",
+      "plan_version": "1",
+      "mvp_requirement": "Hem, Mer och Kom igång. Gör framstegen lättare att läsa och ge olika uppgifter egna motiv.",
+      "plan": "docs/tasks/dev/TASSLA-LIBRARY-06.md",
+      "write_paths": [
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/README.md",
+        "tests/home-vision.test.mjs",
+        "tools/visual-check/verify-daily-journey.py",
+        "tools/visual-check/verify-traction-home.py",
+        "tools/visual-check/verify-vision-r02-home-panels.py",
+        "src/features/more/MoreScreen.tsx",
+        "src/features/onboarding/StartGuide.tsx",
+        "tools/visual-check/verify-start-guide.py",
+        "docs/design/start-guide-illustrations.md",
+        "assets/images/README.md",
+        "assets/images/library-profile.jpg",
+        "assets/images/library-journal.jpg",
+        "assets/images/library-window.jpg",
+        "assets/images/library-home.jpg",
+        "assets/lottie/daily-journal.json",
+        "assets/lottie/walk-ball.json",
+        "assets/lottie/new-milestone.json",
+        "assets/lottie/water-bowl.json",
+        "assets/lottie/read-guide.json",
+        "assets/lottie/reminder-bell.json",
+        "assets/lottie/README.md",
+        "tests/tassla-illustrations.test.mjs"
+      ],
+      "acceptance": [
+        "Direktväg till dagens framsteg med diagramikon, riktig räknare och minst 44 pt. Oförändrat tillgängligt namn och återgång.",
+        "Sex egna Lottie-motiv för biblioteket och fyra lokala stillbilder i passande vyer. Kontrollera återgivning, bildkällor och att rörelse är frivillig i galleriet."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "Syntetiska RN Web-prov och egen granskning enligt Eriks uppdrag"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Egen planprövning enligt Eriks instruktion. Befintliga datavägar och komponenter behålls."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Föreprov och startkopior sparade. Huvudsessionen är ensam skrivare."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Egen implementation och städning. 957/957, 216 Lottie-rutor, 390 × 844 samt korta skärmar."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen kontroll av syntetiskt flöde och återgång. Ingår inte telefonprov."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning på Eriks uttryckliga uppdrag. Bildbibliotek och diagram verifierade. Nästa är träningsresan."
+        }
+      ],
+      "next_step": "Egen granskning på Eriks uttryckliga uppdrag. Bildbibliotek och diagram verifierade. Nästa är träningsresan.",
+      "depends_on": [
+        "TASSLA-SUPPORT-05"
+      ]
     }
   ]
 }

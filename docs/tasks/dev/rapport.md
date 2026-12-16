@@ -1602,3 +1602,25 @@ Gemensam ikonfamilj på Hem, i bottenmenyn och i Logga. Syntetiska webbresor kon
 ## 2026-12-14 · TASSLA-JOURNEY-02
 
 Steg 1 pushades till `codex/astra-mods` i `7603c572bfa443227afd2174943d3f656db3d134`. [Personlig läsning från Hem, Kunskap och Utveckling](TASSLA-JOURNEY-02.md) är lokalt genomförd. Delat urval för datum och ålder, synlig motivering och samma version när texten passar i alla tre vyer. 15 syntetiska läsresor, sök och bibliotek provade. Första helkörningen fångade två föråldrade profilprov. Efter v1.1 passerade riktat 59/59 och `pnpm check` 952/952. Diffkontroll, kövalidering, UI Critic, Security, QA och Reviewer genomförda. Kvar är prov på fysisk iPhone med VoiceOver och mot verklig Supabase/RLS samt kontroll av faktiskt publicerat utbud. Steg 2 är inte pushat. Nästa förslag är att prova P0.3 med skilda benämningar på dagsuppgifter och faslistor och kontroll av vad en bock respektive loggning ändrar.
+
+### 2026-12-16 · TASSLA-DAILY-03
+
+[Checkpoint 2](TASSLA-DAILY-03.md) dokumenterar faktiska vägar, avgränsning mot startkopior, åtgärdad feltext och Eriks nya granskningsuppdrag. Utveckling och dagens uppgifter lokalt provade, pnpm check 954/954. Före och efter i chattens daily3/vardagen.html. Nästa steg är att skilja aktivitet från sparad träningsresa.
+
+### 2026-12-16 · [TASSLA-TRAINING-04](TASSLA-TRAINING-04.md)
+
+Samtliga angivna filer ändrade. Rättade skillnaden mellan läsning och fortsättning, status vid läsfel och förklaring före start. Ingen skrivning vid öppning. Städade villkor, ikonval och gammal ordningsbeskrivning. Jämförde panel 6 och före/efter inklusive retur. 75 riktade tester, 954/954 i pnpm check, 12 scenarier i RN Web. Efter aktiv start öppnades steg 1 utan tillgodoräknat pass, sedan program, tillbaka och samma steg. Äldre Insikter och Tränings bildbeskärning provade separat inklusive bildfel. Ingen ny extern granskning, ingen verifiering mot live-RLS, iPhone, gammal publicerad version eller hundbyte i en fysisk session.
+
+Nästa steg är val före behörighet i Påminnelser och hela datum i hundkortet.
+
+### 2026-12-16 · [TASSLA-SUPPORT-05](TASSLA-SUPPORT-05.md)
+
+Alla skrivvägar i v1 och v2 berördes. Ägarens val står först. Sparande och behörighetsbegäran provades separat även vid sparfel. Avstängt appval kan inte längre ge en påhittad tillåtelse. Ej avgjort och nekat har separata statusar. Efter uttryckligt tillstånd stäms aktiva sparade val av. Datum provade i Hundprofil och Tassla-pass med återgång. Städade upprepade knapptexter, gamla namn, indrag och guide. Egen kontroll mot stödvyer, startkopior och datavägar. RN Web vid 320, 375 och 430 för val, 390 × 844 samt 375 × 667 för datum och dagsresor. 955/955 i pnpm check. Lokala gallerier daily3/genomgang.html med 39 jämförelser och daily3/oversikt.html med 28 syntetiska vyer. Ingen verifiering av fysisk leverans, native-dialog, iPhone, PDF-export, Supabase eller distribution.
+
+Nästa lokala prov är träningspass, separat delmål, byte av hund och äldre programversion. På telefon återstår att öppna en levererad notis efter byte av aktiv hund.
+
+### 2026-12-16 · [TASSLA-LIBRARY-06](TASSLA-LIBRARY-06.md)
+
+Alla angivna filer ändrade. Granskade före och efter för Hem, panel 1, framsteg och återgång samt Kom igång. Diagrammet och 1/3 har kvar tillgängligt namn. Fyra nya stillbilder är kopplade till Hem, Logg, Mer och tomt innehåll. Sex nya vektoranimeringar i assets/lottie med 36 renderade rutor vardera i Lottie Web. Chattens bibliotek innehåller nio illustrationer och åtta animationer med manuell uppspelning. Provade länkar, avkodning, Minska rörelse och båda guidehöjderna. Städade bildval och gamla kontrolltexter. pnpm check 957/957 och RN Web godkända lokalt. Ingen ny spelare eller native-verifiering.
+
+Isolera ändringarna sedan startkopiorna före commit och push. Fortsätt därefter med träningspass och separat delmål.

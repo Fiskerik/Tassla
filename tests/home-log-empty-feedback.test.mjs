@@ -22,7 +22,7 @@ test('Home training errors point to the existing Träna destination and its same
 });
 
 test('Home daily empty state keeps its arrow to Checklistor and successful selections are confirmed by a scoped reread', () => {
-  assert.match(home, /accessibilityLabel="Öppna Checklistor"[\s\S]*?onPress=\{onPress\}/);
+  assert.match(home, /accessibilityLabel="Visa listan med dagens uppgifter"[\s\S]*?onPress=\{onPress\}/);
   assert.doesNotMatch(home, /accessibilityLabel="Hantera rutiner och dagens aktiviteter"/);
   assert.match(home, /dailyProgress\.coverage === 'empty'[\s\S]*?Inget planerat idag\./);
   assert.match(home, /emptyDay && onCreateRoutine \? <MotionPressable[\s\S]*?onPress=\{\(\) => openManager\(null, true\)\}[\s\S]*?Planera dagen/);

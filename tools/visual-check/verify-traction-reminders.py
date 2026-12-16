@@ -3,16 +3,21 @@ import os
 from playwright.sync_api import expect, sync_playwright
 
 base = os.getenv('TASSLA_UI_BASE_URL', 'http://127.0.0.1:49152/')
-out = Path('docs/design/evidence/traction-reminders-01')
+out = Path(os.environ.get('TASSLA_UI_EVIDENCE', 'docs/design/evidence/traction-reminders-01'))
 out.mkdir(parents=True, exist_ok=True)
 errors = []
 with sync_playwright() as p:
-    browser = p.chromium.launch(headless=True, executable_path='/usr/bin/chromium', args=['--no-sandbox'])
+    browser = p.chromium.launch(headless=True, executable_path=os.environ.get('TASSLA_UI_CHROMIUM', '/usr/bin/chromium'), args=['--no-sandbox'])
     for width, height in [(320, 667), (375, 844), (430, 844)]:
         page = browser.new_page(viewport={'width': width, 'height': height})
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.goto(base + '?screen=reminders')
-        routine = page.get_by_role('checkbox', name='Påminn om checklistan')
+        routine = page.get_by_role('checkbox', name='Påminn om dagens uppgifter')
+        save = page.get_by_role('button', name='Spara val')
+        phone = page.get_by_text('Telefonens notiser', exact=True)
+        expect(phone).to_be_visible()
+        assert routine.bounding_box()['y'] < save.bounding_box()['y'] < phone.bounding_box()['y']
+        expect(page.get_by_text('Tillstånd ej bekräftat', exact=True)).to_be_visible()
         phase = page.get_by_role('checkbox', name='Påminn vid ny åldersfas')
         training = page.get_by_role('checkbox', name='Påminn om träning')
         expect(routine).not_to_be_checked()
@@ -36,7 +41,6 @@ with sync_playwright() as p:
             modal.get_by_role('button', name='Avbryt tid').click()
             expect(modal).to_have_count(0)
             page.wait_for_timeout(400)
-        save = page.get_by_role('button', name='Spara val')
         save.scroll_into_view_if_needed()
         page.screenshot(path=str(out / f'reminders-selected-{width}.png'))
         save.click()
@@ -50,7 +54,19 @@ with sync_playwright() as p:
         value = page.evaluate('window.__tasslaReminderSavedPreferences')
         assert not value['routineEnabled'] and value['routineMinutes'] == 540
         assert page.evaluate("document.getElementById('root').scrollWidth <= document.getElementById('root').clientWidth + 1")
+        page.goto(base + '?screen=reminders&state=denied')
+        expect(page.get_by_text('Avstängda i telefonen', exact=True)).to_be_visible()
+        expect(page.get_by_text('Du kan spara dina val här.', exact=False)).to_be_visible()
+        routine.click()
+        save.click()
+        assert page.evaluate('window.__tasslaReminderSavedPreferences.routineEnabled')
+        expect(page.get_by_text('Avstängda i telefonen', exact=True)).to_be_visible()
+        page.goto(base + '?screen=reminders&state=granted')
+        expect(page.get_by_text('Tillåtna', exact=True)).to_be_visible()
+        expect(page.get_by_role('button', name='Kontrollera notistillstånd')).to_be_visible()
+        page.get_by_role('button', name='Tillbaka till Mer').click()
+        expect(page.get_by_role('heading', name='Mer', exact=True)).to_be_visible()
         page.close()
     browser.close()
 assert not errors, errors
-print('PASS: opt-in reminders and saved settings at 320/375/430,; synthetic RN Web')
+print('PASS: opt-in reminders and saved settings at 320/375/430, synthetic RN Web')

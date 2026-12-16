@@ -1,5 +1,14 @@
 # Tillfälliga bildassets
 
+## Fyra nya stillbilder · TASSLA-LIBRARY-06
+
+Originalillustrationer för Tassla skapade 2026-12-16 med OpenAI ImageGen. Referenserna var bibliotekets hemmaträning och vila. Lokala appkopior är proportionellt komprimerade till 1200 × 800. SHA-256 gäller originalet.
+
+- `library-home.jpg` · Hemma i hallen · Hem i startguiden · `exec-1ebb595b-20b2-4bf6-99f9-f86f0f041d25.png` · `0f6c2842818e466ee53ad8aa49fe1c1568f28cf3f1b8e873ef4b39800a023fd4`
+- `library-journal.jpg` · Dagens anteckning · Logg i startguiden · `exec-7ce3e56c-148f-455d-bbd4-46b5be2c93d5.png` · `630e16da43140037a10933fd17f676f8777331df1f7dcd192a3c4b5e6668d22e`
+- `library-profile.jpg` · Egen profil · Hundprofil under Mer · `exec-f81da75a-f471-4a9d-b941-f63052076dfd.png` · `f12d7e91ad25c6e29670787b952ae6c816225a9efc0e8ee8ac57a2de3d32262f`
+- `library-window.jpg` · Vid fönstret · Hem utan aktuellt läs- eller träningstips · `exec-0423936d-dfae-4715-985d-4bc34e9602d7.png` · `592a566df14bf2360792e4f8a8ba1c738246f50256581808d394d2097666ef4e`
+
 ## Bildbibliotekets stillbilder — LIBRARY-STILLS-01
 
 Fem tidigare framtagna illustrationer från `Tasslas bildbibliotek` återanvänds i appen. Lokala kopior är hela 1200 × 800 JPEG-bilder, komprimerade proportionerligt utan beskärning. Originalnamn och SHA-256 för källfilerna finns i den lokala asset-provenansen från urvalet. De avsedda användningarna och artikelversionernas fokus anges i `src/features/knowledge/editorial-image-assignment.ts`.

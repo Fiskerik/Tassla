@@ -80,7 +80,7 @@ with sync_playwright() as playwright:
                 getComputedStyle(fill).backgroundColor === 'rgb(255, 221, 137)').length === 1
     """)
 
-    check_compact_tabs(page, "screen=checklist", "Filtrera checklistor", "Kommande")
+    check_compact_tabs(page, "screen=checklist", "Filtrera uppgifter", "Kommande")
     check_compact_tabs(page, "screen=health", "Avsnitt", "Vikt", destination="Vikt")
     check_compact_tabs(
         page, "screen=log&logScenario=insights-many", "Period för insikter", "Sedan första loggen",

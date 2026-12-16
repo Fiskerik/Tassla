@@ -816,3 +816,7 @@ Appändringarna och normaltextbilderna finns i `c0bb721973823f6cfe19ba7c40004bfc
 ### TASSLA-JOURNEY-01, TASSLA-COPY-GUARD-01, TASSLA-ICONS-02 och TASSLA-ROUTINE-01 · 2026-12-14
 
 [Genomlysning och presentationskontroll](../tasks/dev/TASSLA-JOURNEY-01.md) samt [ikoner och första rutinen](../tasks/dev/TASSLA-DAILY-02.md) committades och pushades till `codex/astra-mods` i `7603c572bfa443227afd2174943d3f656db3d134`. Kontrollerna före commit och push passerade med 947/947. TestFlight-build okänd. Nästa lokala uppgift TASSLA-JOURNEY-02 ingår inte i denna commit.
+
+### TASSLA-JOURNEY-02 · verifierad 2026-12-16
+
+[Hundens utveckling](../tasks/dev/TASSLA-JOURNEY-02.md) committades och pushades till codex/astra-mods i `a94c7d24e363d0ba6920486b9a3c8bc3bd3dfb92`. Båda hookarna körde 952/952. Remote verifierad mot commit-ID. TestFlight-build okänd. Dagsflödet och efterföljande arbete är lokala.

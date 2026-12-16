@@ -35,7 +35,7 @@ def checklist_url(filter_name: str = 'Idag', range_state: str = 'ready', empty: 
 
 
 def tab_metrics(page) -> tuple[dict[str, object], list[dict[str, float] | None]]:
-    tablist = page.get_by_role('tablist', name='Filtrera checklistor')
+    tablist = page.get_by_role('tablist', name='Filtrera uppgifter')
     container = tablist.bounding_box()
     tabs = tablist.get_by_role('tab')
     boxes = [tab.bounding_box() for tab in tabs.all()]
@@ -72,7 +72,7 @@ with sync_playwright() as playwright:
             tab.click()
             expect(tab).to_have_attribute('aria-selected', 'true')
             metrics, boxes = tab_metrics(page)
-            selected_count = page.locator('[role="tablist"][aria-label="Filtrera checklistor"] [aria-selected="true"]').count()
+            selected_count = page.locator('[role="tablist"][aria-label="Filtrera uppgifter"] [aria-selected="true"]').count()
             container = metrics['container']
             selected_box = page.get_by_role('tab', name=filter_name, exact=True).bounding_box()
             inside_container = (container is not None and selected_box is not None
@@ -114,7 +114,7 @@ with sync_playwright() as playwright:
     if REVIEW:
         page = browser.new_page(viewport={'width': 375, 'height': 667 + 32})
         page.goto(checklist_url('Idag'), wait_until='networkidle')
-        tablist = page.get_by_role('tablist', name='Filtrera checklistor')
+        tablist = page.get_by_role('tablist', name='Filtrera uppgifter')
         tabs = tablist.get_by_role('tab')
         boxes = [tab.bounding_box() for tab in tabs.all()]
         assert all(box is not None and box['height'] >= 44 for box in boxes)
@@ -161,12 +161,12 @@ with sync_playwright() as playwright:
         assert before is not None
         health.click()
         expect(page.get_by_role('heading', name='Planerad hälsa', exact=True)).to_be_visible()
-        expect(page.get_by_text('Öppnad från Checklistan', exact=True)).to_be_visible()
-        focus_label = page.get_by_text('Öppnad från Checklistan', exact=True).bounding_box()
+        expect(page.get_by_text('Öppnad från Uppgifter', exact=True)).to_be_visible()
+        focus_label = page.get_by_text('Öppnad från Uppgifter', exact=True).bounding_box()
         assert focus_label is not None and 0 <= focus_label['y'] < 667, focus_label
         record('planned health destination brings the selected plan into the first viewport', {'focus_label': focus_label})
         screenshot_app(page, 'checklist-health-source-375x667.png')
-        page.get_by_role('button', name='Tillbaka till Checklistan', exact=True).click()
+        page.get_by_role('button', name='Tillbaka till uppgifter', exact=True).click()
         expect(page.get_by_role('tab', name='Kommande', exact=True)).to_have_attribute('aria-selected', 'true')
         health_return = page.get_by_role('button', name=re.compile('Öppna planerad vaccination'))
         expect(health_return).to_be_visible()
@@ -187,7 +187,7 @@ with sync_playwright() as playwright:
         expect(page.get_by_text(re.compile('Endast läsning'))).to_be_visible()
         expect(page.get_by_role('button', name='Markera övningen som genomförd', exact=True)).to_have_count(0)
         screenshot_app(page, 'checklist-training-source-375x667.png')
-        page.get_by_role('button', name='Tillbaka till Checklistan', exact=True).click()
+        page.get_by_role('button', name='Tillbaka till uppgifter', exact=True).click()
         expect(page.get_by_role('tab', name='Alla', exact=True)).to_have_attribute('aria-selected', 'true')
         training_return = page.get_by_role('button', name=re.compile('Öppna sparat träningssteg')).first
         expect(training_return).to_be_visible()

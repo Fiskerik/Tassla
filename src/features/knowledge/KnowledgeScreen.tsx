@@ -201,7 +201,7 @@ export function KnowledgeScreen({
           : <Text accessibilityRole="header" style={styles.pageTitle}>Kunskap</Text>
         : null}
       {!selectedItem && tab === 'FAQ' ? <AppBar mode="Back" title="Kunskap" variant="compact" actionLabel="Tillbaka till biblioteket" onAction={() => changeTab('För dig')} /> : null}
-      {!selectedItem && tab === 'Checklistor' && !checklistDetailOpen ? <AppBar mode="Back" title="Kunskap" variant="compact" actionLabel="Tillbaka till biblioteket" onAction={() => changeTab('För dig')} /> : null}
+      {!selectedItem && tab === 'Checklistor' && !checklistDetailOpen ? <AppBar mode="Back" title="Listor för valpens fas" variant="compact" actionLabel="Tillbaka till biblioteket" onAction={() => changeTab('För dig')} /> : null}
 
       {tab === 'För dig' && !selectedItem ? <View style={styles.searchSection}>
         <View style={styles.searchField}>
@@ -231,10 +231,10 @@ export function KnowledgeScreen({
       /> : null}
 
       {tab === 'För dig' && !selectedItem && !showAllGuides && !hasSearchQuery ? <View style={styles.shortcuts}><View style={[styles.categoryLinks, stackCategoryLinks && styles.categoryLinksStacked]}>
-        <MotionPressable accessibilityRole="button" accessibilityLabel="Öppna Checklistor" onPress={() => changeTab('Checklistor')}
+        <MotionPressable accessibilityRole="button" accessibilityLabel="Öppna listor för valpens fas" onPress={() => changeTab('Checklistor')}
           style={({ pressed }) => [styles.categoryLink, pressed && styles.categoryLinkPressed]}>
           {iconsLoaded ? <Ionicons name="list-outline" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
-          <Text style={styles.categoryTitle}>Checklistor</Text>
+          <Text style={styles.categoryTitle}>Listor för valpens fas</Text>
           {iconsLoaded ? <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
         </MotionPressable>
         <MotionPressable accessibilityRole="button" accessibilityLabel="Öppna Vanliga frågor" onPress={() => changeTab('FAQ')}

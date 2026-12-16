@@ -9,7 +9,7 @@ import type { WriteOutcome } from '../../data/workspace-data';
 export type DailyMutationOperation = () => Promise<WriteOutcome<unknown> | DailyRoutineWriteResult>;
 export type DailyMutationRecoveryCopy = { failedMessage: string; unknownMessage: string };
 export const createdRoutineDaySelectionRecoveryCopy: DailyMutationRecoveryCopy = {
-  failedMessage: 'Rutinen sparades, men den kunde inte läggas till på den valda dagen. Öppna Checklistor och lägg till den från rutinhallen.',
+  failedMessage: 'Rutinen sparades, men den kunde inte läggas till på den valda dagen. Öppna Dagens uppgifter och lägg till rutinen igen.',
   unknownMessage: 'Rutinen sparades, men vi kunde inte bekräfta om den lades till på den valda dagen. Kontrollera samma ändring innan du fortsätter.',
 };
 type ActiveDailyMutation = {
@@ -106,9 +106,9 @@ export function dailyMutationNoticeForStaleOutcome(
     case 'saved':
       return { message: `${actionLabel} för ${dogName} sparades i den tidigare vyn.`, error: false };
     case 'failed':
-      return { message: recoveryCopy?.failedMessage ?? `${actionLabel} för ${dogName} sparades inte. Öppna Checklistor igen och gör om ändringen.`, error: true };
+      return { message: recoveryCopy?.failedMessage ?? `${actionLabel} för ${dogName} sparades inte. Öppna Dagens uppgifter igen och gör om ändringen.`, error: true };
     case 'conflict':
-      return { message: `${actionLabel} för ${dogName} krockade med en nyare version. Öppna Checklistor igen för att läsa in den senaste versionen.`, error: true };
+      return { message: `${actionLabel} för ${dogName} krockade med en nyare version. Öppna Dagens uppgifter igen för att läsa in den senaste versionen.`, error: true };
     case 'unknown':
       return null;
   }

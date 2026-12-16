@@ -41,7 +41,7 @@ export type HomeDailyFixtureItem = {
 };
 
 export function HomeScreen({ dog, content, contentState, events, logState = 'loading', logPendingOrUnknown = false, trainingState = 'loading', nextStep, reviewTrainingStep = false, today: todayValue,
-  onOpenDogProfile,
+  onOpenDogProfile, onOpenDevelopment,
   dailyFixture, dailyState = 'hidden', dailyDateKey = '', dailyScopeKey, dailyActivities = [], routineTemplates = [], routineDaySkips = [], dailyTrainingOptions = [], dailyTrainingOptionsState = 'ready',
   dailyRefreshing = false, dailyRefreshError = false,
   dailyMutationBusy = false, dailyMutationKey = '', dailyMutationMessage = '', dailyMutationError = false, onRetryDaily,
@@ -164,7 +164,8 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
   const showHistory = showTrainingReflection || Boolean(reflection) || logState !== 'ready' || logPendingOrUnknown;
   const tipImage = relevantContent
     ? knowledgeImageForGuide(relevantContent) ?? editorialImageForGuide(relevantContent)
-    : require('../../../assets/images/library-home-training.jpg');
+    : suggestedTraining || showJustNowTraining ? require('../../../assets/images/library-home-training.jpg')
+      : require('../../../assets/images/library-window.jpg');
 
   function openManager(routineId: string | null = null, firstDay = false) {
     setFocusRoutineId(routineId);
@@ -181,7 +182,16 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
             {viewportWidth > 360 ? <Ionicons name={evening ? 'moon' : 'sunny'} size={tokens.size.iconSm}
               color={evening ? tokens.colors.destination.knowledge.icon : tokens.colors.home.sun} accessibilityElementsHidden /> : null}
           </View>
-          <Text style={styles.dogMeta}>{dog.name} · {age?.label ?? 'Ålder saknas'}</Text>
+          <View style={styles.dogDetails}>
+            <Text style={styles.dogMeta}>{dog.name} · {age?.label ?? 'Ålder saknas'}</Text>
+            {onOpenDevelopment ? <MotionPressable accessibilityRole="button"
+              accessibilityLabel={`Visa utveckling för ${dog.name}`} onPress={onOpenDevelopment}
+              style={({ pressed }) => [styles.developmentLink, pressed && styles.portraitPressed]}>
+              <Text style={styles.developmentLabel}>Utveckling</Text>
+              <Ionicons name="chevron-forward" size={tokens.spacing.md} color={tokens.colors.home.greenStrong}
+                accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+            </MotionPressable> : null}
+          </View>
         </View>
       </View>
       <MotionPressable style={({ pressed }) => [styles.dogPortrait, pressed && styles.portraitPressed]}
@@ -196,10 +206,10 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
       </MotionPressable>
     </View>
 
-    <Card variant="home" accessibilityLabel="Dagens att göra">
+    <Card variant="home" accessibilityLabel="Dagens uppgifter">
       <View style={styles.dailyCardContent}>
         <View style={[styles.dailyHeading, compactDailyHeading && styles.dailyHeadingStacked]}>
-          <Text style={[styles.dailyTitle, compactDailyHeading && styles.dailyTitleFull]} accessibilityRole="header">Dagens att göra</Text>
+          <Text style={[styles.dailyTitle, compactDailyHeading && styles.dailyTitleFull]} accessibilityRole="header">Dagens uppgifter</Text>
           <View style={styles.dailyHeadingActions}>
             <ProgressControl coverage={checklistCoverage} completed={checklistCompleted} total={checklistTotal} onPress={onOpenProgress} />
           </View>
@@ -435,10 +445,10 @@ function ReviewDailyFixture({ items, completion, refreshing, onCompletionChange,
 }
 
 function ChecklistControl({ onPress }: { onPress?: () => void }) {
-  return <MotionPressable testID="home-open-checklist" accessibilityRole="button" accessibilityLabel="Öppna Checklistor"
-    accessibilityHint="Visar hela dagens checklista."
+  return <MotionPressable testID="home-open-checklist" accessibilityRole="button" accessibilityLabel="Visa listan med dagens uppgifter"
+    accessibilityHint="Visar alla uppgifter och val för att planera dagen."
     onPress={onPress} style={({ pressed }) => [styles.showChecklist, pressed && styles.headingPressed]}>
-    <Text style={styles.showChecklistText}>Visa checklistan</Text>
+    <Text style={styles.showChecklistText}>Visa listan</Text>
     <Ionicons testID="home-open-checklist-chevron" name="chevron-forward" size={tokens.size.iconSm - tokens.spacing.xs}
       color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
   </MotionPressable>;
@@ -456,8 +466,8 @@ function ProgressControl({ coverage, completed, total, onPress }: {
     accessibilityLabel={complete ? `${completed} av ${total} dagsuppgifter klara. Se dagens framsteg` : 'Se dagens framsteg'}
     accessibilityHint="Visar dagens sammanställning och hela aktivitetslistan."
     onPress={onPress} style={({ pressed }) => [styles.progressControl, pressed && styles.headingPressed]}>
-    <Ionicons name="stats-chart-outline" size={tokens.spacing.md} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
-    <Text style={styles.progressControlText}>{complete ? `${completed} av ${total} · Framsteg` : 'Framsteg'}</Text>
+    {complete ? <Text style={styles.progressControlText}>{completed}/{total}</Text> : null}
+    <Ionicons name="stats-chart" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
   </MotionPressable>;
 }
 
@@ -477,7 +487,11 @@ const styles = StyleSheet.create({
   greetingCopy: { minWidth: 0 },
   greetingTitleRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
   greetingTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink, flexShrink: 1 },
-  dogMeta: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700' },
+  dogDetails: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: tokens.spacing.sm },
+  dogMeta: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700', maxWidth: '100%' },
+  developmentLink: { flexDirection: 'row', alignItems: 'center', minHeight: tokens.size.touchMin, maxWidth: '100%',
+    borderRadius: tokens.radius.md, paddingHorizontal: tokens.spacing.sm, backgroundColor: tokens.colors.selectedSurface },
+  developmentLabel: { ...tokens.typography.caption, fontWeight: '700', color: tokens.colors.home.greenStrong, flexShrink: 1 },
   dogPortrait: { width: portraitSize, height: portraitSize, flexShrink: 0, borderRadius: tokens.radius.full },
   portraitPressed: { opacity: 0.84 },
   portraitPhotoClip: { width: portraitSize, height: portraitSize, overflow: 'hidden', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.canvas },
@@ -519,8 +533,8 @@ const styles = StyleSheet.create({
   dayActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacing.sm },
   planDay: { minHeight: tokens.size.touchMin, flexDirection: 'row', gap: tokens.spacing.xs, alignItems: 'center', paddingHorizontal: tokens.spacing.md, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold },
   planDayLabel: { ...tokens.typography.caption, color: editorial.colors.ink, fontWeight: '700' },
-  progressControl: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs / 2, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.selectedSurface, flexShrink: 0 },
-  progressControlText: { ...tokens.typography.smallCaption, color: tokens.colors.home.greenStrong, fontWeight: '700' },
+  progressControl: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.selectedSurface, flexShrink: 0 },
+  progressControlText: { ...tokens.typography.caption, color: tokens.colors.home.greenStrong, fontWeight: '700' },
   showChecklist: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.sm },
   showChecklistText: { ...tokens.typography.caption, color: tokens.colors.home.greenStrong, fontWeight: '700' },
   headingPressed: { backgroundColor: tokens.colors.selectedSurface },

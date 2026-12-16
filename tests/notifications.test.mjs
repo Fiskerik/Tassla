@@ -246,6 +246,31 @@ test('master notifications off retains the separately selected training reminder
   assert.deepEqual(plan, originalPlan);
 });
 
+test('app opt-in, undecided, denied and granted phone permissions remain distinct', async () => {
+  const { ReminderService } = buildServiceHarness('ios');
+  const scheduled = [];
+  let status = 'undetermined';
+  const adapter = fakeAdapter({ scheduled, getPermissionsAsync: async () => ({ status }) });
+  let prompts = 0;
+  adapter.requestPermissionsAsync = async () => { prompts += 1; return { status: 'granted' }; };
+  const service = new ReminderService(adapter);
+  const context = service.setActiveContext('11111111-1111-4111-8111-111111111111', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa');
+  const preferences = { version: 1, enabled: true, trainingEnabled: true, trainingMinutes: 540 };
+  const input = { ...context, preferences, plans: [], now: new Date('2026-10-06T08:00:00Z') };
+  assert.equal(await service.readPermission(context), 'unknown');
+  assert.equal((await service.reconcile(input)).status, 'permission-required');
+  status = 'denied';
+  assert.equal((await service.reconcile(input)).status, 'permission-denied');
+  assert.equal((await service.reconcile({ ...input, preferences: { ...preferences, enabled: false } })).status, 'off');
+  assert.equal(prompts, 0);
+  assert.equal(scheduled.length, 0);
+  status = 'granted';
+  assert.equal((await service.reconcile(input)).scheduledCount, 1);
+  assert.equal(prompts, 0);
+  assert.doesNotMatch(workspaceSource, /result\.status === 'off'.*setNotificationPermission\('granted'\)/);
+  assert.match(workspaceSource, /result === 'granted' && notificationPreferences\.enabled\) void refreshLocalReminders\(\)/);
+});
+
 test('master-off cleanup does not depend on permission reads and cancels only this owner’s app requests', async () => {
   const { ReminderService } = buildServiceHarness('ios');
   const ownerId = '11111111-1111-4111-8111-111111111111';

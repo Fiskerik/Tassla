@@ -293,7 +293,7 @@ export function PlannedHealthScreen({
     const timing = record.due_on < today ? 'Passerat datum' : record.due_on === today ? 'Idag' : 'Kommande';
     const reminderText = reminderLabel(record.reminder_enabled, record.due_on, record.reminder_minutes);
     return <View key={record.id} style={source ? styles.recordCard : styles.listRecord}>
-      {source ? <Text accessibilityRole="text" style={styles.sourceContext}>Öppnad från {source === 'checklist' ? 'Checklistan' : 'Hälsa'}</Text> : null}
+      {source ? <Text accessibilityRole="text" style={styles.sourceContext}>Öppnad från {source === 'checklist' ? 'Uppgifter' : 'Hälsa'}</Text> : null}
       <MotionPressable accessibilityRole="button" accessibilityLabel={`Ändra ${typeLabel(record.event_type)} ${record.due_on}`}
         accessibilityHint={[timing, record.description, reminderText].filter(Boolean).join('. ')}
         accessibilityState={{ disabled: blocked }} disabled={blocked} onPress={() => edit(record)}
@@ -335,7 +335,7 @@ export function PlannedHealthScreen({
     </InfoModal>
     {showFocusedHealthFirst && focusedHealthRecord ? renderRecord(focusedHealthRecord, 'health') : null}
     {reminderSummary ? <MessageCard>{reminderSummary}</MessageCard> : null}
-    {checklistFocusState === 'loading' ? <MessageCard>Hämtar den valda planen från Checklistan…</MessageCard> : null}
+    {checklistFocusState === 'loading' ? <MessageCard>Hämtar den valda planen från Uppgifter…</MessageCard> : null}
     {checklistFocusState === 'missing' ? <MessageCard tone="error">Planen finns inte längre. Listan har uppdaterats.</MessageCard> : null}
     {checklistFocusState === 'error' ? <View style={styles.focusMessage}>
       <MessageCard tone="error">Planen kunde inte hämtas.</MessageCard>
@@ -371,7 +371,7 @@ export function PlannedHealthScreen({
         </View>
       </View> : null}
       {records.length >= 40 && <MessageCard>{checklistFocusState === 'ready' && checklistFocusRecord
-        ? 'Visar vald plan från Checklistan och upp till 40 närmaste planer.'
+        ? 'Visar vald plan från Uppgifter och upp till 40 närmaste planer.'
         : 'Visar de 40 närmaste planerna. Äldre planer kan saknas från listan.'}</MessageCard>}
       {recordsForView.length === 0 && checklistFocusState !== 'loading' && <View style={styles.emptyCard}>
         <Image source={require('../../../assets/images/dog-resting.jpg')} style={styles.emptyImage}

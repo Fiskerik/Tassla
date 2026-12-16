@@ -613,7 +613,7 @@ export function PuppyChecklistScreen({ client, dogId, ageWeeks, cacheScope, onBa
     {catalogReady && templates.length > 0 && !activeTemplate ? <>
       <View style={styles.contextSummary}>
         <View style={styles.contextCopy}>
-          <Text style={styles.contextEyebrow}>{unknownAgeDefault ? 'Checklistkontext' : 'Er fas'}</Text>
+          <Text style={styles.contextEyebrow}>{unknownAgeDefault ? 'Välj en fas' : 'Er fas'}</Text>
           <Text style={styles.contextTitle}>{state === 'ready' ? contextSummary : state === 'error' ? 'Valet kunde inte hämtas' : 'Läser in ert val…'}</Text>
           <Text style={styles.contextHint}>{preferencePending ? 'Sparar nytt val…' : unknownAgeDefault ? 'Lägg till hundens födelsedatum för ett åldersförslag, eller välj en fas själv.' : state !== 'ready' ? 'Checklistorna visas när valet har lästs in.' : preferenceSaved ? 'Sparat val' : 'Förslag utifrån hundens ålder'}</Text>
         </View>
@@ -625,8 +625,8 @@ export function PuppyChecklistScreen({ client, dogId, ageWeeks, cacheScope, onBa
       {state === 'ready' && recommendedTemplate ? <>
         <SectionHeader title="För er just nu" />
         <View style={styles.templateList}>{renderTemplateCard(recommendedTemplate, true)}</View>
-        <SectionHeader title="Övriga checklistor" />
-      </> : <SectionHeader title="Checklistor" />}
+        <SectionHeader title="Övriga listor" />
+      </> : <SectionHeader title="Alla listor" />}
       <View style={styles.templateList}>{otherTemplates.map((template) => {
         const summary = summaries[template.id] ?? { done: 0, total: template.items.length };
         return renderTemplateCard(template, false, summary);
@@ -650,7 +650,7 @@ export function PuppyChecklistScreen({ client, dogId, ageWeeks, cacheScope, onBa
             </View>)}
             <Button label={form ? form.id ? 'Fortsätt redigera punkt' : 'Fortsätt med egen punkt' : 'Lägg till egen punkt'} accessibilityLabel={form ? form.id ? 'Fortsätt redigera egen punkt' : 'Fortsätt med egen punkt' : 'Lägg till egen punkt'} variant="tertiary" disabled={busy || (uncertain && !form)} onPress={openAddForm} />
           </View>
-        </> : <Text style={styles.meta}>{state === 'error' ? 'Checklistan kunde inte hämtas. Inga bockar visas som sparade.' : 'Läser in checklistan…'}</Text>}
+        </> : <Text style={styles.meta}>{state === 'error' ? 'Listan för valpens fas kunde inte hämtas. Inga bockar visas som sparade.' : 'Läser in checklistan…'}</Text>}
       </Card>
       {sourceLinks.length > 0 ? <View style={styles.references}>
         <ContentSources sources={sourceLinks} onOpenSource={(source) => { void openSource(source); }} />

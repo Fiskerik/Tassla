@@ -5,14 +5,14 @@ import { readFile } from 'node:fs/promises';
 const screen = await readFile(new URL('../src/features/home/DailyChecklistScreen.tsx', import.meta.url), 'utf8');
 
 test('Checklist shows every activity and keeps loading, read error and empty distinct', () => {
-  assert.match(screen, /title="Checklistor"/);
+  assert.match(screen, /title=\{showingToday \? 'Dagens uppgifter' : 'Uppgifter'\}/);
   assert.match(screen, /state === 'loading'/);
   assert.match(screen, /state === 'error'/);
   assert.match(screen, /state === 'ready' && activities\.length === 0/);
   assert.match(screen, /state === 'ready' && activities\.length > 0/);
   assert.match(screen, /activities\.map\(/);
   assert.match(screen, /groupActivitiesByDate\(rangeActivities\)\.map\(/);
-  assert.match(screen, /Checklistan kunde inte hämtas/);
+  assert.match(screen, /Dagens uppgifter kunde inte hämtas/);
   assert.match(screen, /Inga aktiviteter idag/);
   const emptyState = screen.slice(screen.indexOf("visibleState === 'ready' && visibleActivities.length === 0"), screen.indexOf("showingToday && state === 'ready' && activities.length > 0"));
   assert.doesNotMatch(emptyState, /0 av 0|daily-checklist-progress|progressTrack|completedCount/);
@@ -35,7 +35,7 @@ test('Checklist separates routine tap, longpress edit and checkbox actions', () 
   assert.match(screen, /focusRoutineItemId=\{focusRoutineItemId\}/);
   assert.match(screen, /onClose=\{closeManager\}/);
   assert.doesNotMatch(screen, /longPressHint/);
-  assert.match(screen, /<Tabs items=\{CHECKLIST_FILTERS\} active=\{filter\}[^>]*accessibilityLabel="Filtrera checklistor" stackOnCompact/);
+  assert.match(screen, /<Tabs items=\{CHECKLIST_FILTERS\} active=\{filter\}[^>]*accessibilityLabel="Filtrera uppgifter" stackOnCompact/);
 });
 
 test('Kommande is read-only, date-grouped and opens exact routine, health and historical training sources', () => {

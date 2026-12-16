@@ -18,7 +18,7 @@ Den senare godkända Träningsskissen anger färger och hierarki för EDITORIAL-
 
 ## Panel 1 — Hem
 
-Normativt detaljkontrakt finns i [HOME-REV02-visual-ux-spec](../plans/HOME-REV02-visual-ux-spec.md) med senare ägarjusteringar nedan. Efter hälsning, hund och ålder kommer **Dagens att göra** med bekräftad status och **Visa checklistan**. Vid bekräftat tom dag öppnar **Planera dagen** rutiner och aktiviteter. Behåll de tre genvägarna Logga, Träna och Kunskap. **Just nu** kan ge artikeln större bild när dagen är tom. Visa bara tillgängliga tränings- och historikrader. Ett tips från Hem öppnar rätt innehåll med retur till Hem. [Aktuell Hem-resa](../../src/features/home/README.md)
+Normativt detaljkontrakt finns i [HOME-REV02-visual-ux-spec](../plans/HOME-REV02-visual-ux-spec.md) med senare ägarjusteringar nedan. Vid hundens namn och ålder öppnar **Utveckling** hundens tidslinje direkt. Porträttet öppnar Hundprofil. Första kortet är **Dagens uppgifter** med bekräftad status och **Visa listan**. Diagramknappen öppnar dagens framsteg. Visa antal som 1/3 enbart när underlaget är komplett. Kortare etikett ger rubriken utrymme och hela namnet finns kvar för VoiceOver. Vid bekräftat tom dag öppnar **Planera dagen** rutiner och aktiviteter. Behåll de tre genvägarna Logga, Träna och Kunskap. **Just nu** kan ge artikeln större bild när dagen är tom. Visa bara tillgängliga tränings- och historikrader. Ett tips från Hem öppnar rätt innehåll med retur till Hem. [Aktuell Hem-resa](../../src/features/home/README.md)
 
 Ägarjustering 2026-12-12. Hundporträttet öppnar den läsbara hundprofilen. Utveckling öppnas därifrån, och identitetsraden på Hem visar namn och ålder. De tre tonade genvägarna visar ägarens tass, hatt och bok med centrerade etiketter. [Uppgift och verifiering](../tasks/dev/APP-FEEDBACK-DEC12.md)
 
@@ -28,7 +28,7 @@ Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-ac
 
 ## Panel 2 — Utveckling
 
-- **Uppgift/ingång:** förstå hundens aktuella ålder och kommande faser. Öppnas med **Visa utveckling** i Hundprofil och återgår till samma profil.
+- **Uppgift/ingång:** förstå hundens aktuella ålder och kommande faser. Öppnas med **Utveckling** på Hem eller den fullbreda primärknappen **Visa utveckling** på Hundprofil. Återgå till samma ingång. Redigera och Byt hund har sekundära knappar.
 - **Komposition:** tillbaka och `{namn}s utveckling`, sedan det rundade porträttet med en gemensam ålders- och fasetikett. Valp och unghund har en tunn rak tidslinje direkt efter bilden. Vuxenvyn går direkt från foto till **Läs vidare**. Rekommenderade guider bildar en sammanhållen lista. **Förslag för fasen** är en separat stängd öppningsrad.
 - **Form och färg:** behåll bildmotivet och den varma bakgrunden. Åldersetikettens vita text har full opacitet och en mörkgrön bakgrund med cirka 80 procent opacitet. Etiketten ska gå att läsa över en ljus del av bilden. Tidslinjen har grön förfluten tid och en grön markör mot neutral bana. Ägarens raka tidslinje och placering på bilden från november ersätter referensbågen.
 - **Objekt och handling:** ålder härleds från befintligt födelsedatum. Tidslinjen visar kalenderålder fram till 24 månader. Guidens rad öppnar exakt befintlig publicerad version. Fasraden öppnar de tre uttryckliga kontextvalen och visar endast publicerade, versionerade förslag med källor.
@@ -39,7 +39,7 @@ Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-ac
 
 - **Uppgift/ingång:** se dagens bekräftat klara aktiviteter; öppnas från Hem/dagsvyn när byggd. Pushad detalj med synlig tillbaka-knapp, Hem vald. Bakåtknappen är en dokumenterad navigationsavvikelse från panelens avbildade titelrad, eftersom vyn öppnas från Hem. Den återför till samma ingång och scrollposition.
 - **Komposition:** synlig tillbaka-knapp och centrerad titel → kompakt överblick med `{klart} av {alla}` och horisontell progressbar → **Klart idag** → **Kvar idag** när aktiviteter återstår → varm sammanfattning när allt är klart. Den kortare överblicken ger plats för fler uppgifter direkt på skärmen. [Jämförelse med rev02 och föregående layout](evidence/ios-ux-tour-pass-01/progress-jamforelse.png)
-- **Form/färg:** neutral bana med grön fyllning. Fyrkantiga statusmarkeringar följer Checklistor och gör det lätt att skanna om en uppgift återstår. Den varma slutförandeytan visas när hela listan är klar.
+- **Form/färg:** neutral bana med grön fyllning. **Visa dagens uppgifter** öppnar dagsvyn. Fyrkantiga statusmarkeringar följer Dagens uppgifter och gör det lätt att skanna om en uppgift återstår. Den varma slutförandeytan visas när hela listan är klar.
 - **Objekt/handling:** samma hela dagsmängd/count som Hem. Varje utförd rad måste komma från exakt tillåten källa och visa faktisk tid om den finns. Logghändelser får inte räknas som dagsuppgifter bara för att referensen visar en kissrad. Aktivitet öppnar rätt källa.
 - **Lucka/tillstånd:** inga aktiviteter ger tomt läge. Progressbaren visar enbart bekräftat antal. Händelser med känd klocktid visar den. Veckomål kräver eget mål- och periodkontrakt.
 - **Acceptans:** progressbaren och listan visar samma bekräftade dataläge. Markering via rätt källa ändrar Hem och denna vy konsekvent.
@@ -47,7 +47,7 @@ Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-ac
 ## Panel 4 — Daglig Checklista/hantering
 
 - **Uppgift/ingång:** se och hantera de dagsaktiviteter som Hem sammanfattar. Tillbaka till Hem. Detta är separat från Kunskaps faschecklistor.
-- **Komposition:** tillbaka + Checklista → kapselsegment → dagskort med rubrik/count/progress → fulla uppgiftsrader → kommande aktiviteter endast där faktisk plan finns. Befintlig rutin-/träningshantering får en tydlig undersektion/åtgärd här, utan att fylla Hem.
+- **Komposition:** tillbaka + Dagens uppgifter (Uppgifter för övriga perioder) → kapselsegment → dagskort med rubrik/count/progress → fulla uppgiftsrader → kommande aktiviteter endast där faktisk plan finns. Befintlig rutin-/träningshantering får en tydlig undersektion/åtgärd här, utan att fylla Hem.
 - **Form/färg:** fyrkantig checkbox/status; här kan radens ämnessymbol och kort hjälprad finnas, till skillnad från Hem. Rad minst 56–64 pt vid två textrader och kan växa. Gröna statusmarkeringar, varierade diskreta ämnesytor. Ändra/ta bort finns i radens detalj/meny med återhämtning.
 - **Objekt/handling:** samma dags-ID, datum, tidszon och källhärledda completion som Hem. Egen rutin markeras av ägaren. Träning öppnar källsteget och använder läsbar status, ingen andra checkboxskrivning. Fulla namn är tillgängliga. `Välj aktiviteter` når befintliga val av rutin och träningssteg.
 - **Lucka/tillstånd:** referensens `Idag/Denna vecka/Alla` kräver verkliga avgränsningar och kompletta läsningar för respektive flik. Bygg Idag-resan först; visa inte tomma låtsasflikar. Vecka/Alla och Kommande är uttryckliga senare funktioner tills deras urval finns. Visa datum/hjälp begripligt i fördjupningen utan interna käll-ID:n.
@@ -69,7 +69,7 @@ Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-ac
 ## Panel 6 — Träning
 
 - **Uppgift/ingång:** hitta relevant träning och återuppta rätt steg. Huvudflik Träning.
-- **Komposition.** Vänstertitel följs av **Alla övningar** och **Min träning**, sedan **Fortsätt träna** för exakt övning och **Prova något nytt** med upp till två kompakta bildrader. Katalogytorna har synlig tillbakaåtgärd. Paus och väntande eller okänd status öppnar respektive programyta med egen beskedstext.
+- **Komposition.** Under titeln kommer nästa övning först. **Fortsätt träna** kräver rätt aktivt steg i en sparad resa. Vid tidigare markeringar utan resa öppnar **Öppna övning** det visade steget och en separat start förklarar steg 1. Därefter följer **Alla övningar**, **Min träning** och **Prova något nytt** med upp till två kompakta bildrader. Katalogytorna har synlig tillbakaåtgärd. Paus och väntande eller okänd status öppnar respektive programyta med egen beskedstext.
 - **Form och färg.** Varm fotoyta över mossgrönt, Nunito i övningstiteln, gul huvudhandling och gula streck för bekräftade delmål. Rekommendationerna har varmvita radytor och små ämnesbilder. Tonad grafik fyller bildramen när fotot saknas. På en smal eller kort skärm tar fotot mindre plats så att huvudhandlingen syns vid större text.
 - **Objekt/handling:** publicerade versionsbundna program/steg och `training_progress`. Fortsätt öppnar samma programversion och nästa tillåtna steg. Filtrens urval måste definieras; `Mina` kräver en uttrycklig betydelse, exempelvis program med sparad progress, inte ett påhittat sparat/favoritfält.
 - **Lucka/tillstånd:** bildroll, korttitel, ämnestaggar och duration måste ha verklig källa eller versionsbundet lokalt manifest. Ingen fabricerad 5-minutersetikett eller åldersrekommendation. Ett tillgängligt program ger ett kort, inte en dublett för att fylla raden. Ingen rekommendation ger lugnt tomt läge. Korten får lägga sig i en kolumn när bredden kräver det.
@@ -82,7 +82,7 @@ Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-ac
 ## Panel 7 — Kunskap
 
 - **Uppgift/ingång:** hitta och läsa en relevant guide, FAQ eller faschecklista. Huvudflik Kunskap.
-- **Komposition.** Titel och sökfält följs av **För dig** och **Biblioteket**. Under För dig ligger **Checklistor** och **Vanliga frågor** före rekommenderad läsning. Sökresultat och bibliotekslista använder kompakta rader. Bibliotekets ämnesgrupper bygger på [guidernas ämnen](../../src/features/knowledge/guide-topics.ts). Behåll tillgång till guider som saknar ämne.
+- **Komposition.** Titel och sökfält följs av **För dig** och **Biblioteket**. Under För dig ligger **Listor för valpens fas** och **Vanliga frågor** före rekommenderad läsning. Sökresultat och bibliotekslista använder kompakta rader. Bibliotekets ämnesgrupper bygger på [guidernas ämnen](../../src/features/knowledge/guide-topics.ts). Behåll tillgång till guider som saknar ämne.
 - **Form/färg:** stor liggande bild ungefär 16:9 över rubrik, ingress och metadata. Kompakta guider har kvadratisk miniatyr bredvid den fullständiga titeln. Varma fotografier ger motivanknytning, grönt visar vald flik och lila ikoner visar de två likvärdiga genvägarna.
 - **Objekt/handling:** publicerade guideversioner; tryck på bild eller text öppnar samma läsvy. Sök och ämnesfilter gäller en tydligt definierad tillgänglig mängd. Om sökningen bara täcker redan laddat urval anges det begripligt. Artikelns källa/fulltext bevaras.
 - **Lucka/tillstånd:** kategorier kräver verklig taxonomi. Visa inte filter som alltid ger samma lista eller en icke-fungerande sökruta. Läs-/övningstid kräver publicerad metadata eller dokumenterad beräkning. Tom sökning, innehållsfel och initial laddning är skilda. Reviewgated FAQ/checklistor får inte exponeras som public genom layoutändringen.
@@ -104,9 +104,11 @@ Mer, Hälsa, planerad/utförd hälsa, vikt, Tassla-pass, profil, kontoinställni
 
 Bevara funktioner, medicinsk information, kontoradering, samtycken, behörigheter och sparflöden. Ingen automatisk migration av dessa skärmar via globala tokenändringar. Ta dem som egna avgränsade designuppgifter med skärmdump före/efter och samma §14. Ägarens önskan om sammanhållen design är mandat för byggunderlaget, inte ett nytt data-/integrationskontrakt.
 
+**Påminnelser.** Ägarens val och Spara val kommer överst. Telefonens aktuella tillstånd visas separat och obekräftad åtkomst skiljs från nekad. Den separata knappen för notiser är den enda som kan begära åtkomst. Den här ordningen gör att ägaren kan välja nytta först. [Provplan](../tasks/dev/TASSLA-SUPPORT-05.md)
+
 **Valfri startguide.** Efter bekräftad första hundprofil kan ägaren välja **Visa tips** eller hoppa över guiden. De fem stegen följer Hem, Logg, Träning, Kunskap och Mer. **Hoppa över** och **Klar** stänger guiden på aktuell flik. **Mer → Kom igång** börjar om på Hem. [Startguidens steg](../../src/features/onboarding/StartGuide.tsx) och [flikbyten](../../src/features/home/ProductWorkspace.tsx)
 
-**Planerad hälsa, Hundprofil, Tassla-pass och Betainfo.** Planens datum och status läses under namnet så att varje rad får plats. Hundprofil visar sparade uppgifter i samma visuella kortform som Tassla-passet. **Redigera** öppnar formuläret. I Tassla-passets exportvy ligger **Välj vad som delas** efter förhandsvisningen och direkt före **Dela som PDF**. Betainfo visar innehållet som löpande avsnitt med kontakt och retur till Konto. [Uppgift och verifiering](../tasks/dev/APP-FEEDBACK-DEC12.md)
+**Planerad hälsa, Hundprofil, Tassla-pass och Betainfo.** Planens datum och status läses under namnet så att varje rad får plats. Hundprofil visar sparade uppgifter i samma visuella kortform som Tassla-passet. Födelsedatum får en egen rad i båda vyerna så att dagen hålls ihop med månad och år. **Redigera** öppnar formuläret. I Tassla-passets exportvy ligger **Välj vad som delas** efter förhandsvisningen och direkt före **Dela som PDF**. Betainfo visar innehållet som löpande avsnitt med kontakt och retur till Konto. [Uppgift och verifiering](../tasks/dev/APP-FEEDBACK-DEC12.md)
 
 ## Leveransmatris för nästa Codex-pass
 

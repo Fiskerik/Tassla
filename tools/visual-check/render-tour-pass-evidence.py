@@ -15,12 +15,12 @@ output.mkdir(parents=True, exist_ok=True)
 errors = []
 
 screens = (
-    ('hem', 'home&homeScenario=product-daily', 'Dagens att göra'),
+    ('hem', 'home&homeScenario=product-daily', 'Dagens uppgifter'),
     ('logga', 'log', 'Snabblogga idag'),
     ('traning', 'training&trainingScenario=feedback&progression=active', 'Träning'),
     ('kunskap', 'knowledge&articleFixture=true', 'Kunskap'),
     ('mer', 'more', 'Kom igång'),
-    ('checklistor', 'checklist&homeScenario=product-daily', 'Checklistor'),
+    ('checklistor', 'checklist&homeScenario=product-daily', 'Dagens uppgifter'),
     ('utveckling', 'development', 'Lunas utveckling'),
     ('insikter', 'log&logScenario=insights', 'Insikter'),
     ('tassla-pass-urval', 'passport', 'Tassla-pass'),

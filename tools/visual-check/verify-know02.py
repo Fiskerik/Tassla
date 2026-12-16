@@ -224,7 +224,7 @@ with sync_playwright() as p:
         page.clock.install(time=datetime(2026, 10, 11, 15, 0, tzinfo=timezone.utc))
         page.on('pageerror', lambda error: PAGE_ERRORS.append(str(error)))
         page.goto(f'{BASE}?screen=knowledge')
-        page.get_by_role('button', name='Öppna Checklistor').wait_for(timeout=5000)
+        page.get_by_role('button', name='Öppna listor för valpens fas').wait_for(timeout=5000)
         check(no_horizontal_overflow(page), f'Knowledge tab overview has no horizontal overflow at {width}px')
         screenshot(page, f'knowledge-{width}.png')
 
@@ -440,7 +440,7 @@ with sync_playwright() as p:
             check(no_horizontal_overflow(page), f'{screen} has no horizontal overflow at 375px')
         if screen == 'knowledge':
             check(page.evaluate("""() => {
-              const el=document.querySelector('[aria-label="Öppna Checklistor"]');
+              const el=document.querySelector('[aria-label="Öppna listor för valpens fas"]');
               if(!el) return false;
               const r=el.getBoundingClientRect();
               return r.width > 0 && r.left >= -1 && r.right <= innerWidth + 1;

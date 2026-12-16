@@ -36,13 +36,13 @@ test('Home offers one permanent checklist entry while keeping its compact summar
   assert.match(home, /const HOME_DAILY_PREVIEW_LIMIT = 3/);
   assert.match(home, /dailyProgress\.activities\.slice\(0, HOME_DAILY_PREVIEW_LIMIT\)/);
   assert.equal((home.match(/testID="home-open-checklist"/g) ?? []).length, 1, 'the Home card exposes one full-checklist control');
-  assert.match(home, /accessibilityLabel="Öppna Checklistor"/);
+  assert.match(home, /accessibilityLabel="Visa listan med dagens uppgifter"/);
   assert.match(home, /showChecklist/);
   const heading = home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError'));
   assert.doesNotMatch(heading, /Hantera|Checklista|Visa alla/);
   const checklistControl = home.slice(home.indexOf('function ChecklistControl'), home.indexOf('function ProgressControl'));
-  assert.match(checklistControl, /accessibilityLabel="Öppna Checklistor"[\s\S]*?testID="home-open-checklist-chevron" name="chevron-forward"/);
-  assert.match(checklistControl, /<Text style=\{styles\.showChecklistText\}>Visa checklistan<\/Text>/);
+  assert.match(checklistControl, /accessibilityLabel="Visa listan med dagens uppgifter"[\s\S]*?testID="home-open-checklist-chevron" name="chevron-forward"/);
+  assert.match(checklistControl, /<Text style=\{styles\.showChecklistText\}>Visa listan<\/Text>/);
   assert.match(home, /dailyProgress\.coverage === 'empty'/);
   assert.match(home, /dailyProgress\.coverage === 'unknown' \|\| dailyProgress\.coverage === 'partial'/);
   assert.match(home, /Dagens uppgifter är inte tillgängliga ännu\./);
@@ -143,7 +143,7 @@ test('opening a routine focuses its own editor and keeps manage-all as a named c
   assert.match(manageAction, /<Ionicons name="settings-outline"/, 'routine management uses a gear icon');
   assert.doesNotMatch(manageAction, /<Text/, 'the compact gear action has no visible label');
   assert.match(dailyChecklist, /manageAction: \{ minWidth: tokens\.size\.touchMin, minHeight: tokens\.size\.touchMin/);
-  assert.match(dailyChecklist, /<Tabs items=\{CHECKLIST_FILTERS\} active=\{filter\} variant="rev02-segmented" activeTone="home" accessibilityLabel="Filtrera checklistor" stackOnCompact/);
+  assert.match(dailyChecklist, /<Tabs items=\{CHECKLIST_FILTERS\} active=\{filter\} variant="rev02-segmented" activeTone="home" accessibilityLabel="Filtrera uppgifter" stackOnCompact/);
   assert.match(tabs, /const horizontalScroll = !compactGrid && \(layout === 'horizontal-scroll' \|\| scrollable\)/);
   assert.match(tabs, /scrollableTab: \{ flexGrow: 0, flexShrink: 0, flexBasis: 'auto', minWidth: tokens\.size\.touchMin/);
   assert.match(tabs, /scrollableLabel: \{ \.\.\.tokens\.typography\.smallCaption \}/);
@@ -420,7 +420,7 @@ test('full checklist owns all daily rows and never renders zero-of-zero progress
   assert.match(screen, /group\.items\.map\(/);
   assert.match(screen, /completedCount\} av \{activities\.length\} klara/);
   assert.match(screen, /testID="daily-checklist-progress"/);
-  assert.match(screen, /title="Checklistor"/);
+  assert.match(screen, /title=\{showingToday \? 'Dagens uppgifter' : 'Uppgifter'\}/);
   assert.match(screen, /Håll inne på en rutinpunkt för att öppna redigeringen\./);
   assert.match(screen, /accessibilityHint=\{item\.kind === 'routine'[\s\S]*?Håll inne på en rutinpunkt för att öppna redigeringen\./);
   assert.match(screen, /onLongPress=\{item\.kind === 'routine'[\s\S]*?openManager\(routineDay\.routine_id, true, item\.routineItemId \?\? null\)/);

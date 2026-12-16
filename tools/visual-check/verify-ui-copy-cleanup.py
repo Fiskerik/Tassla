@@ -56,7 +56,7 @@ with sync_playwright() as playwright:
             expect(page.get_by_text('Inga frågor publicerade ännu.', exact=True)).to_be_visible()
         capture('faq-content-retained')
         page.get_by_role('button', name='Tillbaka till biblioteket').click()
-        page.get_by_role('button', name='Öppna Checklistor').click()
+        page.get_by_role('button', name='Öppna listor för valpens fas').click()
         if review:
             page.get_by_role('button', name=re.compile('8–12 veckor')).click()
             expect(page.get_by_text('Att göra', exact=True)).to_be_visible()

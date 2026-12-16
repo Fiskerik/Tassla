@@ -158,7 +158,8 @@ test('hero opens its exact next exercise and full list remains separately reacha
   assert.match(screen, /setSelection\(\{ programId: program\.id, stepId: step\.id \}\)/);
   assert.match(screen, /setSelectedView\('all'\)/);
   assert.match(screen, /overviewMustOpen \? setOpenProgramId\(overviewProgram\.id\) : setSelection\(\{ programId: overviewProgram\.id, stepId: overviewStep\.id \}\)/);
-  assert.match(screen, /overviewActionLabel = overviewMustOpen \? 'Öppna träningen'[\s\S]*?!continuationProgram && overviewNextExercise\?\.kind === 'start' \? 'Börja träna' : 'Fortsätt träna'/);
+  assert.match(screen, /canContinueJourney = overviewJourneyView\?\.journey && overviewJourneyView\.activeStepId === overviewStep\?\.id/);
+  assert.match(screen, /overviewActionLabel = overviewMustOpen \? 'Öppna träningen'[\s\S]*?opensExerciseOnly \? 'Öppna övning'[\s\S]*?canContinueJourney \? 'Fortsätt träna' : 'Börja träna'/);
 });
 
 test('progress is only reset from inside a program, behind the existing confirmation', () => {

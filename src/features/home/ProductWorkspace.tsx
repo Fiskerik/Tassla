@@ -229,7 +229,7 @@ function dailyMutationActionLabel(key: string): string {
     case 'update-routine': return 'Ändra rutin';
     case 'create-routine': return 'Skapa rutin';
     case 'delete-routine': return 'Ta bort rutin';
-    case 'complete-routine': return 'Ändra checklista';
+    case 'complete-routine': return 'Ändra uppgift';
     case 'select-routine': return 'Lägga till rutin på Hemskärmen';
     case 'remove-routine': return 'Ta bort rutin från Hemskärmen';
     case 'select-training': return 'Lägga till träningssteg';
@@ -1128,7 +1128,8 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       if (!mounted.current || !reminderService.isCurrent(context)) return;
       setReminderResult(result);
       if (result.status === 'permission-denied') setNotificationPermission('denied');
-      else if (result.status === 'scheduled' || result.status === 'over-cap' || result.status === 'off') setNotificationPermission('granted');
+      else if (result.status === 'scheduled' || result.status === 'over-cap') setNotificationPermission('granted');
+      else setNotificationPermission('unknown');
       if (result.status === 'failed') {
         setNotificationMessage('Enhetens påminnelser kunde inte uppdateras. Kontrollera inställningarna och försök igen.');
         setNotificationMessageError(true);
@@ -3931,6 +3932,10 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
         setPage('profile');
       }}
       onOpenProgress={openHomeProgress}
+      onOpenDevelopment={() => {
+        setDevelopmentFocus({ selectionKey: currentSelectionKey, returnPage: 'home' });
+        setPage('development');
+      }}
       onOpenChecklist={openHomeChecklist}
       onOpenTrainingStep={openHomeTrainingStep}
       onCreateRoutine={(input: DailyRoutineCreateInput) => {
@@ -4051,7 +4056,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
         onResetProgram={() => undefined} onRetry={() => setHistoricalTrainingDetailRetry((value) => value + 1)}
         focusStep={{ programId: focus.programId, stepId: focus.stepId, returnPage: 'checklist', readOnly: true, dateKey: focus.dateKey, completed: focus.completed }}
         historicalDetail={visibleHistoricalTrainingDetail ?? { status: 'loading', detail: null }} onCloseStep={returnToSource} />;
-      const sourceReturnLabel = focus.returnPage === 'checklist' ? 'Tillbaka till Checklistan'
+      const sourceReturnLabel = focus.returnPage === 'checklist' ? 'Tillbaka till uppgifter'
         : focus.returnPage === 'progress' ? 'Tillbaka till Dagens framsteg' : 'Tillbaka till Hem';
       if (visibleTrainingState === 'loading') return <>
         <AppBar mode="Back" title="Träningssteg" actionLabel={sourceReturnLabel} onAction={returnToSource} variant="compact" />
@@ -4116,7 +4121,9 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
         const context = notificationContextRef.current;
         if (!context) return 'unknown';
         const result = await reminderService.requestPermission(context);
-        if (reminderService.isCurrent(context)) setNotificationPermission(result);
+        if (!reminderService.isCurrent(context)) return 'unknown';
+        setNotificationPermission(result);
+        if (result === 'granted' && notificationPreferences.enabled) void refreshLocalReminders();
         return result;
       }}
     />;
@@ -4169,7 +4176,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
           setPage('checklist');
         } else setPage('health');
       }}
-      backLabel={visiblePlannedHealthHealthFocus ? 'Hälsa' : visiblePlannedHealthChecklistFocus ? 'Checklistan' : 'Hälsa'}
+      backLabel={visiblePlannedHealthHealthFocus ? 'Hälsa' : visiblePlannedHealthChecklistFocus ? 'Uppgifter' : 'Hälsa'}
       records={plannedHealth}
       checklistFocusState={!visiblePlannedHealthHealthFocus && visiblePlannedHealthChecklistFocus ? visiblePlannedHealthChecklistRecord?.status ?? 'loading' : 'idle'}
       checklistFocusRecord={!visiblePlannedHealthHealthFocus && visiblePlannedHealthChecklistFocus && visiblePlannedHealthChecklistRecord?.status === 'ready'
@@ -4295,7 +4302,8 @@ function profileExitBlockedMessage(reason: ProfileExitBlockReason): string {
 
 function reminderStatusSummary(result: ReminderReconcileResult | null, preferences: NotificationPreferences, permission: 'unknown' | 'granted' | 'denied'): string {
   if (!preferences.enabled) return 'Påminnelser av på den här enheten. Sparade planval finns kvar.';
-  if (permission === 'denied' || result?.status === 'permission-denied') return 'Enheten nekar notiser; Tassla fungerar ändå.';
+  if (permission === 'denied' || result?.status === 'permission-denied') return 'Notiser är avstängda i telefonen.';
+  if (result?.status === 'permission-required') return 'Tillåt notiser under Påminnelser för att få dem på telefonen.';
   if (result?.status === 'unknown') return 'Vi kunde inte kontrollera om en plan sparades. Påminnelsen väntar tills du har kontrollerat ändringen.';
   if (result?.status === 'failed') return 'Påminnelserna kunde inte stämmas av.';
   if (result?.status === 'over-cap') return 'Högst 40 hälsoplaner schemaläggs. Ytterligare planer får ingen påminnelse.';

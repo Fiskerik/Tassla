@@ -223,8 +223,9 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
   const overviewJourney = continuationJourney && continuationProgram?.id === overviewProgram?.id ? continuationJourney : null;
   const overviewPending = Boolean(overviewProgram && (pendingProgressions[overviewProgram.id] || busyStepKey === `journey:${overviewProgram.id}`));
   const overviewSaving = Boolean(overviewProgram && (pendingProgressions[overviewProgram.id]?.status === 'pending' || busyStepKey === `journey:${overviewProgram.id}`));
+  const overviewReadOnly = Boolean(reviewMode && overviewProgram && isReviewTrainingProgram(overviewProgram.id));
   const overviewProgressUnavailable = Boolean(overviewProgram && (continuationProgressUnavailable
-    || (!reviewMode && progressionState !== 'ready' && overviewNextExercise?.kind === 'continue' && overviewNextExercise.programId === overviewProgram.id)));
+    || (!overviewReadOnly && progressionState !== 'ready')));
   const overviewPaused = overviewJourney?.state === 'paused';
   const overviewMustOpen = overviewPending || overviewProgressUnavailable || overviewPaused;
   const overviewJourneyView = overviewProgram && overviewJourney && !overviewPending && !overviewProgressUnavailable
@@ -243,9 +244,11 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
   const overviewAccessibleStatus = overviewPending ? overviewSaving ? 'Sparar ändringen…' : 'Ändringen behöver kontrolleras'
     : overviewProgressUnavailable ? 'Framstegen kunde inte visas'
       : overviewPaused ? `Pausad · ${overviewCountLabel}` : overviewCountLabel;
+  const canContinueJourney = overviewJourneyView?.journey && overviewJourneyView.activeStepId === overviewStep?.id;
+  const opensExerciseOnly = overviewReadOnly || (!canContinueJourney && overviewNextExercise?.kind !== 'start');
   const overviewActionLabel = overviewMustOpen ? 'Öppna träningen'
-    : !overviewStep ? 'Se övningar'
-      : !continuationProgram && overviewNextExercise?.kind === 'start' ? 'Börja träna' : 'Fortsätt träna';
+    : opensExerciseOnly ? 'Öppna övning'
+      : canContinueJourney ? 'Fortsätt träna' : 'Börja träna';
   const alternativePrograms = ageMatchedPrograms.filter((program) => program.id !== overviewProgram?.id);
   const overviewAccessibilityLabel = overviewProgram && overviewStep
     ? `${overviewActionLabel}: ${overviewStep.title}, ${overviewProgram.title}. ${overviewAccessibleStatus}${overviewJourneyView ? `, ${journeySessionCountLabel(overviewJourneyView.loggedSessions)}` : ''}`
@@ -454,7 +457,12 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       </View> : pendingOperation?.status === 'pending' ? <View style={styles.emptyCard}>
         <Text style={styles.body} accessibilityLiveRegion="polite">Sparar träningsändringen…</Text>
       </View> : !view.journey ? <View style={styles.journeyCard}>
-        <View style={styles.journeySummaryLine}><Ionicons name="navigate-circle-outline" size={tokens.size.iconMd} color={tokens.colors.training.accent} /><Text style={styles.journeySummaryText}>Börja med en övning i taget</Text></View>
+        <View style={styles.journeySummaryLine}>
+          <Ionicons name="navigate-circle-outline" size={tokens.size.iconMd} color={tokens.colors.training.accent} />
+          <Text style={styles.journeySummaryText}>{completedCount(program) > 0
+            ? 'Träningsresan börjar på steg 1. Dina tidigare markeringar finns kvar.'
+            : 'Börja med en övning i taget'}</Text>
+        </View>
         <Button label="Starta träningsresa" accessibilityLabel={`Starta träningsresa för ${program.title}`} loading={busy}
           disabled={Boolean(busyStepKey) || !view.canStartOrResume || !onApplyProgression}
           onPress={() => { void submitProgressionAction(program.id, { kind: 'start_or_resume', programVersionId: program.id }, 'Träningsresan är startad.'); }} />
@@ -676,7 +684,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
   }
 
   if (focusStep?.readOnly) return <View testID="historical-training-step-detail" style={styles.focusedPage}>
-    <AppBar mode="Back" title="Träningssteg" actionLabel="Tillbaka till Checklistan" onAction={onCloseStep ?? onContinue} variant="compact" />
+    <AppBar mode="Back" title="Träningssteg" actionLabel="Tillbaka till uppgifter" onAction={onCloseStep ?? onContinue} variant="compact" />
     {historicalDetail?.status === 'loading' || !historicalDetail ? <View style={styles.focusedCard}>
       <Text style={styles.stepMeta}>Sparad aktivitet · {formatHistoricalDate(focusStep.dateKey)}</Text>
       <Text style={styles.body}>Hämtar det publicerade träningssteget…</Text>
@@ -686,7 +694,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       <Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta träningssteget igen" onPress={onRetry} />
     </View> : historicalDetail.status === 'unavailable' || !historicalDetail.detail ? <View style={styles.focusedCard}>
       <Text style={styles.emptyTitle}>Steget är inte längre tillgängligt</Text>
-      <Text style={styles.body}>Det publicerade träningssteget kunde inte hittas. Checklistan uppdateras när du går tillbaka.</Text>
+      <Text style={styles.body}>Det publicerade träningssteget kunde inte hittas. Uppgifterna uppdateras när du går tillbaka.</Text>
     </View> : <View style={styles.focusedCard}>
       <Text style={styles.stepMeta}>{historicalDetail.detail.programTitle} · {formatHistoricalDate(focusStep.dateKey)}</Text>
       <Text accessibilityRole="header" style={styles.sheetHeading}>{historicalDetail.detail.stepTitle}</Text>
@@ -697,7 +705,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
 
   if (focusStep) return <View testID="home-training-step-detail" style={styles.focusedPage}>
     <AppBar mode="Back" title="Träningssteg"
-      actionLabel={focusStep.returnPage === 'checklist' ? 'Tillbaka till Checklistan' : focusStep.returnPage === 'progress' ? 'Tillbaka till Dagens framsteg' : 'Tillbaka till Hem'}
+      actionLabel={focusStep.returnPage === 'checklist' ? 'Tillbaka till uppgifter' : focusStep.returnPage === 'progress' ? 'Tillbaka till Dagens framsteg' : 'Tillbaka till Hem'}
       onAction={onCloseStep ?? onContinue} variant="compact" />
     {!selectedProgram || !selectedStep ? <View style={styles.emptyCard}>
       <Text style={styles.emptyTitle}>Steget är inte tillgängligt</Text>
@@ -769,7 +777,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
               : progressionState === 'error' ? 'Träningsinnehållet kunde inte hämtas.' : 'Program visas här när de finns publicerade för hunden.'}</Text>
             <View style={[styles.heroFooter, compactOverview && styles.compactHeroFooter]}>
               <View testID="training-hero-action" style={styles.heroActionPill}>
-                <Ionicons name={overviewMustOpen || !overviewStep ? 'arrow-forward' : 'play'} size={tokens.size.iconSm} color={editorial.colors.moss} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+                <Ionicons name={overviewMustOpen || opensExerciseOnly ? 'arrow-forward' : 'play'} size={tokens.size.iconSm} color={editorial.colors.moss} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
                 <Text style={styles.heroActionText}>{overviewActionLabel}</Text>
               </View>
               {overviewStatus ? <View style={styles.heroProgressWrap}>

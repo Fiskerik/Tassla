@@ -49,12 +49,12 @@ with sync_playwright() as p:
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.goto(base+'?screen=knowledge&articleFixture=true')
     library = page.get_by_role('tab',name='Biblioteket')
-    expect(page.get_by_role('button',name='Öppna Checklistor')).to_be_visible()
+    expect(page.get_by_role('button',name='Öppna listor för valpens fas')).to_be_visible()
     page.evaluate('document.fonts.ready')
     tab_y = library.bounding_box()['y']
     library.click()
     expect(page.get_by_role('button',name='Läs Första dygnet hemma')).to_be_visible()
-    expect(page.get_by_role('button',name='Öppna Checklistor')).to_have_count(0)
+    expect(page.get_by_role('button',name='Öppna listor för valpens fas')).to_have_count(0)
     assert abs(library.bounding_box()['y'] - tab_y) < 1, 'The library switch moved when shortcuts disappeared'
     page.get_by_role('button',name='Filtrera på Vardag').click()
     training_title = page.get_by_role('button',name='Läs Rumsrenhet – så hjälper du valpen att lyckas')

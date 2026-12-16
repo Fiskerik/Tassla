@@ -288,7 +288,7 @@ def verify_development_views(browser) -> None:
             expect(page.get_by_text('Ingen läsning rekommenderas just nu.', exact=True)).to_be_visible()
             page.screenshot(path=str(OUT / f'development-{width}.png'), full_page=True)
             page.get_by_role('button', name='Tillbaka till Hem', exact=True).click()
-            expect(page.get_by_text('Dagens att göra', exact=True)).to_be_visible()
+            expect(page.get_by_text('Dagens uppgifter', exact=True)).to_be_visible()
             record(f'Public Development empty-guide state returns to Home at {width}px', True)
         record(f'Development render has no browser errors or horizontal overflow at {width}px',
                not page_errors and page.evaluate('document.documentElement.scrollWidth <= innerWidth'),
@@ -1094,7 +1094,7 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
            {'page_errors': page_errors, 'viewport': {'width': 375, 'height': 667}})
     page.screenshot(path=str(OUT / 'knowledge-guides-375x667.png'), full_page=True)
     nav_box = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
-    for label in ('Öppna Checklistor', 'Öppna Vanliga frågor'):
+    for label in ('Öppna listor för valpens fas', 'Öppna Vanliga frågor'):
         entry = page.get_by_role('button', name=label, exact=True)
         entry.scroll_into_view_if_needed()
         entry_box = entry.bounding_box()
@@ -1109,7 +1109,7 @@ def verify_image_diversity(browser, *, include_home_and_training: bool = True) -
     record('Knowledge opens FAQ and displays its review-gated content from the guide overview', True)
     page.get_by_role('button', name='Tillbaka till biblioteket', exact=True).click()
     expect(page.get_by_role('textbox', name='Sök i biblioteket', exact=True)).to_be_visible()
-    page.get_by_role('button', name='Öppna Checklistor', exact=True).click()
+    page.get_by_role('button', name='Öppna listor för valpens fas', exact=True).click()
     expect(page.get_by_role('button', name='Tillbaka till biblioteket', exact=True)).to_be_visible()
     record('Knowledge enters the Checklistor destination and retains its return path', True)
     page.get_by_role('button', name='Tillbaka till biblioteket', exact=True).click()
@@ -1488,7 +1488,7 @@ def verify_first_day_journey(browser) -> None:
     page.screenshot(path=str(OUT / 'home-first-day-created-375.png'), full_page=True)
     first_item.click()
     expect(page.get_by_role('checkbox', name='Rutin Första rundan, punkt Lugn start, klar', exact=True)).to_have_attribute('aria-checked', 'true')
-    expect(page.get_by_text('1/2 · Framsteg', exact=True)).to_be_visible()
+    expect(page.get_by_test_id('home-open-progress').get_by_text('1/2', exact=True)).to_be_visible()
     page.get_by_test_id('home-open-progress').click()
     expect(page.get_by_test_id('daily-progress-screen')).to_be_visible()
     expect(page.get_by_text('1 av 2 klara', exact=True)).to_be_visible()
@@ -1535,7 +1535,7 @@ def verify_first_day_journey(browser) -> None:
     page = browser.new_page(viewport={'width': 375, 'height': 844})
     page.goto(first_day_url('failed'), wait_until='networkidle')
     create_first_day_routine(page)
-    expect(page.get_by_text('Rutinen sparades, men den kunde inte läggas till på den valda dagen. Öppna Checklistor och lägg till den från rutinhallen.', exact=True)).to_be_visible()
+    expect(page.get_by_text('Rutinen sparades, men den kunde inte läggas till på den valda dagen. Öppna Dagens uppgifter och lägg till rutinen igen.', exact=True)).to_be_visible()
     page.get_by_role('button', name='Klar', exact=True).click()
     page.get_by_role('button', name='Tillbaka till Hem', exact=True).click()
     page.wait_for_timeout(400)
@@ -1579,7 +1579,7 @@ def verify_progress_additional_states(browser) -> None:
     page = browser.new_page(viewport={'width': 375, 'height': 699})
     page.goto(progress_url(completed=2), wait_until='networkidle')
     expect(page.get_by_test_id('review-app-viewport')).to_be_visible()
-    content = page.get_by_role('button', name='Öppna hela dagens checklista', exact=True)
+    content = page.get_by_role('button', name='Visa dagens uppgifter', exact=True)
     content.scroll_into_view_if_needed()
     nav = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
     action = content.bounding_box()
@@ -1768,11 +1768,11 @@ with sync_playwright() as playwright:
         page_errors: list[str] = []
         page.on('pageerror', lambda error: page_errors.append(str(error)))
         page.goto(home_url(), wait_until='networkidle')
-        expect(page.get_by_text('Dagens att göra', exact=True)).to_have_count(1)
+        expect(page.get_by_text('Dagens uppgifter', exact=True)).to_have_count(1)
         expect(page.get_by_test_id('home-open-checklist')).to_be_visible()
         checklist_control = page.get_by_test_id('home-open-checklist')
-        expect(page.get_by_role('button', name='Öppna Checklistor', exact=True)).to_be_visible()
-        expect(page.get_by_text('Visa checklistan', exact=True)).to_have_count(1)
+        expect(page.get_by_role('button', name='Visa listan med dagens uppgifter', exact=True)).to_be_visible()
+        expect(page.get_by_text('Visa listan', exact=True)).to_have_count(1)
         checklist_chevron = page.get_by_test_id('home-open-checklist-chevron')
         expect(checklist_chevron).to_be_visible()
         control_box = checklist_control.bounding_box()
@@ -1784,7 +1784,7 @@ with sync_playwright() as playwright:
                and chevron_box['x'] + chevron_box['width'] <= control_box['x'] + control_box['width'],
                {'control': control_box, 'chevron': chevron_box})
         record(f'Home checklist link is visible and no manager text action appears at {width}px',
-               page.get_by_text('Visa checklistan', exact=True).count() == 1
+               page.get_by_text('Visa listan', exact=True).count() == 1
                and page.get_by_text('Visa alla', exact=True).count() == 0
                and page.get_by_text('Hantera', exact=True).count() == 0)
         tiles = visible_destinations(page)
@@ -1823,7 +1823,7 @@ with sync_playwright() as playwright:
         if REVIEW:
             expect(page.get_by_test_id('review-banner')).to_have_count(0)
             expect(page.get_by_label('2 av 5 dagsuppgifter klara', exact=True)).to_be_visible()
-            expect(page.get_by_role('button', name='Öppna Checklistor', exact=True)).to_be_visible()
+            expect(page.get_by_role('button', name='Visa listan med dagens uppgifter', exact=True)).to_be_visible()
         else:
             expect(page.get_by_text('Inget planerat idag.', exact=True)).to_be_visible()
             record(f'public empty day has no 0/0 progress at {width}px', page.locator('[role="progressbar"][aria-label$="dagsuppgifter klara"]').count() == 0)
@@ -1832,7 +1832,7 @@ with sync_playwright() as playwright:
         # The arrow opens the full Checklistor route.
         page.get_by_test_id('home-open-checklist').click()
         expect(page.get_by_test_id('daily-checklist-screen')).to_be_visible()
-        expect(page.get_by_role('heading', name='Checklistor', exact=True)).to_be_visible()
+        expect(page.get_by_role('heading', name='Dagens uppgifter', exact=True)).to_be_visible()
         record(f'chevron opens Checklistor route at {width}px', page.evaluate('window.__homePanelsOpened') == 'checklist')
         page.screenshot(path=str(OUT / f'checklist-{width}.png'), full_page=True)
         if REVIEW:
@@ -1907,9 +1907,9 @@ with sync_playwright() as playwright:
         # Seven items preserve the total while the compact Home preview stays at three.
         page = browser.new_page(viewport={'width': 375, 'height': 876})
         page.goto(home_url('seven'), wait_until='networkidle')
-        expect(page.get_by_text('2/7 · Framsteg', exact=True)).to_be_visible()
+        expect(page.get_by_test_id('home-open-progress').get_by_text('2/7', exact=True)).to_be_visible()
         expect(page.get_by_label('2 av 7 dagsuppgifter klara', exact=True)).to_be_visible()
-        expect(page.get_by_role('button', name='Öppna Checklistor', exact=True)).to_be_visible()
+        expect(page.get_by_role('button', name='Visa listan med dagens uppgifter', exact=True)).to_be_visible()
         record('seven-item fixture shows total count and keeps only the chevron action',
                page.get_by_test_id('home-open-checklist').count() == 1
                and page.get_by_text('Visa alla', exact=True).count() == 0)

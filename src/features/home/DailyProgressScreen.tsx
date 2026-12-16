@@ -115,7 +115,7 @@ export function DailyProgressScreen({ dogName, dateKey, scopeKey = '', state, ac
           <Text style={styles.completeNoteText}>{progress.totalCount} {progress.totalCount === 1 ? 'aktivitet markerad' : 'aktiviteter markerade'} som klara idag.</Text>
         </View>
       </View> : null}
-      <Button variant="tertiary" label="Öppna Checklistor" accessibilityLabel="Öppna hela dagens checklista" onPress={onOpenChecklist} />
+      <Button variant="tertiary" label="Visa dagens uppgifter" accessibilityLabel="Visa dagens uppgifter" onPress={onOpenChecklist} />
     </> : null}
 
     {progress.coverage === 'loading' ? <View style={styles.loadingState}>

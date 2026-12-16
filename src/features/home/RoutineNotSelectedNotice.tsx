@@ -10,7 +10,7 @@ export function RoutineNotSelectedNotice({ notice, activeDogId, dogAvailable, on
   const dateLabel = Number.isNaN(date.getTime()) ? notice.dateKey
     : new Intl.DateTimeFormat('sv-SE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(date);
   const nextStep = !dogAvailable ? 'Hundprofilen är inte tillgänglig.' : !onHome
-    ? 'Gå till Hem för att kontrollera checklistan.' : notice.dogId !== activeDogId
+    ? 'Gå till Hem för att kontrollera dagens uppgifter.' : notice.dogId !== activeDogId
       ? `Tryck på hundbilden och välj ${notice.dogName}.` : 'Du kan lägga till den idag.';
   return <View testID="routine-not-selected-notice">
     <MessageCard>Rutinen {notice.routineName} sparades för {notice.dogName}. Vi lade inte till den {dateLabel}. {nextStep}</MessageCard>

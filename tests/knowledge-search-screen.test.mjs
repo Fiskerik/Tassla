@@ -4,10 +4,17 @@ import { readFile } from 'node:fs/promises';
 import { groupLibraryGuides } from '../src/features/knowledge/guide-topics.ts';
 
 const screenPath = new URL('../src/features/knowledge/KnowledgeScreen.tsx', import.meta.url);
+const phaseListPath = new URL('../src/features/knowledge/PuppyChecklistScreen.tsx', import.meta.url);
 const workspacePath = new URL('../src/features/home/ProductWorkspace.tsx', import.meta.url);
 const imageAssignmentPath = new URL('../src/features/knowledge/editorial-image-assignment.ts', import.meta.url);
 const imageComponentPath = new URL('../src/features/knowledge/KnowledgeImage.tsx', import.meta.url);
 const homeCarouselPath = new URL('../src/features/home/HomeCarousel.tsx', import.meta.url);
+
+test('phase list errors stay separate from the daily task list', async () => {
+  const phaseList = await readFile(phaseListPath, 'utf8');
+  assert.match(phaseList, /Listan för valpens fas kunde inte hämtas\. Inga bockar visas som sparade\./);
+  assert.doesNotMatch(phaseList, /dagens uppgifter/i);
+});
 
 test('Knowledge cards and search contain only already selected article and guide records', async () => {
   const screen = await readFile(screenPath, 'utf8');
@@ -44,7 +51,7 @@ test('guide metadata comes from published fields and secondary destinations stay
   assert.match(screen, /<KnowledgeImage source=\{image\} focus=\{imageFocus\} \/>/);
   assert.match(imageComponent, /knowledgeImageLayout\(frame\.width, frame\.height, focus\.aspectRatio, 1, focus\)/);
   assert.match(imageComponent, /resizeMode=\{crop \? 'stretch' : 'cover'\}/);
-  assert.match(screen, /accessibilityLabel="Öppna Checklistor"/);
+  assert.match(screen, /accessibilityLabel="Öppna listor för valpens fas"/);
   assert.match(screen, /accessibilityLabel="Öppna Vanliga frågor"/);
   assert.match(screen, /categoryLink: \{ flex: 1, minWidth: 0, minHeight: tokens\.size\.touchMin, flexDirection: 'row'/);
   assert.equal(screen.match(/style=\{\(\{ pressed \}\) => \[styles\.categoryLink, pressed && styles\.categoryLinkPressed\]\}/g)?.length, 2,
@@ -92,7 +99,7 @@ test('library topics keep every available guide once and omit empty sections', (
 test('knowledge shortcuts follow search, and the guide feed uses one featured card then compact full-title rows', async () => {
   const screen = await readFile(screenPath, 'utf8');
   const search = screen.indexOf('style={styles.searchSection}');
-  const shortcuts = screen.indexOf('accessibilityLabel="Öppna Checklistor"');
+  const shortcuts = screen.indexOf('accessibilityLabel="Öppna listor för valpens fas"');
   const tabs = screen.indexOf("items={['För dig', 'Biblioteket']}");
   const featured = screen.indexOf('testID={featured ? \'knowledge-featured-guide\' : undefined}');
   assert.ok(search >= 0 && search < tabs && tabs < shortcuts,

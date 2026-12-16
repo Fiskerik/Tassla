@@ -21,21 +21,21 @@ test('Home follows the rev02 content order without duplicate Today groups', () =
   assert.match(home, /const tipReason = readingReason\(relevantContent\?\.readingMatch\)/);
   assert.match(home, /item\.recommended !== false\)\.sort\(compareReading\)\[0\]/);
   assert.match(home, /tipTitle\}>\{relevantContent\.title\}/, 'The whole tip title can wrap as text scales');
-  assert.match(home, /Dagens att göra/);
+  assert.match(home, /Dagens uppgifter/);
   assert.match(home, /dailyHeading:[\s\S]*flexDirection: 'row'/);
   assert.match(home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError')), /<ProgressControl coverage=\{checklistCoverage\} completed=\{checklistCompleted\} total=\{checklistTotal\} onPress=\{onOpenProgress\} \/>/);
   assert.match(home, /selectDailyProgress\(dailyActivities, dailyState === 'hidden' \? 'unknown' : dailyState\)/);
   assert.match(home, /const HOME_DAILY_PREVIEW_LIMIT = 3/);
   assert.match(home, /dailyProgress\.activities\.slice\(0, HOME_DAILY_PREVIEW_LIMIT\)/);
   assert.match(home, /accessibilityLabel=\{`\$\{dailyProgress\.completedCount\} av \$\{dailyProgress\.totalCount\} dagsuppgifter klara`\}/);
-  assert.match(home, /accessibilityLabel="Öppna Checklistor"/);
+  assert.match(home, /accessibilityLabel="Visa listan med dagens uppgifter"/);
   const dailyHeading = home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError'));
   assert.doesNotMatch(dailyHeading, /Hantera|Checklista|Visa alla/);
   assert.match(home, /DestinationTile destination="log" compact variant="home"/);
   assert.match(home, /DestinationTile destination="training" compact variant="home"/);
   assert.match(home, /DestinationTile destination="knowledge" compact variant="home"/);
   const identityPosition = home.indexOf('<View style={styles.identity}>');
-  const dailyPosition = home.indexOf('<Card variant="home" accessibilityLabel="Dagens att göra">');
+  const dailyPosition = home.indexOf('<Card variant="home" accessibilityLabel="Dagens uppgifter">');
   const shortcutPosition = home.indexOf('accessibilityLabel="Vad vill du göra nu?"');
   const justNowPosition = home.indexOf('testID="home-just-now"');
   const trainingJourneyPosition = home.indexOf('testID="home-training-journey"');
@@ -43,9 +43,11 @@ test('Home follows the rev02 content order without duplicate Today groups', () =
   assert.ok(identityPosition < dailyPosition && dailyPosition < shortcutPosition && shortcutPosition < justNowPosition);
   assert.ok(justNowPosition < trainingJourneyPosition && trainingJourneyPosition < reflectionPosition);
   assert.ok(home.indexOf('testID="home-reflection"') < home.indexOf('<DailyActivityManagerSheet'));
-  assert.match(home, /ProgressControl[\s\S]*?\$\{completed\} av \$\{total\} · Framsteg/);
+  assert.match(home, /complete \? <Text style=\{styles.progressControlText\}>\{completed\}\/\{total\}<\/Text> : null/);
+  assert.match(home, /home-open-progress[\s\S]*?Se dagens framsteg[\s\S]*?name="stats-chart"/);
+  assert.doesNotMatch(home, / · Framsteg|>Framsteg</);
   assert.match(home, /knowledgeImageForGuide\(relevantContent\) \?\? editorialImageForGuide\(relevantContent\)/);
-  assert.match(home, /accessibilityLabel="Öppna Checklistor"[\s\S]*?Visa checklistan[\s\S]*?onPress=\{onPress\}/);
+  assert.match(home, /accessibilityLabel="Visa listan med dagens uppgifter"[\s\S]*?Visa listan[\s\S]*?onPress=\{onPress\}/);
   assert.match(home, /const suggestedTraining = contentState === 'ready' && !relevantContent/);
   assert.match(home, /availableTrainingSuggestion && !suggestedTraining/);
   assert.match(home, /relevantContent \? \(\) => onOpenContent\(relevantContent\.id\)/);
@@ -126,6 +128,18 @@ test('destination tiles route to existing Home destinations and gallery keeps de
   assert.match(home, /onPress=\{\(\) => onGo\('log'\)\}/);
   assert.match(home, /onPress=\{\(\) => onGo\('training'\)\}/);
   assert.match(home, /onPress=\{\(\) => onGo\('knowledge'\)\}/);
+});
+
+test('development is reachable beside the dog age and from the profile, with separate return routes', () => {
+  const profile = source('../src/features/onboarding/DogProfileScreen.tsx');
+  assert.match(home, /onOpenDevelopment \? <MotionPressable[\s\S]*?onPress=\{onOpenDevelopment\}[\s\S]*?>Utveckling<\/Text>/);
+  assert.match(home, /developmentLink: \{[^}]+minHeight: tokens.size.touchMin/);
+  assert.match(profile, /<Button label="Visa utveckling"[^>]+onPress=\{onOpenDevelopment\}/);
+  assert.ok(profile.indexOf('label="Visa utveckling"') < profile.indexOf('label="Redigera"'));
+  for (const origin of ['home', 'profile']) {
+    assert.ok(workspace.includes(`setDevelopmentFocus({ selectionKey: currentSelectionKey, returnPage: '${origin}' });`));
+  }
+  assert.match(workspace, /developmentFocus\?\.selectionKey === currentSelectionKey \? developmentFocus.returnPage \?\? 'home' : 'home'/);
 });
 
 test('Home portrait opens read-only profile with an explicit edit action and preserves its entry route', () => {

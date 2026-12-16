@@ -75,8 +75,8 @@ export function NotificationSettingsScreen({
     try {
       const result = await onRequestPermission();
       setPermissionMessage(result === 'granted'
-        ? 'Enhetens tillstånd tillåter Tassla att schemalägga lokala påminnelser.'
-        : result === 'denied' ? 'Enhetens tillstånd nekar notiser. Du kan ändra detta i enhetsinställningarna.'
+        ? 'Telefonen tillåter notiser från Tassla.'
+        : result === 'denied' ? 'Notiser är fortfarande avstängda.'
           : 'Tillståndet kunde inte kontrolleras för den här sessionen.');
     } catch {
       setPermissionMessage('Tillståndet kunde inte kontrolleras. Försök igen.');
@@ -85,65 +85,69 @@ export function NotificationSettingsScreen({
     }
   }
 
+  const permissionAction = permissionState === 'granted' ? 'Kontrollera notistillstånd' : 'Tillåt påminnelser på telefonen';
+
   return <View>
     <SupportScreenHeader title="Påminnelser" backLabel="Tillbaka till Mer" accent="reminders" disabled={busy} onBack={onBack} />
-    <View style={styles.permissionGroup}>
-    <View style={styles.hero}>
-      <SettingsIcon name="reminders" size={tokens.size.chipLg} />
-      <View style={styles.heroCopy}>
-        <Text style={styles.sectionTitle}>Telefonens notiser</Text>
-        <Text style={styles.intro} accessibilityLiveRegion="polite">{permissionState === 'granted' ? 'Tillåtna' : permissionState === 'denied' ? 'Avstängda i telefonen' : 'Tillstånd ej kontrollerat'}</Text>
-      </View>
-      <MotionPressable accessibilityRole="button" accessibilityLabel="Visa information om lokala påminnelser" onPress={() => setInfoVisible(true)} style={({ pressed }) => [styles.infoButton, pressed && styles.pressed]}>
-        <Ionicons name="information-circle-outline" size={tokens.size.iconMd} color={tokens.colors.support.reminders.fg} />
-      </MotionPressable>
-    </View>
-    <View style={styles.permissionCard}>
-      {permissionMessage ? <MessageCard tone={permissionState === 'denied' ? 'error' : 'neutral'}>{permissionMessage}</MessageCard> : null}
-      <Button variant="secondary" label={permissionBusy ? 'Kontrollerar…' : permissionState === 'granted' ? 'Kontrollera notistillstånd' : 'Tillåt påminnelser på telefonen'}
-        accessibilityLabel={permissionBusy ? 'Kontrollerar tillåtelse för notiser' : permissionState === 'granted' ? 'Kontrollera notistillstånd' : 'Tillåt påminnelser på telefonen'}
-        loading={permissionBusy} disabled={busy || permissionBusy} onPress={() => { void requestPermission(); }} />
-    </View>
-    </View>
     <InfoModal visible={infoVisible} title="Om lokala påminnelser" onClose={() => setInfoVisible(false)}>
       <Text style={styles.infoBody}>Tasslas påminnelser är av från början. Dina val här styr vilka lokala påminnelser appen schemalägger.</Text>
       <Text style={styles.infoBody}>Träningspåminnelsen använder tiden du väljer och uppdateras när Tassla öppnas.</Text>
-      <Text style={styles.infoBody}>Rutinpåminnelsen använder din valda tid. Faspåminnelsen använder ungefärlig kalenderålder och planeras kl. 09. Påminnelserna uppdateras när appen öppnas.</Text>
+      <Text style={styles.infoBody}>Påminnelsen om dagens uppgifter använder din valda tid. Faspåminnelsen använder ungefärlig kalenderålder och planeras kl. 09. Påminnelserna uppdateras när appen öppnas.</Text>
       <Text style={styles.infoBody}>Telefonens tillåtelse styr separat om notiser får visas. Låsskärmen visar bara en generell text.</Text>
     </InfoModal>
 
     <View style={styles.settingsCard}>
-    <Text style={styles.sectionTitle} accessibilityRole="header">Dina val i Tassla</Text>
-    <Choice selected={enabled} disabled={busy} label="Tillåt Tasslas påminnelser på den här enheten"
-      accessibilityHint={enabled ? 'Stänger av Tasslas lokala påminnelser på den här enheten. Dina planval sparas.' : 'Slår på Tasslas lokala påminnelser på den här enheten.'}
-      onPress={() => setEnabled((value) => !value)} />
-    <View style={styles.choiceDivider} />
-    <Choice selected={trainingEnabled} disabled={busy} label="Påminn om träning"
-      accessibilityHint={!enabled && !trainingEnabled ? 'Slår på Tasslas påminnelser på den här enheten och väljer träningspåminnelse.' : trainingEnabled ? 'Tar bort träningspåminnelsen från dina val.' : 'Väljer en lokal träningspåminnelse.'}
-      onPress={() => {
-        if (!enabled && !trainingEnabled) setEnabled(true);
-        setTrainingEnabled((value) => !value);
-      }} />
+      <Text style={styles.sectionTitle} accessibilityRole="header">Dina val i Tassla</Text>
+      <Choice selected={enabled} disabled={busy} label="Använd påminnelser i Tassla"
+        accessibilityHint={enabled ? 'Stänger av Tasslas lokala påminnelser på den här enheten. Dina planval sparas.' : 'Slår på Tasslas lokala påminnelser på den här enheten.'}
+        onPress={() => setEnabled((value) => !value)} />
+      <View style={styles.choiceDivider} />
+      <Choice selected={trainingEnabled} disabled={busy} label="Påminn om träning"
+        accessibilityHint={!enabled && !trainingEnabled ? 'Slår på Tasslas påminnelser på den här enheten och väljer träningspåminnelse.' : trainingEnabled ? 'Tar bort träningspåminnelsen från dina val.' : 'Väljer en lokal träningspåminnelse.'}
+        onPress={() => {
+          if (!enabled && !trainingEnabled) setEnabled(true);
+          setTrainingEnabled((value) => !value);
+        }} />
 
-    {trainingEnabled ? <TimePickerField label="Träningspåminnelse, lokal tid" disabled={busy}
-      onChangeText={setTrainingTime} value={trainingTime} />
-      : null}
-    <View style={styles.choiceDivider} />
-    <Choice selected={routineEnabled} disabled={busy} label="Påminn om checklistan"
-      accessibilityHint="En samlad påminnelse öppnar checklistan, även när den är tom."
-      onPress={() => { if (!enabled && !routineEnabled) setEnabled(true); setRoutineEnabled((value) => !value); }} />
-    {routineEnabled ? <><TimePickerField label="Rutinpåminnelse, lokal tid" disabled={busy} onChangeText={setRoutineTime} value={routineTime} />
-      <Text style={styles.infoBody}>Nästa påminnelse uppdateras när appen öppnas.</Text></> : null}
-    <View style={styles.choiceDivider} />
-    <Choice selected={phaseEnabled} disabled={busy} label="Påminn vid ny åldersfas"
-      accessibilityHint="En påminnelse öppnar hundens utveckling vid nästa ungefärliga åldersfas."
-      onPress={() => { if (!enabled && !phaseEnabled) setEnabled(true); setPhaseEnabled((value) => !value); }} />
-    {phaseEnabled && nextPhaseFireTime(birthDate, new Date()).status !== 'scheduled' ? <Text style={styles.infoBody}>Ingen kommande åldersfas kan planeras med födelsedatumet just nu.</Text> : null}
+      {trainingEnabled ? <TimePickerField label="Träningspåminnelse, lokal tid" disabled={busy}
+        onChangeText={setTrainingTime} value={trainingTime} />
+        : null}
+      <View style={styles.choiceDivider} />
+      <Choice selected={routineEnabled} disabled={busy} label="Påminn om dagens uppgifter"
+        accessibilityHint="En påminnelse öppnar dagens uppgifter, även när listan är tom."
+        onPress={() => { if (!enabled && !routineEnabled) setEnabled(true); setRoutineEnabled((value) => !value); }} />
+      {routineEnabled ? <><TimePickerField label="Rutinpåminnelse, lokal tid" disabled={busy} onChangeText={setRoutineTime} value={routineTime} />
+        <Text style={styles.infoBody}>Nästa påminnelse uppdateras när appen öppnas.</Text></> : null}
+      <View style={styles.choiceDivider} />
+      <Choice selected={phaseEnabled} disabled={busy} label="Påminn vid ny åldersfas"
+        accessibilityHint="En påminnelse öppnar hundens utveckling vid nästa ungefärliga åldersfas."
+        onPress={() => { if (!enabled && !phaseEnabled) setEnabled(true); setPhaseEnabled((value) => !value); }} />
+      {phaseEnabled && nextPhaseFireTime(birthDate, new Date()).status !== 'scheduled' ? <Text style={styles.infoBody}>Ingen kommande åldersfas kan planeras med födelsedatumet just nu.</Text> : null}
 
-    {formError ? <MessageCard tone="error">{formError}</MessageCard> : null}
-    {statusMessage && statusError ? <MessageCard tone="error">{statusMessage}</MessageCard> : null}
-    <Button label={busy ? 'Sparar…' : 'Spara val'} accessibilityLabel={busy ? 'Sparar val' : 'Spara val'}
-      loading={busy} disabled={busy} onPress={() => { void save(); }} />
+      {formError ? <MessageCard tone="error">{formError}</MessageCard> : null}
+      {statusMessage && statusError ? <MessageCard tone="error">{statusMessage}</MessageCard> : null}
+      <Button label={busy ? 'Sparar…' : 'Spara val'} accessibilityLabel={busy ? 'Sparar val' : 'Spara val'}
+        loading={busy} disabled={busy || permissionBusy} onPress={() => { void save(); }} />
+    </View>
+
+    <View style={styles.permissionGroup}>
+      <View style={styles.hero}>
+        <SettingsIcon name="reminders" size={tokens.size.chipLg} />
+        <View style={styles.heroCopy}>
+          <Text style={styles.sectionTitle}>Telefonens notiser</Text>
+          <Text style={styles.intro} accessibilityLiveRegion="polite">{permissionState === 'granted' ? 'Tillåtna' : permissionState === 'denied' ? 'Avstängda i telefonen' : 'Tillstånd ej bekräftat'}</Text>
+        </View>
+        <MotionPressable accessibilityRole="button" accessibilityLabel="Visa information om lokala påminnelser" onPress={() => setInfoVisible(true)} style={({ pressed }) => [styles.infoButton, pressed && styles.pressed]}>
+          <Ionicons name="information-circle-outline" size={tokens.size.iconMd} color={tokens.colors.support.reminders.fg} />
+        </MotionPressable>
+      </View>
+      <View style={styles.permissionCard}>
+        {permissionState === 'denied' ? <Text style={styles.intro}>Du kan spara dina val här. Slå på notiser för Tassla i telefonens inställningar för att få påminnelser.</Text> : null}
+        {permissionMessage ? <MessageCard tone={permissionState === 'denied' ? 'error' : 'neutral'}>{permissionMessage}</MessageCard> : null}
+        <Button variant="secondary" label={permissionBusy ? 'Kontrollerar…' : permissionAction}
+          accessibilityLabel={permissionBusy ? 'Kontrollerar tillåtelse för notiser' : permissionAction}
+          loading={permissionBusy} disabled={busy || permissionBusy} onPress={() => { void requestPermission(); }} />
+      </View>
     </View>
 
     <Toast visible={toastVisible && showSavedToast && saved && !statusError && !isDirty} tone="success" confirmed message={toastMessage ?? undefined}
@@ -177,11 +181,11 @@ const styles = StyleSheet.create({
   infoButton: { width: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.surface, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
   pressed: { opacity: 0.75 },
   infoBody: { ...tokens.typography.body, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.md },
-  permissionGroup: { borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.home.card, overflow: 'hidden', marginBottom: tokens.spacing.md },
-  hero: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, marginTop: tokens.spacing.sm, padding: tokens.spacing.lg, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.support.reminders.bg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
+  permissionGroup: { marginVertical: tokens.spacing.md, gap: tokens.spacing.sm },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, padding: tokens.spacing.lg, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.support.reminders.bg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
   heroCopy: { flex: 1 },
   settingsCard: { marginTop: tokens.spacing.md, padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface, gap: tokens.spacing.xs },
-  permissionCard: { marginTop: tokens.spacing.sm, gap: tokens.spacing.sm },
+  permissionCard: { gap: tokens.spacing.sm },
   sectionTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.xs },
   choice: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingHorizontal: 0, paddingVertical: tokens.spacing.xs },
   choiceSelected: { backgroundColor: tokens.colors.transparent },

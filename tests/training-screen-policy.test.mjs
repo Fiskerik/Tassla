@@ -31,7 +31,8 @@ test('editorial hero opens the exact available exercise and speaks truthfully ab
   assert.match(screen, /testID="training-continue-card"/);
   assert.match(screen, /setSelection\(\{ programId: overviewProgram\.id, stepId: overviewStep\.id \}\)/);
   assert.match(screen, /overviewMustOpen \? 'Öppna träningen'/);
-  assert.match(screen, /overviewNextExercise\?\.kind === 'start' \? 'Börja träna' : 'Fortsätt träna'/);
+  assert.match(screen, /opensExerciseOnly = overviewReadOnly \|\| \(!canContinueJourney && overviewNextExercise\?\.kind !== 'start'\)/);
+  assert.match(screen, /completedCount\(program\) > 0\s*\? 'Träningsresan börjar på steg 1\. Dina tidigare markeringar finns kvar\.'/);
   assert.match(screen, /journeyStepProgressLabel\(overviewJourneyView\.confirmedMilestones, overviewProgram\.steps\.length\)/);
   assert.match(screen, /overviewAccessibleStatus/);
   assert.match(screen, /training-hero-progress-track/);

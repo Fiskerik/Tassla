@@ -49,7 +49,7 @@ export const expoReminderAdapter: NativeReminderAdapter = {
   setNotificationChannelAsync: (id, channel) => Notifications.setNotificationChannelAsync(id, channel),
 };
 
-export type ReminderStatus = 'off' | 'permission-denied' | 'scheduled' | 'over-cap' | 'failed' | 'unknown';
+export type ReminderStatus = 'off' | 'permission-required' | 'permission-denied' | 'scheduled' | 'over-cap' | 'failed' | 'unknown';
 export interface ReminderReconcileResult {
   status: ReminderStatus;
   scheduledCount: number;
@@ -152,7 +152,7 @@ export class ReminderService {
     try {
       const permission = await this.native.getPermissionsAsync();
       if (!this.isCurrent(context)) return 'unknown';
-      return isGranted(permission) ? 'granted' : 'denied';
+      return isGranted(permission) ? 'granted' : permission.status === 'denied' ? 'denied' : 'unknown';
     } catch { return 'unknown'; }
   }
 
@@ -179,7 +179,7 @@ export class ReminderService {
     if (!this.isCurrent(context)) return 'unknown';
     const requested = await this.native.requestPermissionsAsync();
     if (!this.isCurrent(context)) return 'unknown';
-    return isGranted(requested) ? 'granted' : 'denied';
+    return isGranted(requested) ? 'granted' : requested.status === 'denied' ? 'denied' : 'unknown';
   }
 
   reconcile(input: ReminderReconcileInput): Promise<ReminderReconcileResult> {
@@ -331,9 +331,8 @@ export class ReminderService {
     }
     const status: ReminderStatus = hasFailure ? 'failed'
       : (input.blockedPlanIds?.size ?? 0) > 0 ? 'unknown'
-        : !input.preferences.enabled ? 'off'
-          : !permissionGranted ? 'permission-denied'
-            : overCap ? 'over-cap' : 'scheduled';
+        : !permissionGranted ? (permission.status === 'denied' ? 'permission-denied' : 'permission-required')
+          : overCap ? 'over-cap' : 'scheduled';
     return { status, scheduledCount, overCap, timezone };
   }
 

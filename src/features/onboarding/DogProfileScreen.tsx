@@ -28,13 +28,13 @@ export function DogProfileScreen({ dog, dogs, breed, backLabel, onBack, onEdit, 
     <ProfileScreenHeader onBack={onBack} backLabel={backLabel} />
     <View style={styles.profileCard}>
       <DogCard name={dog.name} breed={breed ?? 'Rasnamn ej tillgängligt'}
-        age={`${age} · ${birthDate}`} />
+        age={`${age}\n${birthDate}`} />
     </View>
+    <Button label="Visa utveckling" accessibilityLabel={`Visa utveckling för ${dog.name}`} onPress={onOpenDevelopment} />
     <View style={styles.actions}>
-      <Button compact label="Redigera" accessibilityLabel="Redigera hundens uppgifter" onPress={onEdit} />
+      <Button compact variant="secondary" label="Redigera" accessibilityLabel="Redigera hundens uppgifter" onPress={onEdit} />
       <Button compact variant="secondary" label="Byt hund" accessibilityLabel="Välj en annan hund" onPress={onShowSwitcher} />
     </View>
-    <Button variant="tertiary" label="Visa utveckling" accessibilityLabel={`Visa utveckling för ${dog.name}`} onPress={onOpenDevelopment} />
     <DogProfileSwitcherSheet visible={switcherVisible} dogs={dogs} activeDogId={dog.id}
       onRequestClose={onHideSwitcher} onSelectDog={onSelectDog} onAddDog={onAddDog} />
   </View>;

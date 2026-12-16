@@ -104,16 +104,16 @@ with sync_playwright() as playwright:
     capture("faq-contexts")
     page.get_by_role("button", name="Tillbaka till biblioteket").click()
     expect(page.get_by_role("button", name="Öppna Vanliga frågor")).to_be_visible()
-    expect(page.get_by_role("button", name="Öppna Checklistor")).to_be_visible()
+    expect(page.get_by_role("button", name="Öppna listor för valpens fas")).to_be_visible()
     passed.append("FAQ shared context tabs retain public empty/review-gated content boundary and compact header")
 
-    page.get_by_role("button", name="Öppna Checklistor").click()
+    page.get_by_role("button", name="Öppna listor för valpens fas").click()
     if review:
         expect(page.get_by_text("För er just nu", exact=True)).to_be_visible()
     else:
         expect(page.get_by_text("Inga checklistor publicerade ännu.", exact=True)).to_be_visible()
     page.get_by_role("button", name="Tillbaka till biblioteket").click()
-    expect(page.get_by_role("button", name="Öppna Checklistor")).to_be_visible()
+    expect(page.get_by_role("button", name="Öppna listor för valpens fas")).to_be_visible()
     passed.append("Checklistor returns to the guide destination through its compact back action")
 
     open_screen("knowledge")
@@ -203,7 +203,7 @@ with sync_playwright() as playwright:
     passed.append('version change/restore and focused-step return both permanently close stale reset without callbacks')
 
     open_screen("reminders")
-    master = page.get_by_role("checkbox", name="Tillåt Tasslas påminnelser på den här enheten")
+    master = page.get_by_role("checkbox", name="Använd påminnelser i Tassla")
     training = page.get_by_role("checkbox", name="Påminn om träning")
     master_unchecked_color = master.evaluate("element => getComputedStyle(element.querySelector('div')).backgroundColor")
     master.click()
@@ -218,7 +218,7 @@ with sync_playwright() as playwright:
     capture("reminders-information")
     page.get_by_role("button", name="Stäng information").click()
     page.get_by_role("button", name="Tillåt påminnelser på telefonen").click()
-    expect(page.get_by_text("Enheten tillåter notiser. Det säger inte att varje påminnelse visas eller levereras.", exact=True)).to_be_visible()
+    expect(page.get_by_text("Telefonen tillåter notiser från Tassla.", exact=True)).to_be_visible()
     assert page.evaluate("window.__ui04Counts") == {"saves": 0, "permissions": 1}, "OS action must not save app choices"
     assert master.evaluate("element => getComputedStyle(element.querySelector('div')).backgroundColor") == master_checked_color
     page.get_by_role("button", name="Spara val", exact=True).click()
@@ -230,7 +230,7 @@ with sync_playwright() as playwright:
     page.goto(f"{base}?screen=reminders&save=failed")
     page.wait_for_timeout(250)
     failed_training = page.get_by_role("checkbox", name="Påminn om träning")
-    failed_master = page.get_by_role("checkbox", name="Tillåt Tasslas påminnelser på den här enheten")
+    failed_master = page.get_by_role("checkbox", name="Använd påminnelser i Tassla")
     failed_initial_color = failed_master.evaluate("element => getComputedStyle(element.querySelector('div')).backgroundColor")
     failed_training.click()
     failed_selected_color = failed_master.evaluate("element => getComputedStyle(element.querySelector('div')).backgroundColor")
