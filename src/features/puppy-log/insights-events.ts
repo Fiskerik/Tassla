@@ -14,6 +14,13 @@ export function loadedInsightEvents(events: readonly LogEvent[], data: DogEventI
   }).sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt) || a.id.localeCompare(b.id)).slice(0, limit);
 }
 
+/** Mirrors the Insights RPC: classified accidents count toward selected categories; unknown ones stay separate. */
+export function insightEventMatches(event: LogEvent, category: 'potty' | 'sleep'): boolean {
+  if (category === 'sleep') return event.type === 'sleep' || event.type === 'awake';
+  return event.type === 'pee' || event.type === 'poop'
+    || event.type === 'accident' && (event.accidentKinds?.includes('pee') === true || event.accidentKinds?.includes('poop') === true);
+}
+
 /** A descending page has crossed the period boundary, or the server has no further pages. */
 export function insightPeriodLoaded(serverCursor: string | null, data: DogEventInsights, hasMore: boolean): boolean {
   if (!data.periodStartLocal || !data.periodEndExclusiveLocal || !Number.isFinite(Date.parse(data.asOf))) return false;

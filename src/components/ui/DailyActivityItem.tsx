@@ -21,6 +21,7 @@ export type DailyActivityItemProps = {
   completed: boolean;
   feedbackKey?: string;
   confirmed?: boolean;
+  onConfirmedCheck?: () => void;
   onToggle?: () => void;
   onOpen?: () => void;
   onLongPress?: () => void;
@@ -63,10 +64,10 @@ export function DailyActivityItem(props: DailyActivityItemProps) {
 }
 
 function HomeDailyActivityItem({ label, kind = 'routine', trainingStatusShape = 'circle', routineLabel, icon, showRoutineIcon = false, completed, onToggle, onOpen, onLongPress, accessibilityHint, accessibilityLabel = label,
-  feedbackKey, confirmed = false, pending = false, statusMessage = '', statusError = false, onRetry, focusCheckbox = false, onCheckboxFocused }: DailyActivityItemProps) {
+  feedbackKey, onConfirmedCheck, confirmed = false, pending = false, statusMessage = '', statusError = false, onRetry, focusCheckbox = false, onCheckboxFocused }: DailyActivityItemProps) {
   const reduced = useReducedMotion();
   const checkboxRef = useRef<View>(null);
-  const requestFeedback = useConfirmedCheckFeedback(feedbackKey, completed, confirmed && !pending && !statusError, reduced);
+  const requestFeedback = useConfirmedCheckFeedback(feedbackKey, completed, confirmed && !pending && !statusError, reduced, onConfirmedCheck);
   useEffect(() => {
     if (!focusCheckbox || kind !== 'routine') return;
     const timer = setTimeout(() => {

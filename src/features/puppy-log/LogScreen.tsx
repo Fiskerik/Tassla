@@ -93,6 +93,7 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
   const [dismissedMutationKey, setDismissedMutationKey] = useState<string | null>(null);
   const [layout, setLayout] = useState<QuickLogLayout>(DEFAULT_QUICK_LOG_LAYOUT);
   const [layoutEditing, setLayoutEditing] = useState(false);
+  const [newestFirst, setNewestFirst] = useState(false);
   const [layoutError, setLayoutError] = useState(false);
   const [selectedDate, setSelectedDate] = useState(() => localDate());
   const [calendarOpen, setCalendarOpen] = useState(false);
@@ -123,6 +124,8 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
     ...selectedDateEvents.map((event) => ({ kind: 'event' as const, event, occurredAt: event.occurredAt })),
     ...(pendingAdd ? [{ kind: 'pending' as const, event: pendingAdd, occurredAt: pendingAdd.occurredAt }] : []),
   ].sort((a, b) => Date.parse(a.occurredAt) - Date.parse(b.occurredAt) || a.event.id.localeCompare(b.event.id)), [pendingAdd, selectedDateEvents]);
+  const timelineTransitionKey = `${selectedDate}:${newestFirst}`;
+  const orderedItems = useMemo(() => newestFirst ? [...timelineItems].reverse() : timelineItems, [newestFirst, timelineItems]);
   const autoLoadAnchor = useRef('');
   const needsDatePage = hasMore && !hasOlderDateBoundary && !loadMoreError && !loadError && !loading;
   const patterns = useMemo(() => summarizePottyPatterns(events).filter((item) => item.count >= 2), [events]);
@@ -137,6 +140,7 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
     if (previousScopeKey.current === scopeKey) return;
     previousScopeKey.current = scopeKey;
     setSelectedDate(localDate());
+    setNewestFirst(false);
     setCalendarMonth(localDate().slice(0, 7));
     setCalendarOpen(false);
     setAddEventVisible(false);
@@ -519,7 +523,11 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
   return <View style={styles.screen}>
     <View style={styles.navigationRow}>
       <Text accessibilityRole="header" style={styles.pageTitle}>Logga</Text>
-      {insightsState && onViewChange ? <Button variant="tertiary" label="Insikter" accessibilityLabel="Öppna insikter" onPress={() => onViewChange('overview')} /> : null}
+      {insightsState && onViewChange ? <MotionPressable accessibilityRole="button" accessibilityLabel="Öppna insikter"
+        onPress={() => onViewChange('overview')} style={({ pressed }) => [styles.inlineAction, styles.insightsAction, pressed && styles.datePressed]}>
+        <Ionicons name="stats-chart" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+        <Text style={styles.inlineLabel}>Insikter</Text>
+      </MotionPressable> : null}
     </View>
     {!loading && !loadError ? <>
       {dateNavigator}
@@ -548,13 +556,18 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
         <MessageCard tone="error">Loggen kunde inte uppdateras. Dina visade händelser är kvar.</MessageCard>
         <Button variant="tertiary" label="Försök igen" accessibilityLabel="Försök uppdatera loggen igen" onPress={() => { firstUseTip.dismiss(); onReload?.(); }} />
       </View> : null}
-      <View style={styles.quickHeader}>
+      {!layoutEditing ? <View style={styles.quickHeader}>
         <Text accessibilityRole="header" style={styles.historyTitle}>{quickLogTitle}</Text>
         {isHistoricalDate ? <MotionPressable accessibilityRole="button" accessibilityLabel="Tillbaka till idag"
           onPress={() => setSelectedDate(todayDate)} style={({ pressed }) => [styles.todayAction, pressed && styles.datePressed]}>
           <Text style={styles.todayLabel}>Idag</Text>
-        </MotionPressable> : null}
-      </View>
+        </MotionPressable> : <MotionPressable accessibilityRole="button" accessibilityLabel="Anpassa snabbval"
+          disabled={disabled} onPress={() => { firstUseTip.dismiss(); startLayoutEdit(); }}
+          style={({ pressed }) => [styles.inlineAction, pressed && styles.datePressed, disabled && styles.addEventDisabled]}>
+          <Ionicons name="options-outline" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+          <Text style={styles.inlineLabel}>Anpassa</Text>
+        </MotionPressable>}
+      </View> : null}
       <View style={styles.grid}>
         {layoutEditing ? <LayoutEditor layout={layout} onMove={moveLayoutType} onDone={() => setLayoutEditing(false)} error={layoutError} /> : renderRows(layout.primary)}
       </View>
@@ -602,6 +615,14 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
 
       <View style={styles.historyHeader}>
         <Text accessibilityRole="header" style={styles.historyTitle}>Händelser</Text>
+        {selectedDateEvents.length > 1 ? <MotionPressable accessibilityRole="button"
+          accessibilityLabel={newestFirst ? 'Nyast först' : 'Äldst först'} accessibilityHint="Byter tidsordning på dagens händelser"
+          disabled={disabled || Boolean(deleteSnapshot)}
+          onPress={() => { setRevealedId(null); setNewestFirst((current) => !current); }}
+          style={({ pressed }) => [styles.inlineAction, pressed && styles.datePressed, (disabled || deleteSnapshot) && styles.addEventDisabled]}>
+          <Ionicons name={newestFirst ? 'arrow-down' : 'arrow-up'} size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+          <Text style={styles.inlineLabel}>{newestFirst ? 'Nyast först' : 'Äldst först'}</Text>
+        </MotionPressable> : null}
       </View>
       <BottomSheet visible={calendarOpen} title="Välj datum" onRequestClose={closeCalendar}>
         <LogDateCalendar month={calendarMonth} selectedDate={selectedDate} today={todayDate}
@@ -611,9 +632,9 @@ export function LogScreen({ events, onAdd, onUpdate, onDelete, mode = 'preview',
           onSelectDate={(date) => { setSelectedDate(date); closeCalendar(); }}
           onRetry={() => onLoadCalendarMonth?.(calendarMonth)} />
       </BottomSheet>
-      <ScreenTransition testID="log-day-transition" transitionKey={selectedDate} distance={6} duration={170} opacityFrom={0.88}>
+      <ScreenTransition testID="log-day-transition" transitionKey={timelineTransitionKey} distance={6} duration={170} opacityFrom={0.88}>
         {canEditHistoricalEvents ? <Text style={styles.historicalEditHelp}>Öppna en händelse för att ändra datum.</Text> : null}
-        {timelineItems.length > 0 ? <View style={styles.historyRows}>{timelineItems.map((item, index) => {
+        {timelineItems.length > 0 ? <View style={styles.historyRows}>{orderedItems.map((item, index) => {
           if (item.kind === 'pending') {
             const parts = localDateTimeParts(item.event.occurredAt);
             return <ListRow key={`pending-${item.event.mutationId}`} variant="log-timeline" showDivider={index < timelineItems.length - 1} title={LOG_EVENT_LABELS[item.event.type]} meta="Sparar…" time={parts.time} category={item.event.type} accidentKinds={item.event.accidentKinds ?? null} accessibilityLabel={`${LOG_EVENT_LABELS[item.event.type]} ${parts.time}, sparar`} chevron={false} />;
@@ -892,7 +913,10 @@ const styles = StyleSheet.create({
   screen: { gap: tokens.spacing.sm },
   navigationRow: { minHeight: tokens.size.buttonHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   pageTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink },
-  historyHeader: { gap: tokens.spacing.xs },
+  historyHeader: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: tokens.spacing.xs },
+  inlineAction: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.xs },
+  inlineLabel: { ...tokens.typography.caption, color: tokens.colors.primary, fontWeight: '700' },
+  insightsAction: { paddingHorizontal: tokens.spacing.md, backgroundColor: tokens.colors.selectedSurface, borderRadius: tokens.radius.full },
   historyTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
   historyRows: { borderRadius: tokens.radius.md, paddingHorizontal: tokens.spacing.sm, borderWidth: tokens.size.stroke, borderColor: editorial.colors.line, backgroundColor: editorial.colors.paper, overflow: 'hidden' },
   accidentTypeGroup: { gap: tokens.spacing.sm },
@@ -950,13 +974,19 @@ const styles = StyleSheet.create({
 
 function LayoutEditor({ layout, onMove, onDone, error }: { layout: QuickLogLayout; onMove: (type: QuickLogLayoutType, destination: 'primary' | 'more') => void; onDone: () => void; error: boolean }) {
   return <View style={styles.layoutEditor} accessibilityLabel="Ändra snabbvalens layout">
-    <Text style={styles.layoutTitle} accessibilityRole="header">Ändra snabbval</Text>
-    <Text style={styles.layoutBody}>Tryck på en ruta för att flytta den mellan snabbval och Mer.</Text>
+    <View style={styles.quickHeader}>
+      <Text style={styles.layoutTitle} accessibilityRole="header">Ändra snabbval</Text>
+      <MotionPressable accessibilityRole="button" accessibilityLabel="Klar med snabbval" onPress={onDone}
+        style={({ pressed }) => [styles.inlineAction, styles.insightsAction, pressed && styles.datePressed]}>
+        <Ionicons name="checkmark" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+        <Text style={styles.inlineLabel}>Klar</Text>
+      </MotionPressable>
+    </View>
+    <Text style={styles.layoutBody}>Välj upp till fyra snabbval. {layout.primary.length === 4 ? 'Ett nytt val ersätter det sista.' : 'Tryck på en rad för att flytta den.'}</Text>
     <Text style={styles.layoutGroupTitle}>Visas först</Text>
-    {layout.primary.map((type) => <ListRow key={`primary-${type}`} category={type} iconVariant="rev02-log" title={LOG_EVENT_LABELS[type]} meta="Flytta till Mer" onPress={() => onMove(type, 'more')} />)}
-    <Text style={styles.layoutGroupTitle}>Under Mer</Text>
+    {layout.primary.map((type) => <ListRow key={`primary-${type}`} category={type} iconVariant="rev02-log" title={LOG_EVENT_LABELS[type]} meta={layout.primary.length === 1 ? 'Minst ett snabbval behövs' : 'Till Fler typer'} disabled={layout.primary.length === 1} onPress={() => onMove(type, 'more')} />)}
+    <Text style={styles.layoutGroupTitle}>Fler typer</Text>
     {layout.more.map((type) => <ListRow key={`more-${type}`} category={type} iconVariant="rev02-log" title={LOG_EVENT_LABELS[type]} meta="Visa bland snabbval" onPress={() => onMove(type, 'primary')} />)}
     {error ? <MessageCard tone="error">Snabbvalen kunde inte sparas på enheten.</MessageCard> : null}
-    <Button variant="tertiary" label="Klar" accessibilityLabel="Klar med snabbval" onPress={onDone} />
   </View>;
 }

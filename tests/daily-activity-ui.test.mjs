@@ -30,7 +30,7 @@ const recoverySource = await readFile(new URL('../src/features/home/daily-activi
 test('Home offers one permanent checklist entry while keeping its compact summary to three rows', () => {
   assert.match(home, /selectDailyProgress\(dailyActivities, dailyState === 'hidden' \? 'unknown' : dailyState\)/);
   assert.match(home, /dailyHeading/);
-  assert.match(home, /<ProgressControl coverage=\{checklistCoverage\} completed=\{checklistCompleted\} total=\{checklistTotal\} onPress=\{onOpenProgress\} \/>/);
+  assert.match(home, /<ProgressControl pulse=\{progressPulse\} coverage=\{checklistCoverage\} completed=\{checklistCompleted\} total=\{checklistTotal\} onPress=\{onOpenProgress\} \/>/);
   assert.match(home, /accessibilityLabel=\{complete \? `\$\{completed\} av \$\{total\} dagsuppgifter klara\. Se dagens framsteg`/);
   assert.match(home, /accessibilityLabel=\{`\$\{dailyProgress\.completedCount\} av \$\{dailyProgress\.totalCount\} dagsuppgifter klara`\}/);
   assert.match(home, /const HOME_DAILY_PREVIEW_LIMIT = 3/);
@@ -449,4 +449,14 @@ test('daily activity derivation excludes unrelated log, guide, health plan and c
   assert.match(model, /row\.checklist_snapshot/);
   assert.match(model, /programById\.get\(row\.program_version_id\)/);
   assert.match(model, /program\?\.steps\.find/);
+});
+
+test('planning a populated day preserves list access and requires confirmed daily data for quick adds', () => {
+  assert.match(home, /!dailyFixture && checklistCoverage === 'complete' && dailyState === 'ready' && onCreateRoutine/);
+  assert.match(home, /testID="home-plan-routines"[\s\S]*?onPress=\{\(\) => openManager\(\)\}/);
+  assert.match(dailyChecklist, /dailyState=\{state\} dailyRefreshing=\{refreshing\} dailyRefreshError=\{refreshError\}/);
+  assert.match(manager, /daySelectionLocked = selectionLocked \|\| Boolean\(onRetryMutation\) \|\| dailyState !== 'ready' \|\| dailyRefreshing \|\| dailyRefreshError/);
+  assert.match(manager, /selected = selectedRoutines\.has\(routine\.id\)[\s\S]*?selected \? <View style=\{styles.selectedToday\}[\s\S]*?disabled=\{daySelectionLocked\}[\s\S]*?onPress=\{\(\) => onAddRoutineToDay\(routine\)\}/);
+  assert.equal(manager.match(/<AddChecklistPoint checklist=/g)?.length, 2);
+  assert.match(manager, /if \(checklist\.length >= 50\)/);
 });

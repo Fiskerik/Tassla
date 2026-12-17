@@ -99,3 +99,22 @@ test('date formatting and local date conversion do not drift over a DST boundary
   assert.equal(model.shiftLocalDateKey('2026-12-31', 1), '2027-01-01');
   assert.equal(model.shiftLocalMonthKey('2026-12', 1), '2027-01');
 });
+
+test('week observation counts distinct days with registrations without inferring a pattern', () => {
+  const data = weeklyResponse({ days: [
+    daily('2026-10-19', { peeCount: 2, poopCount: 1 }),
+    daily('2026-10-20'),
+    daily('2026-10-21', { peeCount: 1 }),
+    daily('2026-10-22', { poopCount: 1 }),
+  ] });
+  assert.equal(model.insightObservation(data, 'potty'), 'Kiss eller bajs registrerades på 3 dagar.');
+  assert.equal(model.insightObservation(data, 'sleep'), '0 sömn- eller vakenmarkeringar i perioden.');
+  assert.equal(model.insightObservation({ ...data, period: 'month' }, 'potty'), 'Kiss eller bajs registrerades på 3 dagar.');
+});
+
+test('sparse and month-bucketed observations stay as factual totals', () => {
+  const sparse = weeklyResponse({ days: [daily('2026-10-19', { peeCount: 1 }), daily('2026-10-20')] });
+  assert.equal(model.insightObservation(sparse, 'potty'), '1 kiss- eller bajsmarkering i perioden.');
+  const monthly = { ...sparse, period: 'since_first_log', bucket: 'month', days: [daily('2026-10', { peeCount: 3 })] };
+  assert.equal(model.insightObservation(monthly, 'potty'), '3 kiss- eller bajsmarkeringar i perioden.');
+});

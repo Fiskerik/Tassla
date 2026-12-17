@@ -1583,6 +1583,12 @@ Bas `1c2883723552a63812d324f6c75ff12c9267c567` med IOS-UX-APP-01 och IOS-UX-FINI
 
 `passport-model.ts` renderar det frysta urvalet i en A4-rapport med läsbara faktaytor och hälsotabell. Ordinarie export och ett märkt syntetiskt loggexempel provades som en sida vardera. Vid 50 hälsorader återkom tabellhuvudet på senare sidor och hela historiken fanns i PDF-texten. Rapportlayouten fick oberoende Reviewer PASS. Loggexemplet använder enbart testdata. Aktivering för riktiga loggar behöver hanteras mot betainformationen och rättslig grund. Fysisk iPhone, livekonto och iOS systemdelning har separata kontroller. [Aktuella renderar och PDF-exempel](../design/evidence/ios-ux-tour-pass-01/README.md)
 
+## 2026-12-06 — INSIGHTS-UX-REVAMP-01
+
+Bas `c80564341f805b51245353fea04511840c0b312d`. Vyn visar en observation för perioden, ett diagram i taget och ett direkt val till matchande registreringar. `insights-model.ts` beskriver det validerade aggregatet. `insights-events.ts` matchar redan inlästa logghändelser med befintliga klassificeringar. Observation och händelselista har skilda uppgifter och samma period. Logga bevarar valt datum vid vanlig återgång. [Plan och bildbevis](INSIGHTS-UX-REVAMP-01.md)
+
+`pnpm check` 939/939, riktad svit 16/16, båda browserverifierarna och diffkontroll passerade. Visuell REVIEW, oberoende QA och avgränsad Reviewer PASS. Ändringen är lokal. Separata prov kvarstår för fysisk iPhone och verklig Supabase/RLS. App Store Connect-meddelandet gällde iOS 27 SDK från april 2027. Val av nytt Expo-beroende och verifierad signerad Xcode 27-build hanteras i ett separat steg.
+
 ## 2026-12-06 — TRAINING-IMAGE-FRAME-01
 
 Träningsöversiktens `OverviewImage` använder uttryckliga rammått så att `cover` beskär både huvudfotot och rekommendationsbilderna. Ändringen adresserar att iOS kan tilldela bildfilens originalmått. Syntetiska browserprov mätte ramar, öppnade båda exakta övningarna och kontrollerade symbolen efter avbrutet bildanrop. `pnpm check` 939/939, riktad svit 11/11 och lokal QA PASS. Fysisk iPhone återstår för att bekräfta beskärningen i en signerad build. [Plan](TRAINING-IMAGE-FRAME-01.md) · [Skärmbilder](../design/evidence/training-image-frame-01/README.md)
@@ -1652,3 +1658,20 @@ Egen granskning enligt Eriks instruktion. Direktöppnade steg visar programmets 
 pnpm check 965/965, git diff --check och kövalidering utan fel. RN Web med testdata för 15 övningar i två läslägen med återgång på 390 × 844 och 375 × 667. Ingen registrerad progression vid läsning. Separata kontroller av pass, återförsök, delmål och rörelse med båda rörelseinställningarna. Jämförelse med rev02 panel 6 avser färg och hierarki i en detaljvy. Lokala filer daily3/rev9.png och daily3/traning-granskning.html med verifierade bildlänkar. Längre villkor kräver rullning. Osignerad Expo-export för iOS i dist/ios-training-09-final med public-kanal och granskningsflagga av. Hermes-paket och alla 82 resurser i manifestet finns med innehåll.
 
 Ingen fysisk iPhone ansluten. Nästa kontroll är direktöppning, uppläsning, bildvisning, läslägen, återgång och separat pass/delmål på iPhone samt mänsklig sakgranskning av korttexterna före publiceringsbedömning. Ingen verifiering mot live-databas eller TestFlight.
+
+
+## TASSLA-DAILY-10 · 2026-12-17
+
+Start efter push av 7c465243460cd75c523b521811e7aea860a463f0 till codex/astra-mods. Skrivvägar src/features/home/HomeScreen.tsx, src/features/home/DailyActivityManagerSheet.tsx, src/features/home/README.md, tests/daily-activity-ui.test.mjs, tools/visual-check/verify-routine-shortcuts.py, src/features/home/DailyChecklistScreen.tsx, docs/tasks/dev/TASSLA-DAILY-10.md, docs/tasks/dev/queue.json, docs/tasks/dev/rapport.md, docs/releases/HISTORY-2026.md, docs/design/vision-rev02-screen-contracts.md. Separata äldre ändringar finns kvar i arbetskatalogen. Detta steg är lokalt och ocommittat.
+
+Egen granskning enligt ägarens instruktion. Från en redan planerad dag på Hem kan ägaren lägga till kvällsrutinen med två tryck via Planera och Lägg till idag. Dagens val beror på inlästa dagskopior. Spärrar kontrollerade för uppdatering, läsfel, pågående och okänt resultat. Ingen egen snabbväg till radering. Städning gav en gemensam knapp för nya punkter och en kortare rubrik på små skärmar.
+
+Slutlig pnpm check 966/966. git diff --check och kövalidering utan fel. I RN Web med testdata och normal text provades 375, 390, 402 och 430. Fem punkter blev sju och den fjärde bocken låg kvar efter mallredigering. Ny mall provad med avbrott och fortsatt redigering. Public-fixturens första dag och omförsök provades på 375 och 390. Bildjämförelser rev10-home, rev10-overview och rev10-edit mot panel 1 och 4 samt lokalt galleri daily3/hem-och-rutiner.html. Native-tangentbord, VoiceOver, återställning av överhoppad rutin på server och skarp databas är inte verifierade. Nästa enhetsprov följer planen.
+
+## TASSLA-LOG-11 · 2026-12-17
+
+Bas 7c465243460cd75c523b521811e7aea860a463f0 inklusive lokala ändringar i Hem och Insikter. Ändrade filer src/features/puppy-log/LogScreen.tsx, src/features/puppy-log/InsightsScreen.tsx, src/features/puppy-log/README.md, src/features/home/HomeScreen.tsx, src/features/home/README.md, tests/log-screen-policy.test.mjs, tests/home-vision.test.mjs, tools/visual-check/verify-log-insights-motion.py, tools/visual-check/verify-flow-log.py, src/components/ui/DailyActivityItem.tsx, src/feedback/use-confirmed-check-feedback.ts, tests/daily-activity-ui.test.mjs, tests/motion-policy.test.mjs, docs/tasks/dev/TASSLA-LOG-11.md, docs/tasks/dev/queue.json, docs/tasks/dev/rapport.md, docs/design/vision-rev02-screen-contracts.md.
+
+Logg visar Anpassa och sortering. Insikter kopplar diagram till filtrerade detaljer och har en väg till hela perioden. Framsteg får en kort studs vid bekräftad avbockning. Vid egen granskning enligt ägarens instruktion samordnades bekräftelsen, dubbla tomlägen togs bort och inläst sidstorlek bevarades vid filterbyte. Ingen separat granskarattest.
+
+pnpm check 968/968, git diff --check, kövalidering, fyra lokala RN Web-prov med syntetiska data och jämförelser med panelerna 1, 5 och 8. Lokal demo i daily3/logg-insikter.html. Osignerad iOS-export i dist/ios-log-11 med 82 verifierade resursfiler. Ingen commit, push eller distribution i detta steg. Nästa prov är avbockning och ångra på iPhone med haptik, Minska rörelse och VoiceOver samt återläsning av en loggad händelse från testserver i Insikter.

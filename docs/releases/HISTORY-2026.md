@@ -824,3 +824,7 @@ Appändringarna och normaltextbilderna finns i `c0bb721973823f6cfe19ba7c40004bfc
 ### TASSLA-DAILY-03, TASSLA-TRAINING-04, TASSLA-SUPPORT-05 och TASSLA-LIBRARY-06 · 2026-12-16
 
 [Dagsflöden](../tasks/dev/TASSLA-DAILY-03.md), [träningskort](../tasks/dev/TASSLA-TRAINING-04.md), [påminnelser](../tasks/dev/TASSLA-SUPPORT-05.md) och [bildbibliotek](../tasks/dev/TASSLA-LIBRARY-06.md) committades och pushades till codex/astra-mods i `520b5fcb58be1fd04c2f27c00d6cc2e5d3cc5949`. Båda hookarna körde 957/957 vid lyckat försök. Verifierat på origin. Tidigare fristående lokala ändringar uteslöts. TestFlight-build okänd.
+
+### TASSLA-TRAINING-07, TASSLA-UX-08, TASSLA-TRAINING-09 och TRAINING-IMAGE-FRAME-01 · 2026-12-17
+
+Commit 7c465243460cd75c523b521811e7aea860a463f0 pushad till codex/astra-mods. Dagliga rutiner, källor, bildramar och träningssteg. Båda Git-hookarna körde pnpm check med 965 godkända tester och diffkontroller. Lokal iOS-export verifierad i arbetskatalogen. Ingen verifierad signerad build eller TestFlight-distribution. Separata lokala ändringar för bland annat Insikter och bygginställningar lämnades utanför.

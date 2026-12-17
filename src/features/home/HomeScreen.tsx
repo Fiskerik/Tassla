@@ -1,10 +1,10 @@
 import { usePageStart } from '../../components/AppPrimitives';
 import { EditorialImage as Image } from '../../components/ui/EditorialImage';
-import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
-import { useState } from 'react';
+import { ActivityIndicator, Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Card, DailyActivityItem, DestinationTile, Skeleton } from '../../components/ui';
-import { MotionPressable } from '../../components/ui/Motion';
+import { MotionPressable, useReducedMotion } from '../../components/ui/Motion';
 import { compareReading, readingReason } from '../../content/reading-priority';
 import type { HomeContent, OwnedDog } from '../../data/app-data';
 import type { HealthHistoryRecord, PlannedHealthRecord } from '../../data/workspace-data';
@@ -120,6 +120,22 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
   const [focusRoutineId, setFocusRoutineId] = useState<string | null>(() => routineRecovery?.draft.routineId ?? null);
   const [firstDayFlowScope, setFirstDayFlowScope] = useState('');
   const [firstDayFocusItemId, setFirstDayFocusItemId] = useState<string | null>(null);
+  const reducedMotion = useReducedMotion();
+  const [progressPulse] = useState(() => new Animated.Value(1));
+  useEffect(() => {
+    progressPulse.stopAnimation();
+    progressPulse.setValue(1);
+    return () => progressPulse.stopAnimation();
+  }, [dailyDateKey, dailyScopeKey, dog.id, managerVisible, progressPulse, reducedMotion]);
+  const animateProgress = useCallback(() => {
+    if (reducedMotion) return;
+    progressPulse.stopAnimation();
+    progressPulse.setValue(0);
+    Animated.timing(progressPulse, {
+      toValue: 1, duration: tokens.motion.check + tokens.motion.release,
+      easing: Easing.linear, useNativeDriver: true,
+    }).start();
+  }, [progressPulse, reducedMotion]);
   const [reviewCompletion, setReviewCompletion] = useState<Record<string, boolean>>(() => Object.fromEntries((dailyFixture ?? []).map((item) => [item.id, item.completed])));
   const { width: viewportWidth, fontScale } = useWindowDimensions();
   const compactDailyHeading = viewportWidth <= 360 || fontScale >= 1.25;
@@ -231,7 +247,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
         <View style={[styles.dailyHeading, compactDailyHeading && styles.dailyHeadingStacked]}>
           <Text style={[styles.dailyTitle, compactDailyHeading && styles.dailyTitleFull]} accessibilityRole="header">Dagens uppgifter</Text>
           <View style={styles.dailyHeadingActions}>
-            <ProgressControl coverage={checklistCoverage} completed={checklistCompleted} total={checklistTotal} onPress={onOpenProgress} />
+            <ProgressControl pulse={progressPulse} coverage={checklistCoverage} completed={checklistCompleted} total={checklistTotal} onPress={onOpenProgress} />
           </View>
         </View>
         {dailyRefreshError && dailyState === 'ready' ? <View style={styles.dailyRefreshError} accessibilityLiveRegion="polite">
@@ -275,6 +291,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
                     accessibilityLabel={item.kind === 'routine' ? `Rutin ${item.routineLabel ?? ''}, punkt ${item.label}` : `Träningsuppgift: ${item.label}`}
                     feedbackKey={routineDay ? `${routineDay.dog_id}:${routineDay.date_key}:${routineDay.id}:${item.routineItemId}` : undefined}
                     confirmed={dailyState === 'ready' && !dailyMutationBusy && !dailyMutationError}
+                    onConfirmedCheck={onOpenProgress && !dailyRefreshError ? animateProgress : undefined}
                     completed={item.completed} pending={itemMutation && dailyMutationBusy}
                     statusMessage={itemMutation ? dailyMutationMessage : ''} statusError={itemMutation && dailyMutationError}
                     onToggle={routineDay ? () => item.routineItemId && onSetRoutineCompletion?.(routineDay, item.routineItemId, !item.completed) : undefined}
@@ -296,6 +313,14 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
           <Text style={styles.planDayLabel}>Planera dagen</Text>
         </MotionPressable> : null}
         <ChecklistControl onPress={onOpenChecklist} />
+        {!dailyFixture && checklistCoverage === 'complete' && dailyState === 'ready' && onCreateRoutine ? (
+          <MotionPressable accessibilityRole="button" accessibilityLabel="Planera dagen" testID="home-plan-routines"
+            accessibilityHint="Öppnar rutiner och aktiviteter" onPress={() => openManager()}
+            style={({ pressed }) => [styles.planDay, styles.planMore, pressed && styles.portraitPressed]}>
+            <Ionicons name="add" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
+            <Text style={styles.showChecklistText}>Planera</Text>
+          </MotionPressable>
+        ) : null}
       </View>
     </Card>
 
@@ -458,7 +483,8 @@ function ChecklistControl({ onPress }: { onPress?: () => void }) {
   </MotionPressable>;
 }
 
-function ProgressControl({ coverage, completed, total, onPress }: {
+function ProgressControl({ coverage, completed, total, onPress, pulse }: {
+  pulse: Animated.Value;
   coverage: DailyProgressCoverage;
   completed: number;
   total: number;
@@ -471,7 +497,14 @@ function ProgressControl({ coverage, completed, total, onPress }: {
     accessibilityHint="Visar dagens sammanställning och hela aktivitetslistan."
     onPress={onPress} style={({ pressed }) => [styles.progressControl, pressed && styles.headingPressed]}>
     {complete ? <Text style={styles.progressControlText}>{completed}/{total}</Text> : null}
-    <Ionicons name="stats-chart" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
+    <Animated.View testID="home-progress-pulse" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={{ transform: [
+        { translateY: pulse.interpolate({ inputRange: [0, 0.32, 0.7, 1], outputRange: [0, -4, 1, 0] }) },
+        { scale: pulse.interpolate({ inputRange: [0, 0.32, 0.7, 1], outputRange: [1, 1.24, 0.95, 1] }) },
+        { rotate: pulse.interpolate({ inputRange: [0, 0.32, 0.7, 1], outputRange: ['0deg', '8deg', '-4deg', '0deg'] }) },
+      ] }}>
+      <Ionicons name="stats-chart" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} />
+    </Animated.View>
   </MotionPressable>;
 }
 
@@ -534,7 +567,8 @@ const styles = StyleSheet.create({
   dailyHeadingActions: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: tokens.spacing.xs / 2 },
   dailyTitle: { ...editorial.typography.compactCardTitle, color: editorial.colors.ink, flex: 1 },
   dailyCount: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, flexShrink: 0 },
-  dayActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacing.sm },
+  dayActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.md },
+  planMore: { backgroundColor: tokens.colors.selectedSurface },
   planDay: { minHeight: tokens.size.touchMin, flexDirection: 'row', gap: tokens.spacing.xs, alignItems: 'center', paddingHorizontal: tokens.spacing.md, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.gold },
   planDayLabel: { ...tokens.typography.caption, color: editorial.colors.ink, fontWeight: '700' },
   progressControl: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.selectedSurface, flexShrink: 0 },

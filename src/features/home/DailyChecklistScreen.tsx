@@ -141,6 +141,7 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
 
   usePageStart(managerVisible ? 'routines' : null);
   if (managerVisible) return <DailyActivityManagerSheet key={`${dateKey}:${focusRoutineId ?? 'all'}:${focusRoutineItemId ?? 'all-items'}:${managerVisible}:${editFocusedRoutineOnOpen}:${routineOnlyContext}`}
+      dailyState={state} dailyRefreshing={refreshing} dailyRefreshError={refreshError}
       visible={managerVisible} onClose={closeManager} focusRoutineId={focusRoutineId} focusRoutineItemId={focusRoutineItemId}
       dailyScopeKey={dailyScopeKey} routineRecovery={routineRecovery} onRoutineRecoveryChange={onRoutineRecoveryChange}
       editFocusedRoutineOnOpen={editFocusedRoutineOnOpen} upcomingRoutineOnly={routineOnlyContext}

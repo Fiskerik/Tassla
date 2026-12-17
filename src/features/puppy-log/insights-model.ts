@@ -253,6 +253,23 @@ export function insightVisibleTotals(days: readonly DogEventInsightDay[]) {
   }), { pee: 0, poop: 0, accident: 0, sleep: 0, awake: 0 });
 }
 
+export type InsightChart = 'potty' | 'sleep';
+
+/** A restrained description of recorded counts, never a behavioral conclusion. */
+export function insightObservation(data: DogEventInsights, chart: InsightChart): string {
+  const countForDay = (day: DogEventInsightDay) => chart === 'sleep'
+    ? day.sleepCount + day.awakeCount
+    : day.peeCount + day.poopCount;
+  const total = data.days.reduce((sum, day) => sum + countForDay(day), 0);
+  const activeDays = data.days.filter((day) => countForDay(day) > 0).length;
+  const label = chart === 'sleep' ? 'sömn- eller vakenmarkeringar' : 'kiss- eller bajsmarkeringar';
+  if ((data.period === 'week' || data.period === 'month') && activeDays >= 3) {
+    return `${chart === 'sleep' ? 'Sömn eller vakenhet' : 'Kiss eller bajs'} registrerades på ${activeDays} dagar.`;
+  }
+  return total === 1 ? `1 ${chart === 'sleep' ? 'sömn- eller vakenmarkering' : 'kiss- eller bajsmarkering'} i perioden.`
+    : `${total} ${label} i perioden.`;
+}
+
 export function historyMonthEntries(data: DogEventInsights): readonly ({ kind: 'month'; item: DogEventInsightDay } | { kind: 'gap'; startMonth: string; endMonth: string; count: number })[] {
   if (data.period !== 'since_first_log') return data.days.map((item) => ({ kind: 'month' as const, item }));
   const byMonth = new Map(data.days.map((item) => [item.date, item]));

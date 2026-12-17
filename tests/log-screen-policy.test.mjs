@@ -151,3 +151,15 @@ test('the editor owns its dialogs and the timeline reuses the same confirmation 
   assert.match(editor, /onRequestClose=\{\(\) => setDiscardEditorVisible\(false\)\} onConfirm=\{discardEditor\}/);
   assert.match(editor, /<LogEventEditor key=\{editingEvent.id\}/);
 });
+
+test('quick layout and history sort are accessible without changing log data', () => {
+  assert.match(screen, /accessibilityLabel="Anpassa snabbval"[\s\S]*?startLayoutEdit\(\)/);
+  assert.match(screen, /newestFirst \? \[\.\.\.timelineItems\]\.reverse\(\) : timelineItems/);
+  assert.match(screen, /setRevealedId\(null\); setNewestFirst/);
+  assert.match(screen, /<ScreenTransition testID="log-day-transition" transitionKey=\{timelineTransitionKey\}/);
+  const insights = readFileSync('src/features/puppy-log/InsightsScreen.tsx', 'utf8');
+  assert.match(insights, /!eventFilter && totals && data.days.length > 0/);
+  assert.match(insights, /if \(next && next !== 'all'\) setChart\(next\)/);
+  assert.match(insights, /selectEventFilter\('all'\)/);
+  assert.match(insights, /<IconChip category=\{event.type\} .*accidentKinds=\{event.accidentKinds\}/);
+});

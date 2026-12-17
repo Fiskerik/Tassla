@@ -6,7 +6,7 @@ const hooks = registerHooks({ resolve(specifier, context, nextResolve) {
   if (specifier.startsWith('.') && !/\.[a-z0-9]+$/i.test(specifier)) return nextResolve(`${specifier}.ts`, context);
   return nextResolve(specifier, context);
 } });
-const { loadedInsightEvents, insightPeriodLoaded } = await import('../src/features/puppy-log/insights-events.ts');
+const { insightEventMatches, loadedInsightEvents, insightPeriodLoaded } = await import('../src/features/puppy-log/insights-events.ts');
 hooks.deregister();
 
 test('loaded insight events respect timezone, period, observation time and order', () => {
@@ -27,4 +27,18 @@ test('period completeness requires a prior local day or exhausted pages', () => 
   assert.equal(insightPeriodLoaded(null, data, false), true);
   assert.equal(insightPeriodLoaded(null, { ...data, periodStartLocal: null }, false), false);
   assert.equal(loadedInsightEvents(Array.from({ length: 12 }, (_, id) => ({ id: String(id), occurredAt: '2026-10-20T08:00:00Z' })), data).length, 12);
+});
+
+test('chart filters mirror category counts and keep unclassified accidents separate', () => {
+  const event = (type, accidentKinds = null) => ({ type, accidentKinds });
+  assert.equal(insightEventMatches(event('pee'), 'potty'), true);
+  assert.equal(insightEventMatches(event('poop'), 'potty'), true);
+  assert.equal(insightEventMatches(event('accident', ['pee']), 'potty'), true);
+  assert.equal(insightEventMatches(event('accident', ['poop']), 'potty'), true);
+  assert.equal(insightEventMatches(event('accident', ['pee', 'poop']), 'potty'), true);
+  assert.equal(insightEventMatches(event('accident'), 'potty'), false);
+  assert.equal(insightEventMatches(event('walk'), 'potty'), false);
+  assert.equal(insightEventMatches(event('sleep'), 'sleep'), true);
+  assert.equal(insightEventMatches(event('awake'), 'sleep'), true);
+  assert.equal(insightEventMatches(event('pee'), 'sleep'), false);
 });

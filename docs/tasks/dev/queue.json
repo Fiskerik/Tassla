@@ -16594,6 +16594,72 @@
       "next_step": "Oberoende Reviewer PASS. Produktcommit c0bb721. Native PDF och systemdelning återstår som separata prov."
     },
     {
+      "id": "INSIGHTS-UX-REVAMP-01",
+      "title": "Insikter med periodobservation, växelbara diagram och underliggande logg",
+      "risk_class": "M",
+      "mvp_requirement": "Panel 8 och ägarens godkännande av omarbetade Insikter",
+      "plan": "docs/tasks/dev/INSIGHTS-UX-REVAMP-01.md",
+      "write_paths": [
+        "src/features/puppy-log/InsightsScreen.tsx",
+        "src/features/puppy-log/insights-model.ts",
+        "src/features/puppy-log/insights-events.ts",
+        "src/features/puppy-log/README.md",
+        "tests/insights-model.test.mjs",
+        "tests/insights-events.test.mjs",
+        "tools/visual-check/app.tsx",
+        "tools/visual-check/verify-insights-events.py",
+        "tools/visual-check/verify-insights-revamp.py",
+        "tools/visual-check/verify-vision-r02-home-panels.py"
+      ],
+      "acceptance": [
+        "Obs baserad på befintligt periodunderlag",
+        "Ett diagram i taget och nåbara registreringar",
+        "Tillbaka till samma loggdatum med fungerande tomt och fel"
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "normaltext i RN Web och jämförelse mot panel 8"
+      ],
+      "depends_on": [
+        "IOS-UX-APP-01-LOG"
+      ],
+      "status": "done",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Critic PROCEED med exakt olycksfilter och dagshinkar; UI Critic såg före-renderingen."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Skrivägare insights_revamp_impl har de deklarerade produkt- och testvägarna."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Panel 8 390x844 DPR 2, jämförbar före/efter. Rättad olycksnotis ryms ovanför menyn; riktad browserverifiering PASS på 390x844 och 375x844, inklusive sidningsfel, Olycka, Sömn och rätt loggdetalj."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS efter omrendering. Verifierad diagramväxling, filtrering, paginering med fel och försök igen, korrekt loggdatum vid retur samt syntetisk normaltext utan klipp. 939 tester i pnpm check."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende Reviewer PASS för deklarerad diff. pnpm check 939/939 samt båda browserproven PASS, inklusive retur till samma datum med noll skrivningar. Lokalt checkpointad; fysisk iPhone/live separat."
+        }
+      ],
+      "next_step": "Oberoende Reviewer PASS för deklarerad diff. pnpm check 939/939 samt båda browserproven PASS, inklusive retur till samma datum med noll skrivningar. Lokalt checkpointad; fysisk iPhone/live separat."
+    },
+    {
       "id": "TRAINING-IMAGE-FRAME-01",
       "title": "Beskär träningsbilder i korrekta native-bildramar",
       "risk_class": "L",
@@ -17835,6 +17901,143 @@
         }
       ],
       "next_step": "Egen granskning på uppdrag av Erik. Kontrollerad diff och public-export med 82 resurser. Lokalt arbete avslutat. Fysisk iPhone, mänsklig sakgranskning och distribution återstår."
+    },
+    {
+      "id": "TASSLA-DAILY-10",
+      "title": "Planera dagens rutiner direkt från Hem",
+      "status": "done",
+      "risk": "M",
+      "base_commit": "7c465243460cd75c523b521811e7aea860a463f0",
+      "plan_version": "2",
+      "mvp_requirement": "Eriks uppdrag efter TASSLA-TRAINING-09. Kortare väg till dagens rutiner med oförändrade dagskopior.",
+      "plan": "docs/tasks/dev/TASSLA-DAILY-10.md",
+      "write_paths": [
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/DailyActivityManagerSheet.tsx",
+        "src/features/home/README.md",
+        "tests/daily-activity-ui.test.mjs",
+        "tools/visual-check/verify-routine-shortcuts.py",
+        "src/features/home/DailyChecklistScreen.tsx"
+      ],
+      "depends_on": [
+        "TASSLA-TRAINING-09"
+      ],
+      "acceptance": [
+        "Behåll Visa listan och första dagens flöde. Öppna rutiner från en känd, redan planerad dag på Hem med ett tryck.",
+        "Lägg till en befintlig rutin direkt från översikten. Med idag kräver en dagskopia. Bevara detalj, redigering, återställning och bekräftelse inför borttagning.",
+        "Gör det tydligt hur en punkt läggs till när en rutin skapas eller ändras. Kontrollera återgång, avbryt och sparade ikoner."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data och jämförelse mot panel 1 och 4"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Befintliga callbackar och dagskopior räcker. Hem och sparade rutiner i testvyn granskade före ändring."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "En skrivare. Korta vägen från Hem till dagsval och ge checklistans knappar synliga namn."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Planera från Hem, snabbval intill rutinens namn och synlig knapp för ny punkt. Kontroll av båda ingångarnas status och spärrar."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Eriks uppdrag. RN Web 375, 390, 402 och 430. Skapa, avbryt, ändra, välj, bocka av och återgå. pnpm check 966/966."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning av uppgiftens sex filer och dokumentation. Inga ändrade dataskrivningar. Native, VoiceOver och verklig serveråterläsning återstår."
+        }
+      ],
+      "next_step": "Egen granskning av uppgiftens sex filer och dokumentation. Inga ändrade dataskrivningar. Native, VoiceOver och verklig serveråterläsning återstår."
+    },
+    {
+      "id": "TASSLA-LOG-11",
+      "title": "Snabbval, historik, Insikter och rörelse i Framsteg",
+      "status": "done",
+      "risk": "M",
+      "base_commit": "7c465243460cd75c523b521811e7aea860a463f0",
+      "plan_version": "5",
+      "mvp_requirement": "Eriks uppdrag om Logg, Insikter och levande återkoppling i befintliga flöden.",
+      "plan": "docs/tasks/dev/TASSLA-LOG-11.md",
+      "write_paths": [
+        "src/features/puppy-log/LogScreen.tsx",
+        "src/features/puppy-log/InsightsScreen.tsx",
+        "src/features/puppy-log/README.md",
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/README.md",
+        "tests/log-screen-policy.test.mjs",
+        "tests/home-vision.test.mjs",
+        "tools/visual-check/verify-log-insights-motion.py",
+        "tools/visual-check/verify-flow-log.py",
+        "src/components/ui/DailyActivityItem.tsx",
+        "src/feedback/use-confirmed-check-feedback.ts",
+        "tests/daily-activity-ui.test.mjs",
+        "tests/motion-policy.test.mjs"
+      ],
+      "depends_on": [
+        "TASSLA-DAILY-10"
+      ],
+      "acceptance": [
+        "Behåll snabbloggning med ett tryck. Gör anpassning och val av ordning synligt utan ändrade dataskrivningar.",
+        "Ge Insikter tydlig väg till alla händelser och valt diagram. Undvik missvisande observation vid filterbyte och låt tomt innehåll ha en väg till loggen.",
+        "Använd kort avbrytbar rörelse vid bekräftade framsteg, sortering och diagramväxling. Respektera Minska rörelse."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data och jämförelser med panel 1, 5 och 8"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Samma datakällor, befintliga rörelsekomponenter och dagsstatus. Nuläge granskat för Logg, Insikter och Hem."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Första delkontroll gäller Loggs snabbval, historiesortering och oförändrad snabbloggning."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Synliga snabbval och sortering, kopplade filter, ikoner och rörelse vid bekräftad avbockning."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Eriks uppdrag. 968/968 tester, fyra RN Web-prov med sparning, filter, sidladdning och Minska rörelse."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning av uppgiftens 13 filer. Lokal osignerad iOS-export. Fysisk iPhone, haptik, VoiceOver och verklig serveråterläsning återstår."
+        }
+      ],
+      "next_step": "Egen granskning av uppgiftens 13 filer. Lokal osignerad iOS-export. Fysisk iPhone, haptik, VoiceOver och verklig serveråterläsning återstår."
     }
   ]
 }

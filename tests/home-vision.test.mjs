@@ -23,7 +23,7 @@ test('Home follows the rev02 content order without duplicate Today groups', () =
   assert.match(home, /tipTitle\}>\{relevantContent\.title\}/, 'The whole tip title can wrap as text scales');
   assert.match(home, /Dagens uppgifter/);
   assert.match(home, /dailyHeading:[\s\S]*flexDirection: 'row'/);
-  assert.match(home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError && dailyState')), /<ProgressControl coverage=\{checklistCoverage\} completed=\{checklistCompleted\} total=\{checklistTotal\} onPress=\{onOpenProgress\} \/>/);
+  assert.match(home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError && dailyState')), /<ProgressControl pulse=\{progressPulse\} coverage=\{checklistCoverage\} completed=\{checklistCompleted\} total=\{checklistTotal\} onPress=\{onOpenProgress\} \/>/);
   assert.match(home, /selectDailyProgress\(dailyActivities, dailyState === 'hidden' \? 'unknown' : dailyState\)/);
   assert.match(home, /const HOME_DAILY_PREVIEW_LIMIT = 3/);
   assert.match(home, /dailyProgress\.activities\.slice\(0, HOME_DAILY_PREVIEW_LIMIT\)/);
@@ -157,4 +157,13 @@ test('Home portrait opens read-only profile with an explicit edit action and pre
   assert.match(profile, /Födelsedatum saknas/);
   assert.match(workspace, /initialProfileReturnPage/);
   assert.match(appFlow, /setOpenDogProfileOnReturn\(openProfile\)/);
+});
+
+test('progress motion follows a consumed confirmation and does not repeat on hydration', () => {
+  const feedback = source('../src/feedback/use-confirmed-check-feedback.ts');
+  assert.match(feedback, /if \(!intent\.current\.consume\(key, checked, confirmed\)\) return;\s*if \(!reduced\) onConfirmedCheck\?\.\(\)/);
+  assert.match(activityItem, /confirmed && !pending && !statusError, reduced, onConfirmedCheck/);
+  assert.match(home, /onConfirmedCheck=\{onOpenProgress && !dailyRefreshError \? animateProgress : undefined\}/);
+  assert.match(home, /if \(reducedMotion\) return;\s*progressPulse\.stopAnimation\(\)/);
+  assert.match(home, /testID="home-progress-pulse"/);
 });

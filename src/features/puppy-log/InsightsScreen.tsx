@@ -1,18 +1,19 @@
 import { ScrollView, StyleSheet, Text, View, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Button, Card, Tabs } from '../../components/ui';
-import { MotionPressable } from '../../components/ui/Motion';
-import { MessageCard, PrimaryButton } from '../../components/AppPrimitives';
+import { Button, Card, IconChip, Tabs } from '../../components/ui';
+import { MotionPressable, ScreenTransition } from '../../components/ui/Motion';
+import { PrimaryButton } from '../../components/AppPrimitives';
 import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
 import { LOG_EVENT_LABELS, type LogEvent } from './log-model';
-import { insightPeriodLoaded, loadedInsightEvents } from './insights-events';
+import { insightEventMatches, insightPeriodLoaded, loadedInsightEvents } from './insights-events';
 import {
   formatInsightsDate,
   formatInsightsMonth,
   formatInsightsMonthTick,
   historyMonthEntries,
+  insightObservation,
   insightVisibleTotals,
   insightsDateRange,
   type DogEventInsightDay,
@@ -33,11 +34,9 @@ const PERIOD_OPTIONS: readonly { key: InsightsPeriod; label: string }[] = [
 ];
 
 type Series = { key: 'peeCount' | 'poopCount' | 'sleepCount' | 'awakeCount'; label: string; color: string };
-const PERIOD_COUNTS = [
-  { key: 'pee', label: 'Kiss', tone: tokens.colors.log.category.pee },
-  { key: 'poop', label: 'Bajs', tone: tokens.colors.log.category.poop },
-  { key: 'sleep', label: 'Sömn', tone: tokens.colors.category.sleep },
-  { key: 'awake', label: 'Vaken', tone: tokens.colors.category.pee },
+const CHART_OPTIONS = [
+  { key: 'potty', label: 'Kiss & bajs' },
+  { key: 'sleep', label: 'Sömn' },
 ] as const;
 
 export function InsightsScreen({
@@ -75,15 +74,28 @@ export function InsightsScreen({
   onLoadMore?: () => void;
   loadedThrough: string | null;
 }) {
-  const { width, fontScale } = useWindowDimensions();
-  const wrapCounts = width <= 360 || fontScale >= 1.25;
+  const { width } = useWindowDimensions();
+  const compactChart = width <= 390;
+  const [chart, setChart] = useState<'potty' | 'sleep'>('potty');
+  const [eventFilter, setEventFilter] = useState<'potty' | 'sleep' | 'all' | null>(null);
   const [visibility, setVisibility] = useState({ period, count: 8 });
+  function selectEventFilter(next: typeof eventFilter) {
+    setEventFilter(next);
+    if (next && next !== 'all') setChart(next);
+  }
   const visibleCount = visibility.period === period ? visibility.count : 8;
   const data = state.status === 'ready' ? state.data : null;
   const totals = data ? insightVisibleTotals(data.days) : null;
   const historyEntries = data?.period === 'since_first_log' ? historyMonthEntries(data) : null;
   const periodEvents = data && eventsAvailable ? loadedInsightEvents(events, data) : [];
-  const recentEvents = periodEvents.slice(0, visibleCount);
+  const filteredEvents = eventFilter && eventFilter !== 'all' ? periodEvents.filter((event) => insightEventMatches(event, eventFilter)) : periodEvents;
+  const recentEvents = filteredEvents.slice(0, visibleCount);
+  const activeChartDays = data?.days.filter((day) => chart === 'sleep'
+    ? day.sleepCount + day.awakeCount > 0 : day.peeCount + day.poopCount > 0).length ?? 0;
+  const showChart = data && (data.period === 'since_first_log' || !data.days.length || activeChartDays > 0
+    || (chart === 'potty' && totals && totals.accident > 0));
+  const sparsePeriod = data !== null && data.period !== 'since_first_log'
+    && (data.period === 'week' || data.period === 'month' ? activeChartDays < 3 : activeChartDays === 0);
   const periodLoaded = Boolean(data && eventsAvailable && insightPeriodLoaded(loadedThrough, data, hasMore));
   const visibleBackLabel = backLabel === 'Tillbaka till Hundprofil' ? 'Hundprofil'
     : backLabel === 'Tillbaka till Logga' ? 'Logga' : backLabel;
@@ -104,8 +116,13 @@ export function InsightsScreen({
     </View>
 
     <Tabs items={PERIOD_OPTIONS.map((option) => option.label)} active={PERIOD_OPTIONS.find((option) => option.key === period)?.label ?? PERIOD_OPTIONS[0].label}
-      accessibilityLabel="Period för insikter" variant="rev02-segmented" layout="horizontal-scroll" stackOnCompact
-      onChange={(label) => { const selected = PERIOD_OPTIONS.find((option) => option.label === label); if (selected) onPeriodChange(selected.key); }} />
+      accessibilityLabel="Period för insikter" variant="rev02-segmented" activeTone="home" layout="horizontal-scroll" stackOnCompact
+      onChange={(label) => {
+        const selected = PERIOD_OPTIONS.find((option) => option.label === label);
+        if (!selected || period === selected.key) return;
+        setVisibility({ period: selected.key, count: 8 });
+        onPeriodChange(selected.key);
+      }} />
 
     {state.status === 'loading' ? <Card accessibilityLabel="Hämtar insikter">
       <View style={styles.loadingState}><ActivityIndicator color={tokens.colors.primary} /><Text style={styles.body}>Hämtar registreringar…</Text></View>
@@ -123,87 +140,109 @@ export function InsightsScreen({
         <Text style={styles.rangeLabel}>{insightsDateRange(data)}</Text>
         <Text style={styles.coverageLabel}>Visar data till och med {formatInsightsDate(data.observedThroughLocal, true)} · {data.period === 'today' ? 'dagen pågår' : data.period === 'week' ? 'veckan pågår' : `${formatInsightsMonth(data.observedThroughLocal.slice(0, 7))} pågår`}</Text>
       </View>
-      {totals && data.days.length > 0 ? <View style={styles.countSummary} accessibilityLabel="Registreringar i perioden">
-        <View style={styles.countGrid}>
-          {PERIOD_COUNTS.map(({ key, label, tone }) => <View key={key} style={[styles.countCell, wrapCounts && styles.countCellWide, { backgroundColor: tone.bg }]}>
-            <Text style={[styles.countValue, { color: tone.fg }]}>{totals[key]}</Text>
-            <Text style={styles.countLabel}>{label}</Text>
-          </View>)}
-        </View>
+      {!eventFilter && totals && data.days.length > 0 ? <View style={styles.observation} accessible accessibilityRole="text"
+        accessibilityLabel={insightObservation(data, chart)}>
+        <Ionicons name="sparkles-outline" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+        <Text style={styles.observationText}>{insightObservation(data, chart)}</Text>
       </View> : null}
 
       {data.period === 'since_first_log' && data.days.length === 0 ? <Card>
         <View style={styles.emptyIcon}><Ionicons name="bar-chart-outline" size={tokens.size.iconMd} color={tokens.colors.primary} /></View>
         <Text accessibilityRole="header" style={styles.cardTitle}>Du har inga registreringar ännu</Text>
         <Text style={styles.body}>När du loggar händelser visas en översikt här.</Text>
-        <View style={styles.actionGap}><PrimaryButton title="Logga" onPress={onOpenLog} /></View>
+        <View style={styles.actionGap}><PrimaryButton title="Logga idag" onPress={onOpenLog} /></View>
       </Card> : <>
-        <ChartCard
-          title="Kiss och bajs"
-          subtitle="Antal registrerade händelser"
-          entries={data.period === 'since_first_log' ? (historyEntries ?? []) : data.days.map((item) => ({ kind: 'month' as const, item }))}
-          period={data.period}
-          series={[
-            { key: 'peeCount', label: 'Kiss', color: tokens.colors.log.category.pee.fg },
-            { key: 'poopCount', label: 'Bajs', color: tokens.colors.log.category.poop.fg },
-          ]}
-          emptyText="Inga kiss-, bajs- eller olycksmarkeringar i perioden."
-          showOtherTypesNote={data.period === 'since_first_log'}
-          observedThrough={data.observedThroughLocal}
-        />
-        {totals && totals.accident > 0 ? <MessageCard>
-          {`${totals.accident} oklassificerad ${totals.accident === 1 ? 'olycka visas' : 'olyckor visas'} separat och ingår inte i Kiss eller Bajs.`}
-        </MessageCard> : null}
-
-        <ChartCard
-          title="Sömnmarkeringar"
-          subtitle="Visar registreringar, inte sovtid."
-          entries={data.period === 'since_first_log' ? (historyEntries ?? []) : data.days.map((item) => ({ kind: 'month' as const, item }))}
-          period={data.period}
-          series={[
-            { key: 'sleepCount', label: 'Sömn', color: tokens.colors.category.sleep.fg },
-            { key: 'awakeCount', label: 'Vaken', color: tokens.colors.category.pee.fg },
-          ]}
-          emptyText="Inga sömn- eller vakenmarkeringar i perioden."
-          showOtherTypesNote={false}
-          observedThrough={data.observedThroughLocal}
-        />
+        <ScreenTransition testID="insights-view" transitionKey={eventFilter ? 'events' : 'chart'}
+          axis="x" direction={eventFilter ? 'forward' : 'backward'} distance={tokens.motion.pageDistance} opacityFrom={0.75}>
+          {eventFilter ? <Card>
+            <MotionPressable accessibilityRole="button" accessibilityLabel="Tillbaka till diagrammet"
+              onPress={() => selectEventFilter(null)} style={({ pressed }) => [styles.diagramLink, pressed && styles.pressed]}>
+              <Ionicons name="chevron-back" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+              <Text style={styles.linkText}>Till diagrammet</Text>
+            </MotionPressable>
+            <Text accessibilityRole="header" style={styles.eventHeading}>Händelser i perioden</Text>
+            <Tabs items={['Alla', 'Kiss & bajs', 'Sömn']} active={eventFilter === 'all' ? 'Alla' : eventFilter === 'potty' ? 'Kiss & bajs' : 'Sömn'}
+              accessibilityLabel="Filtrera händelser" variant="rev02-segmented" activeTone="home" stackOnCompact
+              onChange={(label) => selectEventFilter(label === 'Alla' ? 'all' : label === 'Kiss & bajs' ? 'potty' : 'sleep')} />
+            <Text style={styles.cardSubtitle}>{!eventsAvailable ? 'Händelserna visas när loggen är tillgänglig igen.'
+              : loadMoreError ? 'Fler händelser kunde inte hämtas. Försök igen.'
+              : !periodLoaded ? 'Fler händelser kan finnas i perioden.'
+              : filteredEvents.length === 0 ? eventFilter === 'all' ? 'Inga hämtade händelser i perioden.' : 'Inga hämtade händelser av den här typen.'
+              : `Visar ${recentEvents.length} av ${filteredEvents.length} hämtade händelser.`}</Text>
+            <ScreenTransition testID="insights-rows" transitionKey={eventFilter} opacityFrom={0.75}>
+              {recentEvents.map((event) => {
+                const time = new Intl.DateTimeFormat('sv-SE', { timeZone: data.timezone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(event.occurredAt));
+                return <MotionPressable key={event.id} accessibilityRole="button" accessibilityLabel={`Öppna ${LOG_EVENT_LABELS[event.type]}, ${time}`}
+                  onPress={() => onOpenEvent(event)} style={({ pressed }) => [styles.eventRow, pressed && styles.pressed]}>
+                  <IconChip category={event.type} variant="rev02-log" size="medium" accidentKinds={event.accidentKinds} />
+                  <Text style={styles.eventLabel}>{LOG_EVENT_LABELS[event.type]}</Text>
+                  <Text style={styles.eventTime}>{time}</Text>
+                  <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden />
+                </MotionPressable>;
+              })}
+            </ScreenTransition>
+            {eventsAvailable && filteredEvents.length > visibleCount ? <Button variant="tertiary" label="Visa fler händelser" accessibilityLabel="Visa fler händelser" onPress={() => setVisibility({ period, count: visibleCount + 8 })} /> : null}
+            {eventsAvailable && filteredEvents.length <= visibleCount && !periodLoaded && onLoadMore ? <Button variant="tertiary"
+              label={loadingMore ? 'Hämtar händelser…' : loadMoreError ? 'Försök hämta igen' : 'Hämta fler händelser'}
+              accessibilityLabel={loadingMore ? 'Hämtar händelser' : loadMoreError ? 'Försök hämta händelser igen' : 'Hämta fler händelser'}
+              disabled={loadingMore} loading={loadingMore} onPress={onLoadMore} /> : null}
+          </Card> : <View style={styles.chartSection}>
+            <Tabs items={CHART_OPTIONS.map((option) => option.label)} active={CHART_OPTIONS.find((option) => option.key === chart)?.label ?? CHART_OPTIONS[0].label}
+              accessibilityLabel="Diagramtyp" variant="rev02-segmented" activeTone="home"
+              onChange={(label) => { const selected = CHART_OPTIONS.find((option) => option.label === label); if (selected) setChart(selected.key); }} />
+            <ScreenTransition testID="insights-chart" transitionKey={chart} axis="x"
+              direction={chart === 'sleep' ? 'forward' : 'backward'} opacityFrom={0.72}>
+              {showChart ? <ChartCard
+                title={chart === 'potty' ? 'Kiss & bajs' : 'Sömn'}
+                subtitle={chart === 'potty' ? `Registreringar per ${data.period === 'since_first_log' ? 'månad' : 'dag'}`
+                  : `Markeringar, inte sovtid · per ${data.period === 'since_first_log' ? 'månad' : 'dag'}`}
+                note={chart === 'potty' && totals && totals.accident > 0
+                  ? `${totals.accident} ${totals.accident === 1 ? 'olycka utan typ visas' : 'olyckor utan typ visas'} separat.` : undefined}
+                entries={data.period === 'since_first_log' ? (historyEntries ?? []) : data.days.map((item) => ({ kind: 'month' as const, item }))}
+                period={data.period}
+                compact={compactChart}
+                series={chart === 'potty' ? [
+                  { key: 'peeCount', label: 'Kiss', color: tokens.colors.home.greenStrong },
+                  { key: 'poopCount', label: 'Bajs', color: tokens.colors.log.category.poop.fg },
+                ] : [
+                  { key: 'sleepCount', label: 'Sömn', color: tokens.colors.category.sleep.fg },
+                  { key: 'awakeCount', label: 'Vaken', color: tokens.colors.log.category.pee.fg },
+                ]}
+                emptyText={chart === 'potty' ? 'Inga kiss- eller bajsmarkeringar i perioden.' : 'Inga sömn- eller vakenmarkeringar i perioden.'}
+                showOtherTypesNote={chart === 'potty' && data.period === 'since_first_log'}
+                observedThrough={data.observedThroughLocal}
+              /> : null}
+            </ScreenTransition>
+            {sparsePeriod ? <Button label="Logga idag" accessibilityLabel="Gå till Logga för idag" onPress={onOpenLog} /> : null}
+            <View style={styles.eventActions}>
+              <MotionPressable accessibilityRole="button"
+                accessibilityLabel={chart === 'potty' ? 'Visa kiss- och bajsregistreringar i perioden' : 'Visa sömn- och vakenmarkeringar i perioden'}
+                onPress={() => selectEventFilter(chart)} style={({ pressed }) => [styles.eventAction, styles.selectedAction, pressed && styles.pressed]}>
+                <Text style={styles.linkText}>Visa detaljer</Text>
+                <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+              </MotionPressable>
+              <MotionPressable accessibilityRole="button" accessibilityLabel="Visa alla händelser i perioden"
+                onPress={() => selectEventFilter('all')} style={({ pressed }) => [styles.eventAction, pressed && styles.pressed]}>
+                <Text style={styles.linkText}>Alla händelser</Text>
+                <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+              </MotionPressable>
+            </View>
+          </View>}
+        </ScreenTransition>
       </>}
-      {data.days.length > 0 ? <Card>
-        <Text accessibilityRole="header" style={styles.cardTitle}>Händelser i perioden</Text>
-        <Text style={styles.cardSubtitle}>{!eventsAvailable ? 'Händelserna visas när loggen är tillgänglig igen.'
-          : loadMoreError ? 'Fler händelser kunde inte hämtas. Försök igen.'
-          : !periodLoaded ? 'Fler händelser kan finnas i perioden.'
-          : periodEvents.length === 0 ? 'Inga hämtade händelser i perioden.'
-          : `Visar ${recentEvents.length} av ${periodEvents.length} hämtade händelser.`}</Text>
-        {recentEvents.map((event) => {
-          const time = new Intl.DateTimeFormat('sv-SE', { timeZone: data.timezone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(event.occurredAt));
-          return <MotionPressable key={event.id} accessibilityRole="button" accessibilityLabel={`Öppna ${LOG_EVENT_LABELS[event.type]}, ${time}`}
-            onPress={() => onOpenEvent(event)} style={({ pressed }) => [styles.eventRow, pressed && styles.pressed]}>
-            <Ionicons name="time-outline" size={tokens.size.iconMd} color={tokens.colors.primary} accessibilityElementsHidden />
-            <Text style={styles.eventLabel}>{LOG_EVENT_LABELS[event.type]}</Text>
-            <Text style={styles.eventTime}>{time}</Text>
-            <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden />
-          </MotionPressable>;
-        })}
-        {eventsAvailable && periodEvents.length > visibleCount ? <Button variant="tertiary" label="Visa fler händelser" accessibilityLabel="Visa fler händelser" onPress={() => setVisibility({ period, count: visibleCount + 8 })} /> : null}
-        {eventsAvailable && periodEvents.length <= visibleCount && !periodLoaded && onLoadMore ? <Button variant="tertiary"
-          label={loadingMore ? 'Hämtar händelser…' : loadMoreError ? 'Försök hämta igen' : 'Hämta fler händelser'}
-          accessibilityLabel={loadingMore ? 'Hämtar händelser' : loadMoreError ? 'Försök hämta händelser igen' : 'Hämta fler händelser'}
-          disabled={loadingMore} loading={loadingMore} onPress={onLoadMore} /> : null}
-        <Button variant="tertiary" label="Visa Logga" accessibilityLabel="Öppna Logga" onPress={onOpenLog} />
-      </Card> : null}
     </> : null}
   </View>;
 }
 
 type ChartEntry = { kind: 'month'; item: DogEventInsightDay } | { kind: 'gap'; startMonth: string; endMonth: string; count: number };
 
-function ChartCard({ title, subtitle, entries, period, series, emptyText, showOtherTypesNote, observedThrough }: {
+function ChartCard({ title, subtitle, note, entries, period, compact, series, emptyText, showOtherTypesNote, observedThrough }: {
   title: string;
   subtitle: string;
+  note?: string;
   entries: readonly ChartEntry[];
   period: InsightsPeriod;
+  compact: boolean;
   series: readonly Series[];
   emptyText: string;
   showOtherTypesNote: boolean;
@@ -231,6 +270,7 @@ function ChartCard({ title, subtitle, entries, period, series, emptyText, showOt
   return <Card accessibilityLabel={`${title}. ${series.map((item) => `${item.label} ${countBySeries(item.key)}`).join(', ')}`}>
     <Text accessibilityRole="header" style={styles.cardTitle}>{title}</Text>
     <Text style={styles.cardSubtitle}>{subtitle}</Text>
+    {note ? <Text style={styles.chartNote}>{note}</Text> : null}
     <View style={styles.legend}>
       {series.map((item) => <View key={item.key} style={styles.legendItem}>
         <View style={[styles.legendSwatch, { backgroundColor: item.color }]} />
@@ -241,7 +281,7 @@ function ChartCard({ title, subtitle, entries, period, series, emptyText, showOt
       <Text style={styles.body}>{hasOtherTypes ? 'Andra typer registrerades under den här perioden.' : emptyText}</Text>
     </View> : <ScrollView ref={timelineRef} horizontal={wideTimeline} showsHorizontalScrollIndicator={wideTimeline}
       onContentSizeChange={scrollToLatest} contentContainerStyle={[styles.chartScroll, wideTimeline && styles.chartScrollWide]}>
-      <View style={styles.chart} accessibilityLabel={`${title}, ${series.map((item) => `${item.label} ${countBySeries(item.key)}`).join(', ')}`}>
+      <View style={[styles.chart, compact && styles.chartCompact]} accessibilityLabel={`${title}, ${series.map((item) => `${item.label} ${countBySeries(item.key)}`).join(', ')}`}>
         <View style={styles.axis}>
           <Text style={styles.axisLabel}>{maximum}</Text>
           <Text style={styles.axisLabel}>0</Text>
@@ -271,7 +311,7 @@ function ChartColumn({ item, period, series, maximum, itemWidth, observedThrough
     ? `${formatInsightsMonth(item.date)} ${item.date.slice(0, 4)}`
     : `${new Intl.DateTimeFormat('sv-SE', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${item.date}T12:00:00Z`)).replace('.', '')} ${Number(item.date.slice(8))}`;
   const visibleLabel = period === 'since_first_log'
-    ? `${formatInsightsMonthTick(item.date)}\n${item.date.slice(2, 4)}` : label;
+    ? `${formatInsightsMonthTick(item.date)}\n${item.date.slice(2, 4)}` : label.replace(' ', '\n');
   const valueSummary = series.map((entry) => `${entry.label} ${item[entry.key]}`).join(', ');
   const otherTypesThisMonth = showOtherTypesNote && item.peeCount === 0 && item.poopCount === 0
     && item.unclassifiedAccidentCount === 0 && item.sleepCount === 0 && item.awakeCount === 0;
@@ -309,12 +349,8 @@ const styles = StyleSheet.create({
   periodSummary: { gap: tokens.spacing.xs, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between' },
   rangeLabel: { ...tokens.typography.label, color: editorial.colors.ink },
   coverageLabel: { ...tokens.typography.smallCaption, color: tokens.colors.textSecondary, flexShrink: 1 },
-  countSummary: { gap: tokens.spacing.sm },
-  countGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
-  countCell: { flexGrow: 1, flexBasis: '22%', minWidth: 65, padding: tokens.spacing.sm, borderRadius: tokens.radius.md, gap: tokens.spacing.xs },
-  countCellWide: { flexBasis: '45%' },
-  countValue: { ...editorial.typography.compactCardTitle },
-  countLabel: { ...tokens.typography.caption, color: editorial.colors.ink, flexShrink: 1 },
+  observation: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.sm, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.selectedSurface },
+  observationText: { ...tokens.typography.label, color: editorial.colors.ink, flex: 1 },
   loadingState: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
   body: { ...tokens.typography.body, color: tokens.colors.textSecondary },
   cardTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink },
@@ -326,12 +362,13 @@ const styles = StyleSheet.create({
   chartScroll: { flexGrow: 1, paddingTop: tokens.spacing.sm },
   chartScrollWide: { minWidth: '100%' },
   chart: { minHeight: 138, flexDirection: 'row', alignItems: 'stretch', gap: tokens.spacing.xs, paddingRight: tokens.spacing.xs },
+  chartCompact: { minHeight: 104 },
   axis: { width: tokens.spacing.lg, justifyContent: 'space-between', alignItems: 'flex-end', paddingBottom: 24 },
   axisLabel: { ...tokens.typography.smallCaption, color: tokens.colors.textSecondary },
   chartColumn: { minWidth: 28, flex: 1, alignItems: 'center' },
-  barArea: { width: '100%', height: 100, justifyContent: 'flex-end', alignItems: 'center', position: 'relative' },
+  barArea: { width: '100%', height: 76, justifyContent: 'flex-end', alignItems: 'center', position: 'relative' },
   gridLineTop: { position: 'absolute', top: 0, left: 0, right: 0, borderTopWidth: tokens.size.stroke, borderColor: tokens.colors.border },
-  gridLineMiddle: { position: 'absolute', top: 50, left: 0, right: 0, borderTopWidth: tokens.size.stroke, borderColor: tokens.colors.border },
+  gridLineMiddle: { position: 'absolute', top: 38, left: 0, right: 0, borderTopWidth: tokens.size.stroke, borderColor: tokens.colors.border },
   gridLineBase: { position: 'absolute', bottom: 0, left: 0, right: 0, borderTopWidth: tokens.size.stroke, borderColor: tokens.colors.borderStrong },
   barGroup: { minHeight: 1, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 3, zIndex: 1 },
   bar: { width: 8, maxHeight: 78, borderTopLeftRadius: tokens.radius.sm, borderTopRightRadius: tokens.radius.sm },
@@ -343,9 +380,18 @@ const styles = StyleSheet.create({
   gapLabel: { ...tokens.typography.smallCaption, color: tokens.colors.textSecondary, textAlign: 'center', marginTop: tokens.spacing.xs },
   chartEmpty: { paddingVertical: tokens.spacing.md },
   otherTypes: { ...tokens.typography.caption, color: tokens.colors.textSecondary, marginTop: tokens.spacing.sm },
+  chartNote: { ...tokens.typography.smallCaption, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },
   emptyIcon: { width: tokens.size.chipLg, height: tokens.size.chipLg, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.selectedSurface, marginBottom: tokens.spacing.sm },
   actionGap: { marginTop: tokens.spacing.md },
-  eventRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  eventFilterRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: tokens.spacing.xs },
+  chartSection: { gap: tokens.spacing.md },
+  eventHeading: { ...editorial.typography.cardTitle, color: editorial.colors.ink, marginBottom: tokens.spacing.sm },
+  diagramLink: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: tokens.spacing.xs },
+  eventActions: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: tokens.spacing.sm },
+  eventAction: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.md },
+  selectedAction: { backgroundColor: tokens.colors.selectedSurface, borderRadius: tokens.radius.full },
+  linkText: { ...tokens.typography.caption, color: tokens.colors.primary, fontWeight: '700' },
+  eventRow: { minHeight: tokens.size.buttonHeight, borderBottomWidth: tokens.size.stroke, borderBottomColor: tokens.colors.border, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   eventLabel: { ...tokens.typography.body, color: tokens.colors.textPrimary, flex: 1 },
   eventTime: { ...tokens.typography.caption, color: tokens.colors.textSecondary, flexShrink: 1 },
 });

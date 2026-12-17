@@ -246,7 +246,7 @@ with sync_playwright() as playwright:
         svg = container.locator('svg[data-testid^="tassla-icon-"]').first
         expect(svg).to_be_visible()
         image = svg.locator("image").first
-        result = image.evaluate("""async element => {
+        result = image.evaluate(r"""async element => {
           const href = element.href?.baseVal || element.getAttribute('href') || element.getAttribute('xlink:href');
           const decoded = new window.Image();
           decoded.src = href;
@@ -280,8 +280,8 @@ with sync_playwright() as playwright:
     page.wait_for_timeout(700)
     page.mouse.up()
     expect(page.get_by_role("heading", name="Ändra snabbval", exact=True)).to_be_visible()
-    layout_kiss = page.get_by_role("button", name="Kiss, Flytta till Mer", exact=True)
-    layout_mat = page.get_by_role("button", name="Mat, Flytta till Mer", exact=True)
+    layout_kiss = page.get_by_role("button", name="Kiss, Till Fler typer", exact=True)
+    layout_mat = page.get_by_role("button", name="Mat, Till Fler typer", exact=True)
     expect(layout_kiss).to_be_visible()
     expect(layout_mat).to_be_visible()
     expect(layout_kiss.get_by_role("img", name="Kiss-ikon")).to_have_count(0)

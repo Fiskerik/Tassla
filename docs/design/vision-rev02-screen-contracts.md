@@ -138,3 +138,13 @@ Referensfixturer och produktvyer ska dela presentationskomponenter. Syntetisk m�
 ### Panel 6 · Direktöppnad träningsövning
 
 TASSLA-TRAINING-09. Översiktens kort i rev02 ger plats åt en sammanhängande läsyta i övningen. Mål och handling står först. Stoppregler och råd om hjälp finns i samma vy även när användaren kommer från en genväg. Längre villkor kan kräva rullning. Vid växling till originalet ska samma råd gå att hitta utan att dubbleras. Pass och delmål är fortsatt separata handlingar.
+
+### Panel 1 och 4 · Planera dagen från Hem
+
+TASSLA-DAILY-10. Under Hemmets tre första uppgifter ligger Visa listan och Planera på samma centrerade rad. Första dagens knapp och flöde finns kvar när listan är tom. Panel 4 styr läsrytm, ikoner och avgränsning i den separata planeringsvyn. Namnet öppnar detaljerna. Lägg till idag är en separat tryckyta så att användaren kan välja en sparad rutin utan att öppna den först. Med idag anger bekräftat val och skiljs från bockar för utförda punkter i checklistan.
+
+### Panel 1, 5 och 8 · Logg och Insikter
+
+TASSLA-LOG-11. Framsteg behåller sin tryckyta och räknare medan diagramikonen gör en kort rörelse efter en bekräftad avbockning. Anpassa i Logg öppnar snabbvalen utan att användaren behöver känna till långtryck. Visa dagshistorik i tidsordning med möjlighet att byta till nyast först. Behåll valt datum när användaren återvänder från Insikter.
+
+Insikter visar ett diagram åt gången så att det finns plats för verklig täckning och väg till händelserna. Knappen Visa detaljer leder till diagrammets kategori, Alla händelser till periodens samlade lista. Visa inte en observation för ett annat urval ovanför listan. Minska rörelse ersätter övergångarna med omedelbara lägesbyten. Jämför statisk färg och hierarki separat från rörelsemätningen.
