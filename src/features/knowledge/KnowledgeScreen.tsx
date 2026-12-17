@@ -73,7 +73,7 @@ export function KnowledgeScreen({
   const [iconsLoaded] = useFonts(Ionicons.font);
   const [sourceMessage, setSourceMessage] = useState('');
   const { width: viewportWidth, fontScale } = useWindowDimensions();
-  const stackCategoryLinks = viewportWidth < 350 || fontScale > 1.2;
+  const stackCategoryLinks = viewportWidth < 365 || fontScale > 1.1;
   const [openedId, setOpenedId] = useState<string | null>(focusedContentId);
   const [tab, setTab] = useState<KnowledgeTab>(() => focusedContentId === CHECKLIST_DESTINATION_ID ? 'Checklistor' : focusedContentId === FAQ_DESTINATION_ID ? 'FAQ' : 'För dig');
   const [checklistDetailOpen, setChecklistDetailOpen] = useState(false);
@@ -234,7 +234,7 @@ export function KnowledgeScreen({
         <MotionPressable accessibilityRole="button" accessibilityLabel="Öppna listor för valpens fas" onPress={() => changeTab('Checklistor')}
           style={({ pressed }) => [styles.categoryLink, pressed && styles.categoryLinkPressed]}>
           {iconsLoaded ? <Ionicons name="list-outline" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
-          <Text style={styles.categoryTitle}>Listor för valpens fas</Text>
+          <Text style={styles.categoryTitle}>Faslistor</Text>
           {iconsLoaded ? <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
         </MotionPressable>
         <MotionPressable accessibilityRole="button" accessibilityLabel="Öppna Vanliga frågor" onPress={() => changeTab('FAQ')}
@@ -386,7 +386,7 @@ const styles = StyleSheet.create({
   categoryLinksStacked: { flexDirection: 'column' },
   categoryLink: { flex: 1, minWidth: 0, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.sm, paddingVertical: tokens.spacing.xs, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.home.card },
   categoryLinkPressed: { opacity: 0.75 },
-  categoryTitle: { flex: 1, minWidth: 0, ...tokens.typography.caption, fontWeight: '700', color: tokens.colors.textPrimary },
+  categoryTitle: { textAlign: 'center', flex: 1, minWidth: 0, ...tokens.typography.caption, fontWeight: '700', color: tokens.colors.textPrimary },
   categoryCopy: { flex: 1, minWidth: 0, paddingVertical: tokens.spacing.sm, gap: tokens.spacing.xs },
   featured: { backgroundColor: tokens.colors.home.card, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.lg, overflow: 'hidden' },
   featuredImageFrame: { width: '100%', aspectRatio: 16 / 9, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
@@ -400,8 +400,8 @@ const styles = StyleSheet.create({
   articleGrid: { flexDirection: 'column', alignItems: 'stretch', gap: tokens.spacing.sm },
   smallCard: { width: '100%', minWidth: 0, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', backgroundColor: tokens.colors.home.card, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.md, overflow: 'hidden' },
   smallImageFrame: { width: tokens.size.activityChoiceImage, height: tokens.size.activityChoiceImage, flexShrink: 0, alignItems: 'center', justifyContent: 'center', marginLeft: tokens.spacing.sm, borderRadius: tokens.radius.sm, overflow: 'hidden', backgroundColor: tokens.colors.destination.knowledge.surface },
-  topicFilters: { alignItems: 'center', gap: tokens.spacing.xs },
-  topicTarget: { minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, justifyContent: 'center' },
+  topicFilters: { flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: tokens.spacing.xs },
+  topicTarget: { flexShrink: 0, alignItems: 'center', minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, justifyContent: 'center' },
   topicLabel: { ...tokens.typography.caption, color: editorial.colors.ink, textAlign: 'center', paddingHorizontal: tokens.spacing.sm, paddingVertical: tokens.spacing.xs, borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.surface },
   topicSelected: { backgroundColor: editorial.colors.moss, color: tokens.colors.onPrimary, fontWeight: '700' },
   topicGroup: { marginBottom: tokens.spacing.md },
@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
   bodyParagraph: { ...tokens.typography.body, color: tokens.colors.textPrimary, marginTop: tokens.spacing.sm, textAlign: 'left' },
   bodyList: { marginTop: tokens.spacing.sm, alignItems: 'flex-start' },
   bodyListItem: { ...tokens.typography.body, color: tokens.colors.textPrimary, marginTop: tokens.spacing.sm },
-  articleReferences: { marginTop: tokens.spacing.md, flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: 0 },
+  articleReferences: { marginTop: tokens.spacing.md, alignSelf: 'stretch' },
   sourceMessage: { ...tokens.typography.caption, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },
   relatedSection: { marginTop: tokens.spacing.xl, gap: tokens.spacing.sm },
   relatedHeading: { ...tokens.typography.heading, color: tokens.colors.primary, textAlign: 'left' },

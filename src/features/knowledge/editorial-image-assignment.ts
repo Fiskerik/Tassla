@@ -20,7 +20,7 @@ const REVIEW_IMAGE_BY_GUIDE_VERSION = new Map<string, number>([
 
 const KNOWLEDGE_IMAGE_BY_GUIDE_VERSION = new Map<string, ImageSourcePropType>([
   ['61000000-0000-4000-8000-000000000002:1', require('../../../assets/images/knowledge-card-puppy-sheltie-window.jpg')],
-  ['61000000-0000-4000-8000-000000000003:1', require('../../../assets/images/knowledge-card-puppy-cocker-coast.jpg')],
+  ['61000000-0000-4000-8000-000000000003:1', require('../../../assets/images/library-journal.jpg')],
   ['61000000-0000-4000-8000-000000000004:1', require('../../../assets/images/library-grooming.jpg')],
   ['61000000-0000-4000-8000-000000000005:1', require('../../../assets/images/library-walk.jpg')],
   ['61000000-0000-4000-8000-000000000006:1', require('../../../assets/images/puppy-resting-carousel.jpg')],
@@ -30,7 +30,7 @@ const KNOWLEDGE_IMAGE_BY_GUIDE_VERSION = new Map<string, ImageSourcePropType>([
 
 const GUIDE_IMAGE_FOCUS_BY_VERSION = new Map<string, KnowledgeImageFocus>([
   ['61000000-0000-4000-8000-000000000002:1', { x: 0.5, y: 0.4, zoom: 1.2, aspectRatio: 1.5 }],
-  ['61000000-0000-4000-8000-000000000003:1', { x: 0.34, y: 0.36, zoom: 1.35, aspectRatio: 1.5 }],
+  ['61000000-0000-4000-8000-000000000003:1', { x: 0.5, y: 0.5, zoom: 1, aspectRatio: 1.5 }],
   ['61000000-0000-4000-8000-000000000004:1', { x: 0.57, y: 0.42, zoom: 1, aspectRatio: 1.5 }],
   ['61000000-0000-4000-8000-000000000005:1', { x: 0.73, y: 0.43, zoom: 1, aspectRatio: 1.5 }],
   ['61000000-0000-4000-8000-000000000006:1', { x: 0.61, y: 0.55, zoom: 1.2, aspectRatio: 1.5 }],

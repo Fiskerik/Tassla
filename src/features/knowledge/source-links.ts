@@ -11,6 +11,9 @@ export function getSafeContentSourceUrl(source: string): string | null {
 }
 
 const REVIEWED_SOURCE_TITLES: Readonly<Record<string, string>> = {
+  "https://www.rspca.org.uk/adviceandwelfare/pets/dogs/behaviour/understanding": "Understanding Your Dog's Body Language",
+  "https://www.bluecross.org.uk/advice/dog/behaviour-and-training/preventing-separation-anxiety-in-puppies": "Preventing separation anxiety in puppies",
+  "https://avsab.org/resources/position-statements/": "Position Statements and Handouts for the public",
   'https://www.rspca.org.uk/adviceandwelfare/pets/dogs/health/puppycare': 'Caring For Your Puppy - 6 weeks to 12 months',
   'https://www.rspca.org.uk/adviceandwelfare/pets/dogs/environment': 'Creating a Good Home For Your Dog',
   'https://www.rspca.org.uk/adviceandwelfare/pets/dogs/training/leftalone': 'How to Train Your Dog to Stay Home Alone',
@@ -47,4 +50,17 @@ export function getContentSourceMetadata(source: string): ContentSourceMetadata 
   const hostname = new URL(url).hostname.replace(/^www\./, '');
   const publisher = SOURCE_PUBLISHERS[hostname];
   return publisher ? { url, title, publisher } : null;
+}
+
+const APP_REFERENCES: ReadonlyMap<string, string> = new Map([
+  ['repo://src/features/puppy-log/README.md', 'Tassla · Vardagslogg'],
+  ['repo://src/features/puppy-log/LogScreen.tsx', 'Tassla · Vardagslogg'],
+  ['repo://src/features/health/README.md', 'Tassla · Hälsa'],
+  ['repo://src/features/health/HealthScreen.tsx', 'Tassla · Hälsa'],
+  ['repo://src/features/health/HealthHistoryScreen.tsx', 'Tassla · Hälsohistorik'],
+]);
+
+/** Keep public documents distinct and group internal implementation references by feature. */
+export function uniqueContentSources(sources: readonly string[]): string[] {
+  return [...new Set(sources.filter((source) => source.trim()).map((source) => getSafeContentSourceUrl(source) ?? APP_REFERENCES.get(source) ?? source))];
 }

@@ -16594,6 +16594,64 @@
       "next_step": "Oberoende Reviewer PASS. Produktcommit c0bb721. Native PDF och systemdelning återstår som separata prov."
     },
     {
+      "id": "TRAINING-IMAGE-FRAME-01",
+      "title": "Beskär träningsbilder i korrekta native-bildramar",
+      "risk_class": "L",
+      "mvp_requirement": "Ägarens foto från iPhone och panel 6",
+      "plan": "docs/tasks/dev/TRAINING-IMAGE-FRAME-01.md",
+      "write_paths": [
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/training/README.md",
+        "tests/training-screen-policy.test.mjs",
+        "tools/visual-check/verify-training-program-images.py"
+      ],
+      "acceptance": [
+        "Explicit bildbredd och höjd följer ramen",
+        "Cover och befintliga bildkällor visas i hjälte och rader",
+        "Övningsdetalj och felikon fungerar"
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "RN Web 390 × 844 i 2×"
+      ],
+      "depends_on": [],
+      "status": "blocked",
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Critic PROCEED. Visuell brief bekräftar intakta original och klippta native-motiv. Installerad RN iOS Image visar originalmått som skrivs över av stil."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Skrivägare profile_button_impl med fyra deklarerade vägar."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Fyra planerade skrivvägar uppdaterade. Riktade Node-test 11/11 och syntetisk 390x844-render med verifierad bildram och verkligt lastfel. UI Critic såg 2x-render och panel 6. Slutlig webbläsarkontroll av detalj och full pnpm check pågår inför oberoende QA."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA PASS lokalt. 939/939 pnpm check, 11/11 fokuserad svit, diffkontroll och tre syntetiska browserbredder. Två detaljbildsmatchningar per bredd och avbrutet hjältefotoanrop vid 390x844 i 2x verifierades. Fysisk iPhone NOT TESTABLE lokalt. Nästa steg avgränsad Reviewer."
+        },
+        {
+          "from": "review",
+          "to": "blocked",
+          "actor": "coordinator",
+          "evidence": "Granskningen pausas medan ägarens nya APP-FEEDBACK-DEC12 slutför sin avgränsade ändring av synlig träningscopy i de delade filerna. Tidigare kod, QA och bildbevis bevaras. Nästa steg är att återuppta TRAINING-IMAGE-FRAME-01 enligt sin checkpoint med separat review av dess ursprungliga bildscope."
+        }
+      ],
+      "next_step": "Granskningen pausas medan ägarens nya APP-FEEDBACK-DEC12 slutför sin avgränsade ändring av synlig träningscopy i de delade filerna. Tidigare kod, QA och bildbevis bevaras. Nästa steg är att återuppta TRAINING-IMAGE-FRAME-01 enligt sin checkpoint med separat review av dess ursprungliga bildscope."
+    },
+    {
       "id": "APP-TYPOGRAPHY-01",
       "title": "Mjuk enhetlig typografi i hela appen",
       "risk_class": "M",
@@ -17549,6 +17607,234 @@
       "depends_on": [
         "TASSLA-SUPPORT-05"
       ]
+    },
+    {
+      "id": "TASSLA-TRAINING-07",
+      "title": "Sparat pass och separat delmål vid återkomst",
+      "status": "done",
+      "risk": "M",
+      "base_commit": "520b5fcb58be1fd04c2f27c00d6cc2e5d3cc5949",
+      "plan_version": "1",
+      "mvp_requirement": "P1.1. Visa bekräftade pass även vid återkomst, skilt från bekräftade delmål.",
+      "plan": "docs/tasks/dev/TASSLA-TRAINING-07.md",
+      "write_paths": [
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/training/README.md",
+        "tests/training-screen-policy.test.mjs",
+        "tools/visual-check/verify-training-continue-progress.py"
+      ],
+      "depends_on": [
+        "TASSLA-LIBRARY-06"
+      ],
+      "acceptance": [
+        "Från träningskortet kan ägaren spara ett pass, avstå från att bekräfta delmål, gå tillbaka och öppna samma steg med sparad status.",
+        "Bekräfta delmål kräver ett eget tryck. Läsning, stängning och återbesök skriver inget. Visa inga obekräftade pass."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data, kontroll av operationsföljd och egen granskning"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Egen genomgång visar ett sparat pass i programvyn men bara 0 av 3 delmål i översikt och övning. Använd befintligt program- och stegantal."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Samma ägare och hund, separat bekräftelse. Föreprov sparat med record_session följt av confirm_step först efter eget tryck."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Kortet visar hela resans pass och övningen sitt eget antal. Samma tydliga delmålsknapp vid sparande och återkomst."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA med 22 riktade tester, 14 översiktsfall, 10 passflöden och pnpm check 959/959. Synlig uppföljning utan extra skrivning."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen slutgranskning av fyra skrivvägar, före och efter och datavägar. Lokal checkpoint. Nästa prioritet är tomma Insikter."
+        }
+      ],
+      "next_step": "Egen slutgranskning av fyra skrivvägar, före och efter och datavägar. Lokal checkpoint. Nästa prioritet är tomma Insikter."
+    },
+    {
+      "id": "TASSLA-UX-08",
+      "title": "Tydliga val, bilder och hela sidor för övningar och rutiner",
+      "status": "done",
+      "risk": "M",
+      "base_commit": "520b5fcb58be1fd04c2f27c00d6cc2e5d3cc5949",
+      "plan_version": "1",
+      "mvp_requirement": "Eriks sex skärmbilder för Hem, Kunskap och Träning.",
+      "plan": "docs/tasks/dev/TASSLA-UX-08.md",
+      "write_paths": [
+        "src/components/AppPrimitives.tsx",
+        "src/components/ui/Button.tsx",
+        "src/components/ui/Tabs.tsx",
+        "src/features/knowledge/KnowledgeScreen.tsx",
+        "src/features/knowledge/KnowledgeImage.tsx",
+        "src/features/knowledge/editorial-image-assignment.ts",
+        "src/features/knowledge/ContentSources.tsx",
+        "src/features/knowledge/source-links.ts",
+        "src/features/knowledge/README.md",
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/training/training-step-presentation.ts",
+        "src/features/training/README.md",
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/DailyActivityManagerSheet.tsx",
+        "src/features/home/DailyChecklistScreen.tsx",
+        "src/features/home/DailyProgressScreen.tsx",
+        "src/features/home/README.md",
+        "tests/daily-activity-ui.test.mjs",
+        "tests/home-vision.test.mjs",
+        "tests/training-overview.test.mjs",
+        "tests/training-screen-policy.test.mjs",
+        "tests/training-step-presentation.test.mjs",
+        "tests/source-links.test.mjs",
+        "tools/visual-check/verify-training-continue-progress.py",
+        "tools/visual-check/verify-training-program-images.py",
+        "tools/visual-check/verify-training-session-flow.py",
+        "tools/visual-check/verify-daily-journey.py",
+        "src/features/training/training-image-sources.ts",
+        "src/features/training/training-program-image.ts",
+        "tests/training-program-image.test.mjs",
+        "tests/home-today.test.mjs",
+        "tests/ui-actions-rows.test.mjs",
+        "tests/daily-checklist-screen.test.mjs",
+        "tests/knowledge-search-screen.test.mjs",
+        "docs/design/evidence/knowledge-image-focus-2026-10-25/image-focus-inventory.json",
+        "tools/visual-check/verify-training-step-motion.py",
+        "tools/visual-check/verify-mvp-build-feedback.py",
+        "src/features/home/daily-activity-model.ts",
+        "tests/daily-activity-model.test.mjs",
+        "tools/visual-check/app.tsx"
+      ],
+      "depends_on": [
+        "TASSLA-TRAINING-07"
+      ],
+      "acceptance": [
+        "Centrera val och undvik brutna knapptexter med standardtext. Visa separata länkade titlar per unik källa på begäran.",
+        "Visa rätt motiv i kort och detalj. Läs, logga, bekräfta och gå tillbaka i fliken med mål, korta moment och synliga säkerhetsvillkor.",
+        "Öppna, redigera, ångra och spara rutin i sidflödet. Visa valda ikoner på Hem, i dagslistan och i framsteg."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data, kontroll av operationsföljd och egen granskning"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Egen planprövning enligt Eriks uppdrag. Bevara sparvillkor och länkmål."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Förebilder och startdiff sparade. Arbeta i tre avgränsade flöden."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Tre flöden implementerade. Egna kontroller av ändringsvägar och kodstädning. pnpm check 963/963 och git diff --check utan fel."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt ägarens instruktion. Testade ikonval i tre vyer, källor inklusive länkfel, korta träningssteg, rörelse, återförsök och sparat pass i RN Web. Inget telefonprov."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen slutgranskning på Eriks uppdrag. 963 av 963, diff utan whitespacefel, 40 skrivvägar avstämda. Ikonbyte i redan tillagd rutin verifierat i tre vyer. Nästa prov är native bildbeskärning, tangentbord och innehållsgranskning före publicering."
+        }
+      ],
+      "next_step": "Egen slutgranskning på Eriks uppdrag. 963 av 963, diff utan whitespacefel, 40 skrivvägar avstämda. Ikonbyte i redan tillagd rutin verifierat i tre vyer. Nästa prov är native bildbeskärning, tangentbord och innehållsgranskning före publicering."
+    },
+    {
+      "id": "TASSLA-TRAINING-09",
+      "title": "Sakgranska korta övningar och kontrollera iOS-paketet",
+      "status": "done",
+      "risk": "M",
+      "base_commit": "520b5fcb58be1fd04c2f27c00d6cc2e5d3cc5949",
+      "plan_version": "1",
+      "mvp_requirement": "TASSLA-UX-08. Tydliga träningssteg med trygghetsvillkor vid handlingen.",
+      "plan": "docs/tasks/dev/TASSLA-TRAINING-09.md",
+      "write_paths": [
+        "src/features/training/training-step-presentation.ts",
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/training/README.md",
+        "tests/training-step-presentation.test.mjs",
+        "docs/content/training-short-review-2026-12-17.md",
+        "tools/visual-check/verify-training-guidance.py",
+        "tools/visual-check/app.tsx"
+      ],
+      "depends_on": [
+        "TASSLA-UX-08"
+      ],
+      "acceptance": [
+        "Jämför samtliga 15 steg med respektive original och källunderlag. Bevara villkor och tydliggör stopp, syfte och hjälp.",
+        "Testa kortläge, original och återgång med verkliga lokala innehållsfixturer utan skrivning.",
+        "Separera iOS-export från nativeprov, mänsklig sakgranskning och publicering."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data",
+        "iOS-export med innehållsspärr"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Avgränsat till befintlig presentationsmodell och kontroller av export och övningar."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Egen kontroll av de fyra programmets original och källor. Behåll versionsstatus."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Direktöppning med stoppregler och råd om hjälp. Efterkontroll med dog_expert av elva förbehåll. Mänsklig granskning kvar."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Eriks instruktion. 15 övningar, två bredder och två läslägen med återgång. Pass, fel, återförsök och rörelse provade i RN Web. 965 tester godkända."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning på uppdrag av Erik. Kontrollerad diff och public-export med 82 resurser. Lokalt arbete avslutat. Fysisk iPhone, mänsklig sakgranskning och distribution återstår."
+        }
+      ],
+      "next_step": "Egen granskning på uppdrag av Erik. Kontrollerad diff och public-export med 82 resurser. Lokalt arbete avslutat. Fysisk iPhone, mänsklig sakgranskning och distribution återstår."
     }
   ]
 }

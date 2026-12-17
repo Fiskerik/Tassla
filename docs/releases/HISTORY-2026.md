@@ -820,3 +820,7 @@ Appändringarna och normaltextbilderna finns i `c0bb721973823f6cfe19ba7c40004bfc
 ### TASSLA-JOURNEY-02 · verifierad 2026-12-16
 
 [Hundens utveckling](../tasks/dev/TASSLA-JOURNEY-02.md) committades och pushades till codex/astra-mods i `a94c7d24e363d0ba6920486b9a3c8bc3bd3dfb92`. Båda hookarna körde 952/952. Remote verifierad mot commit-ID. TestFlight-build okänd. Dagsflödet och efterföljande arbete är lokala.
+
+### TASSLA-DAILY-03, TASSLA-TRAINING-04, TASSLA-SUPPORT-05 och TASSLA-LIBRARY-06 · 2026-12-16
+
+[Dagsflöden](../tasks/dev/TASSLA-DAILY-03.md), [träningskort](../tasks/dev/TASSLA-TRAINING-04.md), [påminnelser](../tasks/dev/TASSLA-SUPPORT-05.md) och [bildbibliotek](../tasks/dev/TASSLA-LIBRARY-06.md) committades och pushades till codex/astra-mods i `520b5fcb58be1fd04c2f27c00d6cc2e5d3cc5949`. Båda hookarna körde 957/957 vid lyckat försök. Verifierat på origin. Tidigare fristående lokala ändringar uteslöts. TestFlight-build okänd.

@@ -61,6 +61,9 @@ def check_development(page):
 def start_routine(page, outcome=""):
     page.goto(BASE + EMPTY + outcome)
     button(page, "Planera dagen").click()
+    expect(page.get_by_test_id("daily-activity-manager")).to_be_visible()
+    expect(page.get_by_test_id("center-modal-bottom-sheet")).to_have_count(0)
+    expect(page.get_by_test_id("home-open-progress")).to_have_count(0)
     button(page, "Använd exemplet Morgonrutin, 3 punkter").click()
     button(page, "Lägg till idag").click()
 
@@ -68,6 +71,7 @@ def start_routine(page, outcome=""):
 def check_daily(page):
     start_routine(page)
     expect_count(page, 0)
+    expect(page.get_by_test_id("checklist-routine-icon-water-outline")).to_be_visible()
     page.get_by_role("checkbox", name=re.compile("Gå ut och rasta")).click()
     expect_count(page, 1)
     button(page, "Visa listan med dagens uppgifter").click()
@@ -81,6 +85,7 @@ def check_daily(page):
     expect(progress.get_by_text("1/3", exact=True)).to_be_visible()
     progress.click()
     expect_count(page, 1)
+    expect(page.get_by_test_id("checklist-routine-icon-water-outline")).to_be_visible()
     button(page, "Visa dagens uppgifter").click()
     expect_count(page, 1)
     button(page, "Tillbaka till Hem").click()
@@ -104,7 +109,8 @@ def check_daily(page):
 def check_recovery(page):
     for outcome in ("failed", "unknown"):
         start_routine(page, "&firstDayAdd=" + outcome)
-        expect(page.get_by_role("dialog")).to_be_visible()
+        expect(page.get_by_test_id("daily-activity-manager")).to_be_visible()
+        expect(page.get_by_role("dialog")).to_have_count(0)
         expect(page.get_by_role("checkbox", checked=True)).to_have_count(0)
         if outcome == "unknown":
             button(page, "Kontrollera samma ändring igen").click()

@@ -1583,6 +1583,10 @@ Bas `1c2883723552a63812d324f6c75ff12c9267c567` med IOS-UX-APP-01 och IOS-UX-FINI
 
 `passport-model.ts` renderar det frysta urvalet i en A4-rapport med läsbara faktaytor och hälsotabell. Ordinarie export och ett märkt syntetiskt loggexempel provades som en sida vardera. Vid 50 hälsorader återkom tabellhuvudet på senare sidor och hela historiken fanns i PDF-texten. Rapportlayouten fick oberoende Reviewer PASS. Loggexemplet använder enbart testdata. Aktivering för riktiga loggar behöver hanteras mot betainformationen och rättslig grund. Fysisk iPhone, livekonto och iOS systemdelning har separata kontroller. [Aktuella renderar och PDF-exempel](../design/evidence/ios-ux-tour-pass-01/README.md)
 
+## 2026-12-06 — TRAINING-IMAGE-FRAME-01
+
+Träningsöversiktens `OverviewImage` använder uttryckliga rammått så att `cover` beskär både huvudfotot och rekommendationsbilderna. Ändringen adresserar att iOS kan tilldela bildfilens originalmått. Syntetiska browserprov mätte ramar, öppnade båda exakta övningarna och kontrollerade symbolen efter avbrutet bildanrop. `pnpm check` 939/939, riktad svit 11/11 och lokal QA PASS. Fysisk iPhone återstår för att bekräfta beskärningen i en signerad build. [Plan](TRAINING-IMAGE-FRAME-01.md) · [Skärmbilder](../design/evidence/training-image-frame-01/README.md)
+
 ## 2026-12-12 — APP-FEEDBACK-DEC12
 
 Verifierad lokal checkpoint för Logga, PDF-urval, läsbar hundprofil, Hemikoner, rutinexempel och Kunskapsbiblioteket. Tre bildikoner kommer från ägarens ikonark. Oberoende QA och Reviewer gav PASS för avgränsat lokalt scope. `pnpm check` 942/942, diffkontroll och syntetiska browserprov inklusive första hundregistreringen. Planen anger publiceringsvillkoret för borttagen ursprungsetikett och kvarstående native-/liveprov. [Uppgift och bevis](APP-FEEDBACK-DEC12.md)
@@ -1624,3 +1628,27 @@ Nästa lokala prov är träningspass, separat delmål, byte av hund och äldre p
 Alla angivna filer ändrade. Granskade före och efter för Hem, panel 1, framsteg och återgång samt Kom igång. Diagrammet och 1/3 har kvar tillgängligt namn. Fyra nya stillbilder är kopplade till Hem, Logg, Mer och tomt innehåll. Sex nya vektoranimeringar i assets/lottie med 36 renderade rutor vardera i Lottie Web. Chattens bibliotek innehåller nio illustrationer och åtta animationer med manuell uppspelning. Provade länkar, avkodning, Minska rörelse och båda guidehöjderna. Städade bildval och gamla kontrolltexter. pnpm check 957/957 och RN Web godkända lokalt. Ingen ny spelare eller native-verifiering.
 
 Isolera ändringarna sedan startkopiorna före commit och push. Fortsätt därefter med träningspass och separat delmål.
+
+### 2026-12-16 · [TASSLA-TRAINING-07](TASSLA-TRAINING-07.md)
+
+Samtliga fyra skrivvägar ändrade och jämförda med startkopior, dessutom plan, kö, rapport, panelkontrakt och föregående leverans i historiken. Föreprovet visade 0 av 3 delmål utan synligt pass på översikten. Programraden visar nu verkligt antal pass i resan. Övningen visar sitt eget antal och Bekräfta delmål har samma namn i båda lägen. Städning av gammal reservtext, villkor och knappnamn i flödet. Inga ändrade sparanrop.
+
+Egen granskning med före och efter vid 390 × 844 samt panel 6. På 390 × 844 och 375 × 667 skrevs ett pass, stängning och återbesök gav ingen extra skrivning, sedan gav separat bekräftelse ett delmål. 14 översiktsfall och 10 passflöden i RN Web, även omförsök, avbrott och 430 × 844. Modellprov skiljer hund, programversion, resa och steg. Riktat 22/22 och pnpm check 959/959. Chattens uppdateringar.html innehåller 19 jämförelser. Ingen iPhone-verifiering, skarp databas eller verkligt hundbyte i en fysisk session. Lokal checkpoint efter föregående push. Nästa lokala uppgift är en enklare tom vy för Insikter.
+
+### TASSLA-UX-08 · 2026-12-16 · lokal ändring
+
+Bas 520b5fcb58be1fd04c2f27c00d6cc2e5d3cc5949 på codex/astra-mods. Se [uppgift och avgränsning](TASSLA-UX-08.md). Samtliga 40 skrivvägar i kön avstämda mot startstatus, dessutom kö, plan, rapport och panelkontrakt. Tidigare arbete i bland annat träningsvyn och webbfixturen bevarat. Ingen staging, commit, push eller distribution.
+
+Egen granskning enligt ägarens instruktion. Källor, knappar och bilder följdes av rutinsidan med ikonval och träningssidan med mål, syfte och originalinstruktion. Kodstädning omfattade gemensam bildmappning, gemensam dagsmodell för prov och app samt gamla modalantaganden i berörda tester. Återkontroll av ikonbyte i en befintlig dagskopia visade behov av att läsa punktens aktuella ikon när hund, rutin, punkt och etikett matchar. Ändringen verifierad med tass i Hem, Dagens uppgifter och Framsteg. Dagskopior och historik skrivs inte om.
+
+Slutlig pnpm check gav 963/963. git diff --check och kövalidering utan fel. RN Web med testdata för dag, återförsök, ändra rutin, källfel, programbilder, stegrörelse med och utan reducerad rörelse, separat pass och delmål. Breddprov 375, 390, 402 och 430 med standardtext gav två flerradiga innehållstexter av 1 260 kontrollerade texter i tryckbara element, ingen bruten knappetikett i urvalet. Jämförelse med rev02 panel 1, 3, 4, 6 och 7. Lokalt bildgalleri tassla-fore-efter.html med 21 bilder. Separat sakgranskning av korttexter samt native bildavkodning, tangentbord, hjälpmedel och riktig databas återstår före publiceringsbedömning.
+
+## TASSLA-TRAINING-09 · 2026-12-17
+
+Bas 520b5fcb58be1fd04c2f27c00d6cc2e5d3cc5949 med lokalt UX-08. Skrivvägar src/features/training/training-step-presentation.ts, src/features/training/PublishedTrainingScreen.tsx, src/features/training/README.md, tests/training-step-presentation.test.mjs, docs/content/training-short-review-2026-12-17.md, tools/visual-check/verify-training-guidance.py, tools/visual-check/app.tsx, docs/tasks/dev/TASSLA-TRAINING-09.md, docs/tasks/dev/queue.json, docs/tasks/dev/rapport.md, docs/design/vision-rev02-screen-contracts.md. Inga nya beroenden, ändrade original eller ändrade publiceringsbeslut. Ingen staging, commit, push eller distribution.
+
+Egen granskning enligt Eriks instruktion. Direktöppnade steg visar programmets stoppregler och råd om hjälp. AI-assisterad dog_expert efterkontrollerade elva förbehåll. Städningen tog bort dubbla råd i originalvyn, samlade gemensamma texter och förtydligade tidsmål och utrustning. Ändrad källtext faller tillbaka till originalet.
+
+pnpm check 965/965, git diff --check och kövalidering utan fel. RN Web med testdata för 15 övningar i två läslägen med återgång på 390 × 844 och 375 × 667. Ingen registrerad progression vid läsning. Separata kontroller av pass, återförsök, delmål och rörelse med båda rörelseinställningarna. Jämförelse med rev02 panel 6 avser färg och hierarki i en detaljvy. Lokala filer daily3/rev9.png och daily3/traning-granskning.html med verifierade bildlänkar. Längre villkor kräver rullning. Osignerad Expo-export för iOS i dist/ios-training-09-final med public-kanal och granskningsflagga av. Hermes-paket och alla 82 resurser i manifestet finns med innehåll.
+
+Ingen fysisk iPhone ansluten. Nästa kontroll är direktöppning, uppläsning, bildvisning, läslägen, återgång och separat pass/delmål på iPhone samt mänsklig sakgranskning av korttexterna före publiceringsbedömning. Ingen verifiering mot live-databas eller TestFlight.

@@ -8,8 +8,8 @@ const checklist = await readFile(new URL('../src/features/knowledge/PuppyCheckli
 const button = await readFile(new URL('../src/components/ui/Button.tsx', import.meta.url), 'utf8');
 const sheet = await readFile(new URL('../src/components/ui/BottomSheet.tsx', import.meta.url), 'utf8');
 
-test('routine edit is an accessible icon-only control and weekday targets stay one row and scrollable', () => {
-  assert.match(manager, /IconOnlyButton icon="create-outline" accessibilityLabel=\{`Redigera rutin \$\{routine\.label\}`\}/);
+test('routine edit is a labelled control and weekday targets stay one row and scrollable', () => {
+  assert.match(manager, /Button compact variant="tertiary" label="Redigera" accessibilityLabel=\{`Redigera rutin \$\{routine\.label\}`\}/);
   assert.doesNotMatch(manager, /ActionButton icon="create-outline" label="Redigera"/);
   assert.match(manager, /const weekdayShortNames = \['Må', 'Ti', 'On', 'To', 'Fr', 'Lö', 'Sö'\]/);
   assert.match(manager, /<ScrollView horizontal showsHorizontalScrollIndicator=\{false\} contentContainerStyle=\{styles\.weekdayChoices\}>/);

@@ -69,7 +69,7 @@ Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-ac
 ## Panel 6 — Träning
 
 - **Uppgift/ingång:** hitta relevant träning och återuppta rätt steg. Huvudflik Träning.
-- **Komposition.** Under titeln kommer nästa övning först. **Fortsätt träna** kräver rätt aktivt steg i en sparad resa. Vid tidigare markeringar utan resa öppnar **Öppna övning** det visade steget och en separat start förklarar steg 1. Därefter följer **Alla övningar**, **Min träning** och **Prova något nytt** med upp till två kompakta bildrader. Katalogytorna har synlig tillbakaåtgärd. Paus och väntande eller okänd status öppnar respektive programyta med egen beskedstext.
+- **Komposition.** Under titeln kommer nästa övning först. När pass finns visar programraden antalet sparade pass i hela resan. I övningen visas antalet på det aktiva steget vid stegnumret. Delmål kräver alltid en separat bekräftelse. **Fortsätt träna** kräver rätt aktivt steg i en sparad resa. Vid tidigare markeringar utan resa öppnar **Öppna övning** det visade steget och en separat start förklarar steg 1. Därefter följer **Alla övningar**, **Min träning** och **Prova något nytt** med upp till två kompakta bildrader. Katalogytorna har synlig tillbakaåtgärd. Paus och väntande eller okänd status öppnar respektive programyta med egen beskedstext.
 - **Form och färg.** Varm fotoyta över mossgrönt, Nunito i övningstiteln, gul huvudhandling och gula streck för bekräftade delmål. Rekommendationerna har varmvita radytor och små ämnesbilder. Tonad grafik fyller bildramen när fotot saknas. På en smal eller kort skärm tar fotot mindre plats så att huvudhandlingen syns vid större text.
 - **Objekt/handling:** publicerade versionsbundna program/steg och `training_progress`. Fortsätt öppnar samma programversion och nästa tillåtna steg. Filtrens urval måste definieras; `Mina` kräver en uttrycklig betydelse, exempelvis program med sparad progress, inte ett påhittat sparat/favoritfält.
 - **Lucka/tillstånd:** bildroll, korttitel, ämnestaggar och duration måste ha verklig källa eller versionsbundet lokalt manifest. Ingen fabricerad 5-minutersetikett eller åldersrekommendation. Ett tillgängligt program ger ett kort, inte en dublett för att fylla raden. Ingen rekommendation ger lugnt tomt läge. Korten får lägga sig i en kolumn när bredden kräver det.
@@ -127,3 +127,14 @@ För varje skärm ska arbetsplanen ange: panel, användaruppgift, synliga block 
 Granska normal iPhone-layout enligt [designreglernas §14](../design-rules.md#14-obligatorisk-visuell-och-funktionell-granskning), med realistiska svenska titlar, relevanta fel/tomma lägen och reducerad rörelse. Huvudhandlingen ska synas tidigt. Fördjupning och historik får scrolla. Hem följer sin aktuella överenskommelse om första vyn.
 
 Referensfixturer och produktvyer ska dela presentationskomponenter. Syntetisk märkning ligger permanent i granskningsramen utanför deklarerad appviewport och ingår i exporten; befintlig banner inne i appytan mäts separat. §14 kräver separat bedömning av komposition, färger, typografi, komponentformer, bildspråk och innehållstäthet. Designkontraktets granskning är inte appens visuella godkännande.
+
+### Ägarjustering 2026-12-16 · TASSLA-UX-08
+
+- Panel 1, 3 och 4 visar samma sparade rutinikon för varje punkt i dagens lista. Rutiner öppnar en egen sida i fliken. Behåll skillnaden mellan dagens urval och att radera en rutin.
+- Panel 6 behåller ett huvudkort för rätt programversion. Övningen använder sidans hela läsyta med gemensam tillbaka-knapp. Säkerhet och nästa handling finns i det korta läget. Syfte och originalinstruktion kan öppnas vid behov. En lång övning kan kräva rullning till åtgärden.
+- Panel 7 har två korta genvägar, centrerade ämnesfilter och en utfällbar källista med skilda mål. Det ger mer plats åt artikeln och gör två dokument från samma utgivare urskiljbara.
+- Egen jämförelse med rev02 i RN Web. Utseende, rapporterad data och verifiering på iPhone redovisas separat i [uppgiften](../tasks/dev/TASSLA-UX-08.md).
+
+### Panel 6 · Direktöppnad träningsövning
+
+TASSLA-TRAINING-09. Översiktens kort i rev02 ger plats åt en sammanhängande läsyta i övningen. Mål och handling står först. Stoppregler och råd om hjälp finns i samma vy även när användaren kommer från en genväg. Längre villkor kan kräva rullning. Vid växling till originalet ska samma råd gå att hitta utan att dubbleras. Pass och delmål är fortsatt separata handlingar.

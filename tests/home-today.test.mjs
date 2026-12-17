@@ -95,12 +95,12 @@ test('Home today sources use local-day events and performed health while keeping
   assert.ok(sources.logged.every((entry) => !('completed' in entry) && !('completed_at' in entry)));
 });
 
-test('routine manager keeps the compact icon actions in one row with full accessible labels', () => {
-  assert.match(routineManagerSource, /routineActions: \{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end'/);
+test('routine manager separates the day and permanent delete actions with full accessible labels', () => {
+  assert.match(routineManagerSource, /routineActions: \{ gap: tokens\.spacing\.sm, marginTop: tokens\.spacing\.md/);
   assert.match(sharedButtonSource, /icon: \{ width: tokens\.size\.touchMin, height: tokens\.size\.touchMin, minHeight: tokens\.size\.touchMin/);
   assert.match(sharedButtonSource, /destructiveIcon: \{ backgroundColor: tokens\.colors\.surface, borderColor: tokens\.colors\.danger/);
-  assert.match(routineManagerSource, /<IconOnlyButton icon=\{selected \? 'remove-outline' : 'add-outline'\}/);
-  assert.match(routineManagerSource, /<IconOnlyButton icon="trash-outline" accessibilityLabel=\{`Ta bort rutin/);
+  assert.match(routineManagerSource, /<Button variant="secondary" label=\{selected \? 'Ta bort från idag' : skippedDay \? 'Lägg tillbaka idag' : 'Lägg till idag'\}/);
+  assert.match(routineManagerSource, /<Button variant="destructive" label="Radera rutin" accessibilityLabel=\{`Ta bort rutin/);
   assert.match(routineManagerSource, /minHeight: tokens\.size\.touchMin/);
   assert.match(routineManagerSource, /accessibilityLabel=\{`\$\{selected \? 'Ta bort' : skippedDay \? 'Lägg tillbaka' : 'Lägg till'\} rutinen/);
 });

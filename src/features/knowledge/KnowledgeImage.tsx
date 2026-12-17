@@ -21,10 +21,14 @@ export function KnowledgeImage({ source, focus }: { source: ImageSourcePropType;
     top: crop.top,
     width: crop.width,
     height: crop.height,
-  } : StyleSheet.absoluteFill;
+  } : styles.frame;
 
   return <View pointerEvents="none" style={StyleSheet.absoluteFill} onLayout={onLayout}>
     <Image source={source} style={cropStyle} resizeMode={crop ? 'stretch' : 'cover'}
       accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
   </View>;
 }
+
+const styles = StyleSheet.create({
+  frame: { position: 'absolute', top: 0, left: 0, width: '100%', height: '100%' },
+});

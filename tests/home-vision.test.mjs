@@ -23,13 +23,13 @@ test('Home follows the rev02 content order without duplicate Today groups', () =
   assert.match(home, /tipTitle\}>\{relevantContent\.title\}/, 'The whole tip title can wrap as text scales');
   assert.match(home, /Dagens uppgifter/);
   assert.match(home, /dailyHeading:[\s\S]*flexDirection: 'row'/);
-  assert.match(home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError')), /<ProgressControl coverage=\{checklistCoverage\} completed=\{checklistCompleted\} total=\{checklistTotal\} onPress=\{onOpenProgress\} \/>/);
+  assert.match(home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError && dailyState')), /<ProgressControl coverage=\{checklistCoverage\} completed=\{checklistCompleted\} total=\{checklistTotal\} onPress=\{onOpenProgress\} \/>/);
   assert.match(home, /selectDailyProgress\(dailyActivities, dailyState === 'hidden' \? 'unknown' : dailyState\)/);
   assert.match(home, /const HOME_DAILY_PREVIEW_LIMIT = 3/);
   assert.match(home, /dailyProgress\.activities\.slice\(0, HOME_DAILY_PREVIEW_LIMIT\)/);
   assert.match(home, /accessibilityLabel=\{`\$\{dailyProgress\.completedCount\} av \$\{dailyProgress\.totalCount\} dagsuppgifter klara`\}/);
   assert.match(home, /accessibilityLabel="Visa listan med dagens uppgifter"/);
-  const dailyHeading = home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError'));
+  const dailyHeading = home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError && dailyState'));
   assert.doesNotMatch(dailyHeading, /Hantera|Checklista|Visa alla/);
   assert.match(home, /DestinationTile destination="log" compact variant="home"/);
   assert.match(home, /DestinationTile destination="training" compact variant="home"/);
@@ -42,7 +42,7 @@ test('Home follows the rev02 content order without duplicate Today groups', () =
   const reflectionPosition = home.indexOf('testID="home-reflection"');
   assert.ok(identityPosition < dailyPosition && dailyPosition < shortcutPosition && shortcutPosition < justNowPosition);
   assert.ok(justNowPosition < trainingJourneyPosition && trainingJourneyPosition < reflectionPosition);
-  assert.ok(home.indexOf('testID="home-reflection"') < home.indexOf('<DailyActivityManagerSheet'));
+  assert.ok(home.indexOf('if (managerVisible) return <DailyActivityManagerSheet') < identityPosition);
   assert.match(home, /complete \? <Text style=\{styles.progressControlText\}>\{completed\}\/\{total\}<\/Text> : null/);
   assert.match(home, /home-open-progress[\s\S]*?Se dagens framsteg[\s\S]*?name="stats-chart"/);
   assert.doesNotMatch(home, / · Framsteg|>Framsteg</);
@@ -91,7 +91,7 @@ test('public and review Home share a generic portrait that opens the read-only d
   assert.match(panelsHarness, /__routineToggleCalls/);
 });
 
-test('Home routines use a checkbox, training rows open training, and the manager preserves actions in a BottomSheet', () => {
+test('Home routines use a checkbox, training rows open training, and the manager preserves actions on its own page', () => {
   assert.match(activityItem, /accessibilityRole="checkbox"/);
   assert.match(activityItem, /accessibilityRole="button" accessibilityLabel=\{rowLabel\}/);
   const homeVariant = activityItem.slice(activityItem.indexOf('function HomeDailyActivityItem'), activityItem.indexOf('const styles'));
@@ -109,7 +109,10 @@ test('Home routines use a checkbox, training rows open training, and the manager
   for (const action of ['onCreateRoutine', 'onUpdateRoutine', 'onDeleteRoutine', 'onAddRoutineToDay', 'onRemoveRoutineFromDay', 'onAddTrainingToDay', 'onRemoveTrainingFromDay']) {
     assert.match(manager, new RegExp(action));
   }
-  assert.match(manager, /<BottomSheet/);
+  assert.doesNotMatch(manager, /<BottomSheet/);
+  assert.match(manager, /testID="daily-activity-manager"/);
+  assert.match(home, /if \(managerVisible\) return <DailyActivityManagerSheet/);
+  assert.match(home, /icon=\{item\.icon\} showRoutineIcon=\{item\.kind === 'routine'\}/);
   assert.match(home, /dailyMutationKey/);
 });
 

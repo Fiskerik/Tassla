@@ -136,8 +136,9 @@ test('the editorial overview presents the next exercise, alternatives, and clear
   assert.match(screen, /Inga övningar tillgängliga ännu/);
 });
 
-test('safety-critical behavior remains guarded: sheet, ordered completion, reset and review text', () => {
-  assert.match(screen, /<BottomSheet visible=\{Boolean\(selectedProgram\)\}/);
+test('safety-critical behavior remains guarded: exercise page, ordered completion, reset and review text', () => {
+  assert.doesNotMatch(screen, /<BottomSheet/);
+  assert.match(screen, /if \(selectedProgram\) return <View testID="training-exercise-page"/);
   assert.match(screen, /disabled=\{Boolean\(busyStepKey\) \|\| nextStep\?\.id !== selectedStep\.id\}/, 'only the next step can be marked');
   assert.match(screen, /Börja med \{nextStep\?\.title\} innan du markerar den här övningen/);
   assert.match(screen, /<Dialog visible=\{Boolean\(resetTarget && resetTargetIsCurrent\)\}/, 'reset confirmation is only visible for the current program version');

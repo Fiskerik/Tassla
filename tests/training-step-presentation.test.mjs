@@ -55,3 +55,58 @@ test('future structured content can supply its own explicit goal without repeati
     { number: '1', text: 'Börja lugnt.' }, { number: '2', text: 'Pausa vid oro.' },
   ] }]);
 });
+
+test('only exact exercises have brief actions and a purpose, with safety visible before disclosure', () => {
+  for (const step of [...steps, ...recall.steps]) {
+    const { summary } = presentTrainingInstruction(step.title, step.instruction);
+    assert.ok(summary.why && summary.steps.length >= 2, step.title);
+    assert.ok(summary.steps.every(text => text.length < 90), step.title);
+    assert.equal(presentTrainingInstruction(step.title, step.instruction + ' Ändrad.').summary, undefined);
+    if (step.instruction.includes('### Trygg träning')) {
+      assert.equal(summary.safety, step.instruction.split('### Trygg träning\n')[1]);
+      const preparation = step.instruction.split('\n')[1];
+      if (step.position < 5) assert.equal(summary.preparation, preparation);
+      else {
+        assert.match(summary.preparation, /belöning.*säker inhägnad plats.*långlina.*välpassande sele/);
+        assert.match(summary.equipmentReminder, /välpassande sele/);
+        assert.ok(presentTrainingInstruction(step.title, step.instruction).blocks.some(block => block.text === preparation));
+      }
+    }
+    if (step.instruction.includes('kontakta veterinär först')) assert.match(summary.help, /kontakta veterinär först/);
+    if (step.title === 'Prova en kort beröring') assert.match(summary.safety, /Avbryt.*stelnar.*vänder bort sig.*går undan/);
+  }
+});
+
+test('every shortcut carries stop conditions and the correct route to help', () => {
+  for (const step of steps) {
+    const { summary } = presentTrainingInstruction(step.title, step.instruction);
+    assert.match(summary.help, /veterinär/);
+    if (summary.originalIncludesHelp) assert.match(step.instruction, /kontakta veterinär först/);
+    if (summary.help.includes('hantering')) {
+      assert.match(summary.safety, /Avbryt/);
+      assert.match(summary.help, /ihållande oro/);
+    } else if (summary.help.includes('rädsla')) {
+      assert.match([...summary.steps, summary.safety].join(' '), /öka avståndet/);
+      assert.match(summary.help, /återkommande, kraftig eller svår/);
+    } else {
+      assert.match(summary.pace, /bekväm.*utan fasta tidsmål/);
+      assert.match(summary.safety, /Avbryt vid oro.*senast var lugn/);
+      assert.match(summary.help, /kvarstående eller kraftig oro/);
+    }
+    if (step.title === 'Prova lite avstånd') assert.match(summary.steps.at(-1), /innan hunden blir orolig/);
+  }
+});
+
+test('each recall step retains return rules and safe equipment across whitespace changes', () => {
+  for (const step of recall.steps) {
+    const { summary, blocks } = presentTrainingInstruction(step.title, step.instruction.replaceAll('\n', ' '));
+    assert.ok(blocks.some(block => block.type === 'paragraph' && block.text === summary.safety));
+    assert.match(summary.pace, /en sak i taget.*Belöna även.*Straffa aldrig/);
+    assert.match(summary.help, /veterinär.*smärta.*belöningsbaserad tränare/);
+    if (step.position >= 4) {
+      assert.match(summary.preparation, /inhägnad/);
+      assert.match(summary.preparation, /välpassande sele/);
+      assert.match(summary.safety, /uppsikt.*dra inte/);
+    } else assert.equal(summary.equipmentReminder, undefined);
+  }
+});

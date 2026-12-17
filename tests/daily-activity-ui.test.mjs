@@ -65,7 +65,7 @@ test('routine and training rows expose separate accessible actions and truthful 
   assert.doesNotMatch(homeVariant, /<IconChip|list-outline/);
   assert.match(homeVariant, /showRoutineIcon && icon/);
   assert.match(homeVariant, /<ThemedIcon name=\{icon\} tone=\{dailyRoutineChecklistIconTone\(icon\)\} size="medium"/);
-  assert.match(dailyChecklist, /showRoutineIcon=\{item\.kind === 'routine' && !compactRows\}/);
+  assert.match(dailyChecklist, /showRoutineIcon=\{item\.kind === 'routine'\}/);
   assert.match(homeVariant, /homeTrainingStatusCell/);
   assert.match(homeVariant, /homeTrainingStatusChecked/);
   assert.match(item, /testID="daily-training-status-checkbox"/);
@@ -86,21 +86,24 @@ test('routine and training rows expose separate accessible actions and truthful 
   assert.match(manager, /onCreateRoutine/);
   assert.match(manager, /onUpdateRoutine/);
   assert.match(manager, /onDeleteRoutine/);
-  assert.match(manager, /<BottomSheet/);
+  assert.doesNotMatch(manager, /<BottomSheet/);
+  assert.match(manager, /testID="daily-activity-manager"/);
+  assert.match(home, /if \(managerVisible\) return <DailyActivityManagerSheet/);
+  assert.match(home, /icon=\{item\.icon\} showRoutineIcon=\{item\.kind === 'routine'\}/);
   assert.match(manager, /editFocusedRoutineOnOpen/);
   assert.match(manager, /startEdit\(focusedRoutine, focusRoutineItemId\)/);
   assert.match(manager, /useState<RoutineDraft \| null>/);
   assert.match(manager, /function startCreate\(/);
 });
 
-test('routine home and delete actions are icon-only and confirm before removal', () => {
+test('routine actions distinguish today from deletion and confirm before removal', () => {
   const routineRow = manager.slice(manager.indexOf('function RoutineTemplateRow'), manager.indexOf('function IconOnlyButton'));
   const actions = routineRow.slice(routineRow.indexOf('<View style={styles.routineActions}>'));
-  assert.match(actions, /<IconOnlyButton icon=\{selected \? 'remove-outline' : 'add-outline'\}/);
+  assert.match(actions, /<Button variant="secondary" label=\{selected \? 'Ta bort från idag' : skippedDay \? 'Lägg tillbaka idag' : 'Lägg till idag'\}/);
   assert.match(actions, /accessibilityLabel=\{`\$\{selected \? 'Ta bort' : skippedDay \? 'Lägg tillbaka' : 'Lägg till'\} rutinen/);
   assert.match(actions, /Alert\.alert\('Ta bort från Hemskärmen\?'/);
   assert.match(actions, /\{ text: 'Avbryt', style: 'cancel' \}, \{ text: 'Ta bort', onPress: onRemove \}/);
-  assert.match(actions, /<IconOnlyButton icon="trash-outline" accessibilityLabel=\{`Ta bort rutin/);
+  assert.match(actions, /<Button variant="destructive" label="Radera rutin" accessibilityLabel=\{`Ta bort rutin/);
   assert.match(actions, /Alert\.alert\('Ta bort rutin\?'/);
   assert.match(actions, /style: 'destructive', onPress: \(\) => \{ void onDelete\(\); \}/);
   assert.doesNotMatch(actions, /<ActionButton|<Text/);
@@ -120,7 +123,7 @@ test('routine checklist icons are selectable, saved in the model, and shown on C
   assert.match(manager, /dailyRoutineChecklistDisplayIcon\(item\)/);
   assert.match(manager, /setIconPickerItemId\(focusItemId && checklist\.some\(\(item\) => item\.id === focusItemId\) \? focusItemId : null\)/);
   assert.match(manager, /startEdit\(focusedRoutine, focusRoutineItemId\)/);
-  assert.match(dailyChecklist, /routineLabel=\{item\.routineLabel\}[\s\S]*?icon=\{item\.icon\} showRoutineIcon=\{item\.kind === 'routine' && !compactRows\}/);
+  assert.match(dailyChecklist, /routineLabel=\{item\.routineLabel\}[\s\S]*?icon=\{item\.icon\} showRoutineIcon=\{item\.kind === 'routine'\}/);
   assert.match(dailyChecklist, /const icon = item\.icon \?\? 'list-outline';/);
   assert.match(dailyChecklist, /<ThemedIcon name=\{icon\} tone=\{dailyRoutineChecklistIconTone\(icon\)\} size="medium"/);
   assert.match(routineIcons, /'water-outline'/);
@@ -128,7 +131,7 @@ test('routine checklist icons are selectable, saved in the model, and shown on C
   assert.match(iconMigration, /v_item ->> 'icon' not in/);
   assert.match(iconMigration, /'water-outline'/);
   const homeRoutineRow = home.slice(home.indexOf('return <DailyActivityItem key={item.id} variant="home" kind={item.kind}'), home.indexOf('onRetry={itemMutation'));
-  assert.doesNotMatch(homeRoutineRow, /icon=\{item\.icon\}/, 'the compact Home rows remain icon-free');
+  assert.match(homeRoutineRow, /icon=\{item\.icon\}/, 'Home preserves the saved checklist icon');
 });
 
 test('opening a routine focuses its own editor and keeps manage-all as a named compact action', () => {
@@ -195,7 +198,7 @@ test('routine write failures unlock the editor while unknown writes retain exact
   assert.match(manager, /const showMutationMessage = Boolean\(conflictForDraft\) \|\| Boolean\(mutationMessage\)/);
   assert.match(manager, /const visibleMutationMessage = conflictForDraft[\s\S]*routineConflictMessage/);
   assert.match(manager, /\{conflictForDraft \? <Button[\s\S]*Ersätt utkastet med senaste versionen/);
-  assert.match(manager, /<Button variant="tertiary" label="Ersätt utkastet med senaste versionen"[\s\S]*onPress=\{replaceDraftWithLatestRoutine\}/);
+  assert.match(manager, /<Button variant="tertiary" label="Ersätt utkastet" accessibilityLabel="Ersätt utkastet med senaste versionen"[\s\S]*onPress=\{replaceDraftWithLatestRoutine\}/);
   assert.match(manager, /routineEditDraftFromConflict\(draft, routineConflict, dailyScopeKey \?\? ''/);
   assert.match(manager, /const formDisabled = unresolvedMutation \|\| savingDraft \|\| showDiscardConfirmation \|\| Boolean\(conflictForDraft\)/);
   assert.match(manager, /savingDraft \|\| conflictForDraft\) return;/);

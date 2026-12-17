@@ -66,7 +66,7 @@ export function DailyProgressScreen({ dogName, dateKey, scopeKey = '', state, ac
     const itemMutation = Boolean(itemMutationKey && mutationKey === itemMutationKey);
     const readbackError = itemMutation && mutationMessage.startsWith('Ändringen sparades, men dagens lista');
     return <DailyActivityItem key={item.id} variant="home" kind={item.kind} trainingStatusShape={item.kind === 'training' ? 'square' : undefined}
-      label={item.label} routineLabel={item.routineLabel}
+      label={item.label} routineLabel={item.routineLabel} icon={item.icon} showRoutineIcon={item.kind === 'routine'}
       accessibilityLabel={item.kind === 'routine' ? `Rutin ${item.routineLabel ?? ''}, punkt ${item.label}` : `Träningsuppgift: ${item.label}`}
       feedbackKey={routineDay ? `${routineDay.dog_id}:${routineDay.date_key}:${routineDay.id}:${item.routineItemId}` : undefined}
       confirmed={state === 'ready' && !mutationBusy && !mutationError}

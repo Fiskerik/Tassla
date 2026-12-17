@@ -210,18 +210,24 @@ export function deriveHomeDailyActivities(
   const routinesById = new Map(snapshot.routines.filter((routine) => routine.dog_id === dogId).map((routine) => [routine.id, routine]));
   const activities: HomeDailyActivity[] = [];
   for (const row of snapshot.routineDays) {
-    if (row.dog_id !== dogId || row.date_key !== dateKey || !routinesById.has(row.routine_id)) continue;
-    for (const item of row.checklist_snapshot) activities.push({
-      id: `routine:${row.id}:${item.id}`,
-      label: item.label,
-      icon: dailyRoutineChecklistDisplayIcon(item),
-      routineLabel: row.routine_label_snapshot,
-      routineItemId: item.id,
-      kind: 'routine',
-      completed: row.completed_item_ids.includes(item.id),
-      routineDay: row,
-      dateKey,
-    });
+    const routine = routinesById.get(row.routine_id);
+    if (row.dog_id !== dogId || row.date_key !== dateKey || !routine) continue;
+    // Only the icon follows a saved edit. The day owns its original items and completion marks.
+    const currentItems = new Map(routine.checklist.map((item) => [item.id, item]));
+    for (const item of row.checklist_snapshot) {
+      const current = currentItems.get(item.id);
+      activities.push({
+        id: `routine:${row.id}:${item.id}`,
+        label: item.label,
+        icon: dailyRoutineChecklistDisplayIcon(current?.label === item.label ? current : item),
+        routineLabel: row.routine_label_snapshot,
+        routineItemId: item.id,
+        kind: 'routine',
+        completed: row.completed_item_ids.includes(item.id),
+        routineDay: row,
+        dateKey,
+      });
+    }
   }
   const programById = new Map(programs.map((program) => [program.id, program]));
   for (const row of snapshot.trainingSelections) {

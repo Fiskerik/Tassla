@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { trainingProgramImage } from '../src/features/training/training-program-image.ts';
+import { trainingImageForVersion, trainingProgramImage } from '../src/features/training/training-program-image.ts';
 import { knowledgeImageLayout } from '../src/features/knowledge/knowledge-image-layout.ts';
 
 const programs = [
@@ -32,4 +32,13 @@ test('known face bounds fit representative recommendation, overview and modal im
       assert.ok(crop.top+top*crop.height >= -1 && crop.top+bottom*crop.height <= height+1,`${content_id} vertical ${width}`);
     }
   }
+});
+
+test('day choices use the same picture and focus as their exercise', () => {
+  const versions = ['62000000-0000-4000-8000-000000000009', '62000000-0000-4000-8000-000000000010',
+    '62000000-0000-4000-8000-000000000011', 'e3176338-849e-54ee-bd9c-ed0a8aa75f64'];
+  programs.forEach(([content_id], index) => {
+    assert.deepEqual(trainingImageForVersion(versions[index]), trainingProgramImage({ content_id, version: 1 }));
+  });
+  assert.equal(trainingImageForVersion('missing').key, 'generic');
 });

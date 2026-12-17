@@ -18,8 +18,7 @@ import {DailyProgressScreen} from '../../src/features/home/DailyProgressScreen';
 import type {HomeDailyFixtureItem} from '../../src/features/home/HomeScreen';
 import type {ChecklistFilter,HomeDailyActivity} from '../../src/features/home/daily-activity-model';
 import type {DailyRoutine,DailyRoutineChecklistItem,DailyRoutineCreateInput,DailyRoutineDay,DailyRoutineDaySkip,DailyRoutineRepeatValues} from '../../src/features/home/daily-activity-data';
-import {checklistFilterRange,deriveUpcomingActivities,isRoutineDueOnDate,isoWeekdayForDateKey} from '../../src/features/home/daily-activity-model';
-import {dailyRoutineChecklistDisplayIcon} from '../../src/features/home/daily-routine-checklist-icons';
+import {checklistFilterRange,deriveHomeDailyActivities,deriveUpcomingActivities,isRoutineDueOnDate,isoWeekdayForDateKey} from '../../src/features/home/daily-activity-model';
 import {LogScreen} from '../../src/features/puppy-log/LogScreen';
 import type {AccidentKind,LogEventAddIntent,LogEvent,LogEventChanges,LogEventType} from '../../src/features/puppy-log/log-model';
 import {ComponentGalleryScreen} from '../../src/components/ui/ComponentGalleryScreen';
@@ -116,10 +115,7 @@ const reviewRoutineDays:DailyRoutineDay[]=[
  {id:'day-walk',dog_id:dog.id,routine_id:'routine-walk',date_key:today,time_zone:'Europe/Stockholm',routine_label_snapshot:'Promenad',checklist_snapshot:routineWalkItems,completed_item_ids:[routineWalkItems[0].id,routineWalkItems[2].id],completed_at:null,is_recurring_occurrence:true,routine_revision_snapshot:1,routine_day_revision:1,last_state_mutation_id:null},
 ];
 function fixtureDailyActivities(routines:DailyRoutine[],days:DailyRoutineDay[],dateKey=today,includeTraining=true):HomeDailyActivity[]{
- const routineRows=days.filter(day=>day.date_key===dateKey&&routines.some(routine=>routine.id===day.routine_id&&routine.dog_id===dog.id)).flatMap(day=>day.checklist_snapshot.map(item=>({
-  id:`routine:${day.id}:${item.id}`,label:item.label,icon:dailyRoutineChecklistDisplayIcon(item),routineLabel:day.routine_label_snapshot,routineItemId:item.id,kind:'routine' as const,
-  completed:day.completed_item_ids.includes(item.id),routineDay:day,
- })));
+ const routineRows=deriveHomeDailyActivities({routines,routineDays:days,routineDaySkips:[],trainingSelections:[]},[],dog.id,dateKey);
  const trainingRows=includeTraining?[{id:'training:day-step',label:'Miljöträning – nya ljud',kind:'training' as const,completed:false,programTitle:'Vecka 11',trainingSelection:{id:'selection-1',dog_id:dog.id,program_version_id:'review-version-11',step_id:'step-2',date_key:dateKey,time_zone:'Europe/Stockholm'}}]:[];
  return [...routineRows,...trainingRows];
 }
@@ -343,7 +339,11 @@ function App(){
  const progressionOperationLog=useRef<{operationId:string;action:TrainingProgressionAction}[]>([]);
  const progressionUnknownTriggered=useRef(false);
  const progressionConfirmFailureUsed=useRef(false);
- const [trainingProgramFocus,setTrainingProgramFocus]=useState<{programId:string;stepId?:string}|null>(null);
+ const [trainingProgramFocus,setTrainingProgramFocus]=useState<{programId:string;stepId?:string}|null>(()=>{
+  const stepId=params.get('exercisePreview');
+  const program=trainingPrograms.find(item=>item.steps.some(step=>step.id===stepId));
+  return program && stepId ? {programId:program.id,stepId} : null;
+ });
  const [progressionReadState,setProgressionReadState]=useState<'ready'|'error'>(()=>params.get('progressionRead')==='error'?'error':'ready');
  const pausedTraining:PausedTrainingProgress[]=trainingScenario==='paused'?[{versionId:'fixture-training:previous-version',title:'Vardagsro och hantering',versionNumber:1,completedCount:2}]:trainingScenario==='paused-unavailable'?[{versionId:'fixture-training:unavailable-version',title:null,versionNumber:null,completedCount:2}]:[];
  const activityManagerScenario=params.get('activityManager')==='true';

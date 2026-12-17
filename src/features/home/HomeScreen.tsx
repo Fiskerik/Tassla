@@ -1,3 +1,4 @@
+import { usePageStart } from '../../components/AppPrimitives';
 import { EditorialImage as Image } from '../../components/ui/EditorialImage';
 import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useState } from 'react';
@@ -173,6 +174,25 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
     setManagerVisible(true);
   }
 
+  usePageStart(managerVisible ? 'routines' : null);
+  if (managerVisible) return <DailyActivityManagerSheet key={`${dailyScopeKey ?? ''}:${dailyDateKey}:${focusRoutineId ?? 'all'}:${managerVisible}`}
+      visible={managerVisible} dailyScopeKey={dailyScopeKey} onClose={() => { setManagerVisible(false); setFirstDayFlowScope(''); }} focusRoutineId={focusRoutineId}
+      firstDayFlow={Boolean(firstDayFlowScope && firstDayFlowScope === `${dailyScopeKey ?? ''}:${dog.id}:${dailyDateKey}`)} dogId={dog.id} dateKey={dailyDateKey} dailyState={dailyState}
+      dailyRefreshing={dailyRefreshing} dailyRefreshError={dailyRefreshError} onConfirmedFirstDay={(intent) => {
+        const itemId = firstDayRoutineItemId(intent, { dailyScopeKey, dogId: dog.id, dateKey: dailyDateKey, activities: dailyActivities });
+        if (itemId) {
+          setFirstDayFocusItemId(itemId);
+          setManagerVisible(false);
+          setFirstDayFlowScope('');
+        }
+      }}
+      routineRecovery={routineRecovery} onRoutineRecoveryChange={onRoutineRecoveryChange}
+      activities={dailyActivities} routines={routineTemplates} routineDaySkips={routineDaySkips} trainingOptions={dailyTrainingOptions} trainingOptionsState={dailyTrainingOptionsState}
+      busy={dailyMutationBusy} mutationMessage={dailyMutationMessage} mutationError={dailyMutationError}
+      onRetryMutation={onRetryDailyMutation} onCreateRoutine={onCreateRoutine} onUpdateRoutine={onUpdateRoutine}
+      onDeleteRoutine={onDeleteRoutine} onAddRoutineToDay={onAddRoutineToDay} onRemoveRoutineFromDay={onRemoveRoutineFromDay}
+      onAddTrainingToDay={onAddTrainingToDay} onRemoveTrainingFromDay={onRemoveTrainingFromDay} onGoTraining={() => onGo('training')} />;
+
   return <View style={styles.page} accessibilityLabel={pageLabel}>
     <View style={styles.identity}>
       <View style={styles.greeting}>
@@ -249,7 +269,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
                   const itemMutationKey = routineDay && item.routineItemId ? `complete-routine:${routineDay.id}:${item.routineItemId}` : '';
                   const itemMutation = Boolean(itemMutationKey && dailyMutationKey === itemMutationKey);
                   const isReadbackError = itemMutation && dailyMutationMessage.startsWith('Ändringen sparades, men dagens lista');
-                  return <DailyActivityItem key={item.id} variant="home" kind={item.kind} label={item.label} routineLabel={item.routineLabel}
+                  return <DailyActivityItem key={item.id} variant="home" kind={item.kind} label={item.label} routineLabel={item.routineLabel} icon={item.icon} showRoutineIcon={item.kind === 'routine'}
                     focusCheckbox={item.routineItemId === firstDayFocusItemId && Boolean(firstDayFocusItemId)}
                     onCheckboxFocused={() => setFirstDayFocusItemId(null)}
                     accessibilityLabel={item.kind === 'routine' ? `Rutin ${item.routineLabel ?? ''}, punkt ${item.label}` : `Träningsuppgift: ${item.label}`}
@@ -293,6 +313,8 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
       <View style={[styles.currentTip, featureArticle && styles.featuredTip]} testID="home-just-now">
         {featureArticle ? <View style={styles.featuredTipImage}>
           <KnowledgeImage source={tipImage} focus={knowledgeImageFocusForGuide(featureArticle, tipImage)} />
+        </View> : relevantContent ? <View style={styles.tipImage}>
+          <KnowledgeImage source={tipImage} focus={knowledgeImageFocusForGuide(relevantContent, tipImage)} />
         </View> : <Image source={tipImage} style={styles.tipImage} resizeMode="cover"
           accessible={false} accessibilityElementsHidden importantForAccessibility="no" />}
         <View style={[styles.tipDetailRow, featureArticle && styles.featuredTipDetails]}>
@@ -404,24 +426,6 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
       </View>
       <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
     </MotionPressable> : null}
-
-    <DailyActivityManagerSheet key={`${dailyScopeKey ?? ''}:${dailyDateKey}:${focusRoutineId ?? 'all'}:${managerVisible}`}
-      visible={managerVisible} dailyScopeKey={dailyScopeKey} onClose={() => { setManagerVisible(false); setFirstDayFlowScope(''); }} focusRoutineId={focusRoutineId}
-      firstDayFlow={Boolean(firstDayFlowScope && firstDayFlowScope === `${dailyScopeKey ?? ''}:${dog.id}:${dailyDateKey}`)} dogId={dog.id} dateKey={dailyDateKey} dailyState={dailyState}
-      dailyRefreshing={dailyRefreshing} dailyRefreshError={dailyRefreshError} onConfirmedFirstDay={(intent) => {
-        const itemId = firstDayRoutineItemId(intent, { dailyScopeKey, dogId: dog.id, dateKey: dailyDateKey, activities: dailyActivities });
-        if (itemId) {
-          setFirstDayFocusItemId(itemId);
-          setManagerVisible(false);
-          setFirstDayFlowScope('');
-        }
-      }}
-      routineRecovery={routineRecovery} onRoutineRecoveryChange={onRoutineRecoveryChange}
-      activities={dailyActivities} routines={routineTemplates} routineDaySkips={routineDaySkips} trainingOptions={dailyTrainingOptions} trainingOptionsState={dailyTrainingOptionsState}
-      busy={dailyMutationBusy} mutationMessage={dailyMutationMessage} mutationError={dailyMutationError}
-      onRetryMutation={onRetryDailyMutation} onCreateRoutine={onCreateRoutine} onUpdateRoutine={onUpdateRoutine}
-      onDeleteRoutine={onDeleteRoutine} onAddRoutineToDay={onAddRoutineToDay} onRemoveRoutineFromDay={onRemoveRoutineFromDay}
-      onAddTrainingToDay={onAddTrainingToDay} onRemoveTrainingFromDay={onRemoveTrainingFromDay} onGoTraining={() => onGo('training')} />
   </View>;
 }
 
@@ -502,7 +506,7 @@ const styles = StyleSheet.create({
   featuredTipImage: { width: '100%', aspectRatio: 2.5, maxHeight: 180, borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.home.canvas },
   tipDetailRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   featuredTipDetails: { flex: 0, flexBasis: 'auto' },
-  tipImage: { width: 92, height: 82, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.home.canvas },
+  tipImage: { overflow: 'hidden', width: 92, height: 82, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.home.canvas },
   tipCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs / 2 },
   tipTitle: { ...editorial.typography.compactCardTitle, color: tokens.colors.home.text },
   currentCardEyebrow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },

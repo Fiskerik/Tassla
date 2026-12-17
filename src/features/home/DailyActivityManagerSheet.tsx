@@ -2,9 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { Alert, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import * as Crypto from 'expo-crypto';
-import { BottomSheet, Button, Dialog } from '../../components/ui';
+import { usePageStart } from '../../components/AppPrimitives';
+import { AppBar, Button, Dialog } from '../../components/ui';
 import { ThemedIcon } from '../../components/ui/ThemedIcon';
 import { MotionPressable } from '../../components/ui/Motion';
+import { trainingImageSources } from '../training/training-image-sources';
+import { trainingImageForVersion } from '../training/training-program-image';
 import { KnowledgeImage } from '../knowledge/KnowledgeImage';
 import { Tabs } from '../../components/ui/Tabs';
 import { tokens } from '../../theme/tokens';
@@ -330,7 +333,7 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
     }
   }
 
-  function closeSheet() {
+  function closeManager() {
     requestLeave(onClose);
   }
 
@@ -349,26 +352,24 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
   });
   const message = showMutationMessage ? <View style={[styles.message, (mutationError || Boolean(conflictForDraft)) && styles.errorMessage]}>
     <Text accessibilityRole={mutationError || conflictForDraft ? 'alert' : undefined} style={[styles.body, (mutationError || Boolean(conflictForDraft)) && styles.errorText]}>{visibleMutationMessage}</Text>
-    {onRetryMutation ? <Button variant="tertiary" label="Kontrollera samma ändring igen" accessibilityLabel="Kontrollera samma ändring igen" disabled={busy} onPress={onRetryMutation} /> : null}
-    {conflictForDraft ? <Button variant="tertiary" label="Ersätt utkastet med senaste versionen" accessibilityLabel="Ersätt utkastet med senaste versionen" disabled={busy || savingDraft} onPress={replaceDraftWithLatestRoutine} /> : null}
+    {onRetryMutation ? <Button variant="tertiary" label="Kontrollera igen" accessibilityLabel="Kontrollera samma ändring igen" disabled={busy} onPress={onRetryMutation} /> : null}
+    {conflictForDraft ? <Button variant="tertiary" label="Ersätt utkastet" accessibilityLabel="Ersätt utkastet med senaste versionen" disabled={busy || savingDraft} onPress={replaceDraftWithLatestRoutine} /> : null}
   </View> : null;
 
+  const title = creating ? 'Ny rutin' : editing ? 'Redigera rutin' : focusedRoutine ? 'Rutin' : 'Rutiner och aktiviteter';
+  usePageStart(`${title}:${focusedRoutine?.id ?? ''}:${managerSection}:${showRoutineExamples}`);
+  if (!visible) return null;
   return <>
-    <BottomSheet visible={visible} title={creating ? 'Ny rutin' : editing ? 'Redigera rutin' : focusedRoutine ? 'Rutin' : 'Rutiner och aktiviteter'}
-      keyboardAware onRequestClose={closeSheet}
-      headerContent={detailOpen ? <MotionPressable accessibilityRole="button" accessibilityLabel="Tillbaka" accessibilityState={{ disabled: formDisabled }}
-        disabled={formDisabled} onPress={goBack} style={({ pressed }) => [styles.backAction, formDisabled && styles.disabled, pressed && styles.pressed]}>
-        <Ionicons name="chevron-back" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden /><Text style={styles.backLabel}>Tillbaka</Text>
-      </MotionPressable>
-        : <Tabs items={['Rutiner', 'Träning']} active={managerSection} variant="rev02-segmented" activeTone="home" accessibilityLabel="Hantera aktiviteter" onChange={(value) => {
+    <View testID="daily-activity-manager" style={styles.section}>
+      <AppBar mode="Back" title={title} variant="compact" titleVariant="screen" actionLabel="Tillbaka"
+        disabled={unresolvedMutation || savingDraft || showDiscardConfirmation}
+        onAction={detailOpen ? goBack : closeManager} />
+      {!detailOpen ? <Tabs items={['Rutiner', 'Träning']} active={managerSection} variant="rev02-segmented" activeTone="home" accessibilityLabel="Hantera aktiviteter" onChange={(value) => {
           if (value === 'Rutiner' || value === 'Träning') setManagerSection(value);
-        }} />}
-      footer={<>{message}{quickAddToday ? <Text style={styles.muted}>Bara idag</Text> : null}
-        {confirmedFirstDayIntent && !firstDayItemId && !mutationError && !dailyRefreshError && !unresolvedMutation && !savingDraft
-          ? <Text accessibilityLiveRegion="polite" style={styles.muted}>Dagens lista uppdateras…</Text> : null}
-        {activeDraft ? <Button label={quickAddToday ? 'Lägg till idag' : 'Spara rutin'} accessibilityLabel={editing && focusedRoutine ? `Spara rutin ${focusedRoutine.label}` : quickAddToday ? 'Lägg till idag' : 'Spara rutin'}
-        loading={savingDraft || busy} disabled={formDisabled || !routineDraftIsValid(activeDraft) || !routineDraftIsDirty(activeDraft)} onPress={() => { void saveDraft(); }} />
-        : <Button variant="tertiary" label="Klar" accessibilityLabel="Klar" disabled={unresolvedMutation || showDiscardConfirmation} onPress={closeSheet} />}</>}>
+        }} /> : null}
+      {message}{quickAddToday ? <Text style={styles.muted}>Bara idag</Text> : null}
+      {confirmedFirstDayIntent && !firstDayItemId && !mutationError && !dailyRefreshError && !unresolvedMutation && !savingDraft
+        ? <Text accessibilityLiveRegion="polite" style={styles.muted}>Dagens lista uppdateras…</Text> : null}
       {creating && activeDraft ? <CreateRoutineForm draft={activeDraft} disabled={formDisabled}
         iconPickerItemId={iconPickerItemId} onToggleIconPicker={(itemId) => setIconPickerItemId((current) => current === itemId ? null : itemId)}
         onSelectChecklistIcon={selectChecklistIcon} onChange={updateDraft} />
@@ -414,20 +415,23 @@ export function DailyActivityManagerSheet({ visible, dailyScopeKey, onClose, foc
         </View> : <View style={styles.section}>
           {selectedTraining.length ? <View style={styles.section}>
             <Text style={styles.sectionTitle} accessibilityRole="header">Valt idag</Text>
-            {selectedTraining.map((item) => <TrainingChoiceRow key={item.id} title={item.label} program={item.programTitle ?? ''} selected disabled={selectionLocked}
+            {selectedTraining.map((item) => <TrainingChoiceRow key={item.id} versionId={item.programId} title={item.label} program={item.programTitle ?? ''} selected disabled={selectionLocked}
               onPress={() => item.trainingSelection && onRemoveTrainingFromDay?.(item.trainingSelection)} />)}
           </View> : null}
           {trainingOptionsState === 'error' ? <Text accessibilityRole="alert" style={styles.muted}>Träningen behöver kontrolleras. Öppna Träning och försök igen.</Text> : <>
             <Text style={styles.sectionTitle} accessibilityRole="header">{trainingOptions.some((option) => option.source === 'journey') ? 'Fortsätt där ni var' : 'Nästa förslag'}</Text>
             {trainingOptions.length ? trainingOptions.map((option) => <TrainingChoiceRow key={`${option.versionId}:${option.stepId}`}
-              title={option.stepTitle} program={option.programTitle}
+              versionId={option.versionId} title={option.stepTitle} program={option.programTitle}
               detail={option.stepNumber && option.stepCount ? `Steg ${option.stepNumber} av ${option.stepCount}` : undefined}
               disabled={selectionLocked} onPress={() => onAddTrainingToDay?.(option)} />)
               : <Text style={styles.muted}>{selectedTraining.length ? 'Dagens träningsval finns ovan.' : 'Inget nytt steg finns att välja just nu.'}</Text>}
           </>}
           <Button variant="tertiary" label="Alla övningar" accessibilityLabel="Öppna Träning" disabled={unresolvedMutation || showDiscardConfirmation} onPress={goToTraining} />
         </View>}
-    </BottomSheet>
+      {activeDraft ? <Button label={quickAddToday ? 'Lägg till idag' : 'Spara rutin'} accessibilityLabel={editing && focusedRoutine ? `Spara rutin ${focusedRoutine.label}` : quickAddToday ? 'Lägg till idag' : 'Spara rutin'}
+        loading={savingDraft || busy} disabled={formDisabled || !routineDraftIsValid(activeDraft) || !routineDraftIsDirty(activeDraft)} onPress={() => { void saveDraft(); }} />
+        : <Button variant="tertiary" label="Klar" accessibilityLabel="Klar" disabled={unresolvedMutation || showDiscardConfirmation} onPress={closeManager} />}
+    </View>
     <Dialog visible={showDiscardConfirmation} title="Lämna utan att spara?" onRequestClose={cancelDiscard} onConfirm={confirmDiscard}
       confirmLabel="Lämna utan att spara" cancelLabel="Fortsätt redigera" confirmVariant="destructive" compactActions>
       <Text style={styles.body}>Dina osparade ändringar försvinner.</Text>
@@ -441,14 +445,14 @@ function RoutineExampleRows({ disabled, onSelect }: {
 }) {
   return <View style={styles.routineList}>
     {DAILY_ROUTINE_EXAMPLES.map((example, index) => {
-      const firstItem = example.checklist[0];
+      const exampleIcon = example.id === 'morning' ? 'restaurant-outline' : example.id === 'evening' ? 'bed-outline' : 'walk-outline';
       return <MotionPressable key={example.id}
         accessibilityRole="button"
         accessibilityLabel={`Använd exemplet ${example.label}, ${example.checklist.length} punkter`}
         disabled={disabled}
         style={({ pressed }) => [styles.summaryRow, index < DAILY_ROUTINE_EXAMPLES.length - 1 && styles.routineGroupSeparator, pressed && styles.pressed]}
         onPress={() => onSelect(example)}>
-        <ThemedIcon name={firstItem.icon} tone={dailyRoutineChecklistIconTone(firstItem.icon)} size="medium" />
+        <ThemedIcon name={exampleIcon} tone={dailyRoutineChecklistIconTone(exampleIcon)} size="medium" />
         <View style={styles.copy}>
           <Text style={styles.routineName}>{example.label}</Text>
           <Text style={styles.muted}>{example.checklist.length} punkter</Text>
@@ -510,12 +514,12 @@ function RepeatRuleDisclosure(props: React.ComponentProps<typeof RepeatRuleContr
   </View>;
 }
 
-function TrainingChoiceRow({ title, program, detail, selected = false, disabled, onPress }: {
-  title: string; program: string; detail?: string; selected?: boolean; disabled: boolean; onPress: () => void;
+function TrainingChoiceRow({ versionId, title, program, detail, selected = false, disabled, onPress }: {
+  versionId?: string; title: string; program: string; detail?: string; selected?: boolean; disabled: boolean; onPress: () => void;
 }) {
+  const image = trainingImageForVersion(versionId);
   return <View style={styles.trainingChoice}>
-    <View style={styles.trainingImage}><KnowledgeImage source={require('../../../assets/images/training-recommendation-puppy-black-tan-park.jpg')}
-      focus={{ x: 0.5, y: 0.35, zoom: 1, aspectRatio: 4 / 3 }} /></View>
+    <View style={styles.trainingImage}><KnowledgeImage source={trainingImageSources[image.key]} focus={image.focus} /></View>
     <View style={styles.copy}><Text style={styles.routineName}>{title}</Text><Text style={styles.muted}>{program}</Text>
       {detail ? <Text style={styles.todayLabel}>{detail}</Text> : null}</View>
     <View style={styles.trainingSelect}><Button variant="secondary" iconName={selected ? 'checkmark' : 'add-outline'} label={selected ? 'Vald' : 'Välj'}
@@ -623,9 +627,10 @@ function RoutineTemplateRow({ routine, selectedDay, skippedDay, draft, iconPicke
       {editing && value ? <TextInput accessibilityLabel={`Namn på rutin ${routine.label}`} placeholder="Namn på rutin" value={value.label}
         onChangeText={(label) => onChangeDraft({ label })} editable={!fieldsDisabled} maxLength={160} style={[styles.input, styles.routineNameInput]} />
         : <Text style={styles.routineName} accessibilityRole="header">{routine.label}</Text>}
-      {!editing ? <IconOnlyButton icon="create-outline" accessibilityLabel={`Redigera rutin ${routine.label}`}
+      {!editing ? <Button compact variant="tertiary" label="Redigera" accessibilityLabel={`Redigera rutin ${routine.label}`}
         disabled={disabled} onPress={onStartEdit} /> : null}
     </View>
+    {editing && selected ? <Text style={styles.muted}>Ikonbyten syns idag. Ändrade punkter gäller nästa gång du lägger till rutinen.</Text> : null}
     <Text style={styles.listHeading} accessibilityRole="header">Checklista</Text>
     {(value?.checklist ?? routine.checklist).map((item, index) => <View key={item.id} style={styles.checklistEditorGroup}>
       <View style={styles.editItemRow}>
@@ -660,12 +665,12 @@ function RoutineTemplateRow({ routine, selectedDay, skippedDay, draft, iconPicke
       <Text style={styles.repeatSummary}>{routine.repeat_unit === null ? 'Utan upprepning' : dailyRoutineRepeatSummary(routine)}</Text>
     </View>}
     {!hideDayActions ? <View style={styles.routineActions}>
-      <IconOnlyButton icon={selected ? 'remove-outline' : 'add-outline'}
+      <Button variant="secondary" label={selected ? 'Ta bort från idag' : skippedDay ? 'Lägg tillbaka idag' : 'Lägg till idag'}
         accessibilityLabel={`${selected ? 'Ta bort' : skippedDay ? 'Lägg tillbaka' : 'Lägg till'} rutinen ${routine.label} ${selected ? 'från' : 'på'} Hemskärmen`}
         disabled={disabled} onPress={selected ? () => Alert.alert('Ta bort från Hemskärmen?', `”${routine.label}” tas bort från dagens lista. Rutinen finns kvar och kan läggas till igen.`, [
           { text: 'Avbryt', style: 'cancel' }, { text: 'Ta bort', onPress: onRemove },
         ]) : onAdd} />
-      <IconOnlyButton icon="trash-outline" accessibilityLabel={`Ta bort rutin ${routine.label}`}
+      <Button variant="destructive" label="Radera rutin" accessibilityLabel={`Ta bort rutin ${routine.label}`}
         disabled={disabled} onPress={() => Alert.alert('Ta bort rutin?', `Rutinen ”${routine.label}” och alla dess dagskopior och sparade överhoppningar tas bort.`, [
           { text: 'Avbryt', style: 'cancel' }, { text: 'Ta bort rutin', style: 'destructive', onPress: () => { void onDelete(); } },
         ])} />
@@ -683,8 +688,6 @@ function IconOnlyButton({ icon, accessibilityLabel, disabled = false, onPress }:
 }
 
 const styles = StyleSheet.create({
-  backAction: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
-  backLabel: { ...tokens.typography.label, color: tokens.colors.primary },
   summaryRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, padding: tokens.spacing.md },
   todayLabel: { ...tokens.typography.smallCaption, color: tokens.colors.primary, fontWeight: '600' },
   exampleHeading: { gap: tokens.spacing.xs },
@@ -717,17 +720,17 @@ const styles = StyleSheet.create({
   itemRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
   editItemRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
   itemLabel: { ...tokens.typography.caption, color: tokens.colors.textPrimary, flex: 1, flexShrink: 1 },
-  routineActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: tokens.spacing.xs, paddingTop: tokens.spacing.xs },
+  routineActions: { gap: tokens.spacing.sm, marginTop: tokens.spacing.md },
   scheduleSummaryRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderTopWidth: tokens.size.stroke, borderTopColor: tokens.colors.border, paddingTop: tokens.spacing.xs },
   repeatSummary: { ...tokens.typography.caption, color: tokens.colors.textSecondary, flex: 1 },
   repeatControls: { gap: tokens.spacing.xs },
-  repeatChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
+  repeatChoices: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: tokens.spacing.xs },
   weekdayPicker: { gap: tokens.spacing.xs, paddingTop: tokens.spacing.xs },
-  weekdayChoices: { flexDirection: 'row', flexWrap: 'nowrap', alignItems: 'center', gap: tokens.spacing.xs },
+  weekdayChoices: { flexDirection: 'row', flexWrap: 'nowrap', flexGrow: 1, justifyContent: 'center', alignItems: 'center', gap: tokens.spacing.xs },
   weekdayButton: { flexShrink: 0, minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, paddingHorizontal: tokens.spacing.xs, alignItems: 'center', justifyContent: 'center', borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.surface },
   choiceButton: { minHeight: tokens.size.touchMin, justifyContent: 'center', paddingHorizontal: tokens.spacing.sm, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.surface },
   choiceButtonSelected: { borderColor: tokens.colors.primary, backgroundColor: tokens.colors.selectedSurface },
-  choiceLabel: { ...tokens.typography.caption, color: tokens.colors.textSecondary, fontWeight: '600' },
+  choiceLabel: { ...tokens.typography.caption, textAlign: 'center', color: tokens.colors.textSecondary, fontWeight: '600' },
   choiceLabelSelected: { color: tokens.colors.primary },
   intervalControl: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.md },
   intervalValue: { ...tokens.typography.label, color: tokens.colors.textPrimary, minWidth: 40, textAlign: 'center' },

@@ -66,11 +66,11 @@ test('Checklist local date label is calendar-based and does not shift across dev
 test('Manager keeps routine and training sections separate and hides all other content during a routine form', async () => {
   const manager = await readFile(new URL('../src/features/home/DailyActivityManagerSheet.tsx', import.meta.url), 'utf8');
   assert.match(manager, /items=\{\['Rutiner', 'Träning'\]\}/);
-  assert.match(manager, /headerContent=\{detailOpen/);
+  assert.match(manager, /!detailOpen \? <Tabs/);
   assert.match(manager, /creating && activeDraft \? <CreateRoutineForm/);
   assert.match(manager, /focusedRoutine \? <RoutineTemplateRow/);
   assert.match(manager, /managerSection === 'Rutiner'/);
-  assert.match(manager, /footer=\{<>\{message\}[\s\S]*?\{activeDraft \? <Button label=\{quickAddToday \? 'Lägg till idag' : 'Spara rutin'\}/);
+  assert.match(manager, /testID="daily-activity-manager"[\s\S]*?\{message\}[\s\S]*?\{activeDraft \? <Button label=\{quickAddToday \? 'Lägg till idag' : 'Spara rutin'\}/);
   assert.doesNotMatch(manager, /onPrimaryAction=/);
   assert.match(manager, /requestLeave\(action: \(\) => void\)/);
 });

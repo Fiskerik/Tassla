@@ -104,7 +104,7 @@ test('knowledge shortcuts follow search, and the guide feed uses one featured ca
   const featured = screen.indexOf('testID={featured ? \'knowledge-featured-guide\' : undefined}');
   assert.ok(search >= 0 && search < tabs && tabs < shortcuts,
     'the guide tabs stay in place when the FAQ and checklist shortcuts hide');
-  assert.match(screen, /const stackCategoryLinks = viewportWidth < 350\b/);
+  assert.match(screen, /const stackCategoryLinks = viewportWidth < 365\b/);
   assert.match(screen, /stackCategoryLinks && styles\.categoryLinksStacked/,
     'shortcut labels get full width when the viewport is narrow');
   assert.ok(featured >= 0);
@@ -123,7 +123,7 @@ test('published guide versions retain explicit images and library cards use an e
   const entries = [...manifest[0].matchAll(/\['([^']+)', require\('\.\.\/\.\.\/\.\.\/assets\/images\/([^']+)'\)\]/g)];
   assert.deepEqual(Object.fromEntries(entries.map(([, identity, image]) => [identity, image])), {
     '61000000-0000-4000-8000-000000000002:1': 'knowledge-card-puppy-sheltie-window.jpg',
-    '61000000-0000-4000-8000-000000000003:1': 'knowledge-card-puppy-cocker-coast.jpg',
+    '61000000-0000-4000-8000-000000000003:1': 'library-journal.jpg',
     '61000000-0000-4000-8000-000000000004:1': 'library-grooming.jpg',
     '61000000-0000-4000-8000-000000000005:1': 'library-walk.jpg',
     '61000000-0000-4000-8000-000000000006:1': 'puppy-resting-carousel.jpg',

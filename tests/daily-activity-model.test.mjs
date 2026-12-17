@@ -146,6 +146,17 @@ test('daily activities count owner marks and exact saved training source while e
   assert.deepEqual(deriveHomeDailyActivities(snapshot, [], 'dog-a', '2026-10-12').map(({ label, completed }) => [label, completed]), [
     ['Kissa', true], ['Fyll på vatten', false],
   ]);
+  const edited = { ...snapshot, routines: [{ ...routine, checklist: [
+    { ...routine.checklist[1], label: 'Ny aktivitet', icon: 'bed-outline' },
+    { ...routine.checklist[0], icon: 'walk-outline' },
+    { id: 'new', label: 'Kissa', icon: 'water-outline' },
+  ] }] };
+  const today = deriveHomeDailyActivities(edited, [], 'dog-a', '2026-10-12');
+  assert.deepEqual(today.map(({ label, completed, icon }) => [label, completed, icon]), [
+    ['Kissa', true, 'walk-outline'], ['Fyll på vatten', false, 'water-outline'],
+  ]);
+  assert.equal(deriveSavedRangeActivities({ ...edited, completeSources: [], failedSources: [] }, new Map(),
+    'dog-a', '2026-10-12', '2026-10-12')[0].icon, 'list-outline');
   const dailyRows = deriveHomeDailyActivities(snapshot, [], 'dog-a', '2026-10-12');
   assert.equal(dailyRows[0].icon, 'list-outline', 'an ambiguous legacy item gets the neutral icon');
   assert.equal(dailyRows[1].icon, 'water-outline');

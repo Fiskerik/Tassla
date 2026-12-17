@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { trainingProgressionPresentation } from '../src/features/training/training-progression.ts';
 
 const screen = await readFile(new URL('../src/features/training/PublishedTrainingScreen.tsx', import.meta.url), 'utf8');
 const workspace = await readFile(new URL('../src/data/workspace-data.ts', import.meta.url), 'utf8');
@@ -52,11 +53,17 @@ test('paused older versions do not also show an empty-state claim', () => {
   assert.match(screen, /minePrograms\.length === 0 && paused\.length === 0/);
 });
 
-test('recommendation photos retain generic assets without temporary badges and unsupported metadata is absent', () => {
+test('recommendation photos follow the actual program without temporary badges and unsupported metadata is absent', () => {
   assert.doesNotMatch(screen, /Standardbild|standardBadge/);
   assert.match(screen, /trainingProgramImage\(program\)/);
+  assert.match(screen, /trainingImageSources\[trainingProgramImage\(overviewProgram\)\.key\]/);
   assert.match(screen, /OverviewImage source=\{trainingHeroImageSource\}/);
   assert.match(screen, /training-recommendation-image-\$\{program\.id\}/);
+  assert.match(screen, /style=\{\[StyleSheet\.absoluteFill, styles\.overviewImage\]\} resizeMode="cover"/);
+  assert.match(screen, /overviewImage: \{ width: '100%', height: '100%' \}/,
+    'explicit image dimensions override the bundled source dimensions on iOS');
+  assert.match(screen, /testID=\{`\$\{testID\}-fallback`\}/,
+    'the existing image decode fallback remains independently verifiable');
   assert.match(screen, /editorialRecommendationImage: \{ width: 56, height: 52/);
   assert.match(screen, /<ProgramImage program=\{program\} \/>/);
   assert.match(screen, /<ProgramImage program=\{selectedProgram\} \/>/);
@@ -83,6 +90,33 @@ test('saved start, next, and back wait for fresh progression props before openin
 });
 
 
+test('program and active step counts ignore sessions for another dog, version or journey', () => {
+  const active = { dog_id: 'luna', program_version_id: 'v2', journey_id: 'current', step_id: 'two' };
+  const state = {
+    journeys: [{ id: 'current', dog_id: 'luna', program_version_id: 'v2', active_step_id: 'two', state: 'active' }],
+    sessions: [
+      active,
+      { ...active, step_id: 'one' },
+      { ...active, dog_id: 'max' },
+      { ...active, program_version_id: 'v1' },
+      { ...active, journey_id: 'old' },
+    ],
+    milestones: [],
+  };
+  const steps = [{ id: 'one', title: 'First' }, { id: 'two', title: 'Second' }];
+  const summary = trainingProgressionPresentation(state, 'v2', steps);
+  assert.equal(summary.loggedSessions, 2);
+  assert.equal(summary.currentStepSessions, 1);
+  assert.equal(summary.confirmedMilestones, 0);
+  assert.equal(trainingProgressionPresentation(state, 'v1', steps).loggedSessions, 0);
+});
+
+test('returning owners can see saved sessions separately from milestone confirmation', () => {
+  assert.match(screen, /overviewJourneyView && overviewJourneyView\.loggedSessions > 0\s*\? .+journeySessionCountLabel\(overviewJourneyView\.loggedSessions\)/);
+  assert.match(screen, /selectedActiveExercise && !selectedOperation && !compactExerciseStage[\s\S]*?training-step-sessions[\s\S]*?journeySessionCountLabel\(selectedJourneyView\.currentStepSessions\)/);
+  assert.equal(screen.match(/<Button label="Bekräfta delmål"/g)?.length, 2);
+});
+
 test('session feedback is concise and only the latest positive pass offers an explicit milestone confirmation', () => {
   assert.match(screen, /\['worked_as_planned', 'Gick som planerat'/);
   assert.match(screen, /\['practice_more', 'Vi fortsätter öva'/);
@@ -105,14 +139,14 @@ test('session feedback is concise and only the latest positive pass offers an ex
     'pending save keeps its compact stage while an unknown save exits to the exact-operation check');
   assert.match(screen, /selectedSessionRecoveryOpen = Boolean\(selectedActiveExercise && selectedOperation\?\.status === 'unknown'[\s\S]*?selectedOperation\.action\.kind === 'record_session' && selectedOperation\.action\.stepId === selectedStep\?\.id/);
   assert.match(screen, /compactExerciseStage = feedbackStageOpen \|\| selectedSessionRecoveryOpen/);
-  assert.match(screen, /scrollToTopKey=\{selectedExerciseMotionKey\}/);
+  assert.match(screen, /usePageStart\(selectedProgram[\s\S]*?selectedExerciseMotionKey/);
   assert.match(screen, /TrainingStepTransition motionKey=\{selectedExerciseMotionKey\}/,
     'feedback and exact-operation recovery use the existing reduced-motion-aware step transition');
   assert.match(screen, /selectedStep && !compactExerciseStage \? <TrainingInstruction/,
     'unknown record recovery stays compact so its same-operation check remains reachable');
-  assert.match(screen, /footer=\{\(selectedSessionLogEligible \|\| feedbackStageOpen\) && selectedProgram && selectedStep \? <View style=\{styles\.feedbackFooter\}>/);
-  assert.match(screen, /keyboardAware=\{Boolean\(selectedSessionLogEligible \|\| feedbackStageOpen\)\}/,
-    'the sheet reserves a scroll region so the pinned action remains in the compact viewport');
+  assert.match(screen, /\{\(selectedSessionLogEligible \|\| feedbackStageOpen\) && selectedProgram && selectedStep \? <View style=\{styles\.feedbackFooter\}>/);
+  assert.match(screen, /testID="training-exercise-page"[\s\S]*?<AppBar mode="Back"[\s\S]*?<TrainingStepTransition[\s\S]*?styles\.feedbackFooter/,
+    'the page shows navigation, exercise and actions within one scroll region');
   assert.match(screen, /<Button label="Logga träningspass" accessibilityLabel=\{`Logga ett träningspass för \$\{selectedStep\.title\}`\}/);
   assert.match(screen, /feedbackStageOpen \? <>[\s\S]*?Spara pass[\s\S]*?Avbryt[\s\S]*?: <Button label="Logga träningspass"/);
   assert.match(screen, /accessibilityLabel="Avbryt passloggning"/);
@@ -132,11 +166,11 @@ test('session feedback is concise and only the latest positive pass offers an ex
   assert.match(screen, /if \(value\) \{[\s\S]*?setProgressionMessage\(null\);/,
     'starting an unsaved pass clears stale success and error feedback');
   assert.match(screen, /selected: Boolean\(selection\) && !compactExerciseStage/,
-    'keep-awake follows the selected sheet instruction without suppressing a separate focused history read');
-  assert.match(screen, /headerContent=.*styles\.compactExerciseBanner/,
+    'keep-awake follows the selected exercise instruction without suppressing a separate focused history read');
+  assert.match(screen, /!compactExerciseStage \? <View style=\{styles\.exerciseBanner\}[\s\S]*?exerciseBanner: \{ aspectRatio: 3/,
     'the decorative detail banner stays short on the standard viewport too');
   assert.match(screen, /function renderJourneyExercise\(program: PublishedTrainingProgram, stepId: string, view: ReturnType<typeof trainingProgressionPresentation> \| null\)/,
-    'body and fixed actions share the same derived active-exercise presentation');
+    'body and inline actions share the same derived active-exercise presentation');
 });
 
 test('a journey has no pause or maintenance controls and only paused journeys offer resume', () => {

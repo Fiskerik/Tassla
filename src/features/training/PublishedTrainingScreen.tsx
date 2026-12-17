@@ -2,7 +2,8 @@ import { startTransition, useCallback, useEffect, useLayoutEffect, useRef, useSt
 import type { ComponentProps } from 'react';
 import { ActivityIndicator, Animated, Easing, Image, Linking, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { AppBar, BottomSheet, Button, Card, Dialog, Progress, SectionHeader, Toast } from '../../components/ui';
+import { usePageStart } from '../../components/AppPrimitives';
+import { AppBar, Button, Card, Dialog, Progress, SectionHeader, Toast } from '../../components/ui';
 import type { HistoricalTrainingStepDetail, PausedTrainingProgress, PublishedTrainingProgram } from '../../data/workspace-data';
 import {
   emptyTrainingProgression,
@@ -23,16 +24,9 @@ import { ContentSources } from '../knowledge/ContentSources';
 import { KnowledgeImage } from '../knowledge/KnowledgeImage';
 import { hasVisibleExerciseInstruction, useExerciseKeepAwake } from './exercise-keep-awake';
 import { presentTrainingInstruction } from './training-step-presentation';
-import { trainingProgramImage, type TrainingProgramImage } from './training-program-image';
+import { trainingProgramImage } from './training-program-image';
+import { trainingImageSources } from './training-image-sources';
 import { editorial } from '../../theme/editorial';
-
-const trainingImageSources: Record<TrainingProgramImage['key'], number> = {
-  handling: require('../../../assets/images/puppy-training.jpg'),
-  environment: require('../../../assets/images/training-hero-shiba-park.jpg'),
-  alone: require('../../../assets/images/dog-resting.jpg'),
-  generic: require('../../../assets/images/training-recommendation-puppy-black-tan-park.jpg'),
-};
-const trainingHeroImageSource = require('../../../assets/images/puppy-training.jpg');
 
 function ProgramImage({ program }: { program: PublishedTrainingProgram }) {
   const image = trainingProgramImage(program);
@@ -45,13 +39,13 @@ function OverviewImage({ source, icon, style, testID }: {
   style: ComponentProps<typeof View>['style'];
   testID: string;
 }) {
-  const [failed, setFailed] = useState(false);
+  const [failedSource, setFailedSource] = useState<number | null>(null);
   return <View testID={testID} style={[style, styles.overviewImageFrame]}>
-    <View style={styles.overviewImageFallback} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View testID={`${testID}-fallback`} style={styles.overviewImageFallback} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Ionicons name={icon} size={tokens.size.iconLg} color={editorial.colors.moss} />
     </View>
-    {!failed ? <Image testID={`${testID}-image`} source={source} style={StyleSheet.absoluteFill} resizeMode="cover"
-      onError={() => setFailed(true)} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
+    {failedSource !== source ? <Image key={source} testID={`${testID}-image`} source={source} style={[StyleSheet.absoluteFill, styles.overviewImage]} resizeMode="cover"
+      onError={() => setFailedSource(source)} accessible={false} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" /> : null}
   </View>;
 }
 
@@ -219,6 +213,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     : ageWeeks === null ? null : pickNextExercise(ageMatchedPrograms);
   const overviewHeroProgram = overviewNextExercise ? visiblePrograms.find((program) => program.id === overviewNextExercise.programId) : undefined;
   const overviewProgram = continuationProgram ?? overviewHeroProgram;
+  const trainingHeroImageSource = overviewProgram ? trainingImageSources[trainingProgramImage(overviewProgram).key] : trainingImageSources.generic;
   const overviewStep = continuationStep ?? overviewProgram?.steps.find((step) => step.id === overviewNextExercise?.stepId);
   const overviewJourney = continuationJourney && continuationProgram?.id === overviewProgram?.id ? continuationJourney : null;
   const overviewPending = Boolean(overviewProgram && (pendingProgressions[overviewProgram.id] || busyStepKey === `journey:${overviewProgram.id}`));
@@ -424,7 +419,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       {canConfirm ? <>
         <Text style={styles.noteCompact}>Är övningens mål uppnått?</Text>
         {progressionMessage?.programId === program.id ? <Text style={styles.progressionMessage}>{progressionMessage.message}</Text> : null}
-        <Button label="Markera klart" iconName="checkmark-outline" accessibilityLabel={`Bekräfta delmålet för ${step?.title ?? savedSession.stepId}`}
+        <Button label="Bekräfta delmål" iconName="checkmark-outline" accessibilityLabel={`Bekräfta delmålet för ${step?.title ?? savedSession.stepId}`}
           loading={busyStepKey === `journey:${program.id}`} disabled={Boolean(busyStepKey) || !onApplyProgression}
           onPress={() => {
             const current = trainingProgressionPresentation(progressionRef.current, program.id, program.steps);
@@ -452,7 +447,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
         <Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta träningsresan igen" onPress={onRetry} />
       </View> : waitingForRefresh ? <View style={styles.emptyCard}><Text style={styles.body}>Ändringen är sparad. Läs in träningsresan igen.</Text><Button variant="tertiary" label="Hämta igen" accessibilityLabel="Hämta träningsresan igen" onPress={() => { setAwaitingProgressionRefresh(null); onRetry(); }} /></View> : pendingOperation?.status === 'unknown' ? <View style={styles.emptyCard}>
         <Text style={styles.body}>{progressionMessage?.programId === program.id ? progressionMessage.message : 'Den senaste ändringen behöver kontrolleras innan ni fortsätter.'}</Text>
-        <Button variant="secondary" label="Kontrollera samma ändring igen" accessibilityLabel="Kontrollera samma träningsändring igen" loading={busy}
+        <Button variant="secondary" label="Kontrollera igen" accessibilityLabel="Kontrollera samma träningsändring igen" loading={busy}
           disabled={Boolean(busyStepKey)} onPress={() => { void retryProgression(program.id); }} />
       </View> : pendingOperation?.status === 'pending' ? <View style={styles.emptyCard}>
         <Text style={styles.body} accessibilityLiveRegion="polite">Sparar träningsändringen…</Text>
@@ -514,7 +509,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
         ? <Text accessibilityLiveRegion="polite" style={styles.progressionMessage}>{progressionMessage.message}</Text> : null}
       {waitingForRefresh ? <View style={styles.emptyCard}><Text style={styles.body}>Ändringen är sparad. Läs in träningsresan igen.</Text><Button variant="tertiary" label="Hämta igen" accessibilityLabel="Hämta träningsresan igen" onPress={() => { setAwaitingProgressionRefresh(null); onRetry(); }} /></View> : pendingOperation?.status === 'unknown' ? <View style={styles.emptyCard}>
         <Text style={styles.body}>{progressionMessage?.programId === program.id ? progressionMessage.message : 'Den senaste ändringen behöver kontrolleras innan ni fortsätter.'}</Text>
-        <Button variant="secondary" label="Kontrollera samma ändring igen" accessibilityLabel="Kontrollera samma träningsändring igen" loading={busy}
+        <Button variant="secondary" label="Kontrollera igen" accessibilityLabel="Kontrollera samma träningsändring igen" loading={busy}
           disabled={Boolean(busyStepKey)} onPress={() => { void retryProgression(program.id); }} />
       </View> : view.canLogSession ? <>
         {feedbackPickerOpen ? <View style={styles.feedbackChoices} testID="training-session-feedback">
@@ -683,6 +678,10 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     onResetProgram(target.program);
   }
 
+  usePageStart(selectedProgram
+    ? `${selectedProgram.id}:${selectedStep?.id ?? 'about'}:${selectedExerciseMotionKey}`
+    : openProgram?.id ?? selectedView);
+
   if (focusStep?.readOnly) return <View testID="historical-training-step-detail" style={styles.focusedPage}>
     <AppBar mode="Back" title="Träningssteg" actionLabel="Tillbaka till uppgifter" onAction={onCloseStep ?? onContinue} variant="compact" />
     {historicalDetail?.status === 'loading' || !historicalDetail ? <View style={styles.focusedCard}>
@@ -697,7 +696,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       <Text style={styles.body}>Det publicerade träningssteget kunde inte hittas. Uppgifterna uppdateras när du går tillbaka.</Text>
     </View> : <View style={styles.focusedCard}>
       <Text style={styles.stepMeta}>{historicalDetail.detail.programTitle} · {formatHistoricalDate(focusStep.dateKey)}</Text>
-      <Text accessibilityRole="header" style={styles.sheetHeading}>{historicalDetail.detail.stepTitle}</Text>
+      <Text accessibilityRole="header" style={styles.exerciseTitle}>{historicalDetail.detail.stepTitle}</Text>
       <TrainingInstruction title={historicalDetail.detail.stepTitle} instruction={historicalDetail.detail.instruction} />
       <Text style={styles.note}>{focusStep.completed ? 'Markerad som genomförd' : 'Inte markerad för den dagen'} · Endast läsning</Text>
     </View>}
@@ -713,8 +712,8 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       <Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta träningssteget igen" onPress={onRetry} />
     </View> : <View style={styles.focusedCard}>
       <Text style={styles.stepMeta}>{selectedProgram.title}</Text>
-      <Text accessibilityRole="header" style={styles.sheetHeading}>{selectedStep.title}</Text>
-      <TrainingInstruction title={selectedStep.title} instruction={selectedStep.instruction} />
+      <Text accessibilityRole="header" style={styles.exerciseTitle}>{selectedStep.title}</Text>
+      <TrainingInstruction key={selectedStep.id} title={selectedStep.title} instruction={selectedStep.instruction} />
       <Text style={styles.note}>Anpassa efter din hund och pausa när det behövs.</Text>
       {selectedProgram.completedStepIds.includes(selectedStep.id) ? <>
         <Text style={styles.note}>Aktiviteten är markerad. Färdighet bedömer du separat i träningsresan.</Text>
@@ -726,6 +725,78 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       <Toast visible={Boolean(successMessage)} tone="success" confirmed message={successMessage || undefined} autoDismissMs={2500} onAutoDismiss={() => setSuccessMessage('')} />
       <Toast visible={Boolean(error)} tone="error" message={error || undefined} onRetry={onRetry} />
     </View>}
+  </View>;
+
+  if (selectedProgram) return <View testID="training-exercise-page" style={styles.focusedPage}
+    accessibilityLabel={selectedStep?.title ?? 'Om programmet'}>
+    <AppBar mode="Back" title={selectedStep ? 'Träning' : 'Om programmet'} variant="compact" titleVariant="screen"
+      disabled={Boolean(busyStepKey) || selectedOperation?.status === 'pending'}
+      onAction={() => {
+        if (busyStepKey || selectedOperation?.status === 'pending') return;
+        setFeedbackDraft(null);
+        setFeedbackPickerOpen(false);
+        if (feedbackStageOpen) setProgressionMessage(null);
+        setSelection(null);
+        setAwaitingProgressionRefresh(null);
+      }} />
+    {!waitingForSelectedRefresh && selectedStep ? <>
+      {!compactExerciseStage ? <View style={styles.exerciseBanner} testID="training-exercise-banner">
+        <ProgramImage program={selectedProgram} />
+      </View> : null}
+      <Text accessibilityRole="header" style={styles.exerciseTitle}>{selectedStep.title}</Text>
+    </> : null}
+    <TrainingStepTransition motionKey={selectedExerciseMotionKey} scope={`${selectedProgram.id}:${selectedStep?.id ?? ''}`}>
+      <View style={styles.exerciseContent}>
+        {waitingForSelectedRefresh && progressionState !== 'ready' ? <View style={styles.emptyCard}><Text style={styles.body}>Träningsresan kunde inte hämtas.</Text><Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta träningsresan igen" onPress={() => { setAwaitingProgressionRefresh(null); onRetry(); }} /></View> : waitingForSelectedRefresh ? <View style={styles.emptyCard}><Text style={styles.body}>Ändringen är sparad. Läs in träningsresan igen.</Text><Button variant="tertiary" label="Hämta igen" accessibilityLabel="Hämta träningsresan igen" onPress={() => { setAwaitingProgressionRefresh(null); onRetry(); }} /></View> : <>
+          {!selectedStep ? <Text style={styles.exerciseTitle}>{selectedProgram?.title}</Text> : null}
+          {selectedStep && selectedTimelineEntry ? <View style={styles.exerciseProgress}>
+            <View style={styles.exerciseSummary}>
+              <Text testID="training-exercise-step-position" style={styles.timelineStatus}>Steg {selectedTimelineEntry.index + 1}/{selectedProgram?.steps.length ?? 0}</Text>
+              {selectedActiveExercise && !selectedOperation && !compactExerciseStage && selectedJourneyView && selectedJourneyView.currentStepSessions > 0
+                ? <Text testID="training-step-sessions" style={styles.timelineStatus}>{journeySessionCountLabel(selectedJourneyView.currentStepSessions)}</Text> : null}
+            </View>
+            {selectedJourneyData && selectedProgram && selectedJourneyView && !pendingProgressions[selectedProgram.id] ? <Progress value={selectedProgram.steps.length > 0 ? selectedJourneyView.confirmedMilestones / selectedProgram.steps.length * 100 : 0}
+              label={journeyStepProgressLabel(selectedJourneyView.confirmedMilestones, selectedProgram.steps.length)} /> : null}
+          </View> : null}
+          {selectedStep && !compactExerciseStage ? <TrainingInstruction key={selectedStep.id} title={selectedStep.title} instruction={selectedStep.instruction} />
+            : compactExerciseStage ? null : <Text style={styles.body}>{selectedProgram?.body}</Text>}
+          {!selectedStep ? <Text style={styles.note}>Anpassa efter din hund och pausa när det behövs.</Text> : null}
+          {!selectedStep && selectedProgram ? <>
+            <ContentSources sources={selectedProgram.sources} onOpenSource={(source) => {
+              void Linking.openURL(source).then(() => setSourceMessage('')).catch(() => setSourceMessage('Källan kunde inte öppnas. Försök igen.'));
+            }} />
+            {sourceMessage ? <Text accessibilityLiveRegion="polite" style={styles.note}>{sourceMessage}</Text> : null}
+          </> : null}
+          {selectedProgram && selectedStep && !selectedTimelineReadOnly && (progressionState !== 'ready' || !progression.journeys.some((journey) => journey.program_version_id === selectedProgram.id) || progression.journeys.find((journey) => journey.program_version_id === selectedProgram.id)?.state === 'paused') ? renderJourneyOverview(selectedProgram, false) : null}
+          {selectedProgram && selectedStep ? renderJourneyExercise(selectedProgram, selectedStep.id, selectedJourneyView) : null}
+          {selectedStep && selectedTimelineReadOnly ? <View style={styles.readOnlyNotice} testID="training-step-read-only">
+            <Ionicons name="eye-outline" size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
+            <Text style={styles.noteCompact}>{selectedTimelineEntry?.state === 'upcoming' ? 'Kommande steg · endast förhandsvisning' : 'Tidigare steg · endast läsning'}</Text>
+          </View> : selectedStep && !feedbackPickerOpen && !selectedJourneyView?.journey ? <View style={styles.legacySection}>
+            {selectedProgram?.completedStepIds.includes(selectedStep.id) ? <Text style={styles.stepMeta}>Aktiviteten är markerad.</Text> : nextStep?.id !== selectedStep.id ? <Text style={styles.note}>Börja med {nextStep?.title} innan du markerar den här övningen.</Text> : null}
+            <MotionPressable accessibilityRole="button" accessibilityState={{ expanded: legacyActivityOpen }} onPress={() => setLegacyActivityOpen((open) => !open)} style={styles.legacyDisclosure}>
+              <Text style={styles.stepMeta}>Aktivitetsmarkeringar i programmet</Text><Ionicons name={legacyActivityOpen ? 'chevron-up' : 'chevron-down'} size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
+            </MotionPressable>
+            {legacyActivityOpen ? selectedProgram?.completedStepIds.includes(selectedStep.id)
+              ? onUnmarkStep || (reviewMode && isReviewTrainingProgram(selectedProgram.id)) ? <Button variant="tertiary" label="Avmarkera" accessibilityLabel={`Avmarkera ${selectedStep.title}`} loading={busyStepKey === `${selectedProgram.id}:${selectedStep.id}:unmark`} disabled={Boolean(busyStepKey)} onPress={() => { void unmark(); }} /> : null
+              : <Button variant="tertiary" label="Logga utförd aktivitet" accessibilityLabel={`Logga utförd träningsaktivitet: ${selectedStep.title}`} loading={Boolean(busyStepKey)} disabled={Boolean(busyStepKey) || nextStep?.id !== selectedStep.id} onPress={() => { void complete(); }} /> : null}
+          </View> : null}
+
+          <Toast visible={Boolean(successMessage) && Boolean(selectedProgram)} tone="success" confirmed message={successMessage || undefined} autoDismissMs={2500} onAutoDismiss={() => setSuccessMessage('')} />
+          <Toast visible={Boolean(error) && Boolean(selectedProgram)} tone="error" message={error || undefined} onRetry={onRetry} />
+        </>}
+      </View>
+    </TrainingStepTransition>
+    {(selectedSessionLogEligible || feedbackStageOpen) && selectedProgram && selectedStep ? <View style={styles.feedbackFooter}>
+        {feedbackStageOpen ? <>
+          <Button label="Spara pass" accessibilityLabel="Spara träningspass" loading={busyStepKey === `journey:${selectedProgram.id}`}
+            disabled={Boolean(busyStepKey) || pendingProgressions[selectedProgram.id]?.status === 'pending' || !feedbackDraft || !onApplyProgression}
+            onPress={() => { if (feedbackDraft) void submitProgressionAction(selectedProgram.id, { kind: 'record_session', programVersionId: selectedProgram.id, stepId: selectedStep.id, feedback: feedbackDraft }, 'Träningspasset är loggat.'); }} />
+          {selectedSessionCancelAvailable ? <Button variant="tertiary" compact label="Avbryt" accessibilityLabel="Avbryt passloggning"
+            onPress={() => { setFeedbackDraft(null); setProgressionMessage(null); setFeedbackPickerOpen(false); }} /> : null}
+        </> : <Button label="Logga träningspass" accessibilityLabel={`Logga ett träningspass för ${selectedStep.title}`}
+          disabled={!onApplyProgression} onPress={() => setFeedbackPickerOpen(true)} />}
+      </View> : null}
   </View>;
 
   return <View style={[styles.page, compactOverview && styles.compactPage]}>
@@ -772,9 +843,11 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
           <View style={[styles.heroContent, compactOverview && styles.compactHeroContent]}>
             <Text style={styles.heroEyebrow}>{overviewPending || overviewProgressUnavailable ? 'TRÄNINGSRESA' : overviewPaused ? 'PAUSAD TRÄNING' : 'NÄSTA ÖVNING'}</Text>
             <Text style={[styles.heroTitle, compactOverview && styles.compactHeroTitle]}>{overviewStep?.title ?? 'Inga övningar tillgängliga ännu'}</Text>
-            <Text style={[styles.heroDescription, compactOverview && styles.compactHeroDescription]}>{overviewStep
-              ? overviewProgram?.title
-              : progressionState === 'error' ? 'Träningsinnehållet kunde inte hämtas.' : 'Program visas här när de finns publicerade för hunden.'}</Text>
+            <Text style={[styles.heroDescription, compactOverview && styles.compactHeroDescription]}>
+              {overviewStep ? overviewProgram?.title : null}
+              {overviewJourneyView && overviewJourneyView.loggedSessions > 0
+                ? ` · ${journeySessionCountLabel(overviewJourneyView.loggedSessions)}` : null}
+            </Text>
             <View style={[styles.heroFooter, compactOverview && styles.compactHeroFooter]}>
               <View testID="training-hero-action" style={styles.heroActionPill}>
                 <Ionicons name={overviewMustOpen || opensExerciseOnly ? 'arrow-forward' : 'play'} size={tokens.size.iconSm} color={editorial.colors.moss} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
@@ -936,68 +1009,6 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       </View> : null}
     </>}
 
-    <BottomSheet visible={Boolean(selectedProgram)} title={waitingForSelectedRefresh ? 'Träning' : selectedStep?.title ?? 'Om programmet'} scrollToTopKey={selectedExerciseMotionKey}
-      keyboardAware={Boolean(selectedSessionLogEligible || feedbackStageOpen)}
-      headerContent={!waitingForSelectedRefresh && selectedStep && selectedProgram ? <View style={[styles.exerciseBanner, styles.compactExerciseBanner]} testID="training-exercise-banner">
-        <ProgramImage program={selectedProgram} />
-      </View> : undefined}
-      onRequestClose={() => {
-        if (busyStepKey || selectedOperation?.status === 'pending') return;
-        setFeedbackDraft(null);
-        setFeedbackPickerOpen(false);
-        if (feedbackStageOpen) setProgressionMessage(null);
-        setSelection(null);
-        setAwaitingProgressionRefresh(null);
-      }}
-      footer={(selectedSessionLogEligible || feedbackStageOpen) && selectedProgram && selectedStep ? <View style={styles.feedbackFooter}>
-        {feedbackStageOpen ? <>
-          <Button label="Spara pass" accessibilityLabel="Spara träningspass" loading={busyStepKey === `journey:${selectedProgram.id}`}
-            disabled={Boolean(busyStepKey) || pendingProgressions[selectedProgram.id]?.status === 'pending' || !feedbackDraft || !onApplyProgression}
-            onPress={() => { if (feedbackDraft) void submitProgressionAction(selectedProgram.id, { kind: 'record_session', programVersionId: selectedProgram.id, stepId: selectedStep.id, feedback: feedbackDraft }, 'Träningspasset är loggat.'); }} />
-          {selectedSessionCancelAvailable ? <Button variant="tertiary" compact label="Avbryt" accessibilityLabel="Avbryt passloggning"
-            onPress={() => { setFeedbackDraft(null); setProgressionMessage(null); setFeedbackPickerOpen(false); }} /> : null}
-        </> : <Button label="Logga träningspass" accessibilityLabel={`Logga ett träningspass för ${selectedStep.title}`}
-          disabled={!onApplyProgression} onPress={() => setFeedbackPickerOpen(true)} />}
-      </View> : undefined}>
-      {selectedProgram ? <TrainingStepTransition motionKey={selectedExerciseMotionKey} scope={`${selectedProgram.id}:${selectedStep?.id ?? ''}`}>
-      <View style={styles.sheetContent}>
-      {waitingForSelectedRefresh && progressionState !== 'ready' ? <View style={styles.emptyCard}><Text style={styles.body}>Träningsresan kunde inte hämtas.</Text><Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta träningsresan igen" onPress={() => { setAwaitingProgressionRefresh(null); onRetry(); }} /></View> : waitingForSelectedRefresh ? <View style={styles.emptyCard}><Text style={styles.body}>Ändringen är sparad. Läs in träningsresan igen.</Text><Button variant="tertiary" label="Hämta igen" accessibilityLabel="Hämta träningsresan igen" onPress={() => { setAwaitingProgressionRefresh(null); onRetry(); }} /></View> : <>
-      {!selectedStep ? <Text style={styles.sheetHeading}>{selectedProgram?.title}</Text> : null}
-      {selectedStep && selectedTimelineEntry ? <View style={styles.exerciseProgress}>
-        <Text testID="training-exercise-step-position" style={styles.timelineStatus}>Steg {selectedTimelineEntry.index + 1}/{selectedProgram?.steps.length ?? 0}</Text>
-        {selectedJourneyData && selectedProgram && selectedJourneyView && !pendingProgressions[selectedProgram.id] ? <Progress value={selectedProgram.steps.length > 0 ? selectedJourneyView.confirmedMilestones / selectedProgram.steps.length * 100 : 0}
-          label={journeyStepProgressLabel(selectedJourneyView.confirmedMilestones, selectedProgram.steps.length)} /> : null}
-      </View> : null}
-      {selectedStep && !compactExerciseStage ? <TrainingInstruction title={selectedStep.title} instruction={selectedStep.instruction} />
-        : compactExerciseStage ? null : <Text style={styles.body}>{selectedProgram?.body}</Text>}
-      {!selectedStep ? <Text style={styles.note}>Anpassa efter din hund och pausa när det behövs.</Text> : null}
-      {!selectedStep && selectedProgram ? <>
-        <ContentSources sources={selectedProgram.sources} onOpenSource={(source) => {
-          void Linking.openURL(source).then(() => setSourceMessage('')).catch(() => setSourceMessage('Källan kunde inte öppnas. Försök igen.'));
-        }} />
-        {sourceMessage ? <Text accessibilityLiveRegion="polite" style={styles.note}>{sourceMessage}</Text> : null}
-      </> : null}
-      {selectedProgram && selectedStep && !selectedTimelineReadOnly && (progressionState !== 'ready' || !progression.journeys.some((journey) => journey.program_version_id === selectedProgram.id) || progression.journeys.find((journey) => journey.program_version_id === selectedProgram.id)?.state === 'paused') ? renderJourneyOverview(selectedProgram, false) : null}
-      {selectedProgram && selectedStep ? renderJourneyExercise(selectedProgram, selectedStep.id, selectedJourneyView) : null}
-      {selectedStep && selectedTimelineReadOnly ? <View style={styles.readOnlyNotice} testID="training-step-read-only">
-        <Ionicons name="eye-outline" size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
-        <Text style={styles.noteCompact}>{selectedTimelineEntry?.state === 'upcoming' ? 'Kommande steg · endast förhandsvisning' : 'Tidigare steg · endast läsning'}</Text>
-      </View> : selectedStep && !feedbackPickerOpen && !selectedJourneyView?.journey ? <View style={styles.legacySection}>
-        {selectedProgram?.completedStepIds.includes(selectedStep.id) ? <Text style={styles.stepMeta}>Aktiviteten är markerad.</Text> : nextStep?.id !== selectedStep.id ? <Text style={styles.note}>Börja med {nextStep?.title} innan du markerar den här övningen.</Text> : null}
-        <MotionPressable accessibilityRole="button" accessibilityState={{ expanded: legacyActivityOpen }} onPress={() => setLegacyActivityOpen((open) => !open)} style={styles.legacyDisclosure}>
-          <Text style={styles.stepMeta}>Aktivitetsmarkeringar i programmet</Text><Ionicons name={legacyActivityOpen ? 'chevron-up' : 'chevron-down'} size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
-        </MotionPressable>
-        {legacyActivityOpen ? selectedProgram?.completedStepIds.includes(selectedStep.id)
-          ? onUnmarkStep || (reviewMode && isReviewTrainingProgram(selectedProgram.id)) ? <Button variant="tertiary" label="Avmarkera" accessibilityLabel={`Avmarkera ${selectedStep.title}`} loading={busyStepKey === `${selectedProgram.id}:${selectedStep.id}:unmark`} disabled={Boolean(busyStepKey)} onPress={() => { void unmark(); }} /> : null
-          : <Button variant="tertiary" label="Logga utförd aktivitet" accessibilityLabel={`Logga utförd träningsaktivitet: ${selectedStep.title}`} loading={Boolean(busyStepKey)} disabled={Boolean(busyStepKey) || nextStep?.id !== selectedStep.id} onPress={() => { void complete(); }} /> : null}
-      </View> : null}
-
-      <Toast visible={Boolean(successMessage) && Boolean(selectedProgram)} tone="success" confirmed message={successMessage || undefined} autoDismissMs={2500} onAutoDismiss={() => setSuccessMessage('')} />
-      <Toast visible={Boolean(error) && Boolean(selectedProgram)} tone="error" message={error || undefined} onRetry={onRetry} />
-      </>}
-      </View>
-      </TrainingStepTransition> : null}
-    </BottomSheet>
     <Dialog visible={Boolean(resetTarget && resetTargetIsCurrent)} title={resetTarget ? `Börja om med ${resetTarget.program.title}?` : 'Börja om?'}
       onRequestClose={() => setResetTarget(null)} onConfirm={confirmReset} confirmLabel="Börja om" confirmVariant="destructive" cancelLabel="Avbryt" compactActions>
       <Text style={styles.resetDialogBody}>Markeringarna i det här programmet tas bort. Du får ett meddelande om allt inte går att rensa.</Text>
@@ -1024,21 +1035,55 @@ function TrainingStepTransition({ children, motionKey, scope }: { children: Reac
 
 function TrainingInstruction({ title, instruction }: { title: string; instruction: string }) {
   const presentation = presentTrainingInstruction(title, instruction);
+  const [expanded, setExpanded] = useState(false);
+  const summary = presentation.summary;
+  const safety = expanded && summary?.originalIncludesStopRule ? null : summary?.safety;
+  const help = expanded && summary?.originalIncludesHelp ? null : summary?.help;
   return <View style={styles.instructionBlocks}>
     {presentation.goal ? <View style={styles.instructionGoal} testID="training-exercise-goal">
       <Ionicons name="flag-outline" size={tokens.size.iconMd} color={tokens.colors.training.accent} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
       <View style={styles.instructionGoalCopy}><Text accessibilityRole="header" style={styles.instructionHeading}>Mål med övningen</Text>
         <Text style={styles.body}>{presentation.goal}</Text></View>
     </View> : null}
-    {presentation.blocks.map((block, index) => {
-      if (block.type === 'heading') return <Text key={`heading-${index}`} accessibilityRole="header" style={styles.instructionHeading}>{block.text}</Text>;
-      if (block.type === 'ordered') return <View key={`list-${index}`} style={styles.instructionList}>{block.items.map((item, itemIndex) =>
-        <View key={`${item.number}-${itemIndex}`} style={styles.instructionStep}>
-          <Text style={styles.instructionNumber}>{item.number}.</Text><Text style={[styles.body, styles.instructionStepText]}>{item.text}</Text>
-        </View>)}</View>;
-      return <Text key={`paragraph-${index}`} style={styles.body}>{block.text}</Text>;
-    })}
-    {presentation.clarification ? <Text style={styles.stepMeta}>{presentation.clarification}</Text> : null}
+    {summary && !expanded ? <>
+      {summary.preparation ? <Text style={styles.body}>{summary.preparation}</Text> : null}
+      <Text accessibilityRole="header" style={styles.instructionHeading}>Gör så här</Text>
+      <View style={styles.instructionList}>{summary.steps.map((text, index) => <View key={text} style={styles.instructionStep}>
+        <Text style={styles.instructionNumber}>{index + 1}.</Text>
+        <Text style={[styles.body, styles.instructionStepText]}>{text}</Text>
+      </View>)}</View>
+    </> : null}
+    {summary ? <>
+      <MotionPressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setExpanded(!expanded)}
+        style={({ pressed }) => [styles.instructionDisclosure, pressed && styles.pressed]}>
+        <Text style={styles.instructionLink}>{expanded ? 'Visa korta steg' : 'Varför och mer om övningen'}</Text>
+        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+      </MotionPressable>
+      {expanded ? <>
+        <Text accessibilityRole="header" style={styles.instructionHeading}>Varför?</Text>
+        <Text style={styles.body}>{summary.why}</Text>
+        {summary.equipmentReminder ? <Text style={styles.body}>{summary.equipmentReminder}</Text> : null}
+      </> : null}
+    </> : null}
+    {!summary || expanded ? <>
+      {presentation.blocks.map((block, index) => {
+        if (block.type === 'heading') return <Text key={`heading-${index}`} accessibilityRole="header" style={styles.instructionHeading}>{block.text}</Text>;
+        if (block.type === 'ordered') return <View key={`list-${index}`} style={styles.instructionList}>{block.items.map((item, itemIndex) =>
+          <View key={`${item.number}-${itemIndex}`} style={styles.instructionStep}>
+            <Text style={styles.instructionNumber}>{item.number}.</Text><Text style={[styles.body, styles.instructionStepText]}>{item.text}</Text>
+          </View>)}</View>;
+        return <Text key={`paragraph-${index}`} style={styles.body}>{block.text}</Text>;
+      })}
+      {presentation.clarification ? <Text style={styles.stepMeta}>{presentation.clarification}</Text> : null}
+    </> : null}
+    {summary && (safety || summary.pace || help) ? <View style={styles.safety} testID="training-exercise-guidance">
+      {safety ? <>
+        <Text accessibilityRole="header" style={styles.instructionHeading}>Trygg träning</Text>
+        <Text style={styles.body}>{safety}</Text>
+      </> : null}
+      {summary.pace ? <Text style={styles.body}>{summary.pace}</Text> : null}
+      {help ? <Text style={styles.noteCompact}>{help}</Text> : null}
+    </View> : null}
   </View>;
 }
 
@@ -1101,6 +1146,7 @@ const styles = StyleSheet.create({
   heroPhotoFrame: { width: '100%', aspectRatio: 16 / 9 },
   compactHeroPhotoFrame: { width: '100%', height: 110, aspectRatio: undefined },
   overviewImageFrame: { position: 'relative', alignItems: 'center', justifyContent: 'center', overflow: 'hidden', backgroundColor: editorial.colors.paper },
+  overviewImage: { width: '100%', height: '100%' },
   overviewImageFallback: { position: 'absolute', alignItems: 'center', justifyContent: 'center', width: '100%', height: '100%', backgroundColor: editorial.colors.gold },
   heroContent: { gap: tokens.spacing.xs, padding: tokens.spacing.md, backgroundColor: editorial.colors.moss },
   compactHeroContent: { gap: tokens.spacing.xs, padding: tokens.spacing.sm },
@@ -1152,15 +1198,18 @@ const styles = StyleSheet.create({
   timelineUpcomingText: { color: tokens.colors.textSecondary },
   timelineTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary, flexShrink: 1 },
   timelineInstruction: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
+  safety: { gap: tokens.spacing.xs, padding: tokens.spacing.md, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.training.continueSurface },
+  instructionLink: { ...tokens.typography.caption, color: tokens.colors.primary, textAlign: 'center', fontWeight: '700', flexShrink: 1 },
+  instructionDisclosure: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: tokens.spacing.xs, minHeight: tokens.size.touchMin },
   instructionGoal: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.spacing.sm, paddingVertical: tokens.spacing.xs },
   instructionGoalCopy: { flex: 1, gap: tokens.spacing.xs },
   instructionStep: { flexDirection: 'row', alignItems: 'flex-start', gap: tokens.spacing.sm },
   instructionNumber: { ...tokens.typography.body, color: tokens.colors.training.accent, fontWeight: '700', minWidth: tokens.size.iconMd },
   instructionStepText: { flex: 1 },
-  sheetContent: { gap: tokens.spacing.md },
+  exerciseContent: { gap: tokens.spacing.md },
   instructionBlocks: { gap: tokens.spacing.sm, alignItems: 'stretch' },
   instructionHeading: { ...tokens.typography.label, color: tokens.colors.training.accent, textAlign: 'left' },
-  instructionList: { gap: tokens.spacing.xs },
+  instructionList: { gap: tokens.spacing.sm },
   journeyBanner: { height: tokens.size.trainingBannerHeight, width: '100%', borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.training.card, position: 'relative' },
   journeySummaryLine: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   journeySummaryText: { ...tokens.typography.caption, color: tokens.colors.textPrimary, fontWeight: '700', flexShrink: 1 },
@@ -1175,7 +1224,7 @@ const styles = StyleSheet.create({
   emptyCard: { marginTop: tokens.spacing.md, padding: tokens.spacing.lg, backgroundColor: tokens.colors.training.card, borderRadius: tokens.radius.md, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, gap: tokens.spacing.xs },
   emptyTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
   programTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary, flex: 1, flexShrink: 1 },
-  sheetHeading: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
+  exerciseTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
   body: { ...tokens.typography.body, color: tokens.colors.textPrimary },
   note: { ...tokens.typography.caption, color: tokens.colors.textSecondary, marginVertical: tokens.spacing.md },
   journeySection: { gap: tokens.spacing.sm },
@@ -1205,8 +1254,8 @@ const styles = StyleSheet.create({
   savedSessionCard: { gap: tokens.spacing.sm, padding: tokens.spacing.md, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.training.continueSurface },
   savedSessionHeading: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   savedSessionCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
-  exerciseBanner: { height: tokens.size.trainingBannerHeight, width: '100%', borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.training.card },
-  compactExerciseBanner: { height: 76 },
+  exerciseBanner: { aspectRatio: 3, width: '100%', borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.training.card },
   exerciseProgress: { gap: tokens.spacing.xs },
+  exerciseSummary: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: tokens.spacing.xs },
   progressionMessage: { ...tokens.typography.caption, color: tokens.colors.danger },
 });

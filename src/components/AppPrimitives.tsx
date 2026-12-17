@@ -2,13 +2,26 @@ import type { ReactNode, RefObject } from 'react';
 import { AccessibilityInfo, Animated, findNodeHandle, Keyboard, KeyboardAvoidingView, Modal, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Button } from './ui/Button';
 import { shiftCalendarMonth } from './calendar-month';
 import { useReducedMotion } from './ui/Motion';
 import { ModalSwipeHandle, useModalSwipeDismiss } from './ui/modal-swipe-dismiss';
 import { theme, tokens } from '../theme/tokens';
 import { editorial, editorialSans } from '../theme/editorial';
+
+const PageScroll = createContext<RefObject<ScrollView | null> | null>(null);
+
+/** Inline subpages share the parent keyboard-aware scroll view. */
+export function usePageStart(pageKey: string | null) {
+  const scroll = useContext(PageScroll);
+  const previous = useRef(pageKey);
+  useLayoutEffect(() => {
+    if (previous.current === pageKey) return;
+    previous.current = pageKey;
+    scroll?.current?.scrollTo({ y: 0, animated: false });
+  }, [pageKey, scroll]);
+}
 
 export function AppScreen({ children, footer, scrollKey, preserveScrollKey, scrollMemoryScope, refreshing = false, onRefresh, refreshAccessibilityLabel = 'Uppdatera sidan' }: { children: ReactNode; footer?: ReactNode; scrollKey?: string; preserveScrollKey?: string; scrollMemoryScope?: string; refreshing?: boolean; onRefresh?: () => void; refreshAccessibilityLabel?: string }) {
   const scroll = useRef<ScrollView>(null);
@@ -34,7 +47,7 @@ export function AppScreen({ children, footer, scrollKey, preserveScrollKey, scro
       <View style={styles.screenLayout}>
         <KeyboardAvoidingView style={styles.keyboardLayout} behavior="padding">
           <ScrollView ref={scroll} directionalLockEnabled onScroll={canPreserveActiveRoute ? (event) => { if (preserveFlowActive.current && scrollKey) preservedOffsets.current.set(scrollKey, Math.max(0, event.nativeEvent.contentOffset.y)); } : undefined} scrollEventThrottle={canPreserveActiveRoute ? 16 : undefined} showsVerticalScrollIndicator={false} style={styles.scrollArea} contentContainerStyle={styles.page} keyboardDismissMode="on-drag" keyboardShouldPersistTaps="handled" refreshControl={onRefresh ? <RefreshControl accessibilityLabel={refreshAccessibilityLabel} refreshing={refreshing} onRefresh={onRefresh} tintColor={tokens.colors.primary} colors={[tokens.colors.primary]} /> : undefined}>
-            {children}
+            <PageScroll.Provider value={scroll}>{children}</PageScroll.Provider>
           </ScrollView>
         </KeyboardAvoidingView>
       </View>

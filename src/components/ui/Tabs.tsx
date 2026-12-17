@@ -53,9 +53,9 @@ export function Tabs({ items, active, onChange, variant = 'underline', activeTon
       const selected = item === active;
       return <MotionPressable key={item} accessibilityRole="tab" accessibilityLabel={item} accessibilityState={{ selected }} aria-selected={selected} onPress={() => onChange(item)}
         onLayout={horizontalScroll ? (event) => recordTabLayout(item, event) : undefined}
-        style={({ pressed }) => [styles.tab, segmented && styles.segmentedTab, homeSegmented && !horizontalScroll && styles.homeSegmentedTab, horizontalScroll && styles.scrollableTab, compactGrid && styles.gridTab,
+        style={({ pressed }) => [styles.tab, segmented && styles.segmentedTab, homeSegmented && !horizontalScroll && styles.homeSegmentedTab, homeSegmented && items.length > 2 && !horizontalScroll && !compactGrid && styles.fittedTab, horizontalScroll && styles.scrollableTab, compactGrid && styles.gridTab,
           selected && segmented && styles.segmentedSelected, selected && homeSegmented && styles.homeSegmentedSelected, pressed && styles.pressed]}>
-        <Text numberOfLines={horizontalScroll ? 1 : undefined} style={[styles.label, horizontalScroll && styles.scrollableLabel, selected && styles.active, selected && segmented && styles.segmentedActive, selected && homeSegmented && styles.homeSegmentedActive]}>{item}</Text>
+        <Text adjustsFontSizeToFit={!horizontalScroll && fontScale <= 1} minimumFontScale={0.9} numberOfLines={horizontalScroll ? 1 : undefined} style={[styles.label, horizontalScroll && styles.scrollableLabel, selected && styles.active, selected && segmented && styles.segmentedActive, selected && homeSegmented && styles.homeSegmentedActive]}>{item}</Text>
         {!segmented ? <View style={[styles.underline, selected && styles.selectedUnderline]} /> : null}
       </MotionPressable>;
     })}
@@ -63,7 +63,7 @@ export function Tabs({ items, active, onChange, variant = 'underline', activeTon
 }
 const styles = StyleSheet.create({
   scroll: { flexGrow: 0, marginBottom: tokens.spacing.lg },
-  tabs: { alignItems: 'stretch', gap: tokens.spacing.xs },
+  tabs: { flexGrow: 1, justifyContent: 'center', alignItems: 'stretch', gap: tokens.spacing.xs },
   tab: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, justifyContent: 'flex-end', paddingTop: tokens.spacing.sm, paddingHorizontal: tokens.spacing.sm },
   label: { ...tokens.typography.caption, color: tokens.colors.textSecondary, textAlign: 'center' },
   active: { color: tokens.colors.primary, fontWeight: '700' },
@@ -78,7 +78,8 @@ const styles = StyleSheet.create({
   homeSegmentedScroll: { width: '100%' },
   homeSegmentedTabs: { width: '100%', flexGrow: 1 },
   homeSegmentedTab: { flex: 1, minWidth: 0 },
-  scrollableTabs: { flexGrow: 0, alignSelf: 'flex-start', flexDirection: 'row', flexWrap: 'nowrap' },
+  fittedTab: { flexBasis: 'auto', flexShrink: 1, paddingHorizontal: tokens.spacing.xs, minWidth: tokens.size.touchMin },
+  scrollableTabs: { flexGrow: 1, justifyContent: 'center', flexDirection: 'row', flexWrap: 'nowrap' },
   scrollableTab: { flexGrow: 0, flexShrink: 0, flexBasis: 'auto', minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, paddingHorizontal: tokens.spacing.md },
   scrollableLabel: { ...tokens.typography.smallCaption },
   fullWidthScroll: { width: '100%' },

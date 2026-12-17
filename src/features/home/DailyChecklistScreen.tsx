@@ -9,7 +9,7 @@ import { IconChip } from '../../components/ui/IconChip';
 import { ThemedIcon } from '../../components/ui/ThemedIcon';
 import { MotionPressable } from '../../components/ui/Motion';
 import { Tabs } from '../../components/ui/Tabs';
-import { MessageCard } from '../../components/AppPrimitives';
+import { MessageCard, usePageStart } from '../../components/AppPrimitives';
 import { Skeleton } from '../../components/ui/Skeleton';
 import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
@@ -139,6 +139,18 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
     }
   }
 
+  usePageStart(managerVisible ? 'routines' : null);
+  if (managerVisible) return <DailyActivityManagerSheet key={`${dateKey}:${focusRoutineId ?? 'all'}:${focusRoutineItemId ?? 'all-items'}:${managerVisible}:${editFocusedRoutineOnOpen}:${routineOnlyContext}`}
+      visible={managerVisible} onClose={closeManager} focusRoutineId={focusRoutineId} focusRoutineItemId={focusRoutineItemId}
+      dailyScopeKey={dailyScopeKey} routineRecovery={routineRecovery} onRoutineRecoveryChange={onRoutineRecoveryChange}
+      editFocusedRoutineOnOpen={editFocusedRoutineOnOpen} upcomingRoutineOnly={routineOnlyContext}
+      activities={activities} routines={routineOnlyContext && focusedUpcomingRoutine ? [focusedUpcomingRoutine] : showingUpcoming ? upcomingRoutines : routines}
+      routineDaySkips={routineDaySkips} trainingOptions={trainingOptions} trainingOptionsState={trainingOptionsState}
+      busy={mutationBusy} mutationMessage={mutationMessage} mutationError={mutationError} onRetryMutation={onRetryMutation}
+      onCreateRoutine={onCreateRoutine} onUpdateRoutine={onUpdateRoutine} onDeleteRoutine={onDeleteRoutine}
+      onAddRoutineToDay={onAddRoutineToDay} onRemoveRoutineFromDay={onRemoveRoutineFromDay}
+      onAddTrainingToDay={onAddTrainingToDay} onRemoveTrainingFromDay={onRemoveTrainingFromDay} onGoTraining={onGoTraining} />;
+
   return <View testID="daily-checklist-screen" style={styles.page}>
     <AppBar mode="Back" title={showingToday ? 'Dagens uppgifter' : 'Uppgifter'} actionLabel="Tillbaka till Hem" onAction={onBack} variant="compact" />
     <Tabs items={CHECKLIST_FILTERS} active={filter} variant="rev02-segmented" activeTone="home" accessibilityLabel="Filtrera uppgifter" stackOnCompact onChange={(value) => {
@@ -198,7 +210,7 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
           const readbackError = itemMutation && mutationMessage.startsWith('Ändringen sparades, men dagens lista');
           return <DailyActivityItem key={item.id} variant="home" kind={item.kind} label={item.label} routineLabel={item.routineLabel}
             trainingStatusShape={item.kind === 'training' ? 'square' : undefined}
-            icon={item.icon} showRoutineIcon={item.kind === 'routine' && !compactRows}
+            icon={item.icon} showRoutineIcon={item.kind === 'routine'}
             accessibilityLabel={item.kind === 'routine' ? `Rutin ${item.routineLabel ?? ''}, punkt ${item.label}` : `Träningsuppgift: ${item.label}`}
             accessibilityHint={item.kind === 'routine' && routineDay?.routine_id ? 'Håll inne på en rutinpunkt för att öppna redigeringen.' : undefined}
             feedbackKey={routineDay ? `${routineDay.dog_id}:${routineDay.date_key}:${routineDay.id}:${item.routineItemId}` : undefined}
@@ -232,17 +244,6 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
         </View>)}
       </View>
     </Card> : null}
-
-    <DailyActivityManagerSheet key={`${dateKey}:${focusRoutineId ?? 'all'}:${focusRoutineItemId ?? 'all-items'}:${managerVisible}:${editFocusedRoutineOnOpen}:${routineOnlyContext}`}
-      visible={managerVisible} onClose={closeManager} focusRoutineId={focusRoutineId} focusRoutineItemId={focusRoutineItemId}
-      dailyScopeKey={dailyScopeKey} routineRecovery={routineRecovery} onRoutineRecoveryChange={onRoutineRecoveryChange}
-      editFocusedRoutineOnOpen={editFocusedRoutineOnOpen} upcomingRoutineOnly={routineOnlyContext}
-      activities={activities} routines={routineOnlyContext && focusedUpcomingRoutine ? [focusedUpcomingRoutine] : showingUpcoming ? upcomingRoutines : routines}
-      routineDaySkips={routineDaySkips} trainingOptions={trainingOptions} trainingOptionsState={trainingOptionsState}
-      busy={mutationBusy} mutationMessage={mutationMessage} mutationError={mutationError} onRetryMutation={onRetryMutation}
-      onCreateRoutine={onCreateRoutine} onUpdateRoutine={onUpdateRoutine} onDeleteRoutine={onDeleteRoutine}
-      onAddRoutineToDay={onAddRoutineToDay} onRemoveRoutineFromDay={onRemoveRoutineFromDay}
-      onAddTrainingToDay={onAddTrainingToDay} onRemoveTrainingFromDay={onRemoveTrainingFromDay} onGoTraining={onGoTraining} />
   </View>;
 }
 
