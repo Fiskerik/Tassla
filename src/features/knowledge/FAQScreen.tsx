@@ -10,6 +10,7 @@ import type { ChecklistContext } from './checklist-model';
 import { isChecklistContext } from './checklist-model';
 import faqBundle from '../../../docs/content/knowledge-faq-v1.json';
 import { REVIEW_FAQ } from './review-content';
+import { TipLibrary } from './DailyTips';
 import { ContentSources } from './ContentSources';
 
 const contextTitles: Record<ChecklistContext, string> = {
@@ -92,6 +93,7 @@ export function FAQScreen({
         </View> : null}
       </View>;
     }) : null}
+    {reviewEnabled ? <TipLibrary /> : null}
     {sourceMessage !== '' && (reviewEnabled || state === 'ready')
       ? <Text accessibilityLiveRegion="polite" style={styles.sourceMessage}>{sourceMessage}</Text>
       : null}

@@ -1,3 +1,4 @@
+import { VerticalProgress } from '../../components/ui/VerticalProgress';
 import { ActivityIndicator, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -190,7 +191,7 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
 
     {showingToday && state === 'ready' && activities.length > 0 ? <Card variant="home">
       <View style={styles.summary}>
-        <Text accessibilityRole="header" accessibilityLabel={'Idag, ' + dateLabel} style={styles.cardHeading}>Idag</Text>
+        <Text accessibilityRole="header" accessibilityLabel={'Idag, ' + dateLabel} style={styles.cardHeading}>{checklistDateLabel(dateKey, false)}</Text>
         <Text style={styles.count}>{completedCount} av {activities.length} klara</Text>
         {refreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.textSecondary} /> : null}
         <MotionPressable accessibilityRole="button" accessibilityLabel="Hantera rutiner och aktiviteter" onPress={() => openManager()}
@@ -198,11 +199,8 @@ export function DailyChecklistScreen({ dateKey, state, activities, refreshing, r
           <Ionicons name="settings-outline" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
         </MotionPressable>
       </View>
-      <View testID="daily-checklist-progress" accessibilityRole="progressbar"
-        accessibilityLabel={completedCount + ' av ' + activities.length + ' dagsuppgifter klara'}
-        accessibilityValue={{ min: 0, max: activities.length, now: completedCount }} style={styles.progressTrack}>
-        <View style={[styles.progressFill, { width: (Math.round(completedCount / activities.length * 100) + '%') as import('react-native').DimensionValue }]} />
-      </View>
+      <VerticalProgress testID="daily-checklist-progress" done={completedCount} total={activities.length}
+        accessibilityLabel={completedCount + ' av ' + activities.length + ' dagsuppgifter klara'} belowHeader />
       <View style={styles.rows}>
         {activities.map((item) => {
           const routineDay = item.routineDay;
@@ -351,12 +349,12 @@ function isChecklistFilter(value: string): value is ChecklistFilter {
 
 const CHECKLIST_FILTERS: readonly ChecklistFilter[] = ['Idag', 'Denna vecka', 'Alla', 'Kommande'];
 
-export function checklistDateLabel(dateKey: string): string {
+export function checklistDateLabel(dateKey: string, includeWeekday = true): string {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateKey);
   if (!match) return 'Idag';
   const date = new Date(Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]), 12));
   if (!Number.isFinite(date.getTime())) return 'Idag';
-  return new Intl.DateTimeFormat('sv-SE', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date);
+  return new Intl.DateTimeFormat('sv-SE', { weekday: includeWeekday ? 'long' : undefined, day: 'numeric', month: 'long', timeZone: 'UTC' }).format(date);
 }
 
 const styles = StyleSheet.create({
@@ -370,8 +368,6 @@ const styles = StyleSheet.create({
   count: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700', flexShrink: 0 },
   manageAction: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs / 2, paddingHorizontal: tokens.spacing.xs, borderRadius: tokens.radius.sm },
   pressed: { backgroundColor: tokens.colors.selectedSurface },
-  progressTrack: { height: tokens.size.progress, borderRadius: tokens.radius.full, overflow: 'hidden', backgroundColor: tokens.colors.home.progressTrack, marginBottom: tokens.spacing.sm },
-  progressFill: { height: '100%', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.greenFill },
   activityList: { gap: 0 },
   row: { minHeight: 64, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
   rowDivider: { borderTopWidth: tokens.size.stroke, borderTopColor: tokens.colors.border },

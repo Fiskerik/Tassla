@@ -9,7 +9,6 @@ import { editorial } from '../../theme/editorial';
 import { LOG_EVENT_LABELS, type LogEvent } from './log-model';
 import { insightEventMatches, insightPeriodLoaded, loadedInsightEvents } from './insights-events';
 import {
-  formatInsightsDate,
   formatInsightsMonth,
   formatInsightsMonthTick,
   historyMonthEntries,
@@ -85,6 +84,9 @@ export function InsightsScreen({
   }
   const visibleCount = visibility.period === period ? visibility.count : 8;
   const data = state.status === 'ready' ? state.data : null;
+  const range = data ? insightsDateRange(data) : '';
+  const periodStatus = !data ? '' : data.period === 'today' ? 'dagen pågår' : data.period === 'week' ? 'veckan pågår'
+    : formatInsightsMonth(data.observedThroughLocal.slice(0, 7)) + ' pågår';
   const totals = data ? insightVisibleTotals(data.days) : null;
   const historyEntries = data?.period === 'since_first_log' ? historyMonthEntries(data) : null;
   const periodEvents = data && eventsAvailable ? loadedInsightEvents(events, data) : [];
@@ -135,11 +137,11 @@ export function InsightsScreen({
     </Card> : null}
 
     {data ? <>
-      <View style={styles.periodSummary} accessible accessibilityRole="text"
-        accessibilityLabel={`${insightsDateRange(data)} för ${dogName}. Visar data till och med ${formatInsightsDate(data.observedThroughLocal, true)}. ${data.period === 'today' ? 'Dagen pågår.' : data.period === 'week' ? 'Veckan pågår.' : `${formatInsightsMonth(data.observedThroughLocal.slice(0, 7))} pågår.`}`}>
-        <Text style={styles.rangeLabel}>{insightsDateRange(data)}</Text>
-        <Text style={styles.coverageLabel}>Visar data till och med {formatInsightsDate(data.observedThroughLocal, true)} · {data.period === 'today' ? 'dagen pågår' : data.period === 'week' ? 'veckan pågår' : `${formatInsightsMonth(data.observedThroughLocal.slice(0, 7))} pågår`}</Text>
-      </View>
+      {range ? <View style={styles.periodSummary} accessible accessibilityRole="text"
+        accessibilityLabel={`${range} för ${dogName}. ${periodStatus}`}>
+        <Text style={styles.rangeLabel}>{range}</Text>
+        <Text style={styles.coverageLabel}>{periodStatus}</Text>
+      </View> : null}
       {!eventFilter && totals && data.days.length > 0 ? <View style={styles.observation} accessible accessibilityRole="text"
         accessibilityLabel={insightObservation(data, chart)}>
         <Ionicons name="sparkles-outline" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
@@ -268,8 +270,7 @@ function ChartCard({ title, subtitle, note, entries, period, compact, series, em
   useEffect(() => { scrollToLatest(); }, [period, scrollToLatest, timelineKey]);
 
   return <Card accessibilityLabel={`${title}. ${series.map((item) => `${item.label} ${countBySeries(item.key)}`).join(', ')}`}>
-    <Text accessibilityRole="header" style={styles.cardTitle}>{title}</Text>
-    <Text style={styles.cardSubtitle}>{subtitle}</Text>
+    <Text accessibilityRole="header" accessibilityLabel={title + '. ' + subtitle} style={styles.cardTitle}>{subtitle}</Text>
     {note ? <Text style={styles.chartNote}>{note}</Text> : null}
     <View style={styles.legend}>
       {series.map((item) => <View key={item.key} style={styles.legendItem}>

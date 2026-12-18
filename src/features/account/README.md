@@ -17,3 +17,7 @@ Konto- och betaskärmarna följer rev02:s vänsterställda stödskärmsrubrik, v
 Kontoraderingens soptunna ligger till höger på samma rubrikrad som Kontoradering. Knappen använder oförändrade busy-, marker- och terminal-guards samt befintlig dubbel bekräftelse. Layouten verifierar inte serverradering.
 
 Verifiering av manuell upplåsning: pnpm check och tests/account-delete.test.mjs använder verklig installerad Supabase2.117.2 mot syntetisk fetch samt faktiska extraherade workspacehandlers för lease-/generationsfel. Browserresan tools/visual-check/verify-account-local-unlock.py använder explicit syntetisk pending-ägarmarkör och callback; den bevisar UI/upplåsning/dubbla bekräftelsecallbacks utan att radera konto. Fysisk SecureStore/nativeAlert/VoiceOver och verklig Supabaseradering är separat overifierade. En redan utfärdad exakt ägarnyckelsrensning kan slutföras efter generationsbyte; resultatet blir då unavailable utan ny UI eller återställning av markör.
+
+## Ett vänteläge per inloggningsmetod
+
+SignInScreenView visar arbete enbart på knappen som startade det. AuthProviders googlePending styr instruktionen för webbläsaren och möjligheten att avbryta. Ett lyckat öppningsanrop är inte en bekräftad inloggning. Kontrollera avbrott, e-post och öppningsfel med verify-clarity.py i tools/visual-check. Fixturen använder simulerade svar, aldrig en verklig inloggning.

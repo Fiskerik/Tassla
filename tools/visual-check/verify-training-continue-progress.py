@@ -72,15 +72,16 @@ with sync_playwright() as p:
         operations = 'window.__tasslaTrainingProgressionOperations.map(item => item.action.kind)'
         assert page.evaluate(operations) == ['record_session']
         detail.get_by_role('button', name='Bekräfta delmålet för Låt hunden välja kontakt').click()
-        expect(detail.get_by_text('1 av 3 delmål bekräftade', exact=True)).to_be_visible()
+        expect(detail.get_by_role('progressbar', name='1 av 3 delmål bekräftade')).to_be_visible()
+        expect(detail.get_by_text('1 av 3 delmål bekräftade', exact=True)).to_have_count(0)
         assert page.evaluate(operations) == ['record_session', 'confirm_step']
         results.append(f'{width}x{height}: saving and reopening a pass preserves the exact step without confirming it')
         page.close()
 
     cases = [
         ('active', '0 av 3 delmål', 'Fortsätt träna', '0 pass loggade', 0),
-        ('confirmed', '1 av 3 delmål', 'Fortsätt träna', '1 pass loggat', 1),
-        ('complete', '3 av 3 delmål', 'Fortsätt träna', '0 pass loggade', 3),
+        ('confirmed', '1 av 3 delmål', 'Öva igen', '1 pass loggat', 1),
+        ('complete', '3 av 3 delmål', 'Öva igen', '3 pass loggade', 3),
         ('paused', '0 av 3 delmål', 'Öppna träningen', '0 pass loggade', 0),
     ]
     for scenario, visible_progress, action, sessions, confirmed_segments in cases:

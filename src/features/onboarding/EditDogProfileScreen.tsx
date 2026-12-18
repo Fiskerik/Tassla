@@ -287,7 +287,6 @@ export function EditDogProfileScreen({
       <PrimaryButton title={busy ? 'Hämtar…' : 'Använd aktuell profil'} disabled={busy} onPress={onAcceptCurrent} />
     </View>}
     <View style={styles.formCard}>
-      <Text style={styles.formTitle} accessibilityRole="header">Hundens uppgifter</Text>
       <View style={styles.field}>
         <Text style={styles.label}>Hundens namn</Text>
         <TextInput accessibilityLabel="Hundens namn" autoCapitalize="words" editable={!blocked}
@@ -439,7 +438,6 @@ const styles = StyleSheet.create({
   attributionOptional: { color: tokens.colors.textSecondary, fontWeight: '400' },
   attributionSummary: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   attributionDetails: { paddingBottom: tokens.spacing.md, gap: tokens.spacing.sm },
-  formTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.md },
   attributionBody: { ...tokens.typography.body, color: tokens.colors.textSecondary },
   field: { marginBottom: tokens.spacing.md },
   label: { ...tokens.typography.label, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.sm },

@@ -17,11 +17,14 @@ import { readingReason } from '../../content/reading-priority';
 import { developmentPhase } from './development-content';
 import { ContentSources } from '../knowledge/ContentSources';
 import type { ChecklistContext, ChecklistTemplate } from '../knowledge/checklist-model';
+import { formatInsightsDate } from '../puppy-log/insights-model';
+import { ageWeek, weekHighlights, type JourneyHistory } from './journey-week';
 import { developmentTitle } from './development-title';
 
 type GuideState = 'loading' | 'ready' | 'error';
 
-export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesState, phaseTemplates = [], phaseState = 'loading', onRetryPhases, onBack, backLabel = 'Tillbaka till Hem', onOpenGuide, onRetryGuides }: {
+export function DevelopmentScreen({ history, dogName, birthDate, today, guides, guidesState, phaseTemplates = [], phaseState = 'loading', onRetryPhases, onBack, backLabel = 'Tillbaka till Hem', onOpenGuide, onRetryGuides }: {
+  history?: JourneyHistory;
   dogName: string;
   birthDate: string | null;
   today: string;
@@ -72,6 +75,8 @@ export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesSta
         ageLabelVisible={ageLabelVisible} onShowAge={() => setAgeLabelVisible(true)} /> : null}
       {!age ? <Text style={styles.unknownAgeText}>Ålder visas när ett giltigt födelsedatum finns.</Text> : null}
     </View>
+    {birthDate && ageWeeks !== null ? <JourneyWeeks key={birthDate + today} birthDate={birthDate} today={today}
+      current={ageWeeks} templates={phaseState === 'ready' ? phaseTemplates : []} history={history} /> : null}
     <View style={styles.guideSection} testID="development-guides">
       <Text style={styles.sectionTitle} accessibilityRole="header">Läs vidare</Text>
       {guidesState === 'loading' ? <View style={styles.loadingGuides}>
@@ -141,6 +146,54 @@ export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesSta
         </ScreenTransition>
       </View> : null}
     </View>
+  </View>;
+}
+
+function JourneyWeeks({ birthDate, today, current, templates, history }: {
+  birthDate: string; today: string; current: number; templates: readonly ChecklistTemplate[]; history?: JourneyHistory;
+}) {
+  const [selected, setSelected] = useState(current);
+  const { start, end, prompt } = ageWeek(birthDate, selected);
+  const past = selected < current;
+  const future = selected > current;
+  const phase = developmentPhase(templates, selected, 'by_age');
+  const focus = phase?.items.length ? phase.items[selected % phase.items.length] : undefined;
+  const recap = history && !future ? weekHighlights(history, start, past ? end : today) : null;
+  const max = current + 4;
+
+  return <View style={styles.journey} testID="journey-weeks">
+    <View style={styles.journeyHeading}>
+      <Ionicons name="paw-outline" size={20} color={tokens.colors.primary} accessibilityElementsHidden />
+      <Text style={styles.sectionTitle} accessibilityRole="header">Min hundresa</Text>
+    </View>
+    <View style={styles.weekNav}>
+      <MotionPressable accessibilityRole="button" accessibilityLabel="Föregående vecka" disabled={!selected}
+        accessibilityState={{ disabled: !selected }} onPress={() => setSelected(selected - 1)}
+        style={({ pressed }) => [styles.arrow, (!selected || pressed) && styles.guidePressed]}>
+        <Ionicons name="chevron-back" size={20} color={tokens.colors.primary} />
+      </MotionPressable>
+      <View style={styles.weekCenter} accessibilityLiveRegion="polite">
+        <Text style={styles.weekTitle}>{selected === 1 ? '1 vecka' : selected + ' veckor'}</Text>
+        <Text style={styles.weekDate}>{formatInsightsDate(start)} – {formatInsightsDate(end, true)}</Text>
+      </View>
+      <MotionPressable accessibilityRole="button" accessibilityLabel="Nästa vecka" disabled={selected >= max}
+        accessibilityState={{ disabled: selected >= max }} onPress={() => setSelected(selected + 1)}
+        style={({ pressed }) => [styles.arrow, (selected >= max || pressed) && styles.guidePressed]}>
+        <Ionicons name="chevron-forward" size={20} color={tokens.colors.primary} />
+      </MotionPressable>
+    </View>
+    <ScreenTransition transitionKey={String(selected)} testID="journey-week-detail">
+      <View style={styles.weekDetail}>
+        <Text style={styles.weekKicker}>{past ? 'Tillbakablick' : future ? 'En titt framåt' : 'Just nu'}</Text>
+        <Text style={styles.weekFocus}>{past ? recap?.memory || prompt : focus?.title || prompt}</Text>
+        {recap?.summary ? <Text style={styles.weekDate}>{recap.summary}</Text> : null}
+        {focus && !past ? <ContentSources sources={phase?.sources ?? []} onOpenSource={(url) => {
+          void Linking.openURL(url).catch(() => Alert.alert('Källan kunde inte öppnas', 'Försök igen senare.'));
+        }} /> : null}
+      </View>
+    </ScreenTransition>
+    {selected !== current ? <Button variant="tertiary" label="Till den här veckan" accessibilityLabel="Till den här veckan"
+      onPress={() => setSelected(current)} /> : null}
   </View>;
 }
 
@@ -215,6 +268,16 @@ function formatStage(stage: 'VALP' | 'UNGHUND' | 'VUXEN'): string {
 }
 
 const styles = StyleSheet.create({
+  journey: { backgroundColor: tokens.colors.destination.training.surface, borderRadius: tokens.radius.lg, padding: tokens.layout.cardPadding, gap: tokens.spacing.sm },
+  journeyHeading: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
+  weekNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  arrow: { width: tokens.size.touchMin, height: tokens.size.touchMin, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.surface, alignItems: 'center', justifyContent: 'center' },
+  weekCenter: { flex: 1, alignItems: 'center' },
+  weekTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
+  weekDate: { ...tokens.typography.caption, color: tokens.colors.textSecondary, textAlign: 'center' },
+  weekFocus: { ...tokens.typography.body, color: tokens.colors.textPrimary },
+  weekDetail: { gap: tokens.spacing.xs },
+  weekKicker: { ...tokens.typography.caption, color: tokens.colors.primary, fontWeight: '700' },
   page: { gap: tokens.spacing.sm, paddingBottom: tokens.spacing.xl, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
   heroSection: { alignSelf: 'stretch' },
   hero: { position: 'relative', alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', aspectRatio: tokens.size.developmentHeroAspectRatio, borderRadius: tokens.radius.lg, overflow: 'hidden', backgroundColor: editorial.colors.moss },

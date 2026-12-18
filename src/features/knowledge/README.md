@@ -66,3 +66,19 @@ Nativegräns: expo-image använder SDWebImage/codecs på iOS och Glide/OkHttp p�
 
 
 En publicerad innehållsversion av typen `checklist` visas i läsbiblioteket med etiketten Checklista och sin ursprungliga text/källor. Den är en läsbar guide och skapar inte bockar, sparad hundprogress eller objekt i den separata interaktiva faschecklistkatalogen. Publiceringsstatus valideras i datalagret; fixturbevis är inte liveverifiering.
+
+## Dagskort och bibliotek
+
+DailyTips visar Fråga och svar från publicerade FAQ för hemkomst eller efter ålder. Finns inget underlag döljs kortet. Hjälpfrågor om appen ingår inte i rotationen. Under Kunskap → Vanliga frågor finns biblioteket. daily-tips.ts använder det lokala kalenderdatumet som nyckel. Urvalet är stabilt för samma datum och underlag. Valpspecifika kort kräver känd ålder under 52 veckor. De två grupperna roterar separat.
+
+docs/content/daily-tips-v1.json innehåller 21 vardagsfrågor och 21 kostråd med källor för friska hundar i Sverige. De är lokala utkast som enbart tas in med EXPO_PUBLIC_TASSLA_REVIEW_CONTENT=true. Tre riskkort visar uppmaningen att omedelbart kontakta veterinär vid misstänkt intag även när svaret är stängt. Inga nya sponsorer eller produktrekommendationer. En namngiven veterinär behöver kontrollera den slutliga texten och källorna före publicering. Granskningsflaggan ska vara avstängd i publik distribution.
+
+Kör pnpm check och följ provanvisningen i ../home/README.md. Kontrollera även att risktexten syns i hopfällt läge och att länkar öppnas via ContentSources.
+
+## Omröstningen Dagens fråga
+
+DailyPoll på Hem öppnar en egen frågeruta. Ett högersvep eller Igår visar föregående avslutade fråga med antal deltagare och procent per alternativ. Ett vänstersvep eller Idag återgår till dagens fråga. Röstning kräver ett aktivt knapptryck och bekräftat svar. Vid nätfel efter en skrivning läser Kontrollera om läget utan att skicka rösten igen. Ingen markering av ett tidigare svar återskapas eftersom vi bara har spärren.
+
+daily-poll.ts innehåller 30 vardagsfrågor utan råd eller apphjälp. Frågor, ordning, alternativ och startdag är oföränderliga i v1. Byt version tillsammans med servern om någon av dessa uppgifter ändras. Dagens fråga är gemensam för alla konton och styrs av svensk kalenderdag. Lokalt datum för kunskapskorten är fristående. HomeScreen monterar om frågerutan vid konto-, generations- eller dagbyte. poll-api.ts använder befintlig inloggning och saknar åtkomst till hunddata.
+
+EXPO_PUBLIC_TASSLA_DAILY_POLL_ENABLED är av som standard. Då visas frågan utan röstning eller testresultat. Aktivering kräver separat servergranskning enligt [databasguiden](../../../supabase/README.md). Enbart tools/visual-check/app.tsx simulerar summerade svar och märker dem som testdata. Kör pnpm check, sedan tools/visual-check/verify-poll.py mot RN Web med samma miljö som övriga bildprov. Prova svep på en riktig iPhone innan utrullning.

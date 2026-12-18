@@ -32,7 +32,7 @@ test('Home offers one permanent checklist entry while keeping its compact summar
   assert.match(home, /dailyHeading/);
   assert.match(home, /<ProgressControl pulse=\{progressPulse\} coverage=\{checklistCoverage\} completed=\{checklistCompleted\} total=\{checklistTotal\} onPress=\{onOpenProgress\} \/>/);
   assert.match(home, /accessibilityLabel=\{complete \? `\$\{completed\} av \$\{total\} dagsuppgifter klara\. Se dagens framsteg`/);
-  assert.match(home, /accessibilityLabel=\{`\$\{dailyProgress\.completedCount\} av \$\{dailyProgress\.totalCount\} dagsuppgifter klara`\}/);
+  assert.match(home, /accessibilityLabel=\{`\$\{checklistCompleted\} av \$\{checklistTotal\} dagsuppgifter klara`\}/);
   assert.match(home, /const HOME_DAILY_PREVIEW_LIMIT = 3/);
   assert.match(home, /dailyProgress\.activities\.slice\(0, HOME_DAILY_PREVIEW_LIMIT\)/);
   assert.equal((home.match(/testID="home-open-checklist"/g) ?? []).length, 1, 'the Home card exposes one full-checklist control');

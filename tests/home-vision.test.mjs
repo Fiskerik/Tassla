@@ -27,7 +27,7 @@ test('Home follows the rev02 content order without duplicate Today groups', () =
   assert.match(home, /selectDailyProgress\(dailyActivities, dailyState === 'hidden' \? 'unknown' : dailyState\)/);
   assert.match(home, /const HOME_DAILY_PREVIEW_LIMIT = 3/);
   assert.match(home, /dailyProgress\.activities\.slice\(0, HOME_DAILY_PREVIEW_LIMIT\)/);
-  assert.match(home, /accessibilityLabel=\{`\$\{dailyProgress\.completedCount\} av \$\{dailyProgress\.totalCount\} dagsuppgifter klara`\}/);
+  assert.match(home, /accessibilityLabel=\{`\$\{checklistCompleted\} av \$\{checklistTotal\} dagsuppgifter klara`\}/);
   assert.match(home, /accessibilityLabel="Visa listan med dagens uppgifter"/);
   const dailyHeading = home.slice(home.indexOf('<View style={[styles.dailyHeading'), home.indexOf('{dailyRefreshError && dailyState'));
   assert.doesNotMatch(dailyHeading, /Hantera|Checklista|Visa alla/);

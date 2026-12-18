@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
+const vertical = await readFile(new URL('../src/components/ui/VerticalProgress.tsx', import.meta.url), 'utf8');
 const screen = await readFile(new URL('../src/features/home/DailyChecklistScreen.tsx', import.meta.url), 'utf8');
 
 test('Checklist shows every activity and keeps loading, read error and empty distinct', () => {
@@ -21,7 +22,8 @@ test('Checklist shows every activity and keeps loading, read error and empty dis
 test('Checklist count and progress use confirmed, non-skipped activity state only', () => {
   assert.match(screen, /const completedCount = visibleActivities\.filter\(\(activity\) => activity\.completed && !activity\.skipped\)\.length/);
   assert.match(screen, /completedCount\} av \{activities\.length\} klara/);
-  assert.match(screen, /accessibilityValue=\{\{ min: 0, max: activities\.length, now: completedCount \}\}/);
+  assert.match(screen, /<VerticalProgress testID="daily-checklist-progress" done=\{completedCount\} total=\{activities\.length\}\s+accessibilityLabel=\{completedCount/);
+  assert.match(vertical, /accessibilityValue=\{accessibilityLabel \? \{ min: 0, max: total, now: done \} : undefined\}/);
   assert.match(screen, /onToggle=\{routineDay \? \(\) => item\.routineItemId && onSetRoutineCompletion/);
   assert.match(screen, /onOpenTrainingStep\?\.\(item\.programId!, item\.stepId!, 'checklist'\)/);
 });

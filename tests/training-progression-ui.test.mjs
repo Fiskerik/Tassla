@@ -55,6 +55,6 @@ test('future and historical journey previews hide progression and legacy write c
 test('a confirmed milestone can still be the active step after moving back in a journey', () => {
   assert.match(timelineModel, /step\.id === activeStepId/);
   assert.match(screen, /const stepLabel = entry\.milestoneLabel \?\? \(repeat \? 'Pass sparat' : entry\.statusLabel\)/);
-  assert.match(screen, /styles\.timelineStatus\}>\{stepLabel\}/);
+  assert.match(screen, /styles\.timelineStatus\}>\{receiptVisible && !confirmed \? 'Steg ' : stepLabel \+ ' · '/);
   assert.match(screen, /!confirmed && styles\.timelineActiveRow/);
 });

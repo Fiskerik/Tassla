@@ -235,12 +235,12 @@ export function formatInsightsMonthTick(monthKey: string): string {
 }
 
 export function insightsDateRange(data: DogEventInsights): string {
-  if (data.period === 'since_first_log') {
-    return data.firstLogDay ? `Från första registreringen ${formatInsightsDate(data.firstLogDay, true)}` : '';
-  }
-  if (!data.periodStartLocal) return '';
-  if (data.period === 'today') return formatInsightsDate(data.periodStartLocal, true);
-  return `${formatInsightsDate(data.periodStartLocal)}–${formatInsightsDate(data.observedThroughLocal, data.periodStartLocal.slice(0, 4) !== data.observedThroughLocal.slice(0, 4))}`;
+  const start = data.period === 'since_first_log' ? data.firstLogDay : data.periodStartLocal;
+  if (!start) return '';
+  const end = formatInsightsDate(data.observedThroughLocal, true);
+  if (start === data.observedThroughLocal) return end;
+  const crossesYear = start.slice(0, 4) !== data.observedThroughLocal.slice(0, 4);
+  return formatInsightsDate(start, crossesYear) + '–' + end;
 }
 
 export function insightVisibleTotals(days: readonly DogEventInsightDay[]) {

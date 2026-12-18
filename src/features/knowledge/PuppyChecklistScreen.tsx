@@ -1,3 +1,4 @@
+import { VerticalProgress } from '../../components/ui/VerticalProgress';
 import { useCallback, useEffect, useMemo, useRef, useState, type ComponentProps } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
@@ -588,14 +589,17 @@ export function PuppyChecklistScreen({ client, dogId, ageWeeks, cacheScope, onBa
   const sourceLinks = activeTemplate?.sources ?? [];
   const phaseVisual = activeTemplate ? checklistPhaseVisualFor(activeTemplate.phase) : null;
   function renderTemplateCard(template: ChecklistTemplate, isRecommended: boolean, summary = summaries[template.id] ?? { done: 0, total: template.items.length }) {
-    return <Card key={template.id} selected={isRecommended} onPress={uncertain || busy ? undefined : () => openTemplate(template)} accessibilityLabel={`Öppna ${template.title}${isRecommended ? ', föreslagen fas' : ''}`}>
+    const count = state === 'ready' ? `${summary.done} av ${summary.total} genomförda` : null;
+    return <Card key={template.id} selected={isRecommended} onPress={uncertain || busy ? undefined : () => openTemplate(template)}
+      accessibilityLabel={`Öppna ${template.title}${isRecommended ? ', föreslagen fas' : ''}${count ? ', ' + count : ''}`}>
+      {count ? <VerticalProgress testID="phase-vertical-progress" done={summary.done} total={summary.total} /> : null}
       <View style={styles.templateHeading}>
         <View style={styles.templateIcon}><Ionicons name="list-outline" size={tokens.size.iconSm} color={tokens.colors.destination.knowledge.icon} /></View>
         <View style={styles.templateCopy}><Text style={styles.templateTitle}>{template.title}</Text></View>
         <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
       </View>
       <Text style={styles.templateIntro} numberOfLines={2}>{template.intro}</Text>
-      {state === 'ready' ? <Progress value={summary.total > 0 ? summary.done / summary.total * 100 : 0} label={`${summary.done} av ${summary.total} genomförda`} /> : <Text style={styles.meta}>{state === 'error' ? 'Framsteg kunde inte hämtas' : 'Läser in framsteg…'}</Text>}
+      {count ? <Text style={styles.meta}>{count}</Text> : <Text style={styles.meta}>{state === 'error' ? 'Framsteg kunde inte hämtas' : 'Läser in framsteg…'}</Text>}
     </Card>;
   }
 

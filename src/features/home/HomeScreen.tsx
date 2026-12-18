@@ -1,3 +1,9 @@
+import { mondayOf, weekHighlights, type JourneyHistory } from './journey-week';
+import { HomeQuickLog, type HomeLogActions } from './HomeQuickLog';
+import { DailyPoll, type PollConfig } from '../knowledge/DailyPoll';
+import { DailyTips } from '../knowledge/DailyTips';
+import { homeAgeInWeeks } from './home-today';
+import { VerticalProgress } from '../../components/ui/VerticalProgress';
 import { usePageStart } from '../../components/AppPrimitives';
 import { EditorialImage as Image } from '../../components/ui/EditorialImage';
 import { ActivityIndicator, Animated, Easing, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -7,7 +13,7 @@ import { Button, Card, DailyActivityItem, DestinationTile, Skeleton } from '../.
 import { MotionPressable, useReducedMotion } from '../../components/ui/Motion';
 import { compareReading, readingReason } from '../../content/reading-priority';
 import type { HomeContent, OwnedDog } from '../../data/app-data';
-import type { HealthHistoryRecord, PlannedHealthRecord } from '../../data/workspace-data';
+import type { HealthHistoryRecord, PlannedHealthRecord, PublishedFaq } from '../../data/workspace-data';
 import type { DailyRoutine, DailyRoutineChecklistItem, DailyRoutineCreateInput, DailyRoutineDay, DailyRoutineDaySkip, DailyRoutineRepeatValues, DailyRoutineWriteResult, DailyTrainingSelection } from './daily-activity-data';
 import { selectDailyProgress, type DailyProgressCoverage, type HomeDailyActivity } from './daily-activity-model';
 import { tokens } from '../../theme/tokens';
@@ -41,7 +47,7 @@ export type HomeDailyFixtureItem = {
   routineLabel?: string;
 };
 
-export function HomeScreen({ dog, content, contentState, events, logState = 'loading', logPendingOrUnknown = false, trainingState = 'loading', nextStep, reviewTrainingStep = false, today: todayValue,
+export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, publishedFaqs = [], content, contentState, events, logState = 'loading', logPendingOrUnknown = false, trainingState = 'loading', nextStep, reviewTrainingStep = false, today: todayValue,
   onOpenDogProfile, onOpenDevelopment,
   dailyFixture, dailyState = 'hidden', dailyDateKey = '', dailyScopeKey, dailyActivities = [], routineTemplates = [], routineDaySkips = [], dailyTrainingOptions = [], dailyTrainingOptionsState = 'ready',
   dailyRefreshing = false, dailyRefreshError = false,
@@ -59,6 +65,11 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
   onDogSwitcherInitiallyOpened?: () => void;
   breed?: string;
   today?: string;
+  history?: JourneyHistory;
+  onOpenWeek?: () => void;
+  quickLog?: HomeLogActions;
+  poll?: PollConfig;
+  publishedFaqs?: readonly PublishedFaq[];
   events: readonly LogEvent[];
   healthHistory?: readonly HealthHistoryRecord[];
   healthHistoryState?: LoadState;
@@ -143,6 +154,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
   const evening = now.getHours() < 5 || now.getHours() >= 18;
   const today = todayValue ?? localDate();
   const age = automaticDogAge(dog.birth_date, today);
+  const week = history && history.dogId === dog.id ? weekHighlights(history, mondayOf(today), today) : null;
   const relevantContent = contentState === 'ready'
     ? content.filter((item) => item.contentType !== 'training_program' && item.recommended !== false).sort(compareReading)[0]
     : undefined;
@@ -175,6 +187,12 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
   const reflectionMessage = showTrainingReflection && trainingReflection ? `${trainingReflection.kind === 'milestone' ? 'Delmål' : 'Tränat'} · ${trainingReflection.label} · ${trainingReflection.date}` : logState === 'loading' ? 'Historiken hämtas.' : logState === 'error'
     ? 'Historiken kunde inte hämtas just nu.' : logPendingOrUnknown ? 'En ändring i loggen behöver kontrolleras.' : reflection
       ? `${reflection.label} · ${reflection.date}` : 'Ingen sparad aktivitet att visa.';
+
+  const weekText = week?.summary || (week?.logComplete && week.trainingComplete
+    ? 'Veckans första aktivitet visas här.' : 'Visa veckan i Insikter');
+  const weekDetail = !week?.summary ? '' : !week.logComplete ? 'Loggen är inte komplett'
+    : !week.trainingComplete ? 'Träningshistorik saknas'
+    : !showTrainingReflection && reflection?.label === 'Promenad' ? '' : week.walkHighlight;
 
   const emptyDay = !dailyFixture && dailyState === 'ready' && checklistCoverage === 'empty';
   const featureArticle = emptyDay ? relevantContent : undefined;
@@ -243,6 +261,8 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
     </View>
 
     <Card variant="home" accessibilityLabel="Dagens uppgifter">
+      {checklistCoverage === 'complete' ? <VerticalProgress testID="home-vertical-progress" done={checklistCompleted} total={checklistTotal}
+        accessibilityLabel={`${checklistCompleted} av ${checklistTotal} dagsuppgifter klara`} /> : null}
       <View style={styles.dailyCardContent}>
         <View style={[styles.dailyHeading, compactDailyHeading && styles.dailyHeadingStacked]}>
           <Text style={[styles.dailyTitle, compactDailyHeading && styles.dailyTitleFull]} accessibilityRole="header">Dagens uppgifter</Text>
@@ -274,10 +294,7 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
               <Text style={styles.emptyText}>Inget planerat idag.</Text>
           </View>
         </> : dailyProgress.coverage === 'complete' ? <>
-          <View accessibilityRole="progressbar" accessibilityLabel={`${dailyProgress.completedCount} av ${dailyProgress.totalCount} dagsuppgifter klara`}
-            accessibilityValue={{ min: 0, max: dailyProgress.totalCount, now: dailyProgress.completedCount }} style={styles.progressTrack}>
-            <View style={[styles.progressFill, { width: `${Math.round(dailyProgress.completedCount / dailyProgress.totalCount * 100)}%` }]} />
-          </View>
+
           {dailyRefreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.home.textMuted} /> : null}
           <View style={styles.dailyList}>
                 {dailyProgress.activities.slice(0, HOME_DAILY_PREVIEW_LIMIT).map((item) => {
@@ -324,13 +341,15 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
       </View>
     </Card>
 
-    <View style={styles.actionsSection} accessibilityLabel="Vad vill du göra nu?">
+    {quickLog ? <HomeQuickLog key={dog.id + today} actions={quickLog} ready={logState === 'ready'}
+      events={events.filter((event) => event.dogId === dog.id)} onMore={() => onGo('log')} />
+      : <View style={styles.actionsSection} accessibilityLabel="Vad vill du göra nu?">
       <View style={[styles.actions, compactDailyHeading && styles.actionsWrapped]}>
         <DestinationTile destination="log" compact variant="home" onPress={() => onGo('log')} />
         <DestinationTile destination="training" compact variant="home" onPress={() => onGo('training')} />
         <DestinationTile destination="knowledge" compact variant="home" onPress={() => onGo('knowledge')} />
       </View>
-    </View>
+    </View>}
 
     <Card variant="home" accessibilityLabel={tipLabel} onPress={contentState !== 'ready' ? undefined : relevantContent ? () => onOpenContent(relevantContent.id)
       : suggestedTraining ? () => onOpenTrainingJourney?.(suggestedTraining.programId, suggestedTraining.stepId)
@@ -435,6 +454,20 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
         <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
       </MotionPressable> : null}
 
+    {poll ? <DailyPoll key={poll.scope + poll.day} {...poll} /> : null}
+    <DailyTips key={dog.id + today} today={today} published={publishedFaqs} ageWeeks={homeAgeInWeeks(dog.birth_date, today)}
+      beforeHome={Boolean(dog.expected_homecoming_date && dog.expected_homecoming_date > today)} />
+    {week && onOpenWeek ? <MotionPressable testID="home-week" accessibilityRole="button"
+      accessibilityLabel={`Vår vecka med ${dog.name}. ${weekText}. ${weekDetail} Öppna veckans insikter`} onPress={onOpenWeek}
+      style={({ pressed }) => [styles.week, pressed && styles.headingPressed]}>
+      <Ionicons name="calendar-outline" size={24} color={tokens.colors.primary} accessibilityElementsHidden />
+      <View style={styles.historyCopy}>
+        <Text style={styles.weekTitle}>Vår vecka med {dog.name}</Text>
+        <Text style={styles.historyText}>{weekText}</Text>
+        {weekDetail ? <Text style={styles.historyHeading}>{weekDetail}</Text> : null}
+      </View>
+      <Ionicons name="chevron-forward" size={18} color={tokens.colors.primary} accessibilityElementsHidden />
+    </MotionPressable> : null}
     {showHistory ? <MotionPressable onPress={() => {
       if (showTrainingReflection && trainingReflection) onOpenTrainingJourney?.(trainingReflection.programVersionId, trainingReflection.stepId);
       else if (reflection && onOpenLogEvent) onOpenLogEvent(reflection.eventId);
@@ -460,10 +493,7 @@ function ReviewDailyFixture({ items, completion, refreshing, onCompletionChange,
   if (progress.coverage === 'empty') return <View style={styles.dailyState}><Text style={styles.emptyText}>Inget planerat idag.</Text></View>;
   return <View style={styles.dailyList}>
     {refreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.home.textMuted} /> : null}
-    <View accessibilityRole="progressbar" accessibilityLabel={`${progress.completedCount} av ${progress.totalCount} dagsuppgifter klara`}
-      accessibilityValue={{ min: 0, max: progress.totalCount, now: progress.completedCount }} style={styles.progressTrack}>
-      <View style={[styles.progressFill, { width: `${Math.round(progress.completedCount / progress.totalCount * 100)}%` }]} />
-    </View>
+
     <View style={styles.activityRows}>{items.slice(0, HOME_DAILY_PREVIEW_LIMIT).map((item) => <DailyActivityItem key={item.id} variant="home"
       kind={item.kind ?? 'routine'} label={item.label} accessibilityLabel={item.label}
       completed={completion[item.id] ?? item.completed}
@@ -560,7 +590,7 @@ const styles = StyleSheet.create({
   historyText: { ...tokens.typography.caption, color: tokens.colors.home.text },
   cardHeading: { ...tokens.typography.label, color: tokens.colors.home.text, flex: 1 },
   body: { ...tokens.typography.caption, color: tokens.colors.home.text, flexShrink: 1 },
-  dailyCardContent: { gap: tokens.spacing.xs },
+  dailyCardContent: { gap: tokens.spacing.xs, paddingLeft: tokens.spacing.xs },
   dailyHeading: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs / 2 },
   dailyHeadingStacked: { alignItems: 'stretch', flexDirection: 'column', gap: tokens.spacing.xs / 2 },
   dailyTitleFull: { flex: 0, alignSelf: 'stretch' },
@@ -577,12 +607,12 @@ const styles = StyleSheet.create({
   showChecklistText: { ...tokens.typography.caption, color: tokens.colors.home.greenStrong, fontWeight: '700' },
   headingPressed: { backgroundColor: tokens.colors.selectedSurface },
   dailyList: { gap: tokens.spacing.xs },
-  progressTrack: { height: tokens.size.progress, borderRadius: tokens.radius.full, overflow: 'hidden', backgroundColor: tokens.colors.home.progressTrack },
-  progressFill: { height: '100%', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.greenFill },
   activityRows: { gap: 0 },
   dailyState: { gap: tokens.spacing.xs },
   dailyRefreshError: { gap: tokens.spacing.xs },
   emptyText: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, paddingVertical: tokens.spacing.xs },
+  week: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, backgroundColor: tokens.colors.destination.training.surface, borderRadius: tokens.radius.lg, padding: tokens.layout.cardPadding },
+  weekTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
   actionsSection: { gap: tokens.spacing.xs },
   actions: { flexDirection: 'row', gap: tokens.spacing.sm },
   actionsWrapped: { flexWrap: 'wrap', justifyContent: 'flex-start' },

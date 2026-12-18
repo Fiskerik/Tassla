@@ -836,3 +836,7 @@ Commit b80cea007fac554b27c2e3e90e594fc7937e5364 pushad till codex/astra-mods. Di
 ## 2026-12-18 · TASSLA-HEALTH-12 och TASSLA-PROFILE-13
 
 Hälsa, Hundprofil, Utveckling och Mer implementerade, lokalt provade och pushade till codex/astra-mods i `63e254709a9c0b58ac4c1f4a6c905d78cf545aa2`. Båda Git-kontrollerna körde pnpm check med 971 godkända test. TestFlight och signerad version okända.
+
+## 2026-12-18 · TASSLA-START-14 och TASSLA-TRAINING-15
+
+Laddningsskärmen och träningsstatus är pushade till codex/astra-mods i `51ea128ca835f729261bfbf0a056589db425b033`. Båda Git-kontrollerna körde pnpm check med 973 godkända test. Lokal osignerad iOS-export. TestFlight-version okänd.

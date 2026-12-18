@@ -71,3 +71,7 @@ Kör node --test tests/training-step-presentation.test.mjs och därefter tools/v
 trainingProgressionPresentation räknar bekräftade steg för aktuell hund, resa och version. PublishedTrainingScreen visar **Programmet klart** när alla programmets delmål är bekräftade. Positionen styr vilken övning som går att logga och ångra. En bock ersätter aktiv markering när steget är bekräftat. Öva igen öppnar instruktionen utan att nollställa något. Föregående och Nästa flyttar positionen för att logga en annan övning. Sparade pass och bekräftade delmål är separata även efter repetition.
 
 Kör verify-training-completion.py och verify-training-session-flow.py i tools/visual-check mot samma lokala server som ovan. Fixturen använder syntetiska pass. Verifiera riktiga konton och iOS separat.
+
+## Visning av delmål i övningen
+
+Stegnumret i PublishedTrainingScreen är positionen. Stapeln använder det bekräftade antalet även efter stegbyte. Progress med showLabel=false behåller den uppläsbara etiketten och utelämnar den synliga textraden. Översikten och faslistorna har kvar sina antal. Kör verify-clarity.py med samma lokala server och miljö som övriga prov. Kontrollera både 3/3 med tre bekräftelser och 2/3 med en.

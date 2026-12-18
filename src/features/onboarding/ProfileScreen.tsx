@@ -373,7 +373,7 @@ export function ProfileScreen({ client, ownerId, accountGeneration, isCurrentAcc
   const requestRecoveryResume = isRecoveryState && mode === 'add' && !busy && !recoveryChecking;
 
   const sourceNeedsAttention = sourceSelected || saveState === 'invalidCode' || saveState === 'sourceUnconfirmed';
-  const sourceSummary = sourceSelected ? 'Koppling vald' : kennelCode ? 'Kod inläst · inte kopplad' : 'Valfritt';
+  const sourceSummary = sourceSelected ? 'Koppling vald' : kennelCode ? 'Kod inläst · inte kopplad' : null;
   const showRestartWarning = requestWasSent;
   const invalidHomecoming = expectedHomecomingDate.trim() !== '' && !validCalendarDate(expectedHomecomingDate.trim());
   const showOptionalFields = optionalExpanded;
@@ -394,7 +394,6 @@ export function ProfileScreen({ client, ownerId, accountGeneration, isCurrentAcc
         </Pressable> : null}
       </View>
       <View style={styles.profileCard}>
-        <Text style={styles.sectionTitle} accessibilityRole="header">Hundens uppgifter</Text>
       <FormField label="Hundens namn" editable={!busy} onChangeText={(value) => { setName(value); markEdited(); }} onSubmitEditing={() => Keyboard.dismiss()} placeholder="Till exempel Nala" returnKeyType="done" value={name} />
       <BreedPickerField
         label="Ras"
@@ -420,7 +419,7 @@ export function ProfileScreen({ client, ownerId, accountGeneration, isCurrentAcc
         <Pressable accessibilityRole="button" accessibilityState={{ expanded: sourceExpanded }} onPress={() => setSourceExpanded((expanded) => !expanded)} style={styles.sourceHeader}>
           <View style={styles.sourceHeading}>
             <Text style={styles.sourceTitle}>Kennelkod <Text style={styles.optionalLabel}>· valfritt</Text></Text>
-            <Text style={styles.sourceSummary}>{sourceSummary}</Text>
+            {sourceSummary ? <Text style={styles.sourceSummary}>{sourceSummary}</Text> : null}
           </View>
           <Ionicons name={sourceExpanded ? 'chevron-up' : 'chevron-down'} size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
         </Pressable>
@@ -512,7 +511,6 @@ const styles = StyleSheet.create({
   screenSubtitle: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   headerAction: { width: tokens.size.touchMin, height: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.support.profile.bg },
   profileCard: { marginBottom: tokens.spacing.md, padding: tokens.layout.cardPadding, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },
-  sectionTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary, marginBottom: tokens.spacing.md },
   optionalHeader: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm },
   sourceCard: { borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.surface, paddingHorizontal: tokens.spacing.md, marginTop: tokens.spacing.md, marginBottom: tokens.spacing.md },
   sourceHeader: { minHeight: tokens.size.touchMin + tokens.spacing.sm, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.md },

@@ -480,7 +480,6 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
             : journeySessionCountLabel(view.loggedSessions)} · {view.confirmedMilestones}/{program.steps.length} delmål</Text>
         </View>
         {view.allMilestonesConfirmed && !busy ? <>
-          <Text style={styles.noteCompact}>Alla delmål är bekräftade. Ni kan öva igen när ni vill.</Text>
           <Button variant="tertiary" label="Visa alla program" accessibilityLabel="Visa alla träningsprogram"
             onPress={() => { setOpenProgramId(null); setSelectedView('all'); }} />
         </> : null}
@@ -622,6 +621,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       const future = entry.state === 'upcoming';
       const confirmed = Boolean(entry.milestoneLabel);
       const repeat = active && Boolean(journeyView?.canLogSession && (confirmed || journeyView.currentStepSessions));
+      const receiptVisible = savedSession?.programId === program.id && savedSession.stepId === step.id;
       const stepLabel = entry.milestoneLabel ?? (repeat ? 'Pass sparat' : entry.statusLabel);
       const tint = confirmed ? tokens.colors.success : active ? tokens.colors.training.accent : tokens.colors.borderStrong;
       const legacyActivityMarked = Boolean(entry.legacyActivityLabel);
@@ -640,7 +640,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
             onCompleteAnimationStart={consumeCompletionAnimation} />
         </View>
         <View style={styles.timelineCopy}>
-          <Text style={styles.timelineStatus}>{stepLabel} · {entry.index + 1}/{entries.length}</Text>
+          <Text style={styles.timelineStatus}>{receiptVisible && !confirmed ? 'Steg ' : stepLabel + ' · '}{entry.index + 1}/{entries.length}</Text>
           <Text style={styles.timelineTitle}>{step.title}</Text>
           {!confirmed ? <Text style={styles.timelineInstruction} numberOfLines={2}>{trainingInstructionPreview(step.instruction)}</Text> : null}
           <Button variant="secondary" compact label={journeyView?.journey && !journeyView.canLogSession ? 'Visa övning' : repeat ? 'Öva igen' : 'Öva nu'}
@@ -768,7 +768,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
               {selectedActiveExercise && !selectedOperation && !compactExerciseStage && selectedJourneyView && selectedJourneyView.currentStepSessions > 0
                 ? <Text testID="training-step-sessions" style={styles.timelineStatus}>{journeySessionCountLabel(selectedJourneyView.currentStepSessions)}</Text> : null}
             </View>
-            {selectedJourneyData && selectedProgram && selectedJourneyView && !pendingProgressions[selectedProgram.id] ? <Progress value={selectedProgram.steps.length > 0 ? selectedJourneyView.confirmedMilestones / selectedProgram.steps.length * 100 : 0}
+            {selectedJourneyData && selectedProgram && selectedJourneyView && !pendingProgressions[selectedProgram.id] ? <Progress showLabel={false} value={selectedProgram.steps.length > 0 ? selectedJourneyView.confirmedMilestones / selectedProgram.steps.length * 100 : 0}
               label={journeyStepProgressLabel(selectedJourneyView.confirmedMilestones, selectedProgram.steps.length)} /> : null}
           </View> : null}
           {selectedStep && !compactExerciseStage ? <TrainingInstruction key={selectedStep.id} title={selectedStep.title} instruction={selectedStep.instruction} />

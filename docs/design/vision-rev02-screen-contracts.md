@@ -166,3 +166,19 @@ Start har ingen egen rev02-panel. Första statiska nativebildens skogsgröna yta
 ### Panel 6 · Repetition och avslut (TASSLA-TRAINING-15)
 
 Eriks bilder från 18 december styr status efter pass och delmål. Huvudkortet anger när programmet är klart och erbjuder Öva igen. Översikten visar sparade pass separat från bekräftade delmål. I tidslinjen väger bekräftelsen tyngre än senast besökt position. Föregående och Nästa är likvärdiga riktningsval. Det befintliga stora bildkortet och en direkt väg till repetition behålls framför rev02-panelens flera samtidiga rekommendationer för att göra återbesök enkelt.
+
+### Panel 4, 6, 8 och startflödet · TASSLA-CLARITY-16
+
+Efter Eriks markering 18 december används ett datum under Idag i dagslistan. I övningen visas position och pass ovanför stapeln. Delmål läses upp med stapeln och visas i översikten. När passkvittot syns upprepas inte sparbeskedet i tidslinjen. I Insikter namnger fliken diagramtypen, rubriken berättar vad som räknas och datumintervallet slutar på senaste observerade dag. Enskilda registreringar beskriver inte faktisk sovtid. Profilformuläret börjar med namnfältet, valfri kod markeras en gång och en eventuell kopplingsstatus får en separat rad. Bara vald inloggningsmetod visar vänteläge.
+
+## TASSLA-JOURNEY-17 · 2026-12-18
+
+Avvikelser för panel 1, 2, 4 och 7 efter Eriks önskemål. Dagens uppgifter ligger högt på Hem. Tre snabbloggar och Fler ersätter dubbletter av fliknavigeringen i produktvyn. Frågor i lavendel och kostråd i gult fälls ut på plats. Rubrik och ikon kompletterar färgen. Kostråden finns enbart i lokal granskning. Vår vecka leder till veckans Insikter. På Utveckling ligger Min hundresa direkt under åldern så att en vald vecka kan jämföras med verklig ålder.
+
+Dagsuppgifter och faslistor visar varsin lodrät stapel med egen nämnare. Framstegsdetaljen behåller sin egen sammanfattning. Vanliga frågor samlar biblioteket. Färger, foto, typografi och bottenmeny följer Tassla. Syntetiska jämförelser i daily3/rev17-1.png, rev17-2.png, rev17-4.png och rev17-7.png visar tidigare vy och ny vy. Olika testinnehåll och detaljlägen förekommer. Fysisk iPhone och slutligt visuellt godkännande återstår.
+
+## TASSLA-POLL-18 · 2026-12-18
+
+Panel 1 och 4 behåller uppgifternas prioritetsordning. Den lodräta stapeln är infälld, rundad och fyra punkter bred. I dagslistan börjar den under rubrikraden. Panel 7 har en större granskningskatalog. På Hem skiljer lila omröstning, blå fråga med redaktionellt svar och gult kostråd på tre olika syften med både färg, ikon och rubrik. Resultat från andra ägare hör enbart till omröstningen.
+
+Frågerutan är ett avgränsat undantag från utfällning på Hem. Ett svar i taget, fast röstknapp, synligt val mellan Igår och Idag samt högersvep till gårdagen. Stäng återgår till Hem. Vid avstängd röstning finns inga simulerade svar i appen. Slutligt visuellt godkännande på iPhone återstår.

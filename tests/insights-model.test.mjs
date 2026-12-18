@@ -28,7 +28,10 @@ test('strict parser accepts a local week with only observed dates and exact JSON
   assert.equal(parsed.days.length, 4);
   assert.equal(parsed.days.at(-1).peeCount, 2);
   assert.equal(parsed.periodEndExclusiveLocal, '2026-10-26');
-  assert.equal(model.insightsDateRange(parsed), '19 okt–22 okt');
+  assert.equal(model.insightsDateRange(parsed), '19 okt–22 okt 2026');
+  assert.equal(model.insightsDateRange({ ...parsed, periodStartLocal: parsed.observedThroughLocal }), '22 okt 2026');
+  assert.equal(model.insightsDateRange({ ...parsed, period: 'since_first_log', firstLogDay: '2025-12-29' }), '29 dec 2025–22 okt 2026');
+  assert.equal(model.insightsDateRange({ ...parsed, period: 'since_first_log', firstLogDay: null }), '');
   assert.deepEqual(model.insightVisibleTotals(parsed.days), { pee: 2, poop: 0, accident: 0, sleep: 0, awake: 0 });
 });
 

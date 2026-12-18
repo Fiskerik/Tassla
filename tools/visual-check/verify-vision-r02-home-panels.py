@@ -845,7 +845,7 @@ def verify_profile_density(browser) -> None:
         expect(name).to_be_visible()
         expect(breed).to_be_visible()
         expect(birth_date).to_be_visible()
-        create_heading = page.get_by_role('heading', name='Hundens uppgifter', exact=True).bounding_box()
+        create_heading = page.get_by_role('heading', name='Hundens profil', exact=True).bounding_box()
         name_box = name.bounding_box()
         kennel_entry = page.get_by_text('Kennelkod', exact=False).first.bounding_box()
         record(f'Profile create presents essential fields before optional kennel details at {width}×{height}',
@@ -853,7 +853,8 @@ def verify_profile_density(browser) -> None:
                and create_heading['y'] < name_box['y'] < kennel_entry['y']
                and page.evaluate('document.documentElement.scrollWidth <= innerWidth') and not page_errors,
                {'heading': create_heading, 'name': name_box, 'kennel': kennel_entry, 'page_errors': page_errors})
-        expect(page.get_by_text('Valfritt', exact=True)).to_be_visible()
+        expect(page.get_by_text('Valfritt', exact=True)).to_have_count(0)
+        expect(page.get_by_role('button', name=re.compile('Kennelkod.*valfritt'))).to_be_visible()
         if REVIEW:
             expect(page.get_by_text('Granskningsdata', exact=True)).to_have_count(0)
         page.screenshot(path=str(OUT / f'profile-create-{width}x{height}.png'), full_page=True)
@@ -864,11 +865,11 @@ def verify_profile_density(browser) -> None:
     page.on('pageerror', lambda error: page_errors.append(str(error)))
     page.goto(profile_url(), wait_until='networkidle')
     active_dog = page.get_by_role('button', name='Byt hund. Aktiv hund: Luna', exact=True)
-    form_heading = page.get_by_role('heading', name='Hundens uppgifter', exact=True)
+    first_field = page.get_by_role('textbox', name='Hundens namn', exact=True)
     expect(active_dog).to_be_visible()
-    expect(form_heading).to_be_visible()
+    expect(first_field).to_be_visible()
     dog_y = active_dog.bounding_box()['y']
-    form_y = form_heading.bounding_box()['y']
+    form_y = first_field.bounding_box()['y']
     name = page.get_by_role('textbox', name='Hundens namn', exact=True)
     name.fill('Luna utkast')
     page.wait_for_function('window.__profileExitSnapshot?.profileDirty === true')

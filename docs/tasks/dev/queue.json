@@ -18313,6 +18313,241 @@
         }
       ],
       "next_step": "Egen granskning av alla skrivvägar, återgång, bildjämförelse och separat bekräftelse. Ingen fysisk iPhone eller live-data."
+    },
+    {
+      "id": "TASSLA-CLARITY-16",
+      "title": "En uppgift en gång från inloggning till träningspass",
+      "risk": "L",
+      "base_commit": "51ea128ca835f729261bfbf0a056589db425b033",
+      "status": "done",
+      "plan_version": "1",
+      "mvp_requirement": "Eriks bild och uppdrag att ta bort dubbelinformation i appen. Fortsatt start- och återbesöksprov.",
+      "plan": "docs/tasks/dev/TASSLA-CLARITY-16.md",
+      "write_paths": [
+        "src/components/ui/Progress.tsx",
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/training/README.md",
+        "src/features/account/SignInScreenView.tsx",
+        "src/features/account/README.md",
+        "src/features/onboarding/ProfileScreen.tsx",
+        "src/features/onboarding/EditDogProfileScreen.tsx",
+        "src/features/home/DailyChecklistScreen.tsx",
+        "src/features/puppy-log/InsightsScreen.tsx",
+        "tools/visual-check/verify-training-continue-progress.py",
+        "tools/visual-check/verify-vision-r02-home-panels.py",
+        "tools/visual-check/app.tsx",
+        "tools/visual-check/verify-clarity.py",
+        "tests/ui-clarity.test.mjs",
+        "docs/releases/HISTORY-2026.md",
+        "src/features/puppy-log/insights-model.ts",
+        "tests/insights-model.test.mjs",
+        "tests/training-progression-ui.test.mjs"
+      ],
+      "depends_on": [
+        "TASSLA-TRAINING-15"
+      ],
+      "acceptance": [
+        "Övningen visar position, antal pass och en stapel utan extrarad. Behåll delmål för VoiceOver och i översikten.",
+        "Ett besked för vald inloggning, profil utan dubbla etiketter samt en datum- och diagramrubrik per vy. Bevara samtycken, hämtning, avbrott och fel."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Egen avgränsning till presentation och prov. Behåll delmålets faktiska värde oberoende av stegnummer."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Syntetiska föreprov sparade. Bevara avbrott, återläsning och frivilliga val."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Samma uppgift visas en gång i övning, dagslista, Insikter och startflöde. Alla deklarerade filer kontrollerade."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Erik. 975 test, 32 före- och efterlägen, 36 riktade kontroller, återbesök, kontoavbrott och osignerad iOS-export."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning av synlig status och uppläsbar etikett. Testad med syntetiska data. iPhone med VoiceOver kvarstår."
+        }
+      ],
+      "next_step": "Egen granskning av synlig status och uppläsbar etikett. Testad med syntetiska data. iPhone med VoiceOver kvarstår."
+    },
+    {
+      "id": "TASSLA-JOURNEY-17",
+      "title": "Hem, dagliga frågor, Min hundresa och Vår vecka",
+      "risk": "M",
+      "base_commit": "51ea128ca835f729261bfbf0a056589db425b033",
+      "status": "done",
+      "plan_version": "1",
+      "mvp_requirement": "Eriks fyra referensbilder samt uttrycklig beställning av 1–3, inklusive direktlogg.",
+      "plan": "docs/tasks/dev/TASSLA-JOURNEY-17.md",
+      "write_paths": [
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/ProductWorkspace.tsx",
+        "src/features/home/DevelopmentScreen.tsx",
+        "src/features/home/DailyChecklistScreen.tsx",
+        "src/features/home/HomeQuickLog.tsx",
+        "src/features/home/journey-week.ts",
+        "src/features/home/README.md",
+        "src/features/knowledge/DailyTips.tsx",
+        "src/features/knowledge/daily-tips.ts",
+        "src/features/knowledge/FAQScreen.tsx",
+        "src/features/knowledge/PuppyChecklistScreen.tsx",
+        "src/features/knowledge/README.md",
+        "src/components/ui/VerticalProgress.tsx",
+        "docs/content/daily-tips-v1.json",
+        "tools/visual-check/app.tsx",
+        "tools/visual-check/verify-journey-daily.py",
+        "tests/journey-daily.test.mjs",
+        "tests/home-vision.test.mjs",
+        "tests/daily-activity-ui.test.mjs",
+        "tests/daily-checklist-screen.test.mjs"
+      ],
+      "depends_on": [
+        "TASSLA-CLARITY-16"
+      ],
+      "acceptance": [
+        "En fråga och ett kostråd från behörigt urval per lokal dag med svar och källor. Utkast endast i granskning.",
+        "Separata vertikala staplar för dagsuppgifter och faslistor med bekräftad status.",
+        "Snabblogg med återhämtning, veckobläddring utan ändrad ålder, summera enbart säker veckodata."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Granskningsläge för nya råd. Behåll operationer och gränser mellan hund, dag och fas."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Skrivare Codex, avstämning per användarresa."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Kort, direktlogg, åldersveckor, återblick och vertikala staplar. Kod och tester klara för egen kontroll enligt ägarens instruktion."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Erik. pnpm check 979 av 979. Syntetisk RN Web i fyra bredder, 53 bilder i granskning och 4 i publikt läge. Osignerad iOS-export. Ingen fysisk enhet."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning enligt ägarens instruktion. 20 skrivvägar, plan, rapport, skärmkontrakt och kö kontrollerade. Lokal kontroll klar. Utkast kvar för veterinärgranskning. Enhetsprov och publicering ingår inte."
+        }
+      ],
+      "next_step": "Egen granskning enligt ägarens instruktion. 20 skrivvägar, plan, rapport, skärmkontrakt och kö kontrollerade. Lokal kontroll klar. Utkast kvar för veterinärgranskning. Enhetsprov och publicering ingår inte."
+    },
+    {
+      "id": "TASSLA-POLL-18",
+      "title": "Dagens fråga, större bibliotek och mjukare liststapel",
+      "risk": "H",
+      "base_commit": "51ea128ca835f729261bfbf0a056589db425b033",
+      "status": "done",
+      "plan_version": "1",
+      "mvp_requirement": "Eriks uttryckliga uppdrag och godkända begränsningar för frivillig omröstning.",
+      "plan": "docs/tasks/dev/TASSLA-POLL-18.md",
+      "write_paths": [
+        "src/components/ui/VerticalProgress.tsx",
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/ProductWorkspace.tsx",
+        "src/features/knowledge/FAQScreen.tsx",
+        "src/features/knowledge/DailyTips.tsx",
+        "src/features/knowledge/daily-tips.ts",
+        "src/features/knowledge/DailyPoll.tsx",
+        "src/features/knowledge/daily-poll.ts",
+        "src/features/knowledge/poll-api.ts",
+        "src/features/knowledge/README.md",
+        "docs/content/daily-tips-v1.json",
+        "supabase/migrations/202612180001_daily_poll.sql",
+        "supabase/tests/daily-poll.sql",
+        "supabase/daily-poll-retention-job.sql",
+        "supabase/README.md",
+        "tests/journey-daily.test.mjs",
+        "tests/daily-poll.test.mjs",
+        "tools/visual-check/app.tsx",
+        "tools/visual-check/verify-journey-daily.py",
+        "tools/visual-check/verify-poll.py",
+        "src/features/home/DailyChecklistScreen.tsx"
+      ],
+      "depends_on": [
+        "TASSLA-JOURNEY-17"
+      ],
+      "acceptance": [
+        "En infälld lodrät stapel med bekräftat värde.",
+        "Fler hundfrågor och kostråd i granskning, ingen appfråga.",
+        "En frivillig röst per konto och svensk dag, inga hunddata, gårdagens summering vid minst fem svar via knapp och svep."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Arkitektur och kritik beaktade. Separat dagsspärr, stängd gårdag, lokal kod utan aktivering."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Codex skriver tre avgränsade delar. Granskning av röster före SQL."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Tre lokala delar, uppdaterade tester och guider. SQL provat på isolerad PGlite. Ingen extern aktivering."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Erik. 983 tester, lokala SQL-prov, 71 syntetiska skärmbilder och osignerad iOS-export."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning och säkerhetskontroll för lokal implementation klar. Verklig insamling, distribution och veterinärpublicering är avstängda."
+        }
+      ],
+      "next_step": "Egen granskning och säkerhetskontroll för lokal implementation klar. Verklig insamling, distribution och veterinärpublicering är avstängda."
     }
   ]
 }

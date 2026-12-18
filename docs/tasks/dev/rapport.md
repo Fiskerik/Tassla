@@ -1703,3 +1703,27 @@ Laddningsvy, kopplingar, guide, test och provyta enligt kön. Historiken registr
 ## TASSLA-TRAINING-15 · 2026-12-18
 
 Programmet klart, Öva igen, bekräftade steg och likvärdig Föregående/Nästa. Hem speglar klart program. Skrivvägar enligt kön. Egen QA och granskning enligt Erik. pnpm check 973/973, git diff --check och kövalidering. RN Web med syntetiska data gav 9 prov för avslut och 11 för pass. Bland annat 3/3, repetition, 4 sparade pass, ångra till 2/3 med 4 pass kvar. Jämförelse med panel 6 och Eriks bilder. Lokalt före/efter i daily3/traning.html och rev15.png. Osignerad iOS-export med laddning och träning, 84 filer inklusive paketet enligt metadata. Ingen verifiering med verkligt konto, signerad app, fysisk iPhone eller TestFlight. Ingen push av paket 14–15. Nästa prov är kallstart, hundhämtning och repetition med sparad historik på iPhone.
+
+## TASSLA-CLARITY-16 · 2026-12-18
+
+Bas 51ea128ca835f729261bfbf0a056589db425b033 på codex/astra-mods. Faktiska filer enligt kön, även insiktsmodell och tester för datum och bekräftat steg. Därutöver plan, rapport, kö och skärmkontrakt. Historik för push av paket 14 och 15. Egen granskning av synliga etiketter, statusägare och återgång enligt ägarens instruktion. Dubbla textrader, två oanvända rubrikstilar och gammal lokal status efter öppnad webbläsare borttagna. Inga ändrade råd, behörigheter, dataskrivningar eller beroenden.
+
+Före och efter i 32 syntetiska RN Web-lägen från start och profil via Hem, dagsplan, Logg, Träning, Kunskap och Utveckling till Mer, Hälsa, PDF, påminnelser och konto. Panel 4, 6 och 8 jämförda i daily3/rev16-*.png. Lokalt galleri daily3/oversikt.html med fem före/efter-par. I 390 × 844 ryms hela säkerhetstexten i den avbildade övningen. Övriga övningar kan behöva rullning. Ett synligt datum i dagskortet ersätter andra Idag. Diagrammen behåller tidsenhet, gräns för observation och aktuell markering.
+
+pnpm check 975/975. verify-clarity 36 kontroller i 375 × 667, 390 × 844, 402 × 874 och 430 × 932. Mätt stapelandel och uppläsbar etikett för steg 2 med ett delmål och steg 3 med tre. Även verify-training-continue-progress, verify-training-session-flow, verify-training-completion och verify-log-insights-motion passerade. Separat lokalt prov av AppFlow med simulerad startlänk, autentisering, hundhämtning och ersatta destinationsvyer. Fel och nytt försök, sent svar från förra kontot, tom profil och utloggning provade. Osignerad Expo-export för iOS i dist/ios-clarity-16. Hermes och alla 83 resurser fanns. Inga iPhone-, VoiceOver-, verkliga konto-, databas- eller TestFlight-prov. Nästa prov är kallstart på iPhone med långsam hämtning och därefter återbesök i ett tidigare bekräftat träningssteg, med uppläsning och avbrott. Ändringarna är lokala.
+
+## 2026-12-18 · TASSLA-JOURNEY-17 · lokal kontroll
+
+Bas 51ea128ca835f729261bfbf0a056589db425b033. Ändringar enligt kö och plan med HomeQuickLog, DailyTips, VerticalProgress, Min hundresa och Vår vecka. Befintliga lokala ändringar bevarade. Egen genomgång enligt ägarens tidigare instruktion. Avgränsad städning av färg- och texttokens, testimport, etiketter och delade beräkningar.
+
+pnpm check 979 av 979. Syntetiska RN Web-resor i 375, 390, 402 och 430 px. 53 granskningsbilder och fyra publika. Omstart, datumbyte, åldersval, 2/5 till 3/5, källor, sparat, ångra, dublett, osäkert utfall, nytt försök och öppning av Insikter med Vecka. Publik innehållskontroll och osignerad Expo-export för iOS till dist/ios-journey-17. Stickprov på utkaststrängar i den publika Hermes-filen och webbversionerna. Lokal demo i daily3/resan.html. Separat veterinärgranskning och enhetsprov med verklig datakoppling återstår. Ingen push, distribution eller extern publicering.
+
+### TASSLA-POLL-18 · 2026-12-18 · lokal kontroll
+
+Bas 51ea128ca835f729261bfbf0a056589db425b033. Ändringar i 21 skrivvägar enligt kön samt plan, rapport, skärmkontrakt och kö. Tidigare arbete kvar. Granskning i egen regi enligt Erik. Produkt, arkitektur, kritik, hundexpert, compliance och säkerhet beaktade. Kontoskydd verifierat i HomeScreen och API. Rensade gamla appfrågor, kortade rösttext och återanvände befintlig modal, status- och färgkomponenter.
+
+pnpm check 983/983. git diff --check och kövalidering. 53 bilder från vardagsresan, 14 från frågerutan och 4 från avstängt läge. RN Web 375, 390, 402 och 430 px. Högersvep, vänstersvep, flikval, fast knapp, återöppning, få svar, osäkert utfall och läsfel. Före/efter i daily3/rev18-1.png, rev18-4.png och rev18-7.png. Interaktivt prov i daily3/fragan.html. Uppmätt stapel 4 i stället för 8 punkter och 3/7 i båda lägen. Publik osignerad iOS-export till dist/ios-poll-18 med avstängd insamling.
+
+SQL-prov i isolerad PGlite 0.3.15 med förenklad auth och syntetiska roller. Nekade behörigheter, 4/5-gräns, återförsök, kontobyte, kontoradering, gallring och för gammalt datum. Separat felinjektion för transaktionsåterställning och anonym session. Extra prov med ersatt serverklocka matchade klientens rotation över 32 datum. Ingen samtidig körning med flera riktiga databasanslutningar, Supabase Auth/RLS i projektet, cron eller fysisk iPhone är verifierad.
+
+Nästa åtgärd före aktivering är bedömning med Erik och jurist av ändamål, rättslig grund, integritetsinformation och små svarskategorier. Följ supabase/README.md för behörigheter och bevis på gallring i avskild miljö. Namngiven veterinär ska granska utkast före publicering. Ingen commit, push eller fjärrändring.

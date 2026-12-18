@@ -16,16 +16,17 @@ export function SignInScreenView({ cancelGoogleSignIn, googlePending, sendMagicL
   status: 'loading' | 'signedOut' | 'signedIn' | 'unavailable';
 }) {
   const [email, setEmail] = useState('');
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<'sent' | 'error' | 'google-opened' | 'google-error' | null>(null);
+  const [pending, setPending] = useState<'google' | 'email' | null>(null);
+  const busy = pending !== null;
+  const [message, setMessage] = useState<'sent' | 'error' | 'google-error' | null>(null);
   const operationInFlight = useRef(false);
   const validEmail = /^\S+@\S+\.\S+$/.test(email.trim());
 
   async function requestLink() {
-    if (!validEmail || operationInFlight.current) return;
+    if (!validEmail || googlePending || status === 'unavailable' || operationInFlight.current) return;
     operationInFlight.current = true;
     Keyboard.dismiss();
-    setBusy(true);
+    setPending('email');
     setMessage(null);
     try {
       setMessage(await sendMagicLink(email) ? 'sent' : 'error');
@@ -33,23 +34,23 @@ export function SignInScreenView({ cancelGoogleSignIn, googlePending, sendMagicL
       setMessage('error');
     } finally {
       operationInFlight.current = false;
-      setBusy(false);
+      setPending(null);
     }
   }
 
   async function requestGoogle() {
-    if (operationInFlight.current || status === 'unavailable') return;
+    if (googlePending || operationInFlight.current || status === 'unavailable') return;
     operationInFlight.current = true;
     Keyboard.dismiss();
-    setBusy(true);
+    setPending('google');
     setMessage(null);
     try {
-      setMessage(await signInWithGoogle() ? 'google-opened' : 'google-error');
+      if (!await signInWithGoogle()) setMessage('google-error');
     } catch {
       setMessage('google-error');
     } finally {
       operationInFlight.current = false;
-      setBusy(false);
+      setPending(null);
     }
   }
 
@@ -63,7 +64,7 @@ export function SignInScreenView({ cancelGoogleSignIn, googlePending, sendMagicL
       </View>
     </View>
     {signOutWarning && <MessageCard tone="error">{signOutWarning}</MessageCard>}
-    <PrimaryButton title={busy ? 'Öppnar Google…' : 'Fortsätt med Google'} disabled={busy || googlePending || status === 'unavailable'} onPress={() => { void requestGoogle(); }} />
+    <PrimaryButton title={pending === 'google' && !googlePending ? 'Öppnar Google…' : 'Fortsätt med Google'} disabled={busy || googlePending || status === 'unavailable'} onPress={() => { void requestGoogle(); }} />
     {googlePending && <MessageCard>Fortsätt i webbläsaren och återvänd hit.</MessageCard>}
     {googlePending && <SecondaryButton title="Avbryt Google-inloggning" onPress={cancelGoogleSignIn} />}
     <View style={styles.emailCard}>
@@ -75,11 +76,10 @@ export function SignInScreenView({ cancelGoogleSignIn, googlePending, sendMagicL
       <FormField autoCapitalize="none" autoComplete="email" keyboardType="email-address" label="E-postadress"
         onChangeText={(value) => { setEmail(value); setMessage(null); }} onSubmitEditing={requestLink}
         placeholder="namn@exempel.se" returnKeyType="done" textContentType="emailAddress" value={email} />
-      <SecondaryButton title={busy ? 'Skickar länk…' : 'Skicka inloggningslänk'} disabled={!validEmail || busy || googlePending || status === 'unavailable'} onPress={() => { void requestLink(); }} />
+      <SecondaryButton title={pending === 'email' ? 'Skickar länk…' : 'Skicka inloggningslänk'} disabled={!validEmail || busy || googlePending || status === 'unavailable'} onPress={() => { void requestLink(); }} />
     </View>
     {message === 'sent' && <MessageCard>Om adressen kan ta emot mejl kommer en inloggningslänk strax. Öppna den på den här enheten.</MessageCard>}
     {message === 'error' && <MessageCard tone="error">Det gick inte att skicka länken just nu. Kontrollera adressen och försök igen om en stund.</MessageCard>}
-    {message === 'google-opened' && <MessageCard>Fortsätt i webbläsaren och återvänd hit när du är klar. Om du avbryter kan du försöka igen eller använda e-postlänken.</MessageCard>}
     {message === 'google-error' && <MessageCard tone="error">Google-inloggningen kunde inte startas. Försök igen eller använd e-postlänken.</MessageCard>}
     {status === 'unavailable' && <MessageCard tone="error">Inloggningen är inte tillgänglig just nu. Försök igen senare.</MessageCard>}
   </AppScreen>;

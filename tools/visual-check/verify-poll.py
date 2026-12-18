@@ -1,0 +1,83 @@
+"""Exercise the synthetic poll, including real touch drags and recovery."""
+import os
+from pathlib import Path
+from playwright.sync_api import expect, sync_playwright
+
+base = os.environ['TASSLA_UI_BASE_URL'].rstrip('/') + '/?screen=home&ageExample=week20'
+out = Path(os.environ['TASSLA_UI_EVIDENCE'])
+out.mkdir(parents=True, exist_ok=True)
+errors = []
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.environ.get('TASSLA_UI_CHROMIUM'))
+    for width, height in [(390, 844), (375, 667), (402, 874), (430, 932)]:
+        page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=True, locale='sv-SE')
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        page.set_default_timeout(3900)
+        by_id = page.get_by_test_id
+        cdp = page.context.new_cdp_session(page)
+
+        def open_poll(scenario='normal'):
+            page.goto(base + '&poll=' + scenario)
+            by_id('daily-poll').click()
+            expect(by_id('poll-content')).to_be_visible()
+
+        def capture(name):
+            page.wait_for_timeout(330)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            page.screenshot(path=out / f'poll-{name}-{width}.png')
+            print('PASS', name, width, flush=True)
+
+        def swipe(right):
+            box = by_id('poll-content').bounding_box()
+            y = box['y'] + 88
+            for i in range(10):
+                fraction = (i if right else 9 - i) / 12 + 0.1
+                cdp.send('Input.dispatchTouchEvent', {
+                    'type': 'touchMove' if i else 'touchStart',
+                    'touchPoints': [{'x': box['x'] + fraction * box['width'], 'y': y}],
+                })
+                page.wait_for_timeout(22)
+            cdp.send('Input.dispatchTouchEvent', {'type': 'touchEnd', 'touchPoints': []})
+
+        open_poll()
+        vote = page.get_by_role('button', name='Rösta', exact=True)
+        expect(vote).to_be_disabled()
+        box = vote.bounding_box()
+        assert box['y'] + box['height'] <= height
+        capture('today')
+        swipe(True)
+        expect(by_id('poll-results')).to_be_visible()
+        capture('yesterday')
+        expect(page.get_by_role('radio')).to_have_count(0)
+        swipe(False)
+        page.get_by_role('radio').first.click()
+        expect(vote).to_be_enabled()
+        vote.click()
+        expect(by_id('poll-content')).to_contain_text('Din röst är räknad')
+        capture('receipt')
+        page.get_by_role('button', name='Stäng', exact=True).last.click()
+        by_id('daily-poll').click()
+        expect(by_id('poll-content')).to_contain_text('Din röst är räknad')
+        page.get_by_role('tab', name='Igår, visa resultat').click()
+        expect(by_id('poll-results')).to_be_visible()
+        page.get_by_role('tab', name='Idag, visa frågan').click()
+        expect(vote).to_have_count(0)
+        if width == 390:
+            open_poll('few')
+            page.get_by_role('tab', name='Igår, visa resultat').click()
+            expect(by_id('poll-content')).to_contain_text('Minst fem behövs')
+            expect(by_id('poll-results')).to_have_count(0)
+            capture('few')
+            open_poll('uncertain')
+            page.get_by_role('radio').first.click()
+            vote.click()
+            expect(by_id('poll-content')).to_contain_text('Vi vet inte')
+            page.get_by_role('button', name='Kontrollera omröstningen').click()
+            expect(by_id('poll-content')).to_contain_text('Din röst är räknad')
+            open_poll('error')
+            expect(by_id('poll-content')).to_contain_text('Kunde inte hämta')
+            expect(by_id('poll-results')).to_have_count(0)
+            capture('error')
+        page.close()
+    browser.close()
+    assert not errors, errors

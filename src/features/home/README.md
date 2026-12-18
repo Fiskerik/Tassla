@@ -133,3 +133,13 @@ Vid skapande och redigering fokuserar Lägg till punkt det nya fältet. Redigeri
 ## Rörelse i Framsteg
 
 Framstegsikonen lyfter och går tillbaka när en avbockning från Hem bekräftats för samma punkt. DailyActivityItem använder useConfirmedCheckFeedback för att förbruka användarens avsikt en gång. Hem animerar ikonen i ProgressControl medan antal och tryckyta ligger still. Minska rörelse avbryter och återställer. Ett läst värde eller en avmarkering startar ingen puls. Inga nya inställningar behövs. Kör verify-log-insights-motion.py och pnpm check. Kontrollera VoiceOver och fysisk haptik separat på telefon.
+
+## Hem, Min hundresa och Vår vecka
+
+Produktvyn i ProductWorkspace skickar befintliga loggoperationer till HomeQuickLog. Kiss, Bajs och Mat följer Loggs dublettkontroll. Fler öppnar Logg. En osäker operation behåller sitt id vid kontroll. Kvitto och Ångra gäller en loggning från Hem. Den äldre genvägsraden finns kvar i fristående vyer utan skrivkoppling.
+
+journey-week.ts räknar två intervall. Vår vecka går från lokal måndag till idag och länkar till Insikter med Vecka valt. Loggen får räknas vid hel läsning eller när hämtningen passerat periodens första dag. Träning kräver färdig progression utan väntande operation. Underlag som saknas ger ingen nolla. Hem använder hundens id, bekräftade händelser och en eventuell promenad som minne.
+
+Utveckling visar veckor räknade från födelsedatumet. Bläddring fram till fyra veckor framåt påverkar bara Min hundresa. Aktuell fasläsning och den verkliga åldern ligger kvar. Innehållet kommer från publicerade faslistor eller en enkel reflektionsfråga. Aktiviteter kan återkomma inom samma fas. Ingen ny lagring. Okänd ålder döljer veckoväljaren.
+
+Kör pnpm check och tools/visual-check/verify-journey-daily.py mot den syntetiska RN Web-vyn. Använd TASSLA_UI_REVIEW=true vid bygge för granskningsläget. För publikt prov bygg med false och kör kontrollen med TASSLA_PUBLIC_CHECK=true. Testet använder TASSLA_UI_BASE_URL och TASSLA_UI_EVIDENCE.

@@ -139,6 +139,7 @@ import { KnowledgeScreen } from '../knowledge/KnowledgeScreen';
 import { checklistMemoryScope, keepChecklistMemoryForScope, updateChecklistMemory, type PendingChecklistMemory } from '../knowledge/checklist-intent';
 import { checklistReadCacheScope, clearChecklistReadCache, keepChecklistReadCacheForScope } from '../knowledge/checklist-data';
 import { CHECKLIST_DESTINATION_ID, FAQ_DESTINATION_ID, REVIEW_TRAINING_GUIDES, REVIEW_TRAINING_PROGRAMS } from '../knowledge/review-content';
+import { pollRequest } from '../knowledge/poll-api';
 import { HomeScreen, type HomeDailyTrainingOption } from './HomeScreen';
 import { selectNextHomeTraining } from './home-training-suggestion';
 import { DevelopmentCatalogScreen } from './DevelopmentCatalogScreen';
@@ -1857,6 +1858,13 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   const progressionPendingByVersion = Object.fromEntries(Object.entries(pendingTrainingProgressions)
     .filter(([key]) => key.startsWith(progressionPendingPrefix))
     .map(([key, value]) => [key.slice(progressionPendingPrefix.length), value]));
+  const journeyHistory = {
+    dogId: dog.id, hasMore, loadedThrough: logLoadedThrough?.occurredAt ?? null,
+    events: visibleLogState === 'ready' && logDataLifetime === currentLogLifetime && !logRefreshing && !logRefreshError
+      && !logBusy && (!quickLogMutation || quickLogMutation.status === 'saved') ? displayEvents : null,
+    training: visibleTrainingState === 'ready' && training.progressionState === 'ready'
+      && Object.keys(progressionPendingByVersion).length === 0 ? training.progression : null,
+  };
   const unavailableSuggestionVersions = new Set([
     ...Object.keys(progressionPendingByVersion),
     ...training.progression.journeys.filter((journey) => journey.state === 'paused').map((journey) => journey.program_version_id),
@@ -3874,6 +3882,21 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       onRemoveTrainingFromDay={(row) => { void runDailyMutation(`remove-training:${row.id}`, () => removeTrainingSelection(client, row)); }}
       onGoTraining={() => navigateMainTab('training')} />;
     if (page === 'home') return <HomeScreen
+      history={journeyHistory}
+      onOpenWeek={() => {
+        navigateMainTab('log');
+        changeInsightsPeriod('week');
+        changeLogView('overview');
+      }}
+      quickLog={{ onAdd: addEvent, busy: logBusy, mutation: quickLogMutation, onRetry: retryLogMutation,
+        onCancel: cancelLogMutation, onUndo: (id) => { void undoQuickLog(id); } }}
+      poll={session?.user.id ? {
+        scope: session.user.id + ':' + accountGeneration,
+        day: localDateKeyAt(dailyClock, 'Europe/Stockholm') ?? homeToday,
+        request: process.env.EXPO_PUBLIC_TASSLA_DAILY_POLL_ENABLED === 'true'
+          ? pollRequest(client, () => isCurrentAccount(session.user.id, accountGeneration)) : undefined,
+      } : undefined}
+      publishedFaqs={visibleFaqState === 'ready' ? visibleFaqItems : []}
       dog={dog}
       ownedDogs={ownedDogs}
       onSelectDog={onSelectDog}
@@ -3980,6 +4003,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       onRetryContent={() => { void retryContent(); }}
     />;
     if (page === 'development' && session?.user.id) return <DevelopmentCatalogScreen
+      history={journeyHistory}
       key={currentSelectionKey}
       client={client}
       ownerId={session.user.id}

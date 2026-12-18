@@ -1,0 +1,384 @@
+{
+  "status": "draft",
+  "scope": "Friska hundar i Sverige. Utkast för lokal granskning. Veterinärgranskning återstår.",
+  "items": [
+    {
+      "id": "reward",
+      "category": "question",
+      "title": "Hur får jag hunden att göra om något bra?",
+      "answer": "Belöna beteendet du vill se. Undvik att skrämma hunden eller använda hårda korrigeringar.",
+      "source": "https://www.avsab.org/wp-content/uploads/2021/08/AVSAB-Humane-Dog-Training-Position-Statement-2021.pdf",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "teeth",
+      "category": "question",
+      "title": "Hur börjar jag borsta hundens tänder?",
+      "answer": "Vänj hunden stegvis vid en mjuk tandborste och tandkräm för hund. Använd inte människotandkräm.",
+      "source": "https://www.slu.se/universitetsdjursjukhuset/om-oss/varden-vi-erbjuder/specialistvard/tandmottagning/",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "accident",
+      "category": "question",
+      "title": "Valpen kissade inne. Vad gör jag?",
+      "answer": "Städa lugnt och rasta oftare. Bestraffa inte valpen. Belöna när den kissar ute.",
+      "source": "https://www.skk.se/globalassets/globala-filer/broschyrer/valkommen-valp-m54.pdf",
+      "puppyOnly": true,
+      "urgent": false
+    },
+    {
+      "id": "recall",
+      "category": "question",
+      "title": "Var börjar vi träna inkallning?",
+      "answer": "Börja i en lugn och säker miljö. Belöna varje gång hunden kommer till dig.",
+      "source": "https://www.skk.se/aga-hund/hundens-vardag/promenader/",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "rest",
+      "category": "question",
+      "title": "Behöver valpen vila så mycket?",
+      "answer": "Ja. Låt valpen sova ostört och håll de första dagarna lugna.",
+      "source": "https://www.skk.se/en/aga-hund/hundens-vardag/hundens-olika-aldrarfaser/",
+      "puppyOnly": true,
+      "urgent": false
+    },
+    {
+      "id": "alone",
+      "category": "question",
+      "title": "Hur börjar vi ensamhetsträna?",
+      "answer": "Börja med mycket korta stunder när hunden är trygg och lugn. Öka bara när den fortsätter att vara avslappnad.",
+      "source": "https://www.skk.se/aga-hund/hundens-vardag/ensamhetstraning/",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "car",
+      "category": "question",
+      "title": "Kan hunden vänta i bilen när det är varmt?",
+      "answer": "Nej. Lämna aldrig hunden i en varm bil. Vid misstänkt värmeslag, börja kyla med vatten och kontakta veterinär direkt.",
+      "source": "https://internt.slu.se/nyheter-originalen/2024/6/faror-med-overhettning/",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "complete",
+      "category": "food",
+      "title": "Vad betyder helfoder?",
+      "answer": "Välj helfoder för hundens livsfas. Kompletteringsfoder räcker inte som enda mat.",
+      "source": "https://jordbruksverket.se/djur/foder-och-produkter-fran-djur/foder/tillverka-foder-och-statistik-om-foder/tillverka-foder",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "chocolate",
+      "category": "food",
+      "title": "Choklad och kakao",
+      "answer": "Förvara choklad och kakao utom räckhåll. Försök inte framkalla kräkning hemma.",
+      "source": "https://www.slu.se/universitetsdjursjukhuset/om-oss/faror-runt-jul-och-andra-hogtider/",
+      "puppyOnly": false,
+      "urgent": true
+    },
+    {
+      "id": "vitamins",
+      "category": "food",
+      "title": "Behövs extra vitaminer?",
+      "answer": "Ge inte extra vitaminer eller mineraler utöver ett helfoder utan råd från veterinär. För mycket kan vara skadligt.",
+      "source": "https://wsava.org/wp-content/uploads/2020/01/Frequently-Asked-Questions-and-Myths.pdf",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "gum",
+      "category": "food",
+      "title": "Tuggummi med xylitol",
+      "answer": "Kontrollera även halstabletter och tandkräm. Xylitol kallas också björksocker. Förvara produkterna där hunden inte kommer åt dem.",
+      "source": "https://www.slu.se/universitetsdjursjukhuset/om-oss/faror-runt-jul-och-andra-hogtider/",
+      "puppyOnly": false,
+      "urgent": true
+    },
+    {
+      "id": "puppy-food",
+      "category": "food",
+      "title": "Foder till en växande valp",
+      "answer": "Välj helfoder för tillväxt. Fråga veterinär om valpen väntas bli storvuxen.",
+      "source": "https://www.merckvetmanual.com/management-and-nutrition/nutrition-small-animals/feeding-practices-in-small-animals",
+      "puppyOnly": true,
+      "urgent": false
+    },
+    {
+      "id": "home",
+      "category": "food",
+      "title": "Hemlagat som huvudfoder?",
+      "answer": "Be en veterinär med kunskap om näringslära om ett komplett recept. Specialkost behöver anpassas med veterinär.",
+      "source": "https://wsava.org/wp-content/uploads/2020/01/WSAVA-Nutrition-Assessment-Guidelines-2011-JSAP.pdf",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "grapes",
+      "category": "food",
+      "title": "Vindruvor, russin och lök",
+      "answer": "Ställ undan både fruktskålen och mat som innehåller lök. Vänta inte på symtom om hunden kan ha ätit något av detta.",
+      "source": "https://www.slu.se/universitetsdjursjukhuset/om-oss/faror-runt-jul-och-andra-hogtider/",
+      "puppyOnly": false,
+      "urgent": true
+    },
+    {
+      "id": "serving",
+      "category": "food",
+      "title": "Hur läser jag fodertabellen?",
+      "answer": "Börja med tillverkarens guide för exakt foder och livsfas. Följ hundens vikt och hull och justera vid behov.",
+      "source": "https://wsava.org/wp-content/uploads/2020/01/Frequently-Asked-Questions-and-Myths.pdf",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "meat",
+      "category": "food",
+      "title": "Rått kött i köket",
+      "answer": "Rått kött kan sprida smitta till både hund och människor. Välj ett säkert hanterat helfoder.",
+      "source": "https://avma.org/resources-tools/avma-policies/raw-or-undercooked-animal-source-protein-cat-and-dog-diets",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "treats",
+      "category": "food",
+      "title": "Räknas träningsgodis också?",
+      "answer": "Ja. Räkna även små belöningar när du ser över hur mycket godis hunden får under dagen.",
+      "source": "https://wsava.org/wp-content/uploads/2024/06/Feeding-treats-to-your-dog-v2.pdf",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "leash",
+      "category": "question",
+      "title": "Hur lär jag hunden att gå utan att dra?",
+      "answer": "Stanna mjukt när kopplet sträcks och belöna när hunden söker sig tillbaka och går nära dig.",
+      "source": "https://www.skk.se/aga-hund/hundens-vardag/promenader/",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "greet",
+      "category": "question",
+      "title": "Måste hunden hälsa på alla hundar?",
+      "answer": "Nej. Öva lugna passager och välj hundkompisar som ni känner och som fungerar bra tillsammans.",
+      "source": "https://www.skk.se/aga-hund/hundens-vardag/promenader/",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "biting",
+      "category": "question",
+      "title": "Vad gör jag när valpen biter i händer eller kläder?",
+      "answer": "Avsluta leken lugnt en kort stund och erbjud en leksak som valpen får bita i.",
+      "source": "https://www.skk.se/globalassets/globala-filer/broschyrer/valkommen-valp-m54.pdf",
+      "puppyOnly": true,
+      "urgent": false
+    },
+    {
+      "id": "explore",
+      "category": "question",
+      "title": "Hur vänjer jag valpen vid nya miljöer?",
+      "answer": "Låt valpen möta människor, djur, ljud och miljöer i trygga små steg. Öka inte om valpen visar rädsla eller vill undan.",
+      "source": "https://www.avsab.org/wp-content/uploads/2019/01/Puppy-Socialization-Position-Statement-FINAL.pdf",
+      "puppyOnly": true,
+      "urgent": false
+    },
+    {
+      "id": "handling",
+      "category": "question",
+      "title": "Hur tränar jag hunden på att bli undersökt?",
+      "answer": "Öva kort och positivt på att röra tassar, öron och mun. Belöna lugn och avsluta medan hunden fortfarande är trygg.",
+      "source": "https://www.skk.se/aga-hund/halsa-och-skotsel/hantering-och-skotsel/",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "claws",
+      "category": "question",
+      "title": "Hur ofta ska jag kontrollera klorna?",
+      "answer": "Kontrollera klorna regelbundet och klipp vid behov. Be om praktisk hjälp om du är osäker.",
+      "source": "https://www.skk.se/aga-hund/halsa-och-skotsel/hantering-och-skotsel/",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "fur",
+      "category": "question",
+      "title": "Behöver alla hundar pälsvård?",
+      "answer": "Ja, men hur ofta beror på pälstyp. Borsta och reda ut pälsen så att tovor inte bildas.",
+      "source": "https://jordbruksverket.se/djur/hundar-katter-och-smadjur/hundar/sa-skoter-du-din-hund",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "activity",
+      "category": "question",
+      "title": "Behöver hunden aktivering varje dag?",
+      "answer": "Ja. Ge både fysisk och mental aktivitet, anpassad efter hundens ålder, storlek, hälsa och individ.",
+      "source": "https://jordbruksverket.se/djur/hundar-katter-och-smadjur/hundar/sa-skoter-du-din-hund",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "mental",
+      "category": "question",
+      "title": "Hur kan jag ge enkel mental aktivering?",
+      "answer": "Låt hunden söka efter en del av sin vanliga mat eller använda en lämplig aktiveringsleksak under uppsikt.",
+      "source": "https://jordbruksverket.se/download/18.75c31fb9181146aab3a4c9c9/1706261357612/Bilaga-till-checklista-hund-tga.pdf",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "bed",
+      "category": "question",
+      "title": "Vilken liggplats behöver hunden?",
+      "answer": "Ge hunden en ren, torr och mjuk plats där den kan ligga bekvämt i naturlig ställning.",
+      "source": "https://jordbruksverket.se/djur/hundar-katter-och-smadjur/hundar/sa-skoter-du-din-hund",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "outside",
+      "category": "question",
+      "title": "Behöver hunden komma ut varje dag?",
+      "answer": "Ja. Hundar behöver daglig utevistelse och motion. Valpar och äldre hundar behöver vanligtvis rastas oftare.",
+      "source": "https://jordbruksverket.se/djur/hundar-katter-och-smadjur/hundar/sa-skoter-du-din-hund",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "social",
+      "category": "question",
+      "title": "Behöver hunden social kontakt varje dag?",
+      "answer": "Ja. Ge daglig kontakt med människor och trygga sociala möten som passar den enskilda hunden.",
+      "source": "https://jordbruksverket.se/djur/hundar-katter-och-smadjur/hundar/sa-skoter-du-din-hund",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "wildlife",
+      "category": "question",
+      "title": "När behöver hunden vara kopplad i naturen?",
+      "answer": "Ha alltid kontroll på hunden. Mellan 1 mars och 20 augusti behöver den i praktiken oftast vara kopplad för att inte störa vilt. Lokala regler kan vara strängare.",
+      "source": "https://www.naturvardsverket.se/amnesomraden/allemansratten/sa-gor-vi-allemansratt/hundar-i-naturen",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "car-ride",
+      "category": "question",
+      "title": "Hur åker hunden säkert i bilen?",
+      "answer": "Säkra hunden med transportbur, lastgaller eller säkerhetsbälte anpassat för hund. Se också till att den har skugga och god ventilation.",
+      "source": "https://jordbruksverket.se/djur/hundar-katter-och-smadjur/hundar/transportera-hundar",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "water-access",
+      "category": "food",
+      "title": "Fri tillgång till vatten",
+      "answer": "Hunden ska ha fri tillgång till rent dricksvatten. Kontrollera oftare vid värme, aktivitet och kyla utomhus.",
+      "source": "https://jordbruksverket.se/djur/hundar-katter-och-smadjur/hundar/sa-skoter-du-din-hund",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "bowls",
+      "category": "food",
+      "title": "Rena mat- och vattenskålar",
+      "answer": "Håll skålar och redskap rena. Diska dem separat och noggrant om du hanterar rått eller obearbetat foder.",
+      "source": "https://www.sva.se/djurhaelsa/saekert-foder-och-vatten/hygienisk-kvalitet-vid-utfodring/rekommendationer-foer-faerskfoder/",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "quiet-meals",
+      "category": "food",
+      "title": "Matro i flerhundshushåll",
+      "answer": "Låt varje hund äta ostört så att konkurrens och stress kring maten undviks.",
+      "source": "https://jordbruksverket.se/djur/hundar-katter-och-smadjur/hundar/sa-skoter-du-din-hund",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "transition",
+      "category": "food",
+      "title": "Byt foder stegvis",
+      "answer": "Blanda in det nya fodret gradvis under ungefär 7–10 dagar. Gå långsammare om hundens mage reagerar.",
+      "source": "https://wsava.org/wp-content/uploads/2020/01/WSAVA-Nutrition-Assessment-Guidelines-2011-JSAP.pdf",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "condition",
+      "category": "food",
+      "title": "Följ vikt och hull",
+      "answer": "Kontrollera hundens vikt och hull regelbundet. Be veterinär om hjälp om hullet förändras eller är svårt att bedöma.",
+      "source": "https://wsava.org/wp-content/uploads/2020/01/WSAVA-Nutrition-Assessment-Guidelines-2011-JSAP.pdf",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "food-play",
+      "category": "food",
+      "title": "Använd maten som aktivering",
+      "answer": "Ta en del av dagens vanliga fodergiva till sök, träning eller en lämplig aktiveringsleksak i stället för att lägga till extra mat.",
+      "source": "https://jordbruksverket.se/download/18.75c31fb9181146aab3a4c9c9/1706261357612/Bilaga-till-checklista-hund-tga.pdf",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "puppy-meals",
+      "category": "food",
+      "title": "Måltider för valpen",
+      "answer": "Valpar behöver vanligtvis fler måltider per dag än vuxna hundar. Följ fodrets guide för rätt livsfas och anpassa efter individen.",
+      "source": "https://www.merckvetmanual.com/management-and-nutrition/nutrition-small-animals/feeding-practices-in-small-animals",
+      "puppyOnly": true,
+      "urgent": false
+    },
+    {
+      "id": "portions",
+      "category": "food",
+      "title": "Bestäm vem som ger maten",
+      "answer": "Kom överens i hushållet om vem som mäter upp och ger maten så att hunden inte får dubbla portioner.",
+      "source": "https://www.slu.se/universitetsdjursjukhuset/om-oss/varden-vi-erbjuder/allman-vard-smadjur/overvikt-hos-djur/",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "chews",
+      "category": "food",
+      "title": "Undvik ben och mycket hårda tugg",
+      "answer": "Ge inte kokta eller råa ben, horn, hovar eller andra mycket hårda tugg som kan skada tänder eller mag-tarmkanal.",
+      "source": "https://wsava.org/wp-content/uploads/2024/06/Feeding-treats-to-your-dog-v2.pdf",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "storage",
+      "category": "food",
+      "title": "Förvara fodret säkert",
+      "answer": "Följ förpackningens anvisningar. Förvara torrfoder svalt och torrt och kyl eller kasta öppnat våtfoder enligt etiketten.",
+      "source": "https://avma.org/resources-tools/pet-owners/petcare/safe-handling-pet-food-and-pet-treats",
+      "puppyOnly": false,
+      "urgent": false
+    },
+    {
+      "id": "leftovers",
+      "category": "food",
+      "title": "Matrester är inte vardagsmat",
+      "answer": "Ge inte matrester rutinmässigt. De kan rubba helfodrets balans och vissa människolivsmedel är farliga för hundar.",
+      "source": "https://wsava.org/wp-content/uploads/2024/06/Feeding-treats-to-your-dog-v2.pdf",
+      "puppyOnly": false,
+      "urgent": false
+    }
+  ]
+}
