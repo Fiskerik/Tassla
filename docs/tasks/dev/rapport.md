@@ -1695,3 +1695,11 @@ Mer öppnar Utveckling direkt eller via Hundprofil. Både läsning och återgån
 pnpm check 971/971, git diff --check och kövalidering utan fel. I RN Web med testdata gav verify-profile-journey 12 kontroller vid 375, 390, 402 och 430. verify-daily-journey passerade vid 390 och 375. Provat hundväljare, öppna och lämna redigering, valda flikar, guide med retur, okänd ålder, vuxen, lång ras, källor och oberoende återförsök. Vid Minska rörelse var fasbytet omedelbart. Före/efter i daily3/hundprofil.html, referens jämförd i daily3/rev13-development.png. Prov med och utan lästips använder olika syntetiska urval. Lokal osignerad iOS-export dist/ios-profile-13 med 82 resurser, granskningsinnehåll avstängt.
 
 Egen granskning enligt ägarens instruktion. Ingen commit eller push av denna del. Nästa prov är att på iPhone med testserver byta mellan två hundar, återläsa profilen, öppna en artikel från båda ingångarna och prova retur och VoiceOver. Verkligt hundbyte, signerad build och TestFlight har inte verifierats.
+
+## TASSLA-START-14 · 2026-12-18
+
+Laddningsvy, kopplingar, guide, test och provyta enligt kön. Historiken registrerar pushen av paket 12–13. Egen kontroll av diff, importvägar, inbyggd avbrottshantering och bildkälla. Inga nya beroenden eller väntetider. pnpm check 973/973. RN Web 12 kontroller vid 375/390/402/430, inklusive stilla start, rörelse, avbrott och utbyte till färdig vy. Lokalt före/efter i daily3/start.html. Ingen fysisk iPhone, verkligt konto eller TestFlight verifierad. Nästa steg är att rätta träningsstatus och stegnavigering enligt Eriks bilder.
+
+## TASSLA-TRAINING-15 · 2026-12-18
+
+Programmet klart, Öva igen, bekräftade steg och likvärdig Föregående/Nästa. Hem speglar klart program. Skrivvägar enligt kön. Egen QA och granskning enligt Erik. pnpm check 973/973, git diff --check och kövalidering. RN Web med syntetiska data gav 9 prov för avslut och 11 för pass. Bland annat 3/3, repetition, 4 sparade pass, ångra till 2/3 med 4 pass kvar. Jämförelse med panel 6 och Eriks bilder. Lokalt före/efter i daily3/traning.html och rev15.png. Osignerad iOS-export med laddning och träning, 84 filer inklusive paketet enligt metadata. Ingen verifiering med verkligt konto, signerad app, fysisk iPhone eller TestFlight. Ingen push av paket 14–15. Nästa prov är kallstart, hundhämtning och repetition med sparad historik på iPhone.

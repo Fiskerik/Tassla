@@ -18177,6 +18177,142 @@
         }
       ],
       "next_step": "Egen granskning av alla tre ytor, återgång och panel 2. Nästa prov på fysisk iPhone med VoiceOver, två hundar och återläst profil."
+    },
+    {
+      "id": "TASSLA-START-14",
+      "title": "Egen laddningsskärm för appstart och hunduppgifter",
+      "risk": "L",
+      "base_commit": "63e254709a9c0b58ac4c1f4a6c905d78cf545aa2",
+      "status": "done",
+      "plan_version": "1",
+      "mvp_requirement": "Eriks direkta uppdrag om animerad laddning under befintlig hämtning",
+      "plan": "docs/tasks/dev/TASSLA-START-14.md",
+      "write_paths": [
+        "src/startup/StartupLoading.tsx",
+        "src/startup/README.md",
+        "src/features/home/AppFlow.tsx",
+        "src/features/home/ProductWorkspace.tsx",
+        "tests/startup-loading.test.mjs",
+        "tools/visual-check/startup.tsx",
+        "tools/visual-check/verify-startup.py",
+        "docs/releases/HISTORY-2026.md"
+      ],
+      "depends_on": [
+        "TASSLA-PROFILE-13"
+      ],
+      "acceptance": [
+        "Tasslas valp och boll visar verklig väntan på konto och hund. Fel, nytt försök och färdig vy tar över direkt.",
+        "Statiskt vid Minska rörelse, uppläsbar status, ingen konstgjord väntan."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Egen granskning av befintliga väntelägen. Ingen ändring av konto, data eller native-start."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Samma motiv för hela laddningen med avbrytbar rörelse."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Laddningsvy och avbrott kopplade till befintlig hämtning."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Erik. 973 test och 12 visuella kontroller, inget telefonprov."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning av omfattning och före och efter. Verklig väntan avgör när innehållet tar över."
+        }
+      ],
+      "next_step": "Egen granskning av omfattning och före och efter. Verklig väntan avgör när innehållet tar över."
+    },
+    {
+      "id": "TASSLA-TRAINING-15",
+      "title": "Klara träningsprogram, repetition och enhetlig stegnavigering",
+      "risk": "L",
+      "base_commit": "63e254709a9c0b58ac4c1f4a6c905d78cf545aa2",
+      "status": "done",
+      "plan_version": "1",
+      "mvp_requirement": "Eriks tre bilder av sparat pass, bekräftade delmål och knappar",
+      "plan": "docs/tasks/dev/TASSLA-TRAINING-15.md",
+      "write_paths": [
+        "src/features/training/PublishedTrainingScreen.tsx",
+        "src/features/training/training-progression.ts",
+        "src/features/training/README.md",
+        "src/features/home/HomeScreen.tsx",
+        "tests/training-progression-model.test.mjs",
+        "tests/training-overview.test.mjs",
+        "tests/training-screen-policy.test.mjs",
+        "tools/visual-check/verify-training-completion.py",
+        "tests/training-progression-ui.test.mjs",
+        "tools/visual-check/verify-training-session-flow.py",
+        "tools/visual-check/app.tsx"
+      ],
+      "depends_on": [
+        "TASSLA-START-14"
+      ],
+      "acceptance": [
+        "Bekräftade steg syns som klara, alla delmål ger klart program. Sparat pass förblir separat.",
+        "Öva igen utan återställning. Ångra, paus, fel och pågående sparande bevaras.",
+        "Föregående och Nästa har samma storlek, stil och spegelvända pilar."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Egen granskning. Status härleds av befintliga bekräftelser, sparposition bevaras."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Reproducerat Nästa övning, Pågår och Aktivt steg trots 3 av 3 i syntetisk resa."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Sparstatus och stegnavigering implementerade. Dubbla statusrader och gamla knappstilar borttagna."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Erik. 973 test, 9 prov för avslut och 11 för pass. Osignerad Expo-export för iOS."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning av alla skrivvägar, återgång, bildjämförelse och separat bekräftelse. Ingen fysisk iPhone eller live-data."
+        }
+      ],
+      "next_step": "Egen granskning av alla skrivvägar, återgång, bildjämförelse och separat bekräftelse. Ingen fysisk iPhone eller live-data."
     }
   ]
 }

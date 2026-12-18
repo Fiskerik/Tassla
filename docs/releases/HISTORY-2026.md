@@ -832,3 +832,7 @@ Commit 7c465243460cd75c523b521811e7aea860a463f0 pushad till codex/astra-mods. Da
 ### TASSLA-DAILY-10, TASSLA-LOG-11 och INSIGHTS-UX-REVAMP-01 · 2026-12-17
 
 Commit b80cea007fac554b27c2e3e90e594fc7937e5364 pushad till codex/astra-mods. Direktval av rutiner, återkoppling vid bekräftad bock, loggens snabbval och sortering samt filtrerade Insikter. Git-hookarna körde pnpm check med 968 av 968 och diffkontroller före både commit och push. Lokal osignerad iOS-export provad separat. Ingen verifierad TestFlight-distribution eller fysisk iPhone.
+
+## 2026-12-18 · TASSLA-HEALTH-12 och TASSLA-PROFILE-13
+
+Hälsa, Hundprofil, Utveckling och Mer implementerade, lokalt provade och pushade till codex/astra-mods i `63e254709a9c0b58ac4c1f4a6c905d78cf545aa2`. Båda Git-kontrollerna körde pnpm check med 971 godkända test. TestFlight och signerad version okända.

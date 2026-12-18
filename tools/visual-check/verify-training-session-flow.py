@@ -20,7 +20,7 @@ with sync_playwright() as p:
         page.goto(f'{url_prefix}screen=training&trainingScenario=feedback&progression={progression}{query}')
         return open_step_in_page(page, step_title), page
     def open_step_in_page(page, step_title, expected_session_summary=None):
-        active_step = page.get_by_role('button', name=f'Öppna aktivt steg: {step_title}', exact=True)
+        active_step = page.get_by_role('button', name=re.compile(r'^(Öppna aktivt steg|Öva igen): ' + re.escape(step_title) + '$'))
         if not active_step.count():
             all_exercises = page.get_by_role('button', name='Alla övningar', exact=True)
             if all_exercises.count():
@@ -63,7 +63,7 @@ with sync_playwright() as p:
     expect(detail).to_have_count(0)
     assert [item['action']['kind'] for item in ops(page)]==['record_session']
     page.get_by_test_id('training-saved-session').get_by_role('button',name='Stäng passbekräftelsen').click()
-    detail=open_step_in_page(page,'Låt hunden välja kontakt','Pågående · 1 pass · 0 delmål')
+    detail=open_step_in_page(page,'Låt hunden välja kontakt','1 pass loggat · 0/3 delmål')
     fill_pass(detail,'Vi fortsätter öva')
     expect(detail.get_by_role('button',name='Avbryt passloggning',exact=True)).to_be_enabled()
     detail.get_by_role('button',name='Avbryt passloggning',exact=True).click()
@@ -75,7 +75,7 @@ with sync_playwright() as p:
     expect(detail).to_have_count(0)
     assert [item['action']['kind'] for item in ops(page)]==['record_session','record_session']
     page.get_by_test_id('training-saved-session').get_by_role('button',name='Stäng passbekräftelsen').click()
-    detail=open_step_in_page(page,'Låt hunden välja kontakt','Pågående · 2 pass · 0 delmål')
+    detail=open_step_in_page(page,'Låt hunden välja kontakt','2 pass loggade · 0/3 delmål')
     expect(detail.get_by_role('button',name=re.compile('^Logga ett träningspass till'))).to_be_visible()
     assert len(ops(page))==2, 'reopening the exact active step must preserve both saved passes'
     shot(page,'cancel-first-repeat-and-revisit-390x844')

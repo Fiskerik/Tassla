@@ -158,3 +158,11 @@ Från Mer leder **Planera** till en plan och **Registrera utfört** direkt till 
 Mer har en egen utvecklingsrad med ålder så att hundägaren slipper gå genom profilen. Mer förblir markerad även under läsning när användaren kommer därifrån. Hundprofil visar befintlig illustration och valfria sparade uppgifter om kön och förväntad hemkomst. Ingen personlig bild förutsätts. Passet behåller sin tidigare utformning.
 
 Den raka tidslinjen följer ägarens tidigare val. Vuxen får vuxenbilden dog-welcome.jpg. Läsrader återanvänder Kunskaps bilder och fasraden visar vald fas när en mall finns. Det synliga filtret Ålder har tillgänglighetsnamnet Utifrån ålder. Korta etiketter och centrerade val ger tre hela tryckytor även vid 375 punkter. [Provplan](../tasks/dev/TASSLA-PROFILE-13.md)
+
+### Stödvy · Laddning (TASSLA-START-14)
+
+Start har ingen egen rev02-panel. Första statiska nativebildens skogsgröna yta och valp fortsätter genom appens uppstart. En boll visar väntan utan procentsiffra eller låst minimitid. Tydlig text för kontostart respektive hundhämtning finns även med Minska rörelse. Tidigare rubrik och meddelandekort gav dubbla besked om samma laddning. Felvyn behåller Försök igen.
+
+### Panel 6 · Repetition och avslut (TASSLA-TRAINING-15)
+
+Eriks bilder från 18 december styr status efter pass och delmål. Huvudkortet anger när programmet är klart och erbjuder Öva igen. Översikten visar sparade pass separat från bekräftade delmål. I tidslinjen väger bekräftelsen tyngre än senast besökt position. Föregående och Nästa är likvärdiga riktningsval. Det befintliga stora bildkortet och en direkt väg till repetition behålls framför rev02-panelens flera samtidiga rekommendationer för att göra återbesök enkelt.

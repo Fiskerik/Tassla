@@ -70,6 +70,7 @@ export interface HomeTrainingProgressionSummary {
   activeStepTitle: string | null;
   loggedSessions: number;
   confirmedMilestones: number;
+  allMilestonesConfirmed: boolean;
 }
 
 export interface HomeTrainingJourneyDisplay {
@@ -153,9 +154,7 @@ export function trainingProgressionPresentation(
   const canPractice = journey.state !== 'paused' && stepIndex >= 0;
   return {
     journey,
-    // Older saved journeys may still carry the legacy maintenance state. Keep
-    // the user-facing status focused on whether the journey can be resumed.
-    stateLabel: journey.state === 'paused' ? 'Pausad' : 'Pågående',
+    stateLabel: journey.state === 'paused' ? 'Pausad' : allMilestonesConfirmed ? 'Programmet klart' : 'Pågående',
     activeStepId: stepIndex >= 0 ? journey.active_step_id : null,
     activeStepTitle: stepIndex >= 0 ? steps[stepIndex].title : null,
     loggedSessions: selected.sessions.length,
@@ -185,12 +184,14 @@ export function latestHomeTrainingSummary(
   if (!journey) return null;
   const program = programs.find((row) => row.id === journey.program_version_id);
   const step = program?.steps.find((row) => row.id === journey.active_step_id);
+  const view = trainingProgressionPresentation({ ...workspace, journeys: [journey] }, journey.program_version_id, program?.steps ?? []);
   return {
     journey,
     programTitle: program?.title ?? null,
     activeStepTitle: step?.title ?? null,
-    loggedSessions: workspace.sessions.filter((row) => row.journey_id === journey.id).length,
-    confirmedMilestones: new Set(workspace.milestones.filter((row) => row.journey_id === journey.id).map((row) => row.step_id)).size,
+    loggedSessions: view.loggedSessions,
+    confirmedMilestones: view.confirmedMilestones,
+    allMilestonesConfirmed: view.allMilestonesConfirmed,
   };
 }
 

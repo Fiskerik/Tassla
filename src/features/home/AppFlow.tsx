@@ -1,7 +1,8 @@
+import { StartupLoading } from '../../startup/StartupLoading';
 import { useEffect, useRef, useState } from 'react';
 import * as Linking from 'expo-linking';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { AppScreen, MessageCard, PageHeading, PrimaryButton } from '../../components/AppPrimitives';
+import { AppScreen, PageHeading, PrimaryButton } from '../../components/AppPrimitives';
 import { fetchOwnedDogs, type OwnedDog } from '../../data/app-data';
 import { DEV_PREVIEW_ENABLED } from '../account/preview-policy';
 import { SignInScreen } from '../account/SignInScreen';
@@ -26,17 +27,14 @@ export function AppFlow() {
     });
     return () => { active = false; subscription.remove(); };
   }, []);
-  if (!referralReady) return <AppScreen><MessageCard>Förbereder Tassla…</MessageCard></AppScreen>;
-  return DEV_PREVIEW_ENABLED ? <DevelopmentPreview /> : <AuthenticatedAppFlow />;
+  if (DEV_PREVIEW_ENABLED) return referralReady ? <DevelopmentPreview /> : <StartupLoading stage="launch" />;
+  return <AuthenticatedAppFlow referralReady={referralReady} />;
 }
 
-function AuthenticatedAppFlow() {
+function AuthenticatedAppFlow({ referralReady }: { referralReady: boolean }) {
   const { client, session, status, accountGeneration, isCurrentAccount } = useAuth();
 
-  if (status === 'loading') return <AppScreen>
-    <PageHeading title="Öppnar Tassla" description="Hämtar din hunds plats." />
-    <MessageCard>Öppnar Tassla…</MessageCard>
-  </AppScreen>;
+  if (!referralReady || status === 'loading') return <StartupLoading stage="launch" />;
   if (status === 'unavailable' || !client) return <AppScreen><PageHeading title="Tassla vilar en stund" description="Inloggningen är inte tillgänglig just nu. Försök igen senare." /></AppScreen>;
   if (status === 'signedOut' || !session) return <SignInScreen />;
   return <DogWorkspace key={session.user.id + ':' + accountGeneration} client={client} ownerId={session.user.id} accountGeneration={accountGeneration} isCurrentAccount={isCurrentAccount} />;
@@ -190,10 +188,7 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
     }
   }
 
-  if (state === 'loading') return <AppScreen>
-    <PageHeading title="Hundprofil" description="Hämtar hundens sparade uppgifter." />
-    <MessageCard>Hämtar hundens profil…</MessageCard>
-  </AppScreen>;
+  if (state === 'loading') return <StartupLoading stage="dogs" />;
   if (state === 'error') return <AppScreen>
     <PageHeading title="Vi kunde inte öppna profilen" description="Kontrollera anslutningen och försök hämta profilen igen." />
     <PrimaryButton title="Försök igen" onPress={() => { setState('loading'); setAttempt((count) => count + 1); }} />
@@ -230,5 +225,5 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
       onInitialStartGuideOpened={() => setStartGuideVisible(false)}
     />
   </>;
-  return <AppScreen><MessageCard>Öppnar hundens plats…</MessageCard></AppScreen>;
+  return <StartupLoading stage="finishing" />;
 }

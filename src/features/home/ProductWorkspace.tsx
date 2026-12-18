@@ -7,6 +7,7 @@ import * as ExpoCrypto from 'expo-crypto';
 import * as Notifications from 'expo-notifications';
 import { progressionAnalyticsEvent } from '../../analytics/training-progression-events';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { StartupLoading } from '../../startup/StartupLoading';
 import { AppScreen, MessageCard, PageHeading, PrimaryButton, QuietButton } from '../../components/AppPrimitives';
 import {
   deleteDogEvent,
@@ -3708,7 +3709,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     return () => subscription.remove();
   }, [page, profileReturnPage, setPage]);
 
-  if (!fontsLoaded && !fontError) return <AppScreen><MessageCard>Laddar Tasslas ikoner…</MessageCard></AppScreen>;
+  if (!fontsLoaded && !fontError) return <StartupLoading stage="finishing" />;
   if (fontError) return <AppScreen><MessageCard tone="error">Ikonerna kunde inte laddas. Starta om appen och försök igen.</MessageCard></AppScreen>;
 
   const pendingDailyWriteFromOtherLifetime = Boolean(pendingDailyWriteForOwner && pendingDailyWriteForOwner.phase !== 'resolved'

@@ -39,6 +39,7 @@ test('summary counts saved sessions and unique confirmed steps only for the sele
   assert.equal(summary.activeStepTitle, 'Börja lugnt');
   assert.equal(summary.loggedSessions, 1);
   assert.equal(summary.confirmedMilestones, 1);
+  assert.equal(summary.allMilestonesConfirmed, true);
 
   const byProgram = model.progressionForProgram(workspace, versionA);
   assert.equal(byProgram.journey.id, 'journey-a');
@@ -145,6 +146,9 @@ test('program completion requires every distinct published step for the same jou
   const a = mark('a', 'step-a1'), b = mark('b', 'step-a2');
   const view = (milestones, currentSteps = steps, journey = journeyA) => model.trainingProgressionPresentation({ journeys: [journey], sessions: [], milestones }, versionA, currentSteps);
   assert.equal(view([a, b]).allMilestonesConfirmed, true);
+  assert.equal(view([a, b]).stateLabel, 'Programmet klart');
+  assert.equal(view([a, b]).canLogSession, true);
+  assert.equal(view([a]).stateLabel, 'Pågående');
   assert.equal(view([a, b]).confirmedMilestones, 2);
   assert.equal(view([a]).allMilestonesConfirmed, false);
   assert.equal(view([a, { ...a, id: 'duplicate' }, mark('foreign', 'other')]).allMilestonesConfirmed, false);

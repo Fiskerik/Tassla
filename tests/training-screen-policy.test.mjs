@@ -175,7 +175,7 @@ test('session feedback is concise and only the latest positive pass offers an ex
 
 test('a journey has no pause or maintenance controls and only paused journeys offer resume', () => {
   assert.match(screen, /view\.canStartOrResume \? <>[\s\S]*?Återupptas vid: \{view\.activeStepTitle\}\.[\s\S]*?<Button label="Fortsätt med nästa övning"/);
-  assert.match(screen, /journeyView\?\.journey && !journeyView\.canLogSession \? 'Visa övning' : 'Öva nu'/);
+  assert.match(screen, /journeyView\?\.journey && !journeyView\.canLogSession \? 'Visa övning' : repeat \? 'Öva igen' : 'Öva nu'/);
   assert.doesNotMatch(screen, /label="Pausa träningsresan"/);
   assert.doesNotMatch(screen, /label="Sätt träningsresan i underhåll"/);
   assert.doesNotMatch(screen, /label="Pausa"/);
@@ -186,17 +186,18 @@ test('open feedback has no competing milestone or step navigation action', () =>
   assert.match(screen, /!feedbackPickerOpen \? <View style=\{styles\.journeyActions\}>/);
 });
 
-test('confirmed exercise status is concise, confirmation does not duplicate a success toast, and next is primary', () => {
+test('confirmed exercise status is concise, confirmation does not duplicate a success toast, and both directions share navigation styling', () => {
   assert.match(screen, /accessibilityLabel="Delmål markerat som klart"/);
   assert.match(screen, /styles\.confirmedMilestone\}>Klart<\/Text>/);
   assert.match(screen, /accessibilityLabel=\{`Ångra färdigmarkering för \$\{selectedStep\?\.title \?\? stepId\}`\}/);
   assert.match(screen, /styles\.undoLabel\}>Ångra<\/Text>/);
   assert.match(screen, /setSuccessMessage\(action\.kind === 'confirm_step' \|\| action\.kind === 'record_session' \? '' : confirmation\)/);
   assert.match(screen, /setSuccessMessage\(action\?\.kind === 'confirm_step' \|\| action\?\.kind === 'record_session' \? '' : progressionRetrySuccessMessage\(action\)\)/);
-  assert.match(screen, /journeyActions: \{ flexDirection: 'column', alignItems: 'stretch'/);
-  assert.match(screen, /accessibilityLabel="Fortsätt till nästa träningssteg"[\s\S]*?styles\.journeyNextText\}>Nästa<\/Text>/);
-  assert.match(screen, /journeyPreviousAction: \{ minHeight: tokens\.size\.touchMin/);
-  assert.match(screen, /accessibilityLabel="Backa till föregående träningssteg"[\s\S]*?styles\.journeyPreviousText\}>Föregående<\/Text>/);
+  assert.match(screen, /journeyActions: \{ flexDirection: 'row', flexWrap: 'wrap'/);
+  assert.equal(screen.match(/styles\.journeyNavAction,/g)?.length, 2);
+  assert.match(screen, /journeyNavAction: \{ flexGrow: 1, flexBasis: 140, minHeight: tokens\.size\.buttonHeight/);
+  assert.match(screen, /accessibilityLabel="Backa till föregående träningssteg"[\s\S]*?styles\.journeyNavText\}>Föregående<\/Text>/);
+  assert.match(screen, /accessibilityLabel="Fortsätt till nästa träningssteg"[\s\S]*?styles\.journeyNavText\}>Nästa<\/Text>/);
   assert.match(screen, /testID="training-exercise-banner"/);
   assert.match(screen, /testID="training-exercise-step-position" style=\{styles\.timelineStatus\}>Steg/);
   assert.match(screen, /label=\{journeyStepProgressLabel\(selectedJourneyView\.confirmedMilestones, selectedProgram\.steps\.length\)\}/);

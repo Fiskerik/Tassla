@@ -378,11 +378,11 @@ export function HomeScreen({ dog, content, contentState, events, logState = 'loa
 
     {compactJourney ? <Card variant="home"
       onPress={() => onOpenTrainingJourney?.(compactJourney.journey.program_version_id, compactJourney.journey.active_step_id)}
-      accessibilityLabel={`Fortsätt träningsresan: ${compactJourney.programTitle}, ${compactJourney.activeStepTitle}. ${loggedSessionsLabel(compactJourney.loggedSessions)}, ${milestonesLabel(compactJourney.confirmedMilestones)}.`}>
+      accessibilityLabel={`${compactJourney.allMilestonesConfirmed ? 'Programmet klart. Öva igen' : 'Fortsätt träningsresan'}: ${compactJourney.programTitle}, ${compactJourney.activeStepTitle}. ${loggedSessionsLabel(compactJourney.loggedSessions)}, ${milestonesLabel(compactJourney.confirmedMilestones)}.`}>
       <View style={styles.compactJourneyRow} testID="home-training-journey">
         <Ionicons name="paw" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
         <View style={styles.compactJourneyCopy}>
-          <Text style={styles.compactJourneyTitle} numberOfLines={2}>{compactJourney.activeStepTitle}</Text>
+          <Text style={styles.compactJourneyTitle} numberOfLines={2}>{compactJourney.allMilestonesConfirmed ? 'Programmet klart · Öva igen' : compactJourney.activeStepTitle}</Text>
           <Text style={styles.compactJourneyMeta} numberOfLines={2}>{compactJourney.programTitle} · {loggedSessionsLabel(compactJourney.loggedSessions)} · {milestonesLabel(compactJourney.confirmedMilestones)}</Text>
         </View>
         <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
