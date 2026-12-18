@@ -28,7 +28,7 @@ Kodankare: `src/features/home/HomeScreen.tsx`, `ProductWorkspace.tsx`, `daily-ac
 
 ## Panel 2 — Utveckling
 
-- **Uppgift/ingång:** förstå hundens aktuella ålder och kommande faser. Öppnas med **Utveckling** på Hem eller den fullbreda primärknappen **Visa utveckling** på Hundprofil. Återgå till samma ingång. Redigera och Byt hund har sekundära knappar.
+- **Uppgift/ingång:** förstå hundens aktuella ålder och kommande faser. Öppnas med **Utveckling** på Hem eller Mer, eller den fullbreda primärknappen **Visa utveckling** på Hundprofil. Återgå till samma ingång. Redigera och Byt hund har sekundära knappar.
 - **Komposition:** tillbaka och `{namn}s utveckling`, sedan det rundade porträttet med en gemensam ålders- och fasetikett. Valp och unghund har en tunn rak tidslinje direkt efter bilden. Vuxenvyn går direkt från foto till **Läs vidare**. Rekommenderade guider bildar en sammanhållen lista. **Förslag för fasen** är en separat stängd öppningsrad.
 - **Form och färg:** behåll bildmotivet och den varma bakgrunden. Åldersetikettens vita text har full opacitet och en mörkgrön bakgrund med cirka 80 procent opacitet. Etiketten ska gå att läsa över en ljus del av bilden. Tidslinjen har grön förfluten tid och en grön markör mot neutral bana. Ägarens raka tidslinje och placering på bilden från november ersätter referensbågen.
 - **Objekt och handling:** ålder härleds från befintligt födelsedatum. Tidslinjen visar kalenderålder fram till 24 månader. Guidens rad öppnar exakt befintlig publicerad version. Fasraden öppnar de tre uttryckliga kontextvalen och visar endast publicerade, versionerade förslag med källor.
@@ -108,7 +108,7 @@ Bevara funktioner, medicinsk information, kontoradering, samtycken, behörighete
 
 **Valfri startguide.** Efter bekräftad första hundprofil kan ägaren välja **Visa tips** eller hoppa över guiden. De fem stegen följer Hem, Logg, Träning, Kunskap och Mer. **Hoppa över** och **Klar** stänger guiden på aktuell flik. **Mer → Kom igång** börjar om på Hem. [Startguidens steg](../../src/features/onboarding/StartGuide.tsx) och [flikbyten](../../src/features/home/ProductWorkspace.tsx)
 
-**Planerad hälsa, Hundprofil, Tassla-pass och Betainfo.** Planens datum och status läses under namnet så att varje rad får plats. Hundprofil visar sparade uppgifter i samma visuella kortform som Tassla-passet. Födelsedatum får en egen rad i båda vyerna så att dagen hålls ihop med månad och år. **Redigera** öppnar formuläret. I Tassla-passets exportvy ligger **Välj vad som delas** efter förhandsvisningen och direkt före **Dela som PDF**. Betainfo visar innehållet som löpande avsnitt med kontakt och retur till Konto. [Uppgift och verifiering](../tasks/dev/APP-FEEDBACK-DEC12.md)
+**Planerad hälsa, Hundprofil, Tassla-pass och Betainfo.** Planens datum och status läses under namnet så att varje rad får plats. Hundprofil delar kortkomponent med Tassla-passet och har ett centrerat porträtt för att kännas igen från Mer. Födelsedatum får en egen rad i båda vyerna så att dagen hålls ihop med månad och år. **Redigera** öppnar formuläret. I Tassla-passets exportvy ligger **Välj vad som delas** efter förhandsvisningen och direkt före **Dela som PDF**. Betainfo visar innehållet som löpande avsnitt med kontakt och retur till Konto. [Uppgift och verifiering](../tasks/dev/APP-FEEDBACK-DEC12.md)
 
 ## Leveransmatris för nästa Codex-pass
 
@@ -148,3 +148,13 @@ TASSLA-DAILY-10. Under Hemmets tre första uppgifter ligger Visa listan och Plan
 TASSLA-LOG-11. Framsteg behåller sin tryckyta och räknare medan diagramikonen gör en kort rörelse efter en bekräftad avbockning. Anpassa i Logg öppnar snabbvalen utan att användaren behöver känna till långtryck. Visa dagshistorik i tidsordning med möjlighet att byta till nyast först. Behåll valt datum när användaren återvänder från Insikter.
 
 Insikter visar ett diagram åt gången så att det finns plats för verklig täckning och väg till händelserna. Knappen Visa detaljer leder till diagrammets kategori, Alla händelser till periodens samlade lista. Visa inte en observation för ett annat urval ovanför listan. Minska rörelse ersätter övergångarna med omedelbara lägesbyten. Jämför statisk färg och hierarki separat från rörelsemätningen.
+
+### Stödskärm · Hälsa
+
+Från Mer leder **Planera** till en plan och **Registrera utfört** direkt till historikformuläret. Båda valen syns ovanför listorna. Senaste vikten med datum och vågikon öppnar vikthistoriken även när listan med besök är lång. Visa laddning, fel och pågående kontroll i stället för en inaktuell vikt. Behåll valt filter vid återgång från en plan. Planerade datum med och utan passerat datum skiljs från Genomfört. Jämför mot stödskärmarnas grupperade listor och den gröna markeringen i Logg och Insikter. [Provplan](../tasks/dev/TASSLA-HEALTH-12.md)
+
+### Panel 2 och stödskärmar · Mer och Hundprofil
+
+Mer har en egen utvecklingsrad med ålder så att hundägaren slipper gå genom profilen. Mer förblir markerad även under läsning när användaren kommer därifrån. Hundprofil visar befintlig illustration och valfria sparade uppgifter om kön och förväntad hemkomst. Ingen personlig bild förutsätts. Passet behåller sin tidigare utformning.
+
+Den raka tidslinjen följer ägarens tidigare val. Vuxen får vuxenbilden dog-welcome.jpg. Läsrader återanvänder Kunskaps bilder och fasraden visar vald fas när en mall finns. Det synliga filtret Ålder har tillgänglighetsnamnet Utifrån ålder. Korta etiketter och centrerade val ger tre hela tryckytor även vid 375 punkter. [Provplan](../tasks/dev/TASSLA-PROFILE-13.md)

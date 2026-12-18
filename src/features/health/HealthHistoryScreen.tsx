@@ -177,7 +177,7 @@ export function HealthHistoryScreen({
             <TypeChoice selected={type === 'vaccination'} disabled={blocked || editingRecord !== null} accent={tokens.colors.category.vaccination}
               icon="bandage-outline" label="Vaccination" onPress={() => setType('vaccination')} />
             <TypeChoice selected={type === 'vet_visit'} disabled={blocked || editingRecord !== null} accent={tokens.colors.category.veterinary}
-              icon="medical-outline" label="Veterinärbesök" onPress={() => setType('vet_visit')} />
+              icon="medkit-outline" label="Veterinärbesök" onPress={() => setType('vet_visit')} />
           </View>
           <DatePickerField label="Datum" disabled={blocked || saving} onChangeText={setDate} value={date} />
           <TimePickerField label="Tid (valfri)" disabled={blocked || saving} onChangeText={setTime} value={time} />
@@ -205,9 +205,9 @@ export function HealthHistoryScreen({
 }
 
 function TypeChoice({ selected, disabled, icon, label, accent, onPress }: {
-  selected: boolean; disabled: boolean; icon: 'bandage-outline' | 'medical-outline'; label: string; accent: { fg: string; bg: string }; onPress: () => void;
+  selected: boolean; disabled: boolean; icon: 'bandage-outline' | 'medkit-outline'; label: string; accent: { fg: string; bg: string }; onPress: () => void;
 }) {
-  return <MotionPressable accessibilityRole="radio" accessibilityState={{ checked: selected, disabled }} accessibilityLabel={label}
+  return <MotionPressable accessibilityRole="radio" aria-checked={selected} accessibilityState={{ checked: selected, disabled }} accessibilityLabel={label}
     disabled={disabled} onPress={onPress} style={({ pressed }) => [styles.typeChoice, selected && { borderColor: accent.fg, backgroundColor: accent.bg }, pressed && !disabled && styles.typeChoicePressed]}>
     <Ionicons name={icon} size={tokens.size.iconSm} color={selected ? accent.fg : tokens.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
     <Text style={[styles.typeChoiceText, selected && { color: accent.fg }]}>{label}</Text>

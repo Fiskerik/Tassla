@@ -18,6 +18,13 @@ export function activeMainTabDestination(page: string): BottomNavDestination {
   return isMainTabDestination(page) ? page : 'more';
 }
 
+export type DevelopmentOrigin = 'home' | 'profile' | 'more';
+
+export function developmentTab(origin: DevelopmentOrigin | undefined, profileOrigin: 'home' | 'training' | 'more') {
+  if (origin === 'profile') return profileOrigin;
+  return origin ?? 'home';
+}
+
 export type ProductRouteScrollKeys = { scrollKey: string; preserveScrollKey?: string };
 
 export type ProfileInsightsOrigin = {

@@ -828,3 +828,7 @@ Appändringarna och normaltextbilderna finns i `c0bb721973823f6cfe19ba7c40004bfc
 ### TASSLA-TRAINING-07, TASSLA-UX-08, TASSLA-TRAINING-09 och TRAINING-IMAGE-FRAME-01 · 2026-12-17
 
 Commit 7c465243460cd75c523b521811e7aea860a463f0 pushad till codex/astra-mods. Dagliga rutiner, källor, bildramar och träningssteg. Båda Git-hookarna körde pnpm check med 965 godkända tester och diffkontroller. Lokal iOS-export verifierad i arbetskatalogen. Ingen verifierad signerad build eller TestFlight-distribution. Separata lokala ändringar för bland annat Insikter och bygginställningar lämnades utanför.
+
+### TASSLA-DAILY-10, TASSLA-LOG-11 och INSIGHTS-UX-REVAMP-01 · 2026-12-17
+
+Commit b80cea007fac554b27c2e3e90e594fc7937e5364 pushad till codex/astra-mods. Direktval av rutiner, återkoppling vid bekräftad bock, loggens snabbval och sortering samt filtrerade Insikter. Git-hookarna körde pnpm check med 968 av 968 och diffkontroller före både commit och push. Lokal osignerad iOS-export provad separat. Ingen verifierad TestFlight-distribution eller fysisk iPhone.

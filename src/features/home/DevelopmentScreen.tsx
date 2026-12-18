@@ -4,7 +4,9 @@ import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppBar, Button, Skeleton } from '../../components/ui';
 import { MessageCard } from '../../components/AppPrimitives';
-import { MotionPressable } from '../../components/ui/Motion';
+import { MotionPressable, ScreenTransition } from '../../components/ui/Motion';
+import { KnowledgeImage } from '../knowledge/KnowledgeImage';
+import { knowledgeImageForGuide, knowledgeImageFocusForGuide, editorialImageForGuide } from '../knowledge/editorial-image-assignment';
 import { ThemedIcon } from '../../components/ui/ThemedIcon';
 import type { HomeContent } from '../../data/app-data';
 import { tokens } from '../../theme/tokens';
@@ -49,7 +51,8 @@ export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesSta
 
       <View style={styles.hero} testID="development-hero" onLayout={(event) => setHeroWidth(event.nativeEvent.layout.width)}>
         <Ionicons name="paw-outline" size={tokens.size.chipLg} color={editorial.colors.gold} accessibilityElementsHidden />
-        <Image source={require('../../../assets/images/development-hero-puppy-black-tan-forest-wide.jpg')} style={styles.heroImage} resizeMode="cover"
+        <Image source={age?.stage === 'VUXEN' ? require('../../../assets/images/dog-welcome.jpg')
+          : require('../../../assets/images/development-hero-puppy-black-tan-forest-wide.jpg')} style={styles.heroImage} resizeMode="cover"
           accessible={false} accessibilityElementsHidden importantForAccessibility="no" />
         {age?.stage === 'VUXEN' ? <View testID="development-age-label" accessible accessibilityLabel={`${age.label} · Vuxen`} style={[styles.ageOverlay, styles.ageOverlayPosition]}>
           <Text style={styles.ageBubbleText}>{age.label} · Vuxen</Text>
@@ -92,43 +95,50 @@ export function DevelopmentScreen({ dogName, birthDate, today, guides, guidesSta
     <View style={styles.phaseCard} testID="development-phase-suggestions">
       <MotionPressable testID="development-phase-toggle" accessibilityRole="button" accessibilityLabel="Förslag för fasen"
         accessibilityState={{ expanded: phaseSuggestionsExpanded }} aria-expanded={phaseSuggestionsExpanded}
+        accessibilityHint={!phaseSuggestionsExpanded && phaseState === 'ready' ? phase?.title : undefined}
         onPress={() => setPhaseSuggestionsExpanded((expanded) => !expanded)} style={({ pressed }) => [styles.phaseToggle, pressed && styles.guidePressed]}>
+        <ThemedIcon name="sparkles-outline" tone="training" size="medium" />
         <View style={styles.phaseToggleCopy}>
           <Text style={styles.sectionTitle}>Förslag för fasen</Text>
+          {!phaseSuggestionsExpanded && phaseState === 'ready' && phase && <Text style={styles.phaseSummary}>{phase.title}</Text>}
         </View>
         <Ionicons name={phaseSuggestionsExpanded ? 'chevron-up' : 'chevron-down'} size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
       </MotionPressable>
       {phaseSuggestionsExpanded ? <View style={styles.phaseContent}>
-      <View accessibilityRole="tablist" accessibilityLabel="Välj sammanhang" style={styles.contextChoices}>
-        {([['by_age', 'Utifrån ålder'], ['before_homecoming', 'Före hemkomst'], ['first_days', 'Första dagarna']] as const).map(([value, label]) =>
-          <MotionPressable key={value} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: context === value }}
-            aria-selected={context === value}
-            onPress={() => setContext(value)} style={[styles.contextChoice, context === value && styles.contextSelected]}>
-            <Text style={[styles.contextText, context === value && styles.contextTextSelected]}>{label}</Text>
-          </MotionPressable>)}
-      </View>
-      {phaseState === 'loading' ? <Skeleton shape="row" lines={2} /> : null}
-      {phaseState === 'error' ? <View style={styles.guideState}>
-        <MessageCard tone="error">Förslagen kunde inte hämtas.</MessageCard>
-        <Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta fasförslag igen" onPress={onRetryPhases ?? (() => undefined)} />
-      </View> : null}
-      {phaseState === 'ready' && phase ? <>
-        <Text style={styles.phaseTitle}>{phase.title}</Text>
-        {phase.items.map((item, index) => <View key={item.key} testID={`development-phase-item-${item.key}`}>
-          {index > 0 ? <View style={styles.phaseDivider} /> : null}
-          <View style={styles.phaseRow}>
-            <ThemedIcon name="sparkles-outline" tone="training" size="medium" />
-            <Text style={styles.phaseItem}>{item.title}</Text>
+        <View accessibilityRole="tablist" accessibilityLabel="Välj sammanhang" style={styles.contextChoices}>
+          {([['by_age', 'Utifrån ålder'], ['before_homecoming', 'Före hemkomst'], ['first_days', 'Första dagarna']] as const).map(([value, label]) =>
+            <MotionPressable key={value} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: context === value }}
+              aria-selected={context === value}
+              onPress={() => setContext(value)} style={[styles.contextChoice, context === value && styles.contextSelected]}>
+              <Text style={[styles.contextText, context === value && styles.contextTextSelected]}>{value === 'by_age' ? 'Ålder' : label}</Text>
+            </MotionPressable>)}
+        </View>
+        <ScreenTransition transitionKey={context} testID="development-phase-transition">
+          <View style={styles.phaseBody}>
+            {phaseState === 'loading' ? <Skeleton shape="row" lines={2} /> : null}
+            {phaseState === 'error' ? <View style={styles.guideState}>
+              <MessageCard tone="error">Förslagen kunde inte hämtas.</MessageCard>
+              <Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta fasförslag igen" onPress={onRetryPhases ?? (() => undefined)} />
+            </View> : null}
+            {phaseState === 'ready' && phase ? <>
+              <Text style={styles.phaseTitle}>{phase.title}</Text>
+              {phase.items.map((item, index) => <View key={item.key} testID={`development-phase-item-${item.key}`}>
+                {index > 0 ? <View style={styles.phaseDivider} /> : null}
+                <View style={styles.phaseRow}>
+                  <View style={styles.step}><Text style={styles.stepNumber}>{index + 1}</Text></View>
+                  <Text style={styles.phaseItem}>{item.title}</Text>
+                </View>
+              </View>)}
+              <ContentSources sources={phase.sources ?? []} onOpenSource={(url) => {
+                void Linking.openURL(url).catch(() => Alert.alert('Källan kunde inte öppnas', 'Försök igen när anslutningen fungerar.'));
+              }} />
+            </> : null}
+            {phaseState === 'ready' && !phase ? <Text style={styles.phaseEmpty}>
+              {context === 'by_age' && (ageWeeks === null || ageWeeks < 8)
+                ? 'Välj sammanhang för att se förslag.' : 'Det finns inga publicerade förslag för valet just nu.'}
+            </Text> : null}
           </View>
-        </View>)}
-        <ContentSources sources={phase.sources ?? []} onOpenSource={(url) => {
-          void Linking.openURL(url).catch(() => Alert.alert('Källan kunde inte öppnas', 'Försök igen när anslutningen fungerar.'));
-        }} />
-      </> : null}
-      {phaseState === 'ready' && !phase ? <Text style={styles.phaseEmpty}>
-        {context === 'by_age' && (ageWeeks === null || ageWeeks < 8)
-          ? 'Välj sammanhang för att se förslag.' : 'Det finns inga publicerade förslag för valet just nu.'}
-      </Text> : null}
+        </ScreenTransition>
       </View> : null}
     </View>
   </View>;
@@ -161,8 +171,12 @@ function AgeTimeline({ progress, currentAge, stage, ageLabelVisible, onShowAge }
 
 function GuideRow({ guide, reason, onPress }: { guide: HomeContent; reason?: string; onPress: () => void }) {
   const label = `Öppna: ${guide.title}`;
+  const image = knowledgeImageForGuide(guide) ?? editorialImageForGuide(guide);
   return <MotionPressable accessibilityRole="button" accessibilityLabel={reason ? `${label}, ${reason}` : label}
     onPress={onPress} style={({ pressed }) => [styles.guideRow, pressed && styles.guidePressed]}>
+    <View style={styles.guideImage}>
+      <KnowledgeImage source={image} focus={knowledgeImageFocusForGuide(guide, image)} />
+    </View>
     <View style={styles.guideCopy}>
       <Text style={styles.guideTitle}>{guide.title}</Text>
       {reason ? <Text style={styles.guideReason}>{reason}</Text> : null}
@@ -213,7 +227,7 @@ const styles = StyleSheet.create({
   ageBubbleText: { ...tokens.typography.smallCaption, fontWeight: '700', color: tokens.colors.onPrimary },
   timelineBlock: { alignSelf: 'stretch', gap: tokens.spacing.xs / 2 },
   timelineTrackArea: { height: tokens.size.touchMin, justifyContent: 'center' },
-  timelineTrack: { height: tokens.size.developmentAgeTrackThickness, marginHorizontal: tokens.size.touchMin / 2, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.borderStrong, overflow: 'hidden' },
+  timelineTrack: { height: tokens.size.developmentAgeTrackThickness, marginHorizontal: tokens.size.touchMin / 2, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.progressTrack, overflow: 'hidden' },
   timelineProgress: { height: '100%', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.greenStrong },
   timelineMarker: { position: 'absolute', top: (tokens.size.touchMin - tokens.size.developmentAgeMarkerDiameter) / 2, width: tokens.size.developmentAgeMarkerDiameter, height: tokens.size.developmentAgeMarkerDiameter, borderRadius: tokens.radius.full, borderWidth: 2, borderColor: tokens.colors.home.card, backgroundColor: tokens.colors.home.greenStrong },
   phaseLegend: { alignSelf: 'stretch', flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', columnGap: tokens.spacing.md, rowGap: tokens.spacing.xs },
@@ -224,16 +238,23 @@ const styles = StyleSheet.create({
   phaseLegendText: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700', flexShrink: 1 },
   phaseRange: { ...tokens.typography.smallCaption, color: tokens.colors.home.textMuted, flexShrink: 1 },
   unknownAgeText: { ...tokens.typography.caption, color: tokens.colors.home.textMuted },
-  sectionTitle: { ...editorial.typography.compactCardTitle, color: editorial.colors.ink, flex: 1 },
+  sectionTitle: { ...editorial.typography.compactCardTitle, color: editorial.colors.ink },
   phaseCard: { borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.home.card },
   phaseToggle: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.sm },
   phaseToggleCopy: { flex: 1, gap: tokens.spacing.xs },
+  phaseSummary: { ...tokens.typography.caption, color: tokens.colors.home.textMuted },
+  phaseBody: { gap: tokens.spacing.sm },
+  step: { minWidth: tokens.size.chipMd, minHeight: tokens.size.chipMd, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.selectedSurface,
+    alignItems: 'center', justifyContent: 'center' },
+  stepNumber: { ...tokens.typography.label, color: tokens.colors.home.greenStrong },
+  guideImage: { width: tokens.size.activityChoiceImage, height: tokens.size.activityChoiceImage, flexShrink: 0, overflow: 'hidden',
+    borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.destination.knowledge.surface },
   phaseContent: { gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.md, paddingBottom: tokens.spacing.md },
-  contextChoices: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
-  contextChoice: { minHeight: tokens.size.touchMin, justifyContent: 'center', paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.full, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
+  contextChoices: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: tokens.spacing.xs },
+  contextChoice: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.full, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
   contextSelected: { backgroundColor: tokens.colors.home.greenStrong, borderColor: tokens.colors.home.greenStrong },
-  contextText: { ...tokens.typography.smallCaption, color: tokens.colors.home.text },
-  contextTextSelected: { color: tokens.colors.onPrimary, fontWeight: '700' },
+  contextText: { ...tokens.typography.smallCaption, color: tokens.colors.home.text, fontWeight: '700', textAlign: 'center' },
+  contextTextSelected: { color: tokens.colors.onPrimary },
   phaseTitle: { ...tokens.typography.label, color: tokens.colors.home.text },
   phaseRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingVertical: tokens.spacing.xs },
   phaseDivider: { height: tokens.size.stroke, marginLeft: tokens.size.chipMd + tokens.spacing.sm, backgroundColor: tokens.colors.border },

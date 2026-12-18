@@ -145,7 +145,7 @@ import { recommendedDevelopmentReading } from './development-content';
 import { DailyProgressScreen } from './DailyProgressScreen';
 import { DailyChecklistScreen } from './DailyChecklistScreen';
 import { checklistFilterRange, checklistRangeReadStatus, deriveHomeDailyActivities, deriveSavedRangeActivities, deriveUpcomingActivities, isRoutineDueOnDate, isValidIanaTimeZone, localDateKeyAt, type ChecklistFilter, type HomeDailyActivity } from './daily-activity-model';
-import { activeMainTabDestination, isMainTabDestination, logViewScrollKeys, mainTabTransitionDirection, nextMainTabDestination, productRouteScrollKeys, profileInsightsOriginMatches, type InsightsOrigin } from './main-navigation';
+import { activeMainTabDestination, developmentTab, type DevelopmentOrigin, isMainTabDestination, logViewScrollKeys, mainTabTransitionDirection, nextMainTabDestination, productRouteScrollKeys, profileInsightsOriginMatches, type InsightsOrigin } from './main-navigation';
 import { AppBar, BottomNav, Dialog, MainSwipeNavigation } from '../../components/ui';
 import { ScreenTransition } from '../../components/ui/Motion';
 import { tokens } from '../../theme/tokens';
@@ -364,7 +364,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   const [faqRead, setFaqRead] = useState<{ selectionKey: string; state: 'loading' | 'ready' | 'error'; items: PublishedFaq[] } | null>(null);
   const [faqRetry, setFaqRetry] = useState(0);
   const [knowledgeFocus, setKnowledgeFocus] = useState<{ selectionKey: string; contentId: string | null; returnPage: 'home' | 'more' | 'training' | 'development' } | null>(null);
-  const [developmentFocus, setDevelopmentFocus] = useState<{ selectionKey: string; returnPage?: 'home' | 'profile' } | null>(null);
+  const [developmentFocus, setDevelopmentFocus] = useState<{ selectionKey: string; returnPage?: DevelopmentOrigin } | null>(null);
   const [knowledgeDetailOpen, setKnowledgeDetailOpen] = useState(false);
   const navigateMainTabNow = useCallback((destination: ProductPage) => {
     if (destination === 'log' && page === 'log') {
@@ -375,7 +375,8 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     if (page === 'checklist' || page === 'home-training-detail') setChecklistFilter('Idag');
     setPlannedHealthChecklistFocus(null);
     if (page === 'home-training-detail') setHomeTrainingFocus(null);
-    const enteringKnowledge = destination === 'knowledge' && (page !== 'knowledge' || knowledgeFocus?.returnPage === 'home');
+    const enteringKnowledge = destination === 'knowledge' && (page !== 'knowledge'
+      || knowledgeFocus?.returnPage === 'home' || knowledgeFocus?.returnPage === 'development');
     const leavingKnowledge = page === 'knowledge' && destination !== 'knowledge';
     if (enteringKnowledge || leavingKnowledge) {
       setKnowledgeFocus(null);
@@ -3759,9 +3760,11 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     ? profileExitPrompt(profileExitDialog.destination, profileReturnPage, ownedDogs) : null;
   const homeArticleOpen = visiblePage === 'knowledge' && knowledgeFocus?.selectionKey === currentSelectionKey
     && knowledgeFocus.returnPage === 'home' && Boolean(knowledgeRouteContentId);
-  const activeTabPage = homeArticleOpen ? 'home' : visiblePage === 'knowledge' && knowledgeFocus?.selectionKey === currentSelectionKey && knowledgeFocus.returnPage === 'development'
-    ? 'development' : visiblePage === 'profile' || visiblePage === 'profile-edit'
-      ? profileReturnPage === 'training' ? 'training' : profileReturnPage : visiblePage;
+  const inDevelopment = visiblePage === 'development' || (visiblePage === 'knowledge'
+    && knowledgeFocus?.selectionKey === currentSelectionKey && knowledgeFocus.returnPage === 'development');
+  const activeTabPage = homeArticleOpen ? 'home' : inDevelopment
+    ? developmentTab(developmentFocus?.returnPage, profileReturnPage)
+    : visiblePage === 'profile' || visiblePage === 'profile-edit' ? profileReturnPage : visiblePage;
   const activeGuideTab = activeMainTabDestination(activeTabPage);
   const showStartGuideBubble = startGuideVisible && isMainTabDestination(activeTabPage) && isMainTabDestination(visiblePage)
     && !(activeTabPage === 'log' && logView === 'overview') && !(visiblePage === 'knowledge' && knowledgeDetailOpen);
@@ -3986,7 +3989,8 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       today={homeToday}
       guides={recommendedDevelopmentReading(visibleContent)}
       guidesState={visibleContentState}
-      backLabel={developmentFocus?.returnPage === 'profile' ? 'Tillbaka till Hundprofil' : 'Tillbaka till Hem'}
+      backLabel={developmentFocus?.returnPage === 'profile' ? 'Tillbaka till Hundprofil'
+        : developmentFocus?.returnPage === 'more' ? 'Tillbaka till Mer' : 'Tillbaka till Hem'}
       onBack={() => {
         const returnPage = developmentFocus?.selectionKey === currentSelectionKey ? developmentFocus.returnPage ?? 'home' : 'home';
         setDevelopmentFocus(null);
@@ -4074,22 +4078,26 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
         onCloseStep={returnToSource} onContinue={returnToSource} onResetProgram={(program) => { void resetProgram(program); }}
         onRetry={() => { void retryTraining(); }} />;
     }
-    if (page === 'more') return <MoreScreen dogName={dog.name} onStartGuide={() => {
-      setStartGuideExpanded(true);
-      setStartGuideVisible(true);
-      navigateMainTab('home');
-    }} onNavigate={(destination) => {
-      if (destination === 'reminders') {
-        setNotificationSaved(false);
-        setPage('notification-settings');
-      } else if (destination === 'account') setPage('account-settings');
-      else {
-        if (destination === 'profile') {
-          setProfileReturnPage('more');
-          setPage('profile');
-        } else setPage(destination);
-      }
-    }} signOutError={signOutError} signingOut={signingOut} onSignOut={confirmSignOut} />;
+    if (page === 'more') return <MoreScreen dogName={dog.name} birthDate={dog.birth_date} today={homeToday}
+      onOpenDevelopment={() => {
+        setDevelopmentFocus({ selectionKey: currentSelectionKey, returnPage: 'more' });
+        setPage('development');
+      }} onStartGuide={() => {
+        setStartGuideExpanded(true);
+        setStartGuideVisible(true);
+        navigateMainTab('home');
+      }} onNavigate={(destination) => {
+        if (destination === 'reminders') {
+          setNotificationSaved(false);
+          setPage('notification-settings');
+        } else if (destination === 'account') setPage('account-settings');
+        else {
+          if (destination === 'profile') {
+            setProfileReturnPage('more');
+            setPage('profile');
+          } else setPage(destination);
+        }
+      }} signOutError={signOutError} signingOut={signingOut} onSignOut={confirmSignOut} />;
     if (page === 'account-settings') return <AccountSettingsScreen ownerId={session?.user.id ?? ''} onBack={() => setPage('more')}
       onOpenInformation={() => setPage('beta-info')} busy={accountDeleteBusy} status={accountDeleteStatus}
       localCleanupFailed={accountDeleteCleanupFailed} signOutFailed={accountDeleteSignOutFailed}

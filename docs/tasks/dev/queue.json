@@ -18038,6 +18038,145 @@
         }
       ],
       "next_step": "Egen granskning av uppgiftens 13 filer. Lokal osignerad iOS-export. Fysisk iPhone, haptik, VoiceOver och verklig serveråterläsning återstår."
+    },
+    {
+      "id": "TASSLA-HEALTH-12",
+      "title": "Hälsa från översikt till utfört besök, vikt och återgång",
+      "status": "done",
+      "risk": "H",
+      "base_commit": "b80cea007fac554b27c2e3e90e594fc7937e5364",
+      "plan_version": "3",
+      "mvp_requirement": "Hälsa och Tassla-pass i befintlig MVP. Fortsatt UX-arbete enligt Eriks uppdrag och GAP P1.5.",
+      "plan": "docs/tasks/dev/TASSLA-HEALTH-12.md",
+      "write_paths": [
+        "src/features/health/HealthScreen.tsx",
+        "src/features/health/README.md",
+        "tests/health-history.test.mjs",
+        "tools/visual-check/app.tsx",
+        "tools/visual-check/verify-flow-modals.py",
+        "tools/visual-check/verify-health-overview.py",
+        "tests/planned-health.test.mjs",
+        "src/features/health/HealthHistoryScreen.tsx"
+      ],
+      "depends_on": [
+        "TASSLA-LOG-11"
+      ],
+      "acceptance": [
+        "Planera och registrera nås direkt. Genomfört avser bara utförd historik. Behåll utkast, rätt flik, avbryt och retur.",
+        "Visa vikt före historiken med egen ikon och hantera hämtning, tomt, fel och osäker sparning. Kontrollera samma ändrade vikt i passet med syntetiska data och utan delning.",
+        "Korta centrerade knappar, grön markering och avbrytbar övergång vid filterbyte med Minska rörelse."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med stödskärmskontrakt, syntetiska data och före/efter"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Egen granskning av stödskärmskontrakt, testbilder och anrop. Ingen ändrad hälsoinformation, lagring eller delning."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Kortare väg till befintligt formulär och senaste vikt. Behåll utkast, kontroller och separata laddningslägen."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Två direktval, synlig viktstatus, filterrörelse och typval. Syntetiska rader följer med till förhandsvisningen."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Eriks uppdrag. 969/969, webbprov 12 + 9 + 27, utskriftsunderlag med och utan vikt samt retur till samma position."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen slutgranskning av åtta filer. Kvar på iPhone med testserver är återläsning, VoiceOver, tangentbord och native PDF-dialog."
+        }
+      ],
+      "next_step": "Egen slutgranskning av åtta filer. Kvar på iPhone med testserver är återläsning, VoiceOver, tangentbord och native PDF-dialog."
+    },
+    {
+      "id": "TASSLA-PROFILE-13",
+      "title": "Mer, Hundprofil och Utveckling med samma ingång och återgång",
+      "status": "done",
+      "risk": "M",
+      "base_commit": "b80cea007fac554b27c2e3e90e594fc7937e5364",
+      "plan_version": "1",
+      "mvp_requirement": "Eriks uppdrag om Mer, Hundprofil och Utveckling inom befintliga MVP-resor.",
+      "plan": "docs/tasks/dev/TASSLA-PROFILE-13.md",
+      "write_paths": [
+        "src/features/more/MoreScreen.tsx",
+        "src/features/more/README.md",
+        "src/features/onboarding/DogProfileScreen.tsx",
+        "src/features/onboarding/README.md",
+        "src/components/ui/DogCard.tsx",
+        "src/features/home/DevelopmentScreen.tsx",
+        "src/features/home/ProductWorkspace.tsx",
+        "src/features/home/main-navigation.ts",
+        "src/features/home/README.md",
+        "tests/home-panel-routes.test.mjs",
+        "tests/development-screen-model.test.mjs",
+        "tools/visual-check/app.tsx",
+        "tools/visual-check/verify-profile-journey.py"
+      ],
+      "depends_on": [
+        "TASSLA-HEALTH-12"
+      ],
+      "acceptance": [
+        "Mer visar aktiv hund och direktval till Utveckling. Profil och direktväg bevarar ursprungsfliken genom läsning och återgång. Behåll utloggning, inställningar, guide och övriga vägar.",
+        "Hundprofil visar redan sparade uppgifter med en gemensam illustration, redigera, hundväljare och Visa utveckling. Ingen gissning om flytt eller saknade uppgifter.",
+        "Utveckling visar fasval med en centrerad rad per val även vid smal bredd, lästips med samma bildutsnitt som Kunskap och kort rörelse som följer Minska rörelse. Behåll vuxen, okänd ålder, källor och felvägar."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med testdata och jämförelse mot panel 2 samt stödskärmskontraktet"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Egen granskning av navigeringsvägar och föreprov. Bevara aktiv hund och skärmkontrakt."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Samma resa från Mer och Hem. Gemensamt porträtt i Mer och Hundprofil, tydligare lästips och fasval."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Samma profilillustration, läsbara sparade uppgifter, direktlänk och bevarad ingång genom läsning. Rörelse och fasfilter verifieras separat."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Eriks uppdrag. 971/971 tester, webbprov på fyra bredder och två vardagsprov, osignerad iOS-export med 82 resurser."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning av alla tre ytor, återgång och panel 2. Nästa prov på fysisk iPhone med VoiceOver, två hundar och återläst profil."
+        }
+      ],
+      "next_step": "Egen granskning av alla tre ytor, återgång och panel 2. Nästa prov på fysisk iPhone med VoiceOver, två hundar och återläst profil."
     }
   ]
 }

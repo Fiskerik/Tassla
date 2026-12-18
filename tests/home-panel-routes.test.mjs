@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { activeMainTabDestination, productRouteScrollKeys } from '../src/features/home/main-navigation.ts';
+import { activeMainTabDestination, developmentTab, productRouteScrollKeys } from '../src/features/home/main-navigation.ts';
 
 const workspaceSource = readFileSync(new URL('../src/features/home/ProductWorkspace.tsx', import.meta.url), 'utf8');
 
@@ -27,6 +27,15 @@ test('a Development guide keeps the Development parent and ordinary Knowledge st
   assert.deepEqual(productRouteScrollKeys('knowledge', 'development', undefined, 'guide-v1'), {
     scrollKey: 'knowledge-article:guide-v1', preserveScrollKey: 'home-development-flow',
   });
+});
+
+test('development and its articles stay under the entry tab even after a previous profile visit', () => {
+  assert.equal(developmentTab('more', 'home'), 'more');
+  assert.equal(developmentTab('profile', 'more'), 'more');
+  assert.equal(developmentTab('profile', 'home'), 'home');
+  assert.equal(developmentTab('home', 'more'), 'home');
+  assert.equal(developmentTab(undefined, 'more'), 'home');
+  assert.match(workspaceSource, /developmentTab\(developmentFocus\?\.returnPage, profileReturnPage\)/);
 });
 
 test('Home child routes keep Home selected in the main navigation', () => {

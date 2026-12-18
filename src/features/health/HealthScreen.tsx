@@ -1,5 +1,7 @@
 import { useCallback, useRef, useState, type ComponentProps } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View, useWindowDimensions } from 'react-native';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { MotionPressable, ScreenTransition } from '../../components/ui/Motion';
 import { BottomSheet, SupportScreenHeader, Button, Dialog, ListRow, SectionHeader, Skeleton, Tabs } from '../../components/ui';
 import { tokens } from '../../theme/tokens';
 import type { PlannedHealthRecord } from '../../data/workspace-data';
@@ -26,13 +28,14 @@ type Props = Omit<ComponentProps<typeof WeightScreen>, 'onSaveHistory' | 'onOpen
 export function HealthScreen(props: Props) {
   const { onSaveHistory, onOpenPlannedHealth, onHistoryEditorRecoveryChange, activeTab, onActiveTabChange, ...weightProps } = props;
   const [localTab, setLocalTab] = useState<HealthTab>('Översikt');
+  const { width, fontScale } = useWindowDimensions();
   const tab = activeTab ?? localTab;
   const setTab = (next: string) => {
     const value = next as HealthTab;
     setLocalTab(value);
     onActiveTabChange?.(value);
   };
-  const [sheet, setSheet] = useState<'choose' | 'history' | null>(null);
+  const [historyVisible, setHistoryVisible] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [historyType, setHistoryType] = useState<'vaccination' | 'vet_visit'>(tab === 'Veterinär' ? 'vet_visit' : 'vaccination');
   const [restoringRecovery, setRestoringRecovery] = useState(false);
@@ -46,6 +49,7 @@ export function HealthScreen(props: Props) {
   const upcoming = plans.filter((row) => row.due_on >= localDate());
   const blocked = Boolean(props.historyBusy || props.historyPending);
   const historyRecovery = props.historyEditorRecovery;
+  const needsRecovery = Boolean(historyRecovery && (props.historyPending || props.historyMessageError));
   const recoveryMatches = restoringRecovery && Boolean(historyRecovery && historyRecovery.id === editingId);
 
   const updateEditorState = useCallback((next: HealthHistoryEditorState) => {
@@ -60,7 +64,7 @@ export function HealthScreen(props: Props) {
     setHistoryType(initialType);
     setRestoringRecovery(false);
     setEditorState({ canSave: false, saving: false, dirty: false });
-    setSheet('history');
+    setHistoryVisible(true);
   }
 
   function openHistoryRecovery() {
@@ -69,25 +73,25 @@ export function HealthScreen(props: Props) {
     setHistoryType(historyRecovery.type);
     setRestoringRecovery(true);
     setEditorState({ canSave: false, saving: false, dirty: false });
-    setSheet('history');
+    setHistoryVisible(true);
   }
 
   function closeHistorySheet() {
     if (editorState.saving || props.historyBusy) return;
     if (props.historyPending) {
-      setSheet(null);
+      setHistoryVisible(false);
       setEditingId(null);
       return;
     }
     if (editorState.dirty) { setDiscardVisible(true); return; }
-    setSheet(null);
+    setHistoryVisible(false);
     setEditingId(null);
     onHistoryEditorRecoveryChange?.(null);
     setRestoringRecovery(false);
   }
 
   const finishHistoryEditor = useCallback(() => {
-    setSheet(null);
+    setHistoryVisible(false);
     setEditingId(null);
     setRestoringRecovery(false);
     setDiscardVisible(false);
@@ -106,32 +110,55 @@ export function HealthScreen(props: Props) {
 
   return <View>
     <SupportScreenHeader title="Hälsa" backLabel="Tillbaka till Mer" accent="health" onBack={props.onBack} />
-    <Tabs items={['Översikt', 'Vaccinationer', 'Veterinär', 'Vikt']} active={tab} onChange={setTab} variant="rev02-segmented" />
-    {props.onCreatePlannedHealth ? <Button variant="secondary" label="Planera en händelse" accessibilityLabel="Planera en hälsohändelse" iconName="calendar-outline" onPress={() => props.onCreatePlannedHealth?.(tab)} /> : null}
-    {props.plannedLoadState === 'ready' && overdue.length ? <><SectionHeader title="Datum har passerat" /><View style={styles.rows}>{overdue.map((row) => renderPlan(row, `Planerad ${shortDate(row.due_on)}`))}</View></> : null}
-    <SectionHeader title="Kommande" />
-    {props.plannedLoadState === 'loading' ? <Skeleton shape="row" lines={2} /> : props.plannedLoadState === 'error' ? <Button variant="secondary" label="Hämta planer igen" accessibilityLabel="Hämta planer igen" disabled={!props.onRetryPlannedHealth} onPress={() => props.onRetryPlannedHealth?.()} /> : <View style={styles.rows}>
-      {upcoming.length ? upcoming.map((row) => renderPlan(row, `${relativeDate(row.due_on)} · ${shortDate(row.due_on)}`)) : <Text style={styles.empty}>Inga kommande händelser.</Text>}
-    </View>}
-    <SectionHeader title="Genomfört" />
-    {props.historyLoadState === 'loading' ? <Skeleton shape="row" lines={3} /> : props.historyLoadState === 'error' ? <Button variant="secondary" label="Hämta historiken igen" accessibilityLabel="Hämta historiken igen" onPress={() => props.onRetryHistory?.()} /> : <View style={styles.rows}>
-      {history.length ? history.map((row) => <ListRow key={row.id} category={row.event_type === 'vaccination' ? 'vaccination' : 'veterinary'} title={row.event_type === 'vaccination' ? 'Vaccination' : 'Veterinärbesök'} time={row.occurred_time ?? undefined} meta={[shortDate(row.occurred_on), row.description].filter(Boolean).join(' · ')} complete onPress={() => openHistory(row.id, row.event_type)} />) : <Text style={styles.empty}>Inga utförda händelser ännu.</Text>}
-    </View>}
-    {tab === 'Översikt' && props.records?.length ? <><SectionHeader title="Senaste vikten" /><ListRow category="veterinary" title={`${props.records[0].weight_kg.toLocaleString('sv-SE')} kg`} meta={shortDate(props.records[0].occurred_on)} onPress={() => setTab('Vikt')} /></> : null}
-    {historyRecovery && (props.historyPending || props.historyMessageError) ? <View style={styles.recovery}>
+    <Tabs items={['Översikt', 'Vaccinationer', 'Veterinär', 'Vikt']} active={tab} onChange={setTab}
+      variant="rev02-segmented" activeTone="home" accessibilityLabel="Hälsokategorier" />
+    <View style={[styles.actions, (width < 365 || fontScale > 1) && styles.stackedActions]}>
+      {props.onCreatePlannedHealth && <View style={styles.action}>
+        <Button variant="secondary" label="Planera" accessibilityLabel="Planera en hälsohändelse"
+          onPress={() => props.onCreatePlannedHealth?.(tab)} />
+      </View>}
+      <View style={styles.action}>
+        <Button label="Registrera utfört" accessibilityLabel="Registrera utförd hälsohändelse"
+          disabled={!onSaveHistory || blocked || needsRecovery}
+          onPress={() => openHistory(null, type)} />
+      </View>
+    </View>
+    {needsRecovery ? <View style={styles.recovery}>
       <Text style={styles.recoveryCopy}>{props.historyPending ? 'Händelsen väntar på kontroll. Ditt utkast finns kvar.' : 'Händelsen kunde inte sparas. Ditt utkast finns kvar.'}</Text>
       <View style={styles.recoveryActions}>
         {props.historyPending && <Button variant="icon" label="Kontrollera sparstatus" accessibilityLabel="Kontrollera samma hälsohändelse" iconName="refresh-outline" disabled={props.historyBusy} onPress={() => props.onRetryHistory?.()} />}
         <Button variant="icon" label="Öppna händelse" accessibilityLabel="Öppna samma hälsohändelse" iconName="create-outline" onPress={openHistoryRecovery} />
       </View>
     </View> : null}
-    <View style={styles.action}><Button label="Lägg till händelse" accessibilityLabel="Lägg till hälsohändelse" disabled={!onSaveHistory || blocked} onPress={() => { setEditingId(null); setSheet('choose'); }} /></View>
-    <BottomSheet visible={sheet === 'choose'} title="Lägg till händelse" onRequestClose={() => setSheet(null)}>
-      <ListRow category="vaccination" title="Registrera utförd händelse" meta="Vaccination eller veterinärbesök" onPress={() => openHistory(null, type)} />
-      {props.onCreatePlannedHealth ? <ListRow category="veterinary" title="Planera en händelse" meta="Datum och påminnelse" onPress={() => { setSheet(null); props.onCreatePlannedHealth?.(tab); }} /> : null}
-      <ListRow category="veterinary" title="Lägg till vikt" onPress={() => { setSheet(null); setTab('Vikt'); }} />
-    </BottomSheet>
-    <BottomSheet visible={sheet === 'history'} title={editingId ? 'Ändra hälsohändelse' : 'Registrera hälsohändelse'} keyboardAware
+    <ScreenTransition transitionKey={tab} testID="health-category" preserveChildren>
+      {tab === 'Översikt' && props.records && <WeightSummary records={props.records} loadState={props.loadState}
+        busy={props.busy} pendingStatus={props.pendingStatus} onOpen={() => setTab('Vikt')} />}
+      {props.plannedLoadState === 'ready' && overdue.length > 0 && <>
+        <SectionHeader title="Datum har passerat" />
+        <View style={styles.rows}>{overdue.map((row) => renderPlan(row, `Planerad ${shortDate(row.due_on)}`))}</View>
+      </>}
+      <SectionHeader title="Kommande" />
+      {props.plannedLoadState === 'loading' ? <Skeleton shape="row" lines={2} />
+        : props.plannedLoadState === 'error' ? <Button variant="secondary" label="Hämta planer igen" accessibilityLabel="Hämta planer igen"
+          disabled={!props.onRetryPlannedHealth} onPress={() => props.onRetryPlannedHealth?.()} />
+        : <View style={styles.rows}>
+          {upcoming.length ? upcoming.map((row) => renderPlan(row, `${relativeDate(row.due_on)} · ${shortDate(row.due_on)}`))
+            : <Text style={styles.empty}>Inga kommande händelser.</Text>}
+        </View>}
+      <SectionHeader title="Genomfört" />
+      {props.historyLoadState === 'loading' ? <Skeleton shape="row" lines={3} />
+        : props.historyLoadState === 'error' ? <Button variant="secondary" label="Hämta historiken igen" accessibilityLabel="Hämta historiken igen"
+          disabled={!props.onRetryHistory} onPress={() => props.onRetryHistory?.()} />
+        : <View style={styles.rows}>
+          {history.length ? history.map((row) => <ListRow key={row.id}
+            category={row.event_type === 'vaccination' ? 'vaccination' : 'veterinary'}
+            title={row.event_type === 'vaccination' ? 'Vaccination' : 'Veterinärbesök'}
+            time={row.occurred_time ?? undefined} meta={[shortDate(row.occurred_on), row.description].filter(Boolean).join(' · ')}
+            complete disabled={blocked || needsRecovery} onPress={() => openHistory(row.id, row.event_type)} />)
+            : <Text style={styles.empty}>Inga utförda händelser ännu.</Text>}
+        </View>}
+    </ScreenTransition>
+    <BottomSheet visible={historyVisible} title={editingId ? 'Ändra hälsohändelse' : 'Registrera hälsohändelse'} keyboardAware
       footer={<Button label={editorState.saving ? 'Sparar…' : editingId ? 'Spara ändring' : 'Spara händelse'} accessibilityLabel={editorState.saving ? 'Sparar hälsohändelse' : 'Spara hälsohändelse'} loading={editorState.saving}
         disabled={!editorState.canSave || blocked || editorState.saving} onPress={() => { void submitRef.current?.(); }} />}
       onRequestClose={closeHistorySheet}>
@@ -151,6 +178,28 @@ export function HealthScreen(props: Props) {
   </View>;
 }
 
+function WeightSummary({ records, loadState, busy, pendingStatus, onOpen }:
+  Pick<Props, 'records' | 'loadState' | 'busy' | 'pendingStatus'> & { onOpen: () => void }) {
+  const status = pendingStatus ? 'Väntar på kontroll' : busy ? 'Sparar…'
+    : loadState === 'loading' ? 'Hämtar…' : loadState === 'error' ? 'Kunde inte hämtas' : null;
+  const latest = status ? undefined : records?.[0];
+  const value = latest ? latest.weight_kg.toLocaleString('sv-SE') + ' kg' : status ?? 'Ingen vikt ännu';
+  const date = latest ? shortDate(latest.occurred_on) : null;
+  return <MotionPressable accessibilityRole="button" accessibilityLabel={['Vikt', value, date].filter(Boolean).join(', ')}
+    accessibilityHint="Öppnar vikthistoriken" onPress={onOpen}
+    style={({ pressed }) => [styles.weightRow, pressed && styles.weightPressed]}>
+    <View style={styles.weightIcon}>
+      <Ionicons name="scale-outline" size={tokens.size.iconSm} color={tokens.colors.support.health.fg} />
+    </View>
+    <View style={styles.weightCopy}>
+      <Text style={styles.weightTitle}>{date ? 'Senaste vikten' : 'Vikt'}</Text>
+      {date && <Text style={styles.weightDate}>{date}</Text>}
+    </View>
+    <Text style={styles.weightValue}>{value}</Text>
+    <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
+  </MotionPressable>;
+}
+
 function shortDate(value: string) { return new Date(`${value}T12:00:00`).toLocaleDateString('sv-SE', { day: 'numeric', month: 'short', year: 'numeric' }); }
 function relativeDate(value: string) {
   const days = Math.round((Date.parse(`${value}T12:00:00Z`) - Date.parse(`${localDate()}T12:00:00Z`)) / 86400000);
@@ -164,6 +213,18 @@ function planMeta(row: PlannedHealthRecord, dateLabel: string): string {
 function formatMinutes(minutes: number): string { return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`; }
 const styles = StyleSheet.create({
   rows: { gap: tokens.spacing.xs }, empty: { ...tokens.typography.body, color: tokens.colors.textSecondary, paddingVertical: tokens.spacing.md },
-  action: { marginTop: tokens.spacing.xl }, recovery: { gap: tokens.spacing.xs, marginTop: tokens.spacing.sm },
+  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.sm, justifyContent: 'center' },
+  stackedActions: { flexDirection: 'column' },
+  action: { flexGrow: 1 },
+  weightRow: { marginTop: tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm,
+    padding: tokens.spacing.md, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.home.card, minHeight: tokens.size.touchMin },
+  weightIcon: { width: tokens.size.chipMd, height: tokens.size.chipMd, borderRadius: tokens.radius.full,
+    backgroundColor: tokens.colors.support.health.bg, alignItems: 'center', justifyContent: 'center' },
+  weightCopy: { flex: 1 },
+  weightTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
+  weightDate: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
+  weightValue: { ...tokens.typography.label, color: tokens.colors.home.greenStrong, textAlign: 'right', flexShrink: 1 },
+  weightPressed: { backgroundColor: tokens.colors.selectedSurface },
+  recovery: { gap: tokens.spacing.xs, marginTop: tokens.spacing.sm },
   recoveryCopy: { ...tokens.typography.body, color: tokens.colors.danger }, recoveryActions: { flexDirection: 'row', gap: tokens.spacing.sm },
 });

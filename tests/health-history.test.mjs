@@ -20,12 +20,19 @@ const historyScreenSource = await readFile(new URL('../src/features/health/Healt
 const healthScreenSource = await readFile(new URL('../src/features/health/HealthScreen.tsx', import.meta.url), 'utf8');
 
 test('performed health history uses one keyboard-aware sheet with a fixed save action', () => {
-  assert.match(healthScreenSource, /<BottomSheet visible=\{sheet === 'history'\}[^>]*keyboardAware/);
+  assert.match(healthScreenSource, /<BottomSheet visible=\{historyVisible\}[^>]*keyboardAware/);
   assert.match(healthScreenSource, /footer=\{<Button label=\{editorState\.saving \? 'Sparar…' : editingId \? 'Spara ändring' : 'Spara händelse'\}/);
   assert.match(healthScreenSource, /function closeHistorySheet\(\)[\s\S]*?if \(editorState\.dirty\) \{ setDiscardVisible\(true\); return; \}/);
   assert.match(historyScreenSource, /<Button variant="icon" label="Radera" iconName="trash-outline"/);
   assert.match(historyScreenSource, /<Dialog visible=\{Boolean\(deleteTarget\)\} title="Radera hälsohändelse\?"/);
   assert.doesNotMatch(historyScreenSource, /<PrimaryButton title="Avbryt"/);
+});
+
+test('the health overview opens performed care directly and protects unresolved changes', () => {
+  assert.doesNotMatch(healthScreenSource, /setSheet\('choose'\)/);
+  assert.match(healthScreenSource, /disabled=\{!onSaveHistory \|\| blocked \|\| needsRecovery\}\s+onPress=\{\(\) => openHistory\(null, type\)\}/);
+  assert.match(healthScreenSource, /transitionKey=\{tab\} testID="health-category"/);
+  assert.match(healthScreenSource, /disabled=\{blocked \|\| needsRecovery\} onPress=\{\(\) => openHistory\(row.id, row.event_type\)\}/);
 });
 
 const baseUrl = 'https://local-test.supabase.invalid';

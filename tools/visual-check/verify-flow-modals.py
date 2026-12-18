@@ -220,15 +220,14 @@ with sync_playwright() as playwright:
     passed("Production Log Add Event sheet is centered and its existing actions remain available")
 
     page.goto(f"{base_url}?screen=health&state=ready")
-    page.get_by_role("button", name="Lägg till hälsohändelse", exact=True).click()
-    centered(page, page.get_by_test_id("center-modal-bottom-sheet"), "Health history choice sheet")
-    page.get_by_role("button", name=re.compile(r"^Registrera utförd händelse")).click()
+    page.get_by_role("button", name="Registrera utförd hälsohändelse", exact=True).click()
+    expect(page.get_by_test_id("center-modal-bottom-sheet")).to_have_count(1)
     centered(page, page.get_by_test_id("center-modal-bottom-sheet").last, "Health history editor sheet")
     expect(page.get_by_role("button", name="Spara hälsohändelse", exact=True)).to_be_visible()
     page.screenshot(path=str(output / "health-history-editor-375.png"))
     page.get_by_test_id("center-modal-bottom-sheet").last.get_by_role("button", name="Stäng", exact=True).click()
     page.wait_for_timeout(350)
-    passed("Production Health history choice and editor sheets are centered with save action reachable")
+    passed("Production Health opens one centered history editor directly with save action reachable")
 
     page.goto(f"{base_url}?screen=reminders&state=training")
     page.get_by_role("button", name="Öppna tidsväljare för Träningspåminnelse, lokal tid", exact=True).click()

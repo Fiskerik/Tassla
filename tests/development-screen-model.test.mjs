@@ -47,3 +47,9 @@ test('development shows age once and keeps optional phase suggestions behind a c
   assert.match(developmentScreen, /<ContentSources sources=\{phase\.sources/);
   assert.doesNotMatch(developmentScreen, /Nästa milstolpar|generalDevelopmentMilestones/);
 });
+
+test('development reuses the article image and focal point and animates only context changes', () => {
+  assert.match(developmentScreen, /knowledgeImageForGuide\(guide\) \?\? editorialImageForGuide\(guide\)/);
+  assert.match(developmentScreen, /knowledgeImageFocusForGuide\(guide, image\)/);
+  assert.match(developmentScreen, /<ScreenTransition transitionKey=\{context\}/);
+});

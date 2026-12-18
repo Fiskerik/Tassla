@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { MessageCard, QuietButton } from '../../components/AppPrimitives';
 import { EditorialImage } from '../../components/ui/EditorialImage';
 import { SettingsIcon, type SettingsIconName } from '../../components/ui/SettingsIcon';
+import { automaticDogAge, localDate } from '../onboarding/dog';
 import { tokens } from '../../theme/tokens';
 
 type Destination = 'health' | 'passport' | 'profile' | 'reminders' | 'account';
@@ -20,27 +21,42 @@ const appDestinations: readonly DestinationRowData[] = [
   { id: 'account', icon: 'account', title: 'Konto och support', detail: 'Betainfo, support och kontoval' },
 ];
 
-export function MoreScreen({ dogName, onNavigate, onStartGuide, signOutError, signingOut, onSignOut }: {
+export function MoreScreen({ dogName, birthDate, today = localDate(), onOpenDevelopment, onNavigate, onStartGuide, signOutError, signingOut, onSignOut }: {
   dogName: string;
+  birthDate?: string;
+  today?: string;
+  onOpenDevelopment?: () => void;
   onNavigate: (destination: Destination) => void;
   onStartGuide: () => void;
   signOutError: boolean;
   signingOut: boolean;
   onSignOut: () => void;
 }) {
+  const age = automaticDogAge(birthDate, today);
   return <View style={styles.screen}>
     <Text accessibilityRole="header" style={styles.pageTitle}>Mer</Text>
-    <MotionPressable accessibilityRole="button" accessibilityLabel={`Hundprofil för ${dogName}`}
-      accessibilityHint="Visa uppgifter, redigera eller byt hund" onPress={() => onNavigate('profile')}
-      style={({ pressed }) => [styles.profile, pressed && styles.pressed]}>
-      <EditorialImage source={require('../../../assets/images/library-profile.jpg')} style={styles.profileImage} />
-      <View style={styles.copy}>
-        <Text style={styles.detail}>Hundprofil</Text>
-        <Text style={styles.name}>{dogName}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden />
-    </MotionPressable>
-      <View style={styles.group}>
+    <View style={styles.dogGroup}>
+      <MotionPressable accessibilityRole="button" accessibilityLabel={`Hundprofil för ${dogName}`}
+        accessibilityHint="Visa uppgifter, redigera eller byt hund" onPress={() => onNavigate('profile')}
+        style={({ pressed }) => [styles.profile, pressed && styles.pressed]}>
+        <EditorialImage source={require('../../../assets/images/library-profile.jpg')} style={styles.profileImage}
+          accessible={false} accessibilityElementsHidden />
+        <View style={styles.copy}>
+          <Text style={styles.detail}>Hundprofil</Text>
+          <Text style={styles.name}>{dogName}</Text>
+        </View>
+        <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden />
+      </MotionPressable>
+      {onOpenDevelopment && <MotionPressable accessibilityRole="button"
+        accessibilityLabel={`Visa utveckling för ${dogName}`} accessibilityHint={age?.label} onPress={onOpenDevelopment}
+        style={({ pressed }) => [styles.development, pressed && styles.pressed]}>
+        <Ionicons name="leaf-outline" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
+        <Text style={[styles.title, styles.copy]}>Utveckling</Text>
+        {age && <Text style={styles.age}>{age.label}</Text>}
+        <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
+      </MotionPressable>}
+    </View>
+    <View style={styles.group}>
       {dogDestinations.map((row, index) => <DestinationRow key={row.id} {...row}
         last={index === dogDestinations.length - 1} onPress={() => onNavigate(row.id)} />)}
     </View>
@@ -65,6 +81,7 @@ function DestinationRow({ icon, title, detail, last, onPress }: {
     <SettingsIcon name={icon} size={tokens.size.chipMd} />
     <View style={styles.copy}>
       <Text style={styles.title}>{title}</Text>
+      {icon === 'health' || icon === 'passport' ? <Text style={styles.detail}>{detail}</Text> : null}
     </View>
     <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
   </MotionPressable>;
@@ -74,9 +91,13 @@ const styles = StyleSheet.create({
   screen: { gap: tokens.spacing.md },
   pageTitle: { ...tokens.typography.screenTitle, color: tokens.colors.home.text },
   section: { ...tokens.typography.heading, color: tokens.colors.home.text, marginTop: tokens.spacing.sm },
-  profile: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, backgroundColor: tokens.colors.selectedSurface,
-    borderRadius: tokens.radius.lg, padding: tokens.spacing.md },
-  profileImage: { width: 96, height: 74, borderRadius: tokens.radius.md },
+  dogGroup: { borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.home.card, overflow: 'hidden',
+    borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
+  profile: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, padding: tokens.spacing.md },
+  development: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, minHeight: tokens.size.buttonHeight,
+    paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.sm, backgroundColor: tokens.colors.selectedSurface },
+  age: { ...tokens.typography.caption, color: tokens.colors.home.greenStrong, fontWeight: '700', flexShrink: 1 },
+  profileImage: { width: tokens.size.homeDestinationTile, height: tokens.size.homeDestinationTile, borderRadius: tokens.radius.md },
   name: { ...tokens.typography.heading, color: tokens.colors.home.text },
   group: { overflow: 'hidden', borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, backgroundColor: tokens.colors.surface },
   row: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, paddingHorizontal: tokens.layout.cardPadding, paddingVertical: tokens.spacing.sm },
@@ -85,5 +106,5 @@ const styles = StyleSheet.create({
   title: { ...tokens.typography.label, color: tokens.colors.textPrimary },
   detail: { ...tokens.typography.caption, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },
   signOut: { marginTop: tokens.spacing.md },
-  pressed: { backgroundColor: tokens.colors.selectedSurface },
+  pressed: { opacity: 0.72, backgroundColor: tokens.colors.selectedSurface },
 });
