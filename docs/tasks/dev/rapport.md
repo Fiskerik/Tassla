@@ -1751,3 +1751,17 @@ Bas 2cc5cc42eb8fec9416567ab685d8d4fa90df643e med lokal TASSLA-HOME-20. Nio skriv
 Syntetisk RN Web 375, 390, 402 och 430 px. verify-home-overview och verify-journey-daily, den senare även i publik konfiguration. Dag, kväll, tom logg, ofullständigt underlag, längre namn, nytt logginlägg och Ångra. Panelbild daily3/rev21.png, jämförelse daily3/din-vecka.png och interaktiv demo daily3/din-vecka.html. Gemensam palett efter lintvarningar. Sex identiska PNG-filer vid omprov på 390 px efter palettflytten. Osignerad iOS-export dist/ios-recap-21.
 
 Nästa kontroll är en fysisk iPhone med native-typsnitt och VoiceOver. Det återstår även att prova verkligt konto. Ingen distribution, commit eller push av denna ändring.
+
+## TASSLA-START-22 · 2026-12-20 · Start och inloggning
+
+Bas 93ce02eea165e901e1fc44eba1aaedb6e0dd8718. Berörda filer enligt arbetskön samt arbetslogg, skärmkontrakt, planer och historik. Uppdateringen ersätter tidskravet för START-14. Samma scen följer uppstart, återställd session, hunduppgifter och ikoner. Ny lyckad inloggning får eget intro. En redan utloggad återkomst går direkt till inloggningsvyn. Ingen ändring i AuthProvider, autentisering, data eller behörigheter.
+
+I RN Web kördes AppFlow och StartupLoading med simulerade sessioner, hundsvar, ikonsvar och förenklade målvyer. verify-app-start.py mätte 3971 ms till Hem, 4095 ms till ny profil och 3988 ms till inloggning. Mätt från upptäckt av bollen till nästa synliga vy. Vid långsam hämtning öppnades Hem efter 5137 ms inklusive 5100 ms styrd väntan. QA hittade risk för ny scen om ikoner laddades först inne i ProductWorkspace. Samma boll var kvar efter 4300 ms väntan på ikonfonten efter flytten. Kontobyte med sent svar, utloggning, återförsök, fel och ändrat rörelseval provade. Separat säkerhetsgranskning av kod. Inget livekonto.
+
+## TASSLA-UI-23 · 2026-12-20 · Navigation och första intryck
+
+Samma bas. Ändringar i kön samt gemensam dokumentation. Oberoende visuell granskning av panel 1–8 och stödvyer. 20 vyer före och efter med normal text i RN Web vid 393 × 852, 402 × 874, 430 × 932 och 440 × 956. Webbprovet reserverar 59 eller 62 punkter upptill och 34 nedtill. Inga inbyggda iOS-marginaler eller systemkontroller testades. Kom igång lämnade 11 punkter till snabbvalen vid 393 efter ändring. En tidigare tom porträttplats i Mer visade bilden efter slutförd laddning. Ingen ändring där. Bakåt, lång rubrik, högeråtgärd, flikrubrikernas läge och formulär provade i verify-phone-layout.py. Justerade mellanrum över bilden i Utveckling efter omprov.
+
+Granskning enligt §14 gav sammanhängande komposition, färger, typografi, komponentformer, bildspråk och täthet i webbprovet. Jämförelser, provloggar och demo finns lokalt i outputs/tassla-20261220. Även verify-startup, verify-start-guide, verify-home-overview, verify-journey-daily och verify-clarity med syntetiska data. pnpm check 991 av 991, git diff --check och kövalidering. Publik innehållskontroll och osignerad iOS-export i dist/ios-start-22-ui-23-final med Hermes och 83 resurser. Äldre lokala bygginställningar låg kvar vid export men ingår inte i leveransen.
+
+Nästa prov på fysisk iPhone 15 eller senare är kallstart, inloggning med provkonto, Minska rörelse, VoiceOver, tangentbord och snabblogg med Ångra. Ingen ansluten iPhone i Windows. Live-Supabase, RLS, kontakt med granskare, signerad build och TestFlight återstår. Frågeinsamling och utkast har inte aktiverats.

@@ -911,7 +911,7 @@ function formatSelectedDate(dateKey: string, today: string): string {
 
 const styles = StyleSheet.create({
   screen: { gap: tokens.spacing.sm },
-  navigationRow: { minHeight: tokens.size.buttonHeight, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  navigationRow: { flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' },
   pageTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink },
   historyHeader: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: tokens.spacing.xs },
   inlineAction: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.xs },

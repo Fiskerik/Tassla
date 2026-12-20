@@ -840,3 +840,7 @@ Hälsa, Hundprofil, Utveckling och Mer implementerade, lokalt provade och pushad
 ## 2026-12-18 · TASSLA-START-14 och TASSLA-TRAINING-15
 
 Laddningsskärmen och träningsstatus är pushade till codex/astra-mods i `51ea128ca835f729261bfbf0a056589db425b033`. Båda Git-kontrollerna körde pnpm check med 973 godkända test. Lokal osignerad iOS-export. TestFlight-version okänd.
+
+## 2026-12-20 · TASSLA-CLARITY-16 till TASSLA-HOME-21
+
+Paket 16–18 finns i 2cc5cc42eb8fec9416567ab685d8d4fa90df643e på codex/astra-mods sedan 18 december. Hem, veckokort och snabblogg i 93ce02eea165e901e1fc44eba1aaedb6e0dd8718 pushades 20 december. Båda Git-hookarna för Hem körde 987 tester utan fel. TestFlight-version okänd.

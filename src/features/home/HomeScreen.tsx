@@ -555,7 +555,7 @@ function milestonesLabel(count: number): string {
 
 const portraitSize = 118;
 const styles = StyleSheet.create({
-  page: { gap: tokens.layout.sectionGap, paddingTop: tokens.spacing.md, paddingBottom: tokens.layout.sectionGap, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
+  page: { gap: tokens.spacing.lg, paddingTop: tokens.spacing.xs, paddingBottom: tokens.layout.sectionGap, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
   identity: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
   greeting: { flex: 1, minWidth: 0, minHeight: tokens.size.quickLogCompactHeight, justifyContent: 'center' },
   greetingCopy: { minWidth: 0 },

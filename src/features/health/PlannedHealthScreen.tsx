@@ -3,7 +3,7 @@ import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'r
 import { AccessibilityInfo, findNodeHandle, Keyboard, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { DatePickerField, InfoModal, MessageCard, PrimaryButton, QuietButton, TimePickerField } from '../../components/AppPrimitives';
-import { BottomSheet, Button, Dialog } from '../../components/ui';
+import { BottomSheet, Button, Dialog, SupportScreenHeader } from '../../components/ui';
 import { Toast } from '../../components/ui/Toast';
 import { IconChip } from '../../components/ui/IconChip';
 import { MotionPressable } from '../../components/ui/Motion';
@@ -314,19 +314,15 @@ export function PlannedHealthScreen({
   }
 
   return <View>
-    <View style={styles.topActions}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`Tillbaka till ${backLabel}`} accessibilityState={{ disabled: busy }} disabled={busy}
-        onPress={onBack} style={({ pressed }) => [styles.backAction, pressed && !busy && styles.actionPressed]}>
-        <Ionicons name="chevron-back" size={tokens.size.iconMd} color={tokens.colors.textPrimary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
-      </Pressable>
-      <Text accessibilityRole="header" style={styles.pageTitle}>Planerad hälsa</Text>
+    <SupportScreenHeader title="Planerad hälsa" backLabel={`Tillbaka till ${backLabel}`} onBack={onBack}
+      accent="health" disabled={busy} flush trailing={
       <Pressable ref={infoButtonRef} accessibilityRole="button" accessibilityLabel="Visa information om planerade hälsohändelser" onPress={() => {
         dispatchFeedback({ type: 'info-opened' });
         setInfoVisible(true);
       }} style={styles.infoButton}>
         <Ionicons name="information-circle-outline" size={tokens.size.iconMd} color={tokens.colors.primary} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
       </Pressable>
-    </View>
+    } />
     <Text style={styles.pageCaption}>Planerad – inte genomförd.</Text>
     <InfoModal visible={infoVisible} title="Om planerade hälsohändelser" onClose={closeInfo} onDismiss={finishInfoDismissal}>
       <Text style={styles.infoBody}>Egna planer för vaccinationer och veterinärbesök.</Text>
@@ -451,10 +447,7 @@ function typeLabel(type: PlannedHealthType): string {
 }
 
 const styles = StyleSheet.create({
-  backAction: { width: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full },
   actionPressed: { backgroundColor: tokens.colors.selectedSurface },
-  topActions: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm },
-  pageTitle: { flex: 1, minWidth: 0, color: editorial.colors.ink, ...tokens.typography.screenTitle },
   pageCaption: { color: tokens.colors.textSecondary, ...tokens.typography.caption, marginTop: tokens.spacing.xs },
   focusMessage: { gap: tokens.spacing.xs },
   sourceContext: { color: tokens.colors.primary, ...tokens.typography.caption, fontWeight: '700', marginBottom: tokens.spacing.sm },

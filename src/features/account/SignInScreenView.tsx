@@ -94,7 +94,7 @@ function SecondaryButton({ title, onPress, disabled = false }: { title: string; 
 
 const styles = StyleSheet.create({
   welcomeCard: { marginBottom: tokens.spacing.md, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: editorial.colors.line, backgroundColor: editorial.colors.paper, overflow: 'hidden' },
-  welcomePhoto: { width: '100%', height: 112, backgroundColor: editorial.colors.canvas },
+  welcomePhoto: { width: '100%', aspectRatio: 3 / 2, backgroundColor: editorial.colors.canvas },
   welcomeCopy: { padding: tokens.spacing.md },
   welcomeTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink },
   welcomeDescription: { ...tokens.typography.body, color: tokens.colors.textSecondary, marginTop: tokens.spacing.xs },

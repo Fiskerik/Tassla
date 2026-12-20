@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View, ActivityIndicator, useWindowDimensions } from 'react-native';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Button, Card, IconChip, Tabs } from '../../components/ui';
+import { Button, Card, IconChip, SupportScreenHeader, Tabs } from '../../components/ui';
 import { MotionPressable, ScreenTransition } from '../../components/ui/Motion';
 import { PrimaryButton } from '../../components/AppPrimitives';
 import { tokens } from '../../theme/tokens';
@@ -99,23 +99,15 @@ export function InsightsScreen({
   const sparsePeriod = data !== null && data.period !== 'since_first_log'
     && (data.period === 'week' || data.period === 'month' ? activeChartDays < 3 : activeChartDays === 0);
   const periodLoaded = Boolean(data && eventsAvailable && insightPeriodLoaded(loadedThrough, data, hasMore));
-  const visibleBackLabel = backLabel === 'Tillbaka till Hundprofil' ? 'Hundprofil'
-    : backLabel === 'Tillbaka till Logga' ? 'Logga' : backLabel;
 
   return <View style={styles.screen}>
-    <View style={styles.navigationRow}>
-      <MotionPressable accessibilityRole="button" accessibilityLabel={backLabel} onPress={onBack}
-        style={({ pressed }) => [styles.backButton, pressed && styles.pressed]}>
-        <Ionicons name="chevron-back" size={tokens.size.iconMd} color={tokens.colors.textPrimary} />
-        <Text style={styles.backLabel}>{visibleBackLabel}</Text>
-      </MotionPressable>
-      <Text accessibilityRole="header" style={styles.title}>Insikter</Text>
+    <SupportScreenHeader title="Insikter" onBack={onBack} backLabel={backLabel} flush trailing={
       <MotionPressable accessibilityRole="button" accessibilityLabel="Uppdatera insikter" onPress={onRefresh}
         disabled={state.status === 'loading'} style={({ pressed }) => [styles.refreshButton, pressed && styles.pressed, state.status === 'loading' && styles.disabled]}>
         {state.status === 'loading' ? <ActivityIndicator size="small" color={tokens.colors.primary} />
           : <Ionicons name="refresh-outline" size={tokens.size.iconMd} color={tokens.colors.primary} />}
       </MotionPressable>
-    </View>
+    } />
 
     <Tabs items={PERIOD_OPTIONS.map((option) => option.label)} active={PERIOD_OPTIONS.find((option) => option.key === period)?.label ?? PERIOD_OPTIONS[0].label}
       accessibilityLabel="Period för insikter" variant="rev02-segmented" activeTone="home" layout="horizontal-scroll" stackOnCompact
@@ -340,10 +332,6 @@ function ChartColumn({ item, period, series, maximum, itemWidth, observedThrough
 
 const styles = StyleSheet.create({
   screen: { gap: tokens.spacing.md },
-  navigationRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm },
-  backButton: { minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, maxWidth: '38%' },
-  backLabel: { ...tokens.typography.caption, color: tokens.colors.primary, flexShrink: 1 },
-  title: { ...editorial.typography.cardTitle, color: editorial.colors.ink, textAlign: 'center', flex: 1 },
   refreshButton: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.selectedSurface },
   pressed: { opacity: 0.72 },
   disabled: { opacity: 0.6 },

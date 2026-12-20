@@ -165,7 +165,7 @@ Den raka tidslinjen följer ägarens tidigare val. Vuxen får vuxenbilden dog-we
 
 ### Stödvy · Laddning (TASSLA-START-14)
 
-Start har ingen egen rev02-panel. Första statiska nativebildens skogsgröna yta och valp fortsätter genom appens uppstart. En boll visar väntan utan procentsiffra eller låst minimitid. Tydlig text för kontostart respektive hundhämtning finns även med Minska rörelse. Tidigare rubrik och meddelandekort gav dubbla besked om samma laddning. Felvyn behåller Försök igen.
+Start har ingen egen rev02-panel. Första statiska nativebildens skogsgröna yta och valp fortsätter genom appens uppstart. [Ägarjustering 20 december, START-22](../tasks/dev/TASSLA-START-22.md). Vid kallstart och ny inloggning får valpen och bollen fyra sekunder tillsammans. En återställd session, hämtning av hundar och ikonladdning delar tiden. Visa verkligt laddningsläge eller Välkommen! när allt är klart. Vid fel, återförsök, utloggning och Minska rörelse tillkommer ingen väntan. Felvyn behåller Försök igen.
 
 ### Panel 6 · Repetition och avslut (TASSLA-TRAINING-15)
 
@@ -186,3 +186,7 @@ Dagsuppgifter och faslistor visar varsin lodrät stapel med egen nämnare. Frams
 Panel 1 och 4 behåller uppgifternas prioritetsordning. Den lodräta stapeln är infälld, rundad och fyra punkter bred. I dagslistan börjar den under rubrikraden. Panel 7 har en större granskningskatalog. På Hem skiljer lila omröstning, blå fråga med redaktionellt svar och gult kostråd på tre olika syften med både färg, ikon och rubrik. Resultat från andra ägare hör enbart till omröstningen.
 
 Frågerutan är ett avgränsat undantag från utfällning på Hem. Ett svar i taget, fast röstknapp, synligt val mellan Igår och Idag samt högersvep till gårdagen. Stäng återgår till Hem. Vid avstängd röstning finns inga simulerade svar i appen. Slutligt visuellt godkännande på iPhone återstår.
+
+### Detaljvyer, startguide och inloggning · TASSLA-UI-23
+
+[Granskning 20 december](../tasks/dev/TASSLA-UI-23.md). Bakåtknappen ligger i en rund yta om minst 44 punkter till vänster om en vänsterställd rubrik. Mål för återgång finns i knappens tillgängliga namn. Utrymme till höger kan användas för information och uppdatering. Tassla-passets kryss behåller sin stängfunktion. Samma rubrikläge förenklar igenkänning vid byte mellan huvudflikar och fördjupning. Inloggningsbilden följer originalets proportioner. På Hem ger närmare sektioner och en kortare inbjudan till guiden plats för de fyra snabbvalen vid normal text.

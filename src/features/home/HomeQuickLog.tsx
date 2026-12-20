@@ -75,7 +75,7 @@ export function HomeQuickLog({ actions, events, ready, onMore }: {
 }
 
 const styles = StyleSheet.create({
-  group: { gap: tokens.spacing.md },
+  group: { gap: tokens.spacing.sm },
   title: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
   row: { flexDirection: 'row', gap: tokens.spacing.sm, justifyContent: 'center', flexWrap: 'wrap' },
   feedback: { padding: tokens.spacing.sm, alignItems: 'center', borderRadius: tokens.radius.md, backgroundColor: tokens.colors.surface },

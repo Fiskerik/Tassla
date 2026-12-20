@@ -18753,6 +18753,147 @@
         }
       ],
       "next_step": "Egen granskning enligt Erik. Panel 1, nio skrivvägar och klickbar jämförelse verifierade lokalt. Nästa prov på fysisk iPhone."
+    },
+    {
+      "id": "TASSLA-START-22",
+      "title": "Fyra sekunder med valp och boll",
+      "base_commit": "93ce02eea165e901e1fc44eba1aaedb6e0dd8718",
+      "plan_version": "1",
+      "status": "done",
+      "risk": "M",
+      "mvp_requirement": "Eriks uppdrag 2026-12-20. Fyra sekunder med valp och boll",
+      "plan": "docs/tasks/dev/TASSLA-START-22.md",
+      "write_paths": [
+        "src/features/home/AppFlow.tsx",
+        "src/startup/StartupLoading.tsx",
+        "src/startup/README.md",
+        "tests/startup-loading.test.mjs",
+        "tools/visual-check/verify-app-start.py",
+        "tools/visual-check/app-start.tsx",
+        "tools/visual-check/build.cjs",
+        "src/features/home/ProductWorkspace.tsx"
+      ],
+      "depends_on": [
+        "TASSLA-HOME-21"
+      ],
+      "acceptance": [
+        "Visa samma animation under fyra sekunder vid snabb start och efter inloggning. Hämta data samtidigt.",
+        "Samma scen genom laddningsstegen. Visa en välkomsthälsning utan påstådd hämtning när allt är klart.",
+        "Fel, utloggning, återförsök och Minska rörelse får ingen extra väntan.",
+        "Samma scen när ikonfonten blir klar sist. Ett laddningsfel får inget extra intro."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med testdata"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Behåll första statiska Expo-bilden. Begränsa väntan till presentation, håll nätanrop och kontoskydd separata."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Skrivägare enligt plan. Föreprov sparat lokalt."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Fyra sekunder med samtidig hämtning. pnpm check 991 av 991. Osignerad iOS-export."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende QA. Samma scen efter fördröjd ikonladdning. Fel, nytt försök, konto och rörelseval provade."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende kodgranskning utan blockerande fynd. Nästa kontroll på fysisk iPhone med provkonto, VoiceOver och Minska rörelse."
+        }
+      ],
+      "next_step": "Oberoende kodgranskning utan blockerande fynd. Nästa kontroll på fysisk iPhone med provkonto, VoiceOver och Minska rörelse."
+    },
+    {
+      "id": "TASSLA-UI-23",
+      "title": "Enhetlig navigation och utrymme för snabbval på iPhone",
+      "base_commit": "93ce02eea165e901e1fc44eba1aaedb6e0dd8718",
+      "plan_version": "1",
+      "status": "done",
+      "risk": "L",
+      "mvp_requirement": "Eriks uppdrag 2026-12-20. Enhetlig navigation och utrymme för snabbval på iPhone",
+      "plan": "docs/tasks/dev/TASSLA-UI-23.md",
+      "write_paths": [
+        "src/components/ui/AppBar.tsx",
+        "src/components/ui/SupportScreenHeader.tsx",
+        "src/components/README.md",
+        "src/features/home/DailyProgressScreen.tsx",
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/HomeQuickLog.tsx",
+        "src/features/onboarding/StartGuide.tsx",
+        "src/features/health/PlannedHealthScreen.tsx",
+        "src/features/puppy-log/InsightsScreen.tsx",
+        "src/features/puppy-log/LogScreen.tsx",
+        "src/features/account/SignInScreenView.tsx",
+        "tests/ui-library-policy.test.mjs",
+        "tools/visual-check/verify-phone-layout.py",
+        "src/features/home/DevelopmentScreen.tsx"
+      ],
+      "depends_on": [
+        "TASSLA-HOME-21"
+      ],
+      "acceptance": [
+        "Ge detaljvyer gemensam bakåtknapp och rubrik. Behåll tillgängligt namn, åtgärder och återgång.",
+        "Första besöket visar alla fyra snabbval med etiketter ovanför guidens inbjudan vid 393 × 852 med reserverade marginaler.",
+        "Jämför huvudflikar och stödvyer vid 393, 402, 430 och 440 punkters bredd. Prova navigering och lång text."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med testdata"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Visuell granskning före ändring. Återanvänd delade komponenter. Samma beteende, 44 pt minsta träffyta."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Skrivägare enligt plan. Föreprov sparat lokalt."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Gemensamt detaljhuvud, bildproportion, datum och utrymme för snabbval. pnpm check 991 av 991."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Oberoende visuell granskning och QA. Fyra storlekar, 20 vyer. Alla fyra fynd kontrollerade efter ändring."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Oberoende kodgranskning utan blockerande fynd. Nästa kontroll på fysisk iPhone med provkonto, VoiceOver och Minska rörelse."
+        }
+      ],
+      "next_step": "Oberoende kodgranskning utan blockerande fynd. Nästa kontroll på fysisk iPhone med provkonto, VoiceOver och Minska rörelse."
     }
   ]
 }

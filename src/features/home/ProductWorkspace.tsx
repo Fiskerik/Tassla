@@ -1,13 +1,10 @@
 import { buildDailyTrainingOptions } from './daily-training-options';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { Alert, AppState, BackHandler } from 'react-native';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { useFonts } from 'expo-font';
 import * as ExpoCrypto from 'expo-crypto';
 import * as Notifications from 'expo-notifications';
 import { progressionAnalyticsEvent } from '../../analytics/training-progression-events';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { StartupLoading } from '../../startup/StartupLoading';
 import { AppScreen, MessageCard, PageHeading, PrimaryButton, QuietButton } from '../../components/AppPrimitives';
 import {
   deleteDogEvent,
@@ -284,7 +281,6 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   initialStartGuideVisible?: boolean;
   onInitialStartGuideOpened?: () => void;
 }) {
-  const [fontsLoaded, fontError] = useFonts(Ionicons.font);
   const [navigation, setNavigation] = useState<{ page: ProductPage; previousPage: ProductPage }>(() => ({ page: initialPage, previousPage: 'home' }));
   const navigationPageRef = useRef<ProductPage>(initialPage);
   const [logView, setLogView] = useState<'today' | 'overview'>('today');
@@ -3716,9 +3712,6 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     });
     return () => subscription.remove();
   }, [page, profileReturnPage, setPage]);
-
-  if (!fontsLoaded && !fontError) return <StartupLoading stage="finishing" />;
-  if (fontError) return <AppScreen><MessageCard tone="error">Ikonerna kunde inte laddas. Starta om appen och försök igen.</MessageCard></AppScreen>;
 
   const pendingDailyWriteFromOtherLifetime = Boolean(pendingDailyWriteForOwner && pendingDailyWriteForOwner.phase !== 'resolved'
     && pendingDailyWriteForOwner.lifetime !== currentDailyLifetime);

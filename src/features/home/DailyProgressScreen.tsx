@@ -92,9 +92,10 @@ export function DailyProgressScreen({ dogName, dateKey, scopeKey = '', state, ac
       : []),
   ];
 
+  const dateLabel = checklistDateLabel(dateKey);
   return <View style={styles.page} testID="daily-progress-screen">
     <AppBar mode="Back" title="Dagens framsteg" actionLabel="Tillbaka till Hem" onAction={onBack} variant="compact" />
-    <Text style={styles.dateHeading}>{checklistDateLabel(dateKey)}</Text>
+    <Text style={styles.dateHeading}>{dateLabel.charAt(0).toUpperCase() + dateLabel.slice(1)}</Text>
     {refreshError && state === 'ready' ? <MessageCard>Uppdateringen kunde inte hämtas. Du ser senast hämtade aktiviteter.</MessageCard> : null}
     {refreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens framsteg uppdateras" size="small" color={tokens.colors.home.greenStrong} /> : null}
 
@@ -181,7 +182,7 @@ function ProgressBarSummary({ completed, total, dogName, motion, reduced, prefer
 
 const styles = StyleSheet.create({
   page: { gap: tokens.spacing.md, paddingBottom: tokens.spacing.xl, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
-  dateHeading: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, textAlign: 'center', textTransform: 'capitalize' },
+  dateHeading: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, textAlign: 'left' },
   summaryCard: { padding: tokens.spacing.md, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.home.card },
   summaryProgress: { gap: tokens.spacing.sm },
   summaryCopy: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: tokens.spacing.sm },

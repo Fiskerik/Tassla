@@ -1,8 +1,10 @@
 import { StartupLoading } from '../../startup/StartupLoading';
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useFonts } from 'expo-font';
 import * as Linking from 'expo-linking';
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { AppScreen, PageHeading, PrimaryButton } from '../../components/AppPrimitives';
+import { AppScreen, MessageCard, PageHeading, PrimaryButton } from '../../components/AppPrimitives';
 import { fetchOwnedDogs, type OwnedDog } from '../../data/app-data';
 import { DEV_PREVIEW_ENABLED } from '../account/preview-policy';
 import { SignInScreen } from '../account/SignInScreen';
@@ -31,21 +33,56 @@ export function AppFlow() {
   return <AuthenticatedAppFlow referralReady={referralReady} />;
 }
 
+type InitialLoad = 'dogs' | 'finishing' | 'ready' | 'error';
+
 function AuthenticatedAppFlow({ referralReady }: { referralReady: boolean }) {
   const { client, session, status, accountGeneration, isCurrentAccount } = useAuth();
 
-  if (!referralReady || status === 'loading') return <StartupLoading stage="launch" />;
+  const account = status === 'signedIn' && session ? session.user.id + ':' + accountGeneration : null;
+  const scope = account ?? status;
+  const [intro, setIntro] = useState({
+    scope, key: scope, pending: status === 'loading' || !!account, load: 'dogs' as InitialLoad,
+  });
+  // Resolving the initial session continues the same intro. A later sign-in starts a new one.
+  if (intro.scope !== scope) {
+    const restoring = intro.scope === 'loading';
+    setIntro({
+      scope, key: restoring ? intro.key : scope,
+      pending: restoring ? intro.pending : !!account, load: 'dogs',
+    });
+  }
+  const finishIntro = useCallback(() => {
+    setIntro((current) => current.key === intro.key ? { ...current, pending: false } : current);
+  }, [intro.key]);
+  const updateLoad = useCallback((load: InitialLoad) => {
+    setIntro((current) => current.scope === scope
+      ? { ...current, load, pending: current.pending && load !== 'error' }
+      : current);
+  }, [scope]);
+
   if (status === 'unavailable' || !client) return <AppScreen><PageHeading title="Tassla vilar en stund" description="Inloggningen är inte tillgänglig just nu. Försök igen senare." /></AppScreen>;
-  if (status === 'signedOut' || !session) return <SignInScreen />;
-  return <DogWorkspace key={session.user.id + ':' + accountGeneration} client={client} ownerId={session.user.id} accountGeneration={accountGeneration} isCurrentAccount={isCurrentAccount} />;
+  const launching = !referralReady || status === 'loading';
+  const stage = launching ? 'launch'
+    : account && (intro.load === 'dogs' || intro.load === 'finishing') ? intro.load
+    : intro.pending ? 'welcome' : null;
+  return <>
+    {stage && <StartupLoading key={'intro:' + intro.key} stage={stage} onIntroEnd={intro.pending ? finishIntro : undefined} />}
+    {!launching && account && session && <DogWorkspace key={account} client={client} ownerId={session.user.id}
+      accountGeneration={accountGeneration} isCurrentAccount={isCurrentAccount}
+      introVisible={!!stage} onInitialLoad={updateLoad} />}
+    {!stage && !account && <SignInScreen />}
+  </>;
 }
 
-function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: {
+function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount, introVisible, onInitialLoad }: {
+  introVisible: boolean;
+  onInitialLoad(load: InitialLoad): void;
   client: SupabaseClient;
   ownerId: string;
   accountGeneration: number;
   isCurrentAccount(ownerId: string, generation: number): boolean;
 }) {
+  const [fontsLoaded, fontError] = useFonts(Ionicons.font);
   const [dogs, setDogs] = useState<OwnedDog[]>([]);
   const [activeDogId, setActiveDogId] = useState<string | null>(null);
   const [dogSelectionGeneration, setDogSelectionGeneration] = useState(0);
@@ -119,6 +156,14 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
     return () => { active = false; };
   }, [attempt, client]);
 
+  // Keep the same scene mounted while the workspace icons and dogs load in parallel.
+  const needsIcons = state === 'ready' && dogs.length > 0;
+  const initialLoad: InitialLoad = state === 'error' || (needsIcons && fontError) ? 'error'
+    : needsIcons && !fontsLoaded ? 'finishing' : state === 'loading' ? 'dogs' : 'ready';
+  useLayoutEffect(() => {
+    if (introVisible && initialLoad !== 'dogs') onInitialLoad(initialLoad);
+  }, [initialLoad, introVisible, onInitialLoad]);
+
   function acceptCreatedDog(created: OwnedDog) {
     if (!isCurrentAccount(ownerId, accountGeneration)) return;
     const isFirstDogCreatedDuringRegistration = !addingDog && !hasHadDogInWorkspace.current && dogsRef.current.length === 0;
@@ -188,6 +233,7 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
     }
   }
 
+  if (introVisible) return null;
   if (state === 'loading') return <StartupLoading stage="dogs" />;
   if (state === 'error') return <AppScreen>
     <PageHeading title="Vi kunde inte öppna profilen" description="Kontrollera anslutningen och försök hämta profilen igen." />
@@ -201,7 +247,9 @@ function DogWorkspace({ client, ownerId, accountGeneration, isCurrentAccount }: 
     onClearRecoverySnapshot={() => setPendingAddRecoverySnapshot(null)}
     onCancel={dogs.length > 0 ? cancelAddingDog : undefined}
   />;
+  if (fontError) return <AppScreen><MessageCard tone="error">Ikonerna kunde inte laddas. Starta om appen och försök igen.</MessageCard></AppScreen>;
   const activeDog = dogs.find((dog) => dog.id === activeDogId) ?? dogs[0];
+  if (!fontsLoaded) return <StartupLoading stage="finishing" />;
   if (state === 'ready' && activeDog) return <>
     <ProductWorkspace
       key={activeDog.id} client={client} dog={activeDog} ownedDogs={dogs}

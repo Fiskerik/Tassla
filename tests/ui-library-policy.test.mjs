@@ -142,3 +142,15 @@ test('Button stretches every non-icon variant and keeps icon controls square at 
   assert.match(button, /button:\s*\{[^}]*alignSelf:\s*'stretch'/, 'the base control stretches to its parent width');
   assert.match(button, /icon:\s*\{[^}]*width:\s*tokens\.size\.touchMin[^}]*height:\s*tokens\.size\.touchMin/, 'icon control is exactly 44 by 44');
 });
+
+test('back navigation shares the same accessible leading control and title across detail screens', () => {
+  const support = source('SupportScreenHeader.tsx');
+  assert.match(source('AppBar.tsx'), /mode === 'Back' && onAction[\s\S]*?<SupportScreenHeader/);
+  assert.match(support, /accessibilityLabel=\{backLabel\}[\s\S]*?name="chevron-back"/);
+  assert.match(support, /width: tokens\.size\.touchMin, minHeight: tokens\.size\.touchMin/);
+  assert.match(support, /title: \{ \.\.\.tokens\.typography\.screenTitle/);
+  for (const screen of ['health/PlannedHealthScreen', 'puppy-log/InsightsScreen']) {
+    const file = readFileSync(path.join(root, 'src/features', screen + '.tsx'), 'utf8');
+    assert.match(file, /<SupportScreenHeader [^>]+trailing=\{/);
+  }
+});

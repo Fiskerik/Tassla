@@ -38,7 +38,7 @@ export function StartGuide({ activeTab, expanded, onExpand, onNavigate, onClose 
     else onClose();
   }
 
-  return <View testID="start-guide" style={styles.bubble} accessibilityLabel={`Startguide, steg ${stepIndex + 1} av ${steps.length}`}>
+  return <View testID="start-guide" style={[styles.bubble, !expanded && styles.compactBubble]} accessibilityLabel={`Startguide, steg ${stepIndex + 1} av ${steps.length}`}>
     {expanded ? <>
       {illustrationSource ? <>
         <View style={styles.stepLabel}>
@@ -65,10 +65,7 @@ export function StartGuide({ activeTab, expanded, onExpand, onNavigate, onClose 
         </MotionPressable>
       </View>
     </> : <View style={styles.teaser}>
-      <View style={styles.teaserCopy}>
-        <Text style={styles.teaserTitle}>Kom igång</Text>
-        <Text style={styles.description}>En snabb rundtur</Text>
-      </View>
+      <Text style={styles.teaserTitle}>Kom igång</Text>
       <MotionPressable accessibilityRole="button" accessibilityLabel={`Visa startguiden, steg ${stepIndex + 1} av ${steps.length}`} onPress={onExpand} style={({ pressed }) => [styles.action, styles.nextAction, pressed && styles.pressed]}>
         <Text style={styles.nextLabel}>Visa tips</Text>
       </MotionPressable>
@@ -81,10 +78,10 @@ export function StartGuide({ activeTab, expanded, onExpand, onNavigate, onClose 
 
 const styles = StyleSheet.create({
   bubble: { marginHorizontal: tokens.layout.pageInset, marginBottom: tokens.spacing.sm, padding: tokens.spacing.md, borderRadius: tokens.radius.lg, borderWidth: tokens.size.stroke, borderColor: editorial.colors.gold, backgroundColor: tokens.colors.surface, gap: tokens.spacing.sm },
+  compactBubble: { paddingVertical: tokens.spacing.xs, paddingRight: tokens.spacing.xs },
   teaser: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.xs, flexWrap: 'wrap' },
-  teaserCopy: { flex: 1, gap: tokens.spacing.xs },
   teaserDismiss: { minWidth: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center' },
-  teaserTitle: { ...tokens.typography.label, color: editorial.colors.moss },
+  teaserTitle: { flex: 1, ...tokens.typography.label, color: editorial.colors.moss },
   copy: { gap: tokens.spacing.xs },
   stepLabel: { alignSelf: 'stretch' },
   stepContent: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },

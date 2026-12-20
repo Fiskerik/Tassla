@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Animated, Easing, ScrollView, StatusBar, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
-import { useReducedMotion } from '../components/ui/Motion';
+import { useReducedMotionPreference } from '../components/ui/Motion';
 import { editorial } from '../theme/editorial';
 import { tokens } from '../theme/tokens';
 
@@ -9,6 +9,7 @@ const messages = {
   launch: 'Öppnar appen…',
   dogs: 'Hämtar hunduppgifter…',
   finishing: 'Förbereder vyn…',
+  welcome: 'Välkommen!',
 };
 
 function FetchBall() {
@@ -19,8 +20,7 @@ function FetchBall() {
   </Svg>;
 }
 
-function FetchScene() {
-  const reduced = useReducedMotion();
+function FetchScene({ reduced }: { reduced: boolean }) {
   const [phase] = useState(() => new Animated.Value(0));
   useEffect(() => {
     if (reduced) {
@@ -54,14 +54,31 @@ function FetchScene() {
   </View>;
 }
 
-export function StartupLoading({ stage }: { stage: keyof typeof messages }) {
+export function StartupLoading({ stage, onIntroEnd }: {
+  stage: keyof typeof messages;
+  onIntroEnd?: () => void;
+}) {
+  const { ready, reduced } = useReducedMotionPreference();
+  useEffect(() => {
+    if (!onIntroEnd) return;
+    if (ready && reduced) {
+      onIntroEnd();
+      return;
+    }
+    // Bound a missing preference response, then count from the first animated frame.
+    const timer = setTimeout(onIntroEnd, 4000);
+    return () => clearTimeout(timer);
+  }, [onIntroEnd, ready, reduced]);
+
   const label = messages[stage];
   return <ScrollView style={styles.screen} contentContainerStyle={styles.center} bounces={false}>
     <StatusBar barStyle="light-content" />
-    <FetchScene />
+    <FetchScene reduced={reduced} />
     <Text style={styles.title} accessibilityRole="header">Tassla</Text>
-    <Text style={styles.message} accessibilityRole="progressbar" accessibilityLabel={label}
-      accessibilityLiveRegion="polite" accessibilityState={{ busy: true }}>{label}</Text>
+    {stage === 'welcome'
+      ? <Text style={styles.message} accessibilityLiveRegion="polite">{label}</Text>
+      : <Text style={styles.message} accessibilityRole="progressbar" accessibilityLabel={label}
+        accessibilityLiveRegion="polite" accessibilityState={{ busy: true }}>{label}</Text>}
   </ScrollView>;
 }
 

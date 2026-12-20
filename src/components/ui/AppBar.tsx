@@ -3,6 +3,7 @@ import { StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
 import { MotionPressable } from './Motion';
+import { SupportScreenHeader } from './SupportScreenHeader';
 
 type Mode = 'Home' | 'Back' | 'Close' | 'Title';
 type AppBarVariant = 'default' | 'compact';
@@ -10,7 +11,11 @@ type AppBarTitleVariant = 'default' | 'screen';
 export function AppBar({ mode, title, onAction, actionLabel, disabled = false, variant = 'default', titleVariant = 'default' }: { mode: Mode; title: string; onAction?: () => void; actionLabel?: string; disabled?: boolean; variant?: AppBarVariant; titleVariant?: AppBarTitleVariant }) {
   const { width, fontScale } = useWindowDimensions();
   const expandedTitle = width <= 360 || fontScale >= 1.25;
-  const control = (icon: 'chevron-back' | 'close' | 'notifications-outline', label: string) => (
+  if (mode === 'Back' && onAction) {
+    return <SupportScreenHeader title={title} onBack={onAction} backLabel={actionLabel ?? 'Tillbaka'}
+      disabled={disabled} flush={titleVariant === 'screen' || variant === 'compact'} />;
+  }
+  const control = (icon: 'close' | 'notifications-outline', label: string) => (
     <MotionPressable accessibilityRole="button" accessibilityLabel={actionLabel ?? label} accessibilityState={{ disabled }} disabled={disabled} onPress={onAction} style={({ pressed }) => [styles.action, pressed && !disabled && styles.pressed]}>
       <Ionicons name={icon} size={tokens.size.iconMd} color={tokens.colors.textPrimary} />
     </MotionPressable>
@@ -25,7 +30,7 @@ export function AppBar({ mode, title, onAction, actionLabel, disabled = false, v
   return <View style={[styles.bar, styles.titleBar, titleVariant === 'screen' && styles.screenTitleBar]}>
     {variant === 'default' ? <Text style={styles.brand} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">Tassla</Text> : null}
     <View style={styles.titleRow}>
-      {mode === 'Back' || !expandedTitle ? <View style={styles.side}>{mode === 'Back' ? control('chevron-back', 'Tillbaka') : null}</View> : null}
+      {!expandedTitle ? <View style={styles.side} /> : null}
       <Text accessibilityRole="header" style={[styles.title, titleVariant === 'screen' && styles.screenTitle, expandedTitle && styles.expandedTitle]}>{title}</Text>
       {mode === 'Close' || !expandedTitle ? <View style={styles.side}>{mode === 'Close' ? control('close', 'Stäng') : null}</View> : null}
     </View>

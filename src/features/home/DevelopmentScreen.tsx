@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
   weekKicker: { ...tokens.typography.caption, color: tokens.colors.primary, fontWeight: '700' },
   page: { gap: tokens.spacing.sm, paddingBottom: tokens.spacing.xl, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
   heroSection: { alignSelf: 'stretch' },
-  hero: { position: 'relative', alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', aspectRatio: tokens.size.developmentHeroAspectRatio, borderRadius: tokens.radius.lg, overflow: 'hidden', backgroundColor: editorial.colors.moss },
+  hero: { marginTop: tokens.spacing.md, position: 'relative', alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', aspectRatio: tokens.size.developmentHeroAspectRatio, borderRadius: tokens.radius.lg, overflow: 'hidden', backgroundColor: editorial.colors.moss },
   heroImage: { position: 'absolute', width: '100%', height: '100%' },
   ageBubbleTouch: { position: 'absolute', bottom: tokens.spacing.sm, minHeight: tokens.size.touchMin, minWidth: tokens.size.developmentAgeMarkerWidth, maxWidth: '100%', alignItems: 'center', justifyContent: 'center' },
   ageOverlay: { alignSelf: 'flex-start', minHeight: tokens.size.chipMd, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.xs, borderRadius: tokens.radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.home.developmentAgeOverlay },

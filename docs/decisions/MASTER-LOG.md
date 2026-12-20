@@ -559,3 +559,7 @@ Erik beställde commit och push före steg 2. Föregående leverans ligger på `
 ### 2026-12-16 · Egen granskning av den pågående genomgången
 
 Erik bad att huvudsessionen själv granskar hela resultatet oberoende av gamla beslut och åtgärdar bristerna. Detta omfattar även äldre lokala ändringar. För denna genomgång dokumenteras egen granskning öppet i stället för att invänta nya agentbesked. Inget distributionsbeslut.
+
+### TASSLA-START-22 och TASSLA-UI-23 · 2026-12-20
+
+Erik beställde längre inloggningsanimation och enhetliga vyer från iPhone 15 och uppåt. Fyra sekunder för hela introt med parallell laddning. Startguiden ska lämna plats åt snabbvalen och detaljvyerna ha enhetlig återgång. [Arbetsrapport](../tasks/dev/rapport.md) med lokal kontroll av 20 vyer på fyra bredder, profilbyte, rörelseval och fördröjd ikonladdning. QA samt oberoende granskning utan kvarstående blockerare för den lokala ändringen. Fysisk iPhone, riktiga konton och distribution är separata prov.
