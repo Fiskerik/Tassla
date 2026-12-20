@@ -40,7 +40,12 @@ test('Home follows the rev02 content order without duplicate Today groups', () =
   const justNowPosition = home.indexOf('testID="home-just-now"');
   const trainingJourneyPosition = home.indexOf('testID="home-training-journey"');
   const reflectionPosition = home.indexOf('testID="home-reflection"');
-  assert.ok(identityPosition < dailyPosition && dailyPosition < shortcutPosition && shortcutPosition < justNowPosition);
+  const weekPosition = home.indexOf('<HomeWeek ');
+  assert.ok(identityPosition < weekPosition && weekPosition < dailyPosition);
+  assert.ok(dailyPosition < shortcutPosition && shortcutPosition < justNowPosition);
+  assert.equal(home.match(/<HomeWeek /g)?.length, 1);
+  assert.match(home, /history && history.dogId === dog.id \? weekHighlights\(history, mondayOf\(today\), today\) : null/);
+  assert.match(home, /<HomeWeek [\s\S]*?onPress=\{onOpenWeek\}/);
   assert.ok(justNowPosition < trainingJourneyPosition && trainingJourneyPosition < reflectionPosition);
   assert.ok(home.indexOf('if (managerVisible) return <DailyActivityManagerSheet') < identityPosition);
   assert.match(home, /complete \? <Text style=\{styles.progressControlText\}>\{completed\}\/\{total\}<\/Text> : null/);
@@ -166,4 +171,26 @@ test('progress motion follows a consumed confirmation and does not repeat on hyd
   assert.match(home, /onConfirmedCheck=\{onOpenProgress && !dailyRefreshError \? animateProgress : undefined\}/);
   assert.match(home, /if \(reducedMotion\) return;\s*progressPulse\.stopAnimation\(\)/);
   assert.match(home, /testID="home-progress-pulse"/);
+});
+
+test('Home keeps the overview and quick logging above the featured guide', () => {
+  const quickLog = source('../src/features/home/HomeQuickLog.tsx');
+  assert.match(quickLog, /accessibilityRole="header"[^>]*>Snabblogga</);
+  assert.match(home, /styles\.dogName, dog\.name\.length >= 11 && styles\.longDogName\]\}>\{dog\.name\}<\/Text>/);
+  assert.match(home, /testID="home-toggle-tasks"[\s\S]*?accessibilityState=\{\{ expanded: showTasks \}\}[\s\S]*?setOpenDay\(showTasks \? null : dayId\)/);
+  assert.match(home, /showTasks \? 'chevron-up' : 'chevron-down'/);
+  assert.match(home, /<\/MotionPressable> : <Text[^>]*>Dagens uppgifter<\/Text>\}[\s\S]*?<ProgressControl/);
+  assert.match(home, /<HomeQuickLog[\s\S]*?testID="home-just-now"[\s\S]*?relevantContent \? <View style=\{styles.featuredTipImage\}>/);
+});
+
+test('the weekly illustration follows the greeting and keeps one action and a readable daily breakdown', () => {
+  const card = source('../src/features/home/HomeWeek.tsx');
+  assert.match(home, /<HomeWeek evening=\{evening\}/);
+  assert.match(card, /'Din vecka med ' \+ name/);
+  assert.equal(card.match(/<MotionPressable /g)?.length, 1);
+  assert.match(card, /<WeekLandscape evening=\{evening\}/);
+  assert.match(card, /accessibilityLabel=\{\[title, summary, detail, chartLabel, 'Öppna veckans insikter'\]/);
+  assert.match(card, /const counts = pending \? null : week.dailyLogs/);
+  assert.match(card, /counts !== null && peak > 0/);
+  assert.doesNotMatch(card, /Vår vecka|numberOfLines|allowFontScaling=\{false\}/);
 });

@@ -1,3 +1,4 @@
+import { HomeWeek } from './HomeWeek';
 import { mondayOf, weekHighlights, type JourneyHistory } from './journey-week';
 import { HomeQuickLog, type HomeLogActions } from './HomeQuickLog';
 import { DailyPoll, type PollConfig } from '../knowledge/DailyPoll';
@@ -127,6 +128,7 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
   onOpenContent: (id: string) => void;
   onRetryContent: () => void;
 }) {
+  const [openDay, setOpenDay] = useState<string | null>(null);
   const [managerVisible, setManagerVisible] = useState(() => Boolean(routineRecovery?.draft));
   const [focusRoutineId, setFocusRoutineId] = useState<string | null>(() => routineRecovery?.draft.routineId ?? null);
   const [firstDayFlowScope, setFirstDayFlowScope] = useState('');
@@ -188,14 +190,10 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
     ? 'Historiken kunde inte hämtas just nu.' : logPendingOrUnknown ? 'En ändring i loggen behöver kontrolleras.' : reflection
       ? `${reflection.label} · ${reflection.date}` : 'Ingen sparad aktivitet att visa.';
 
-  const weekText = week?.summary || (week?.logComplete && week.trainingComplete
-    ? 'Veckans första aktivitet visas här.' : 'Visa veckan i Insikter');
-  const weekDetail = !week?.summary ? '' : !week.logComplete ? 'Loggen är inte komplett'
-    : !week.trainingComplete ? 'Träningshistorik saknas'
-    : !showTrainingReflection && reflection?.label === 'Promenad' ? '' : week.walkHighlight;
-
   const emptyDay = !dailyFixture && dailyState === 'ready' && checklistCoverage === 'empty';
-  const featureArticle = emptyDay ? relevantContent : undefined;
+  const dayId = JSON.stringify([dailyScopeKey, dog.id, dailyDateKey || today]);
+  const canFold = checklistCoverage === 'complete' && !dailyMutationBusy && !dailyMutationError && !dailyRefreshError;
+  const showTasks = !canFold || openDay === dayId;
   const showHistory = showTrainingReflection || Boolean(reflection) || logState !== 'ready' || logPendingOrUnknown;
   const tipImage = relevantContent
     ? knowledgeImageForGuide(relevantContent) ?? editorialImageForGuide(relevantContent)
@@ -215,6 +213,7 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
       dailyRefreshing={dailyRefreshing} dailyRefreshError={dailyRefreshError} onConfirmedFirstDay={(intent) => {
         const itemId = firstDayRoutineItemId(intent, { dailyScopeKey, dogId: dog.id, dateKey: dailyDateKey, activities: dailyActivities });
         if (itemId) {
+          setOpenDay(dayId);
           setFirstDayFocusItemId(itemId);
           setManagerVisible(false);
           setFirstDayFlowScope('');
@@ -237,12 +236,15 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
               color={evening ? tokens.colors.destination.knowledge.icon : tokens.colors.home.sun} accessibilityElementsHidden /> : null}
           </View>
           <View style={styles.dogDetails}>
-            <Text style={styles.dogMeta}>{dog.name} · {age?.label ?? 'Ålder saknas'}</Text>
+            <View style={styles.dogNameRow}>
+              <Text style={[styles.dogName, dog.name.length >= 11 && styles.longDogName]}>{dog.name}</Text>
+              <Text style={styles.dogMeta}>{age?.label ?? 'Ålder saknas'}</Text>
+            </View>
             {onOpenDevelopment ? <MotionPressable accessibilityRole="button"
               accessibilityLabel={`Visa utveckling för ${dog.name}`} onPress={onOpenDevelopment}
               style={({ pressed }) => [styles.developmentLink, pressed && styles.portraitPressed]}>
               <Text style={styles.developmentLabel}>Utveckling</Text>
-              <Ionicons name="chevron-forward" size={tokens.spacing.md} color={tokens.colors.home.greenStrong}
+              <Ionicons name="arrow-forward" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong}
                 accessibilityElementsHidden importantForAccessibility="no-hide-descendants" />
             </MotionPressable> : null}
           </View>
@@ -253,19 +255,36 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
         accessibilityHint="Visa hundens uppgifter och redigeringsval"
         onPress={onOpenDogProfile} testID="home-dog-portrait"
         >
+        <View style={styles.portraitHalo} />
         <View style={styles.portraitPhotoClip}>
           <Image source={require('../../../assets/images/home-dog-portrait-placeholder.jpg')}
             style={styles.dogImage} resizeMode="cover" accessible={false} accessibilityElementsHidden importantForAccessibility="no" />
         </View>
+        <View style={styles.profileBadge} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Ionicons name="paw" size={tokens.size.iconSm} color={tokens.colors.onPrimary} />
+        </View>
       </MotionPressable>
     </View>
 
+    {week && onOpenWeek ? <HomeWeek evening={evening} pending={quickLog?.mutation?.status === 'pending'} week={week} name={dog.name} onPress={onOpenWeek}
+      showWalk={showTrainingReflection || reflection?.label !== 'Promenad'} /> : null}
+
     <Card variant="home" accessibilityLabel="Dagens uppgifter">
-      {checklistCoverage === 'complete' ? <VerticalProgress testID="home-vertical-progress" done={checklistCompleted} total={checklistTotal}
+      {showTasks && checklistCoverage === 'complete' ? <VerticalProgress testID="home-vertical-progress" done={checklistCompleted} total={checklistTotal}
         accessibilityLabel={`${checklistCompleted} av ${checklistTotal} dagsuppgifter klara`} /> : null}
       <View style={styles.dailyCardContent}>
         <View style={[styles.dailyHeading, compactDailyHeading && styles.dailyHeadingStacked]}>
-          <Text style={[styles.dailyTitle, compactDailyHeading && styles.dailyTitleFull]} accessibilityRole="header">Dagens uppgifter</Text>
+          {canFold ? <MotionPressable testID="home-toggle-tasks" accessibilityRole="button"
+            accessibilityLabel={showTasks ? 'Dölj dagens uppgifter' : 'Visa dagens uppgifter'}
+            accessibilityState={{ expanded: showTasks }} aria-expanded={showTasks}
+            onPress={() => setOpenDay(showTasks ? null : dayId)}
+            style={({ pressed }) => [styles.dailyToggle, compactDailyHeading && styles.dailyToggleStacked, pressed && styles.headingPressed]}>
+            <Text style={styles.dailyTitle}>Dagens uppgifter</Text>
+            {dailyRefreshing && !showTasks ? <ActivityIndicator accessibilityRole="progressbar"
+              accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.home.textMuted} /> : null}
+            <Ionicons name={showTasks ? 'chevron-up' : 'chevron-down'} size={tokens.size.iconSm}
+              color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
+          </MotionPressable> : <Text style={[styles.dailyTitle, compactDailyHeading && styles.dailyTitleFull]} accessibilityRole="header">Dagens uppgifter</Text>}
           <View style={styles.dailyHeadingActions}>
             <ProgressControl pulse={progressPulse} coverage={checklistCoverage} completed={checklistCompleted} total={checklistTotal} onPress={onOpenProgress} />
           </View>
@@ -274,55 +293,56 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
           <Text style={styles.emptyText}>Uppdateringen kunde inte hämtas. Du ser senast hämtade uppgifter.</Text>
           {onRetryDaily ? <Button variant="tertiary" label="Försök igen" accessibilityLabel="Försök uppdatera dagens uppgifter igen" onPress={onRetryDaily} /> : null}
         </View> : null}
-        {dailyFixture ? <>
-          <ReviewDailyFixture items={dailyFixture} completion={reviewCompletion} refreshing={dailyRefreshing} onCompletionChange={setReviewCompletion} onGo={onGo} onOpenRoutine={(routineId) => openManager(routineId)} />
-        </> : dailyState === 'loading' ? <>
-          <Skeleton shape="row" lines={2} />
-        </> : dailyState === 'error' ? <>
-          <View style={styles.dailyState}>
-            <Text style={styles.emptyText}>Dagens uppgifter kunde inte hämtas. Ingen status räknas just nu.</Text>
-            {onRetryDaily ? <Button variant="tertiary" label="Hämta dagens uppgifter igen" accessibilityLabel="Hämta dagens uppgifter igen" onPress={onRetryDaily} /> : null}
-          </View>
-        </> : dailyProgress.coverage === 'unknown' || dailyProgress.coverage === 'partial' ? <>
-          <View style={styles.dailyState}>
-              <Text style={styles.emptyText}>Dagens uppgifter är inte tillgängliga ännu.</Text>
-              {onRetryDaily ? <Button variant="tertiary" label="Hämta dagens uppgifter" accessibilityLabel="Hämta dagens uppgifter" onPress={onRetryDaily} /> : null}
-          </View>
-        </> : dailyProgress.coverage === 'empty' ? <>
-          <View style={styles.dailyState}>
-              {dailyRefreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.home.textMuted} /> : null}
-              <Text style={styles.emptyText}>Inget planerat idag.</Text>
-          </View>
-        </> : dailyProgress.coverage === 'complete' ? <>
-
-          {dailyRefreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.home.textMuted} /> : null}
-          <View style={styles.dailyList}>
-                {dailyProgress.activities.slice(0, HOME_DAILY_PREVIEW_LIMIT).map((item) => {
-                  const routineDay = item.routineDay;
-                  const itemMutationKey = routineDay && item.routineItemId ? `complete-routine:${routineDay.id}:${item.routineItemId}` : '';
-                  const itemMutation = Boolean(itemMutationKey && dailyMutationKey === itemMutationKey);
-                  const isReadbackError = itemMutation && dailyMutationMessage.startsWith('Ändringen sparades, men dagens lista');
-                  return <DailyActivityItem key={item.id} variant="home" kind={item.kind} label={item.label} routineLabel={item.routineLabel} icon={item.icon} showRoutineIcon={item.kind === 'routine'}
-                    focusCheckbox={item.routineItemId === firstDayFocusItemId && Boolean(firstDayFocusItemId)}
-                    onCheckboxFocused={() => setFirstDayFocusItemId(null)}
-                    accessibilityLabel={item.kind === 'routine' ? `Rutin ${item.routineLabel ?? ''}, punkt ${item.label}` : `Träningsuppgift: ${item.label}`}
-                    feedbackKey={routineDay ? `${routineDay.dog_id}:${routineDay.date_key}:${routineDay.id}:${item.routineItemId}` : undefined}
-                    confirmed={dailyState === 'ready' && !dailyMutationBusy && !dailyMutationError}
-                    onConfirmedCheck={onOpenProgress && !dailyRefreshError ? animateProgress : undefined}
-                    completed={item.completed} pending={itemMutation && dailyMutationBusy}
-                    statusMessage={itemMutation ? dailyMutationMessage : ''} statusError={itemMutation && dailyMutationError}
-                    onToggle={routineDay ? () => item.routineItemId && onSetRoutineCompletion?.(routineDay, item.routineItemId, !item.completed) : undefined}
-                    onOpen={item.kind === 'training'
-                      ? () => item.programId && item.stepId && onOpenTrainingStep
-                        ? onOpenTrainingStep(item.programId, item.stepId, 'home')
-                        : onGo('training')
-                      : () => openManager(routineDay?.routine_id ?? null)}
-                    onRetry={itemMutation ? (onRetryDailyMutation ?? (isReadbackError ? onRetryDaily : undefined)) : undefined} />;
-                })}
-          </View>
-        </> : null}
+        {showTasks ? <View testID="home-task-preview" style={styles.taskPreview}>
+          {dailyFixture ? <>
+            <ReviewDailyFixture items={dailyFixture} completion={reviewCompletion} refreshing={dailyRefreshing} onCompletionChange={setReviewCompletion} onGo={onGo} onOpenRoutine={(routineId) => openManager(routineId)} />
+          </> : dailyState === 'loading' ? <>
+            <Skeleton shape="row" lines={2} />
+          </> : dailyState === 'error' ? <>
+            <View style={styles.dailyState}>
+              <Text style={styles.emptyText}>Dagens uppgifter kunde inte hämtas. Ingen status räknas just nu.</Text>
+              {onRetryDaily ? <Button variant="tertiary" label="Hämta dagens uppgifter igen" accessibilityLabel="Hämta dagens uppgifter igen" onPress={onRetryDaily} /> : null}
+            </View>
+          </> : dailyProgress.coverage === 'unknown' || dailyProgress.coverage === 'partial' ? <>
+            <View style={styles.dailyState}>
+                <Text style={styles.emptyText}>Dagens uppgifter är inte tillgängliga ännu.</Text>
+                {onRetryDaily ? <Button variant="tertiary" label="Hämta dagens uppgifter" accessibilityLabel="Hämta dagens uppgifter" onPress={onRetryDaily} /> : null}
+            </View>
+          </> : dailyProgress.coverage === 'empty' ? <>
+            <View style={styles.dailyState}>
+                {dailyRefreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.home.textMuted} /> : null}
+                <Text style={styles.emptyText}>Inget planerat idag.</Text>
+            </View>
+          </> : dailyProgress.coverage === 'complete' ? <>
+            {dailyRefreshing ? <ActivityIndicator accessibilityRole="progressbar" accessibilityLabel="Dagens uppgifter uppdateras" size="small" color={tokens.colors.home.textMuted} /> : null}
+            <View style={styles.dailyList}>
+              {dailyProgress.activities.slice(0, HOME_DAILY_PREVIEW_LIMIT).map((item) => {
+                const routineDay = item.routineDay;
+                const itemMutationKey = routineDay && item.routineItemId ? `complete-routine:${routineDay.id}:${item.routineItemId}` : '';
+                const itemMutation = Boolean(itemMutationKey && dailyMutationKey === itemMutationKey);
+                const isReadbackError = itemMutation && dailyMutationMessage.startsWith('Ändringen sparades, men dagens lista');
+                return <DailyActivityItem key={item.id} variant="home" kind={item.kind} label={item.label} routineLabel={item.routineLabel} icon={item.icon} showRoutineIcon={item.kind === 'routine'}
+                  focusCheckbox={item.routineItemId === firstDayFocusItemId && Boolean(firstDayFocusItemId)}
+                  onCheckboxFocused={() => setFirstDayFocusItemId(null)}
+                  accessibilityLabel={item.kind === 'routine' ? `Rutin ${item.routineLabel ?? ''}, punkt ${item.label}` : `Träningsuppgift: ${item.label}`}
+                  feedbackKey={routineDay ? `${routineDay.dog_id}:${routineDay.date_key}:${routineDay.id}:${item.routineItemId}` : undefined}
+                  confirmed={dailyState === 'ready' && !dailyMutationBusy && !dailyMutationError}
+                  onConfirmedCheck={onOpenProgress && !dailyRefreshError ? animateProgress : undefined}
+                  completed={item.completed} pending={itemMutation && dailyMutationBusy}
+                  statusMessage={itemMutation ? dailyMutationMessage : ''} statusError={itemMutation && dailyMutationError}
+                  onToggle={routineDay ? () => item.routineItemId && onSetRoutineCompletion?.(routineDay, item.routineItemId, !item.completed) : undefined}
+                  onOpen={item.kind === 'training'
+                    ? () => item.programId && item.stepId && onOpenTrainingStep
+                      ? onOpenTrainingStep(item.programId, item.stepId, 'home')
+                      : onGo('training')
+                    : () => openManager(routineDay?.routine_id ?? null)}
+                  onRetry={itemMutation ? (onRetryDailyMutation ?? (isReadbackError ? onRetryDaily : undefined)) : undefined} />;
+              })}
+            </View>
+          </> : null}
+        </View> : null}
       </View>
-      <View style={styles.dayActions}>
+      {showTasks ? <View style={styles.dayActions}>
         {emptyDay && onCreateRoutine ? <MotionPressable accessibilityRole="button"
           accessibilityLabel="Planera dagen" accessibilityHint="Öppnar rutiner och aktiviteter" onPress={() => openManager(null, true)}
           style={({ pressed }) => [styles.planDay, pressed && styles.portraitPressed]}>
@@ -338,7 +358,7 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
             <Text style={styles.showChecklistText}>Planera</Text>
           </MotionPressable>
         ) : null}
-      </View>
+      </View> : null}
     </Card>
 
     {quickLog ? <HomeQuickLog key={dog.id + today} actions={quickLog} ready={logState === 'ready'}
@@ -354,14 +374,12 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
     <Card variant="home" accessibilityLabel={tipLabel} onPress={contentState !== 'ready' ? undefined : relevantContent ? () => onOpenContent(relevantContent.id)
       : suggestedTraining ? () => onOpenTrainingJourney?.(suggestedTraining.programId, suggestedTraining.stepId)
         : showJustNowTraining ? () => onGo('training') : undefined}>
-      <View style={[styles.currentTip, featureArticle && styles.featuredTip]} testID="home-just-now">
-        {featureArticle ? <View style={styles.featuredTipImage}>
-          <KnowledgeImage source={tipImage} focus={knowledgeImageFocusForGuide(featureArticle, tipImage)} />
-        </View> : relevantContent ? <View style={styles.tipImage}>
+      <View style={[styles.currentTip, relevantContent && styles.featuredTip]} testID="home-just-now">
+        {relevantContent ? <View style={styles.featuredTipImage}>
           <KnowledgeImage source={tipImage} focus={knowledgeImageFocusForGuide(relevantContent, tipImage)} />
         </View> : <Image source={tipImage} style={styles.tipImage} resizeMode="cover"
           accessible={false} accessibilityElementsHidden importantForAccessibility="no" />}
-        <View style={[styles.tipDetailRow, featureArticle && styles.featuredTipDetails]}>
+        <View style={[styles.tipDetailRow, relevantContent && styles.featuredTipDetails]}>
           <View style={styles.tipCopy}>
             <View style={styles.currentCardEyebrow}>
               <Ionicons name="bulb" size={tokens.size.iconSm} color={tokens.colors.home.bulb} accessibilityElementsHidden />
@@ -457,17 +475,6 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
     {poll ? <DailyPoll key={poll.scope + poll.day} {...poll} /> : null}
     <DailyTips key={dog.id + today} today={today} published={publishedFaqs} ageWeeks={homeAgeInWeeks(dog.birth_date, today)}
       beforeHome={Boolean(dog.expected_homecoming_date && dog.expected_homecoming_date > today)} />
-    {week && onOpenWeek ? <MotionPressable testID="home-week" accessibilityRole="button"
-      accessibilityLabel={`Vår vecka med ${dog.name}. ${weekText}. ${weekDetail} Öppna veckans insikter`} onPress={onOpenWeek}
-      style={({ pressed }) => [styles.week, pressed && styles.headingPressed]}>
-      <Ionicons name="calendar-outline" size={24} color={tokens.colors.primary} accessibilityElementsHidden />
-      <View style={styles.historyCopy}>
-        <Text style={styles.weekTitle}>Vår vecka med {dog.name}</Text>
-        <Text style={styles.historyText}>{weekText}</Text>
-        {weekDetail ? <Text style={styles.historyHeading}>{weekDetail}</Text> : null}
-      </View>
-      <Ionicons name="chevron-forward" size={18} color={tokens.colors.primary} accessibilityElementsHidden />
-    </MotionPressable> : null}
     {showHistory ? <MotionPressable onPress={() => {
       if (showTrainingReflection && trainingReflection) onOpenTrainingJourney?.(trainingReflection.programVersionId, trainingReflection.stepId);
       else if (reflection && onOpenLogEvent) onOpenLogEvent(reflection.eventId);
@@ -546,31 +553,37 @@ function milestonesLabel(count: number): string {
   return `${count} delmål ${count === 1 ? 'bekräftat' : 'bekräftade'} av dig`;
 }
 
-const portraitSize = 76;
+const portraitSize = 118;
 const styles = StyleSheet.create({
-  page: { gap: tokens.spacing.md, paddingBottom: tokens.spacing.lg, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
+  page: { gap: tokens.layout.sectionGap, paddingTop: tokens.spacing.md, paddingBottom: tokens.layout.sectionGap, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
   identity: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
   greeting: { flex: 1, minWidth: 0, minHeight: tokens.size.quickLogCompactHeight, justifyContent: 'center' },
   greetingCopy: { minWidth: 0 },
   greetingTitleRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
-  greetingTitle: { ...tokens.typography.screenTitle, color: editorial.colors.ink, flexShrink: 1 },
-  dogDetails: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: tokens.spacing.sm },
-  dogMeta: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '700', maxWidth: '100%' },
+  greetingTitle: { ...editorial.typography.dateTitle, color: editorial.colors.muted, flexShrink: 1 },
+  dogDetails: { alignItems: 'flex-start', gap: tokens.spacing.sm },
+  dogNameRow: { width: '100%', flexDirection: 'row', alignItems: 'baseline', flexWrap: 'wrap', columnGap: tokens.spacing.sm },
+  dogName: { ...editorial.typography.compactScreenTitle, color: editorial.colors.ink, maxWidth: '100%' },
+  longDogName: { ...editorial.typography.compactSection },
+  dogMeta: { ...tokens.typography.body, color: tokens.colors.home.textMuted, maxWidth: '100%' },
   developmentLink: { flexDirection: 'row', alignItems: 'center', minHeight: tokens.size.touchMin, maxWidth: '100%',
-    borderRadius: tokens.radius.md, paddingHorizontal: tokens.spacing.sm, backgroundColor: tokens.colors.selectedSurface },
-  developmentLabel: { ...tokens.typography.caption, fontWeight: '700', color: tokens.colors.home.greenStrong, flexShrink: 1 },
-  dogPortrait: { width: portraitSize, height: portraitSize, flexShrink: 0, borderRadius: tokens.radius.full },
+    gap: tokens.spacing.sm, borderRadius: tokens.radius.full, paddingHorizontal: tokens.spacing.lg, backgroundColor: tokens.colors.selectedSurface },
+  developmentLabel: { ...editorial.typography.button, color: tokens.colors.primary, flexShrink: 1 },
+  dogPortrait: { width: portraitSize, height: portraitSize, flexShrink: 0, borderRadius: tokens.radius.full, marginRight: tokens.spacing.sm },
   portraitPressed: { opacity: 0.84 },
+  portraitHalo: { position: 'absolute', top: -5, bottom: -5, left: -5, right: -5, borderRadius: tokens.radius.full, backgroundColor: editorial.colors.paper },
   portraitPhotoClip: { width: portraitSize, height: portraitSize, overflow: 'hidden', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.canvas },
-  dogImage: { width: portraitSize, height: portraitSize, transform: [{ scale: 1.08 }] },
+  dogImage: { width: portraitSize, height: portraitSize },
+  profileBadge: { position: 'absolute', right: 0, bottom: 0, width: 36, height: 36, borderRadius: tokens.radius.full,
+    borderWidth: 3, borderColor: editorial.colors.paper, backgroundColor: tokens.colors.primary, alignItems: 'center', justifyContent: 'center' },
   currentCard: { minWidth: 0 },
   currentTip: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
-  featuredTip: { flexDirection: 'column', alignItems: 'stretch' },
-  featuredTipImage: { width: '100%', aspectRatio: 2.5, maxHeight: 180, borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.home.canvas },
+  featuredTip: { flexDirection: 'column', alignItems: 'stretch', gap: tokens.spacing.md },
+  featuredTipImage: { width: '100%', aspectRatio: 2, maxHeight: 190, borderRadius: tokens.radius.md, overflow: 'hidden', backgroundColor: tokens.colors.home.canvas },
   tipDetailRow: { flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
-  featuredTipDetails: { flex: 0, flexBasis: 'auto' },
+  featuredTipDetails: { flex: 0, flexBasis: 'auto', paddingHorizontal: tokens.spacing.xs, paddingBottom: tokens.spacing.xs },
   tipImage: { overflow: 'hidden', width: 92, height: 82, borderRadius: tokens.radius.sm, backgroundColor: tokens.colors.home.canvas },
-  tipCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs / 2 },
+  tipCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs },
   tipTitle: { ...editorial.typography.compactCardTitle, color: tokens.colors.home.text },
   currentCardEyebrow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   currentCardEyebrowText: { ...tokens.typography.smallCaption, color: tokens.colors.home.textMuted, flex: 1 },
@@ -592,10 +605,14 @@ const styles = StyleSheet.create({
   body: { ...tokens.typography.caption, color: tokens.colors.home.text, flexShrink: 1 },
   dailyCardContent: { gap: tokens.spacing.xs, paddingLeft: tokens.spacing.xs },
   dailyHeading: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs / 2 },
+  dailyToggle: { flex: 1, flexDirection: 'row', alignItems: 'center', minHeight: tokens.size.touchMin,
+    gap: tokens.spacing.sm, borderRadius: tokens.radius.md, paddingRight: tokens.spacing.sm },
+  dailyToggleStacked: { flex: 0, alignSelf: 'stretch' },
+  taskPreview: { gap: tokens.spacing.sm, paddingTop: tokens.spacing.xs },
   dailyHeadingStacked: { alignItems: 'stretch', flexDirection: 'column', gap: tokens.spacing.xs / 2 },
   dailyTitleFull: { flex: 0, alignSelf: 'stretch' },
-  dailyHeadingActions: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: tokens.spacing.xs / 2 },
-  dailyTitle: { ...editorial.typography.compactCardTitle, color: editorial.colors.ink, flex: 1 },
+  dailyHeadingActions: { marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-end', gap: tokens.spacing.xs / 2 },
+  dailyTitle: { ...editorial.typography.dateTitle, color: editorial.colors.ink, flexShrink: 1 },
   dailyCount: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, flexShrink: 0 },
   dayActions: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.md },
   planMore: { backgroundColor: tokens.colors.selectedSurface },
@@ -611,8 +628,6 @@ const styles = StyleSheet.create({
   dailyState: { gap: tokens.spacing.xs },
   dailyRefreshError: { gap: tokens.spacing.xs },
   emptyText: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, paddingVertical: tokens.spacing.xs },
-  week: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, backgroundColor: tokens.colors.destination.training.surface, borderRadius: tokens.radius.lg, padding: tokens.layout.cardPadding },
-  weekTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
   actionsSection: { gap: tokens.spacing.xs },
   actions: { flexDirection: 'row', gap: tokens.spacing.sm },
   actionsWrapped: { flexWrap: 'wrap', justifyContent: 'flex-start' },

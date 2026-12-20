@@ -39,8 +39,10 @@ with sync_playwright() as pw:
             page.close()
             continue
         expect(by_id('daily-food')).to_have_count(1)
-        expect(by_id('home-vertical-progress')).to_have_count(1)
+        expect(by_id('home-task-preview')).to_have_count(0)
         capture('home')
+        by_id('home-toggle-tasks').click()
+        expect(by_id('home-vertical-progress')).to_have_count(1)
         if width == 390:
             track = by_id('home-vertical-progress')
             expect(track).to_have_attribute('aria-label', '2 av 5 dagsuppgifter klara')
@@ -76,7 +78,9 @@ with sync_playwright() as pw:
         button('Föregående vecka').click()
         expect(by_id('journey-weeks')).to_contain_text('19 veckor')
         button('Tillbaka till Hem').click()
-        by_id('home-week').evaluate("e => e.scrollIntoView({block:'center'})")
+        expect(by_id('home-week')).to_have_count(1)
+        expect(by_id('home-week')).to_be_in_viewport()
+        assert by_id('home-week').bounding_box()['y'] < by_id('home-toggle-tasks').bounding_box()['y']
         capture('week')
         by_id('home-week').click()
         expect(page.get_by_text('Insikter', exact=True).first).to_be_visible()

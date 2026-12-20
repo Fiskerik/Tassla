@@ -34,6 +34,7 @@ with sync_playwright() as pw:
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.set_default_timeout(4000)
         page.goto(base)
+        page.get_by_test_id('home-toggle-tasks').click()
         plan = page.get_by_test_id('home-plan-routines')
         expect(plan).to_be_visible()
         expect(page.get_by_role('progressbar', name='3 av 5 dagsuppgifter klara')).to_be_visible()
@@ -69,6 +70,7 @@ with sync_playwright() as pw:
         expect(tooth).to_be_checked()
         expect(page.get_by_role('checkbox', name=re.compile('Lägg fram filten'))).to_have_count(0)
         button('Tillbaka till Hem').click()
+        page.get_by_test_id('home-toggle-tasks').click()
         expect(plan).to_be_visible()
         expect(page.get_by_role('progressbar', name='4 av 7 dagsuppgifter klara')).to_be_visible()
         capture('return')
@@ -87,6 +89,8 @@ with sync_playwright() as pw:
         expect(button('Skapa en ny rutin')).to_be_visible()
         for state in ['workspaceState=refreshing', 'workspaceState=refresh-error', 'dailyMutation=pending', 'dailyMutation=unknown']:
             page.goto(base + '&' + state)
+            if state == 'workspaceState=refreshing':
+                page.get_by_test_id('home-toggle-tasks').click()
             plan.click()
             expect(add).to_be_disabled()
         for state in ['error', 'loading']:

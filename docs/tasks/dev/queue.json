@@ -18548,6 +18548,211 @@
         }
       ],
       "next_step": "Egen granskning och säkerhetskontroll för lokal implementation klar. Verklig insamling, distribution och veterinärpublicering är avstängda."
+    },
+    {
+      "id": "TASSLA-HOME-19",
+      "title": "Luftigare Hem och hopfälld dagslista",
+      "risk": "M",
+      "base_commit": "2cc5cc42eb8fec9416567ab685d8d4fa90df643e",
+      "status": "done",
+      "plan_version": "1",
+      "mvp_requirement": "Eriks TestFlight-bild och önskemål om ett luftigare Hem med minimerad checklista.",
+      "plan": "docs/tasks/dev/TASSLA-HOME-19.md",
+      "write_paths": [
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/HomeQuickLog.tsx",
+        "src/features/home/README.md",
+        "tests/home-vision.test.mjs",
+        "tests/daily-activity-ui.test.mjs",
+        "tools/visual-check/verify-journey-daily.py",
+        "tools/visual-check/verify-routine-shortcuts.py",
+        "tools/visual-check/verify-home-overview.py",
+        "tools/visual-check/verify-vision-r02-home-panels.py",
+        "tools/visual-check/verify-first-routine.py",
+        "tools/visual-check/verify-daily-journey.py"
+      ],
+      "depends_on": [
+        "TASSLA-POLL-18"
+      ],
+      "acceptance": [
+        "Lätt att se hund, Utveckling och snabblogg.",
+        "Dagens uppgifter hopfälld vid start, trygg öppning och återgång med bekräftad status.",
+        "Läsning och övrigt innehåll nås längre ned."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Critic PROCEED WITH CHANGES. Extra tryck för första uppgiften enligt Erik, separata tryckytor för fällning och Framsteg. Inga dataändringar."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Egen implementation och granskning inom Hem."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Hem, fällbar dagslista och Snabblogga implementerade. Duplicerad bildgren borttagen. pnpm check 985, diff, kö och osignerad iOS-export godkända."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Erik. RN Web 375–430, snabblogg, avprickning, retur, fel, ny rutin, dag- och hundbyte. Panel 1 och demo granskade."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning enligt Erik. Elva skrivvägar samt dokumentation verifierade. Nästa kontroll är första intrycket på fysisk iPhone. Ingen distribution."
+        }
+      ],
+      "next_step": "Egen granskning enligt Erik. Elva skrivvägar samt dokumentation verifierade. Nästa kontroll är första intrycket på fysisk iPhone. Ingen distribution."
+    },
+    {
+      "id": "TASSLA-HOME-20",
+      "title": "Vår vecka först på Hem",
+      "risk": "M",
+      "base_commit": "2cc5cc42eb8fec9416567ab685d8d4fa90df643e",
+      "status": "done",
+      "plan_version": "1",
+      "mvp_requirement": "Erik vill se veckan före checklistan.",
+      "plan": "docs/tasks/dev/TASSLA-HOME-20.md",
+      "write_paths": [
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/HomeWeek.tsx",
+        "src/features/home/journey-week.ts",
+        "src/features/home/README.md",
+        "tests/journey-daily.test.mjs",
+        "tests/home-vision.test.mjs",
+        "tools/visual-check/verify-home-overview.py",
+        "tools/visual-check/verify-journey-daily.py"
+      ],
+      "depends_on": [
+        "TASSLA-HOME-19"
+      ],
+      "acceptance": [
+        "Vår vecka direkt under hundprofil, före hopfälld dagslista och Snabblogga.",
+        "Bekräftade veckouppgifter med direktväg till Insikter.",
+        "Snabbval synliga på liten skärm."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Ägarjustering av Hem. Samma period, datakällor och ingång i Insikter. Ofullständig logg får inga staplar."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Egen implementation enligt Eriks önskemål om veckosammanfattning först."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Hem med veckokort först. pnpm check 986 och lokal iOS-export godkända."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Erik. Vecka, Insikter, loggning, ångra och hopfälld lista verifierade på fyra bredder med testdata."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning enligt Erik. Skrivvägar, presentation, datakällor, panel 1 och demo kontrollerade. Nästa kontroll på fysisk iPhone."
+        }
+      ],
+      "next_step": "Egen granskning enligt Erik. Skrivvägar, presentation, datakällor, panel 1 och demo kontrollerade. Nästa kontroll på fysisk iPhone."
+    },
+    {
+      "id": "TASSLA-HOME-21",
+      "title": "Din vecka med hunden",
+      "risk": "M",
+      "base_commit": "2cc5cc42eb8fec9416567ab685d8d4fa90df643e",
+      "status": "done",
+      "plan_version": "1",
+      "mvp_requirement": "Erik vill ha ett mer genomarbetat och personligt veckokort.",
+      "plan": "docs/tasks/dev/TASSLA-HOME-21.md",
+      "write_paths": [
+        "src/features/home/HomeScreen.tsx",
+        "src/features/home/HomeWeek.tsx",
+        "src/features/home/WeekLandscape.tsx",
+        "src/features/home/README.md",
+        "tests/home-vision.test.mjs",
+        "tools/visual-check/verify-home-overview.py",
+        "src/features/home/journey-week.ts",
+        "tests/journey-daily.test.mjs",
+        "src/theme/week-landscape.ts"
+      ],
+      "depends_on": [
+        "TASSLA-HOME-20"
+      ],
+      "acceptance": [
+        "Din vecka med hundens namn.",
+        "Personlig illustration, läsbar veckostatistik och väg till Insikter utan trängsel.",
+        "Behållen placering, tillgänglighet och återkoppling."
+      ],
+      "checks": [
+        "pnpm check",
+        "git diff --check",
+        "python tools/dev_flow.py validate",
+        "RN Web med syntetiska data"
+      ],
+      "history": [
+        {
+          "from": "planned",
+          "to": "ready",
+          "actor": "architect",
+          "evidence": "Ägarjustering. Behåll befintlig hämtning och beräkning. Visuell risk vid långt namn och smal skärm."
+        },
+        {
+          "from": "ready",
+          "to": "implementing",
+          "actor": "implementer",
+          "evidence": "Egen implementation och jämförelse i Hem."
+        },
+        {
+          "from": "implementing",
+          "to": "qa",
+          "actor": "implementer",
+          "evidence": "Kort och illustration klara. pnpm check 987 tester, inga lintvarningar. Lokal iOS-export godkänd."
+        },
+        {
+          "from": "qa",
+          "to": "review",
+          "actor": "qa",
+          "evidence": "Egen QA enligt Erik. Fyra bredder, dag och kväll, gles och tom vecka, snabblogg, ångra, namn och återgång."
+        },
+        {
+          "from": "review",
+          "to": "done",
+          "actor": "reviewer",
+          "evidence": "Egen granskning enligt Erik. Panel 1, nio skrivvägar och klickbar jämförelse verifierade lokalt. Nästa prov på fysisk iPhone."
+        }
+      ],
+      "next_step": "Egen granskning enligt Erik. Panel 1, nio skrivvägar och klickbar jämförelse verifierade lokalt. Nästa prov på fysisk iPhone."
     }
   ]
 }

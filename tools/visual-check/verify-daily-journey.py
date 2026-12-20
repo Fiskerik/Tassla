@@ -51,7 +51,8 @@ def check_development(page):
     expect(page.get_by_test_id("home-dog-portrait")).to_be_visible()
 
     page.goto(BASE + "home&articleFixture=true&dogName=Alexanderson&ageExample=missing")
-    expect(page.get_by_text("Alexanderson · Ålder saknas")).to_be_visible()
+    expect(page.get_by_text("Alexanderson", exact=True)).to_be_visible()
+    expect(page.get_by_text("Ålder saknas", exact=True)).to_be_visible()
     button(page, "Visa utveckling för Alexanderson").click()
     expect(page.get_by_text("Ålder visas när ett giltigt födelsedatum finns.")).to_be_visible()
     button(page, "Tillbaka till Hem").click()
@@ -96,6 +97,8 @@ def check_daily(page):
     event = page.get_by_role("button", name=re.compile("^Kiss .+tryck för att ändra"))
     expect(event).to_have_count(1)
     page.get_by_role("tab", name="Hem", exact=True).click()
+    expect(progress).to_contain_text("1/3")
+    button(page, "Visa dagens uppgifter").click()
     expect_count(page, 1)
     page.get_by_role("tab", name="Logg", exact=True).click()
     expect(event).to_have_count(1)

@@ -460,3 +460,12 @@ test('planning a populated day preserves list access and requires confirmed dail
   assert.equal(manager.match(/<AddChecklistPoint checklist=/g)?.length, 2);
   assert.match(manager, /if \(checklist\.length >= 50\)/);
 });
+
+test('Home only folds a reliable list and opens the confirmed first item for the current dog and day', () => {
+  assert.match(home, /const \[openDay, setOpenDay\] = useState<string \| null>\(null\)/);
+  assert.match(home, /dayId = JSON.stringify\(\[dailyScopeKey, dog.id, dailyDateKey \|\| today\]\)/);
+  assert.match(home, /canFold = checklistCoverage === 'complete' && !dailyMutationBusy && !dailyMutationError && !dailyRefreshError/);
+  assert.match(home, /showTasks = !canFold \|\| openDay === dayId/);
+  assert.match(home, /showTasks \? <View testID="home-task-preview"/);
+  assert.match(home, /if \(itemId\) \{\s*setOpenDay\(dayId\);\s*setFirstDayFocusItemId\(itemId\)/);
+});

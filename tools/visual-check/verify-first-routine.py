@@ -38,6 +38,7 @@ with sync_playwright() as playwright:
     capture("before-empty-home")
     create_morning()
     checkbox = page.get_by_role("checkbox", name=re.compile("Rutin Morgonrutin, punkt Gå ut och rasta"))
+    expect(page.get_by_test_id("home-toggle-tasks")).to_have_attribute("aria-expanded", "true")
     expect(checkbox).to_be_visible()
     capture("confirmed-return")
     checkbox.click()
@@ -48,7 +49,7 @@ with sync_playwright() as playwright:
 
     open_empty("failed")
     create_morning()
-    expect(page.get_by_test_id("center-modal-bottom-sheet")).to_be_visible()
+    expect(page.get_by_test_id("daily-activity-manager")).to_be_visible()
     expect(page.get_by_text(re.compile("kunde inte läggas till|inte kunde läggas till|kunde inte sparas"), exact=False)).to_be_visible()
     expect(page.get_by_role("checkbox", name=re.compile("Rutin Morgonrutin"))).to_have_count(0)
     page.get_by_role("button", name="Klar").click()
@@ -59,12 +60,12 @@ with sync_playwright() as playwright:
 
     open_empty("unknown")
     create_morning()
-    expect(page.get_by_test_id("center-modal-bottom-sheet")).to_be_visible()
+    expect(page.get_by_test_id("daily-activity-manager")).to_be_visible()
     expect(page.get_by_text(re.compile("kunde inte bekräfta|kontrollera samma ändring"), exact=False)).to_be_visible()
     expect(page.get_by_role("checkbox", name=re.compile("Rutin Morgonrutin"))).to_have_count(0)
     page.get_by_role("button", name="Kontrollera samma ändring igen").click()
     expect(page.get_by_role("checkbox", name=re.compile("Rutin Morgonrutin, punkt Gå ut och rasta"))).to_be_visible()
-    expect(page.get_by_test_id("center-modal-bottom-sheet")).to_have_count(0)
+    expect(page.get_by_test_id("daily-activity-manager")).to_have_count(0)
 
     browser.close()
 

@@ -32,6 +32,15 @@ def record(name: str, passed: bool, details: dict[str, object] | None = None) ->
         print(f'PASS {name}')
 
 
+def expand_home_tasks(page) -> None:
+    toggle = page.get_by_test_id('home-toggle-tasks')
+    preview = page.get_by_test_id('home-task-preview')
+    expect(toggle.or_(preview).first).to_be_visible()
+    if toggle.count() and toggle.get_attribute('aria-expanded') == 'false':
+        toggle.click()
+    expect(preview).to_be_visible()
+
+
 def home_url(scenario: str = 'ready', daily_mutation: str | None = None, *, image_fixture: str | None = None,
              age_scenario: str | None = None) -> str:
     mutation = f'&dailyMutation={daily_mutation}' if daily_mutation else ''
@@ -329,6 +338,7 @@ def verify_development_views(browser) -> None:
     # separately asserted by the Node route test.
     page = browser.new_page(viewport={'width': 375, 'height': 540})
     page.goto(home_url('seven'), wait_until='networkidle')
+    expand_home_tasks(page)
     expect(page.get_by_test_id('review-app-viewport')).to_be_visible()
     set_vertical_scroll(page, 82)
     development_entry = page.get_by_role('button', name=re.compile(r'\. Visa utveckling för Luna$'))
@@ -354,6 +364,7 @@ def verify_development_views(browser) -> None:
            home_before is not None and home_after is not None and abs(float(home_after['top']) - float(home_before['top'])) <= 1,
            {'before': home_before, 'after': home_after})
 
+    expand_home_tasks(page)
     checklist_control = page.get_by_test_id('home-open-checklist')
     checklist_control.scroll_into_view_if_needed()
     home_checklist_origin = vertical_scroll_state(page)
@@ -367,6 +378,7 @@ def verify_development_views(browser) -> None:
            home_from_checklist is not None and home_checklist_origin is not None
            and abs(float(home_from_checklist['top']) - float(home_checklist_origin['top'])) <= 1,
            {'before': home_checklist_origin, 'after': home_from_checklist})
+    expand_home_tasks(page)
     page.get_by_test_id('home-open-checklist').click()
     expect(page.get_by_test_id('daily-checklist-screen')).to_be_visible()
     page.wait_for_timeout(500)
@@ -1494,6 +1506,7 @@ def verify_first_day_journey(browser) -> None:
     expect(page.get_by_test_id('daily-progress-screen')).to_be_visible()
     expect(page.get_by_text('1 av 2 klara', exact=True)).to_be_visible()
     page.get_by_role('button', name='Tillbaka till Hem', exact=True).click()
+    expand_home_tasks(page)
     page.get_by_test_id('home-open-checklist').click()
     expect(page.get_by_test_id('daily-checklist-screen')).to_be_visible()
     expect(page.get_by_test_id('daily-checklist-progress')).to_have_attribute('aria-label', '1 av 2 dagsuppgifter klara')
@@ -1769,6 +1782,7 @@ with sync_playwright() as playwright:
         page_errors: list[str] = []
         page.on('pageerror', lambda error: page_errors.append(str(error)))
         page.goto(home_url(), wait_until='networkidle')
+        expand_home_tasks(page)
         expect(page.get_by_text('Dagens uppgifter', exact=True)).to_have_count(1)
         expect(page.get_by_test_id('home-open-checklist')).to_be_visible()
         checklist_control = page.get_by_test_id('home-open-checklist')
@@ -1891,6 +1905,7 @@ with sync_playwright() as playwright:
     ):
         page = browser.new_page(viewport={'width': 375, 'height': 844 + 0})
         page.goto(home_url(scenario), wait_until='networkidle')
+        expand_home_tasks(page)
         expect(page.get_by_test_id('home-open-checklist')).to_be_visible()
         if message:
             expect(page.get_by_text(message, exact=True)).to_be_visible()
@@ -1908,6 +1923,7 @@ with sync_playwright() as playwright:
         # Seven items preserve the total while the compact Home preview stays at three.
         page = browser.new_page(viewport={'width': 375, 'height': 876})
         page.goto(home_url('seven'), wait_until='networkidle')
+        expand_home_tasks(page)
         expect(page.get_by_test_id('home-open-progress').get_by_text('2/7', exact=True)).to_be_visible()
         expect(page.get_by_label('2 av 7 dagsuppgifter klara', exact=True)).to_be_visible()
         expect(page.get_by_role('button', name='Visa listan med dagens uppgifter', exact=True)).to_be_visible()
@@ -1926,6 +1942,7 @@ with sync_playwright() as playwright:
         ):
             page = browser.new_page(viewport={'width': 375, 'height': 876})
             page.goto(home_url('ready', mode), wait_until='networkidle')
+            expand_home_tasks(page)
             expect(page.get_by_text(message, exact=True)).to_be_visible()
             checkbox = page.get_by_role('checkbox', name='Rutin Morgonrutin, punkt Kissa, inte klar', exact=True)
             expect(checkbox).to_have_attribute('aria-checked', 'false')
@@ -1939,6 +1956,7 @@ with sync_playwright() as playwright:
         # confirmed activity snapshot until its synthetic success/readback resolves.
         page = browser.new_page(viewport={'width': 375, 'height': 876})
         page.goto(home_url('ready', 'interaction'), wait_until='networkidle')
+        expand_home_tasks(page)
         unchecked = page.get_by_role('checkbox', name='Rutin Morgonrutin, punkt Kissa, inte klar', exact=True)
         expect(unchecked).to_have_attribute('aria-checked', 'false')
         unchecked.click()

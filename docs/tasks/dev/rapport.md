@@ -1727,3 +1727,27 @@ pnpm check 983/983. git diff --check och kövalidering. 53 bilder från vardagsr
 SQL-prov i isolerad PGlite 0.3.15 med förenklad auth och syntetiska roller. Nekade behörigheter, 4/5-gräns, återförsök, kontobyte, kontoradering, gallring och för gammalt datum. Separat felinjektion för transaktionsåterställning och anonym session. Extra prov med ersatt serverklocka matchade klientens rotation över 32 datum. Ingen samtidig körning med flera riktiga databasanslutningar, Supabase Auth/RLS i projektet, cron eller fysisk iPhone är verifierad.
 
 Nästa åtgärd före aktivering är bedömning med Erik och jurist av ändamål, rättslig grund, integritetsinformation och små svarskategorier. Följ supabase/README.md för behörigheter och bevis på gallring i avskild miljö. Namngiven veterinär ska granska utkast före publicering. Ingen commit, push eller fjärrändring.
+
+## TASSLA-HOME-19 · 2026-12-18 · Lokalt verifierad
+
+Bas 2cc5cc42eb8fec9416567ab685d8d4fa90df643e. Elva skrivvägar i kön samt plan, skärmkontrakt, kö och rapport. Tidigare arbete bevarat. Hem har större identitet, fällbar dagslista, separat Framsteg, rubrik för snabblogg och en större guidebild. Ny rutin öppnas direkt. Ingen ändring av sparande eller publicering. Egen genomgång enligt Erik, se TASSLA-HOME-19.md.
+
+pnpm check med 985 godkända tester och osignerad iOS-export till dist/ios-home-19. Syntetisk RN Web på 375, 390, 402 och 430 px, normal och minskad rörelse, med prov av datumbyte, hundbyte, fel, öppna, bocka av, stänga och återgå. verify-home-overview, verify-routine-shortcuts, verify-first-routine, verify-journey-daily i båda lägen och verify-daily-journey i publikt läge. Första rutinen provad vid 390 px och den publika vardagsresan vid 375 och 390 px. Granskat jämförelsen för panel 1, äldre samlade panelsviten endast syntaxkontrollerad. Provat den lokala jämförelsen i daily3/hem.html.
+
+Nästa kontroll är första intrycket på iPhone med verklig statusrad och systemtypsnitt. Ingen fysisk iPhone, inget livekonto och ingen signerad build verifierad. Ingen commit eller push av denna ändring.
+
+## TASSLA-HOME-20 · 2026-12-18 · Lokalt verifierad
+
+Bas 2cc5cc42eb8fec9416567ab685d8d4fa90df643e med lokal TASSLA-HOME-19. Åtta skrivvägar enligt kön samt plan, skärmkontrakt, kö och rapport. Vår vecka finns nu en gång på Hem direkt under hundens identitet. Hela kortet leder till Insikter. Staplar för bekräftade loggningar per dag, träningspass och delmål i text. Den hopfällda checklistan och snabbloggen ligger direkt under.
+
+Egen granskning enligt Erik. pnpm check 986 godkända, git diff --check, kö och osignerad iOS-export. verify-home-overview och verify-journey-daily med syntetiska data 375–430 px samt det publika läget för verify-journey-daily. Diagram och Ångra, ofullständigt underlag, vald hund, lokal dag och veckobyte kontrollerade. Klickbar jämförelse i daily3/veckan.html och panel 1 i daily3/rev20.png.
+
+Nästa kontroll är första intrycket på iPhone med verklig statusrad och bekräftade loggningar. Ingen verifiering på telefon eller livekonto. Ingen commit eller push av denna ändring.
+
+## TASSLA-HOME-21 · 2026-12-18 · Din vecka med hunden
+
+Bas 2cc5cc42eb8fec9416567ab685d8d4fa90df643e med lokal TASSLA-HOME-20. Nio skrivvägar enligt kön samt plan, skärmkontrakt, kö och rapport. Egen granskning enligt Erik. Din vecka med hundens namn har ny illustration i dagsljus och kvällsljus, gemensam länk till Insikter och en kompakt rad med antalet loggningar, en kompletterande uppgift och dagstaplar. Justerad typografi vid långa namn i både kort och profilrad. Oförändrad väg till uppgifter och snabblogg.
+
+Syntetisk RN Web 375, 390, 402 och 430 px. verify-home-overview och verify-journey-daily, den senare även i publik konfiguration. Dag, kväll, tom logg, ofullständigt underlag, längre namn, nytt logginlägg och Ångra. Panelbild daily3/rev21.png, jämförelse daily3/din-vecka.png och interaktiv demo daily3/din-vecka.html. Gemensam palett efter lintvarningar. Sex identiska PNG-filer vid omprov på 390 px efter palettflytten. Osignerad iOS-export dist/ios-recap-21.
+
+Nästa kontroll är en fysisk iPhone med native-typsnitt och VoiceOver. Det återstår även att prova verkligt konto. Ingen distribution, commit eller push av denna ändring.

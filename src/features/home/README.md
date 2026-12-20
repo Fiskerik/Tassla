@@ -134,11 +134,19 @@ Vid skapande och redigering fokuserar Lägg till punkt det nya fältet. Redigeri
 
 Framstegsikonen lyfter och går tillbaka när en avbockning från Hem bekräftats för samma punkt. DailyActivityItem använder useConfirmedCheckFeedback för att förbruka användarens avsikt en gång. Hem animerar ikonen i ProgressControl medan antal och tryckyta ligger still. Minska rörelse avbryter och återställer. Ett läst värde eller en avmarkering startar ingen puls. Inga nya inställningar behövs. Kör verify-log-insights-motion.py och pnpm check. Kontrollera VoiceOver och fysisk haptik separat på telefon.
 
-## Hem, Min hundresa och Vår vecka
+## Hem, Min hundresa och Din vecka
+
+HomeScreen visar hunden, Din vecka, Dagens uppgifter och Snabblogga överst. En bekräftad lista börjar hopfälld. Rubriken öppnar upp till tre punkter och länkarna till hela listan och planeringen. Räknaren öppnar Framsteg separat. Framstegen kommer alltid från samma dagunderlag som punkterna. Endast expanderingen lagras lokalt i vyn, knuten till session, hund och datum. Vid återkomst till en nymonterad Hem-vy är listan hopfälld igen.
+
+En tom dag visar Planera dagen. Efter bekräftad första rutin öppnas uppgifterna för fokus på första punkten. Laddning, fel och pågående ändringar får plats utan att man behöver öppna listan. Prova med verify-home-overview.py, verify-first-routine.py och verify-routine-shortcuts.py i tools/visual-check mot granskningsläget nedan.
 
 Produktvyn i ProductWorkspace skickar befintliga loggoperationer till HomeQuickLog. Kiss, Bajs och Mat följer Loggs dublettkontroll. Fler öppnar Logg. En osäker operation behåller sitt id vid kontroll. Kvitto och Ångra gäller en loggning från Hem. Den äldre genvägsraden finns kvar i fristående vyer utan skrivkoppling.
 
-journey-week.ts räknar två intervall. Vår vecka går från lokal måndag till idag och länkar till Insikter med Vecka valt. Loggen får räknas vid hel läsning eller när hämtningen passerat periodens första dag. Träning kräver färdig progression utan väntande operation. Underlag som saknas ger ingen nolla. Hem använder hundens id, bekräftade händelser och en eventuell promenad som minne.
+journey-week.ts räknar två intervall. Din vecka går från lokal måndag till idag och länkar till Insikter med Vecka valt. HomeWeek använder dailyLogs från samma filtrerade, deduplicerade logg som totalsiffran. Tom eller ofullständig logg och pågående snabbloggning ger inget diagram. Staplarna visar loggningar i förhållande till veckans högsta dagsantal. En grågrön markering på en ljus bana visar en passerad dag utan loggning. Kommande dagar saknar bana och har bara ett ljust streck över veckodagens bokstav. Knappens uppläsning anger antal per dag. Loggen får räknas vid hel läsning eller när hämtningen passerat periodens första dag. Träning kräver färdig progression utan väntande operation. Underlag som saknas ger ingen nolla. Hem använder hundens id, bekräftade händelser och en eventuell promenad som minne.
+
+HomeWeek visar Din vecka med hundens namn. Kortet har en enda tryckyta med etiketten Se insikter. Övre delen använder WeekLandscape, en egen vektorillustration ritad för Tassla i denna uppgift. Paletten ligger i src/theme/week-landscape.ts och byter från dag till kväll med samma klockslag som hälsningen. Ingen extern bildhämtning. Fotot i hundprofilen är oförändrat.
+
+Halvan med statistik använder logCount och trainingSummary från weekHighlights. När det finns träningspass eller delmål får de raden under loggantalet. Annars kan ett promenadminne synas där. Träning ändrar aldrig staplarnas höjder. Vid större text får diagrammet en egen rad. verify-home-overview.py kontrollerar dag, kväll, långt namn, tom och ofullständig logg samt återkoppling vid ny händelse och Ångra.
 
 Utveckling visar veckor räknade från födelsedatumet. Bläddring fram till fyra veckor framåt påverkar bara Min hundresa. Aktuell fasläsning och den verkliga åldern ligger kvar. Innehållet kommer från publicerade faslistor eller en enkel reflektionsfråga. Aktiviteter kan återkomma inom samma fas. Ingen ny lagring. Okänd ålder döljer veckoväljaren.
 

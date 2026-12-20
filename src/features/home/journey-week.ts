@@ -44,14 +44,27 @@ export function weekHighlights(history: JourneyHistory, start: string, end: stri
     const date = dayKey(instant);
     return date >= start && date <= end && Date.parse(instant) <= now;
   };
-  const labels: string[] = [];
+  const trainingLabels: string[] = [];
+  let logCount: number | null = null;
   let memory = '';
   let walkHighlight = '';
+  let dailyLogs: number[] | null = null;
   if (complete) {
     const rows = [...new Map(events.filter((row) => row.dogId === dogId && included(row.occurredAt))
       .map((row) => [row.id, row])).values()].sort((a, b) => Date.parse(b.occurredAt) - Date.parse(a.occurredAt));
+    const byDay = new Map<string, number>();
+    for (const row of rows) {
+      const date = dayKey(row.occurredAt);
+      byDay.set(date, (byDay.get(date) ?? 0) + 1);
+    }
+    dailyLogs = [];
+    for (let i = 0; i < 7; i++) {
+      const date = shiftLocalDateKey(start, i);
+      if (date > end) break;
+      dailyLogs.push(byDay.get(date) ?? 0);
+    }
+    logCount = rows.length;
     if (rows.length) {
-      labels.push(rows.length === 1 ? '1 loggning' : rows.length + ' loggningar');
       const walks = rows.filter((row) => row.type === 'walk');
       if (walks.length) {
         const date = formatInsightsDate(dayKey(walks[0].occurredAt));
@@ -64,11 +77,15 @@ export function weekHighlights(history: JourneyHistory, start: string, end: stri
   if (training) {
     const sessions = training.sessions.filter((row) => row.dog_id === dogId && included(row.performed_at));
     const goals = training.milestones.filter((row) => row.dog_id === dogId && included(row.confirmed_at));
-    if (sessions.length) labels.push(sessions.length + ' pass');
+    if (sessions.length) trainingLabels.push(sessions.length + ' pass');
     if (goals.length) {
-      labels.push(goals.length + ' delmål');
+      trainingLabels.push(goals.length + ' delmål');
       memory = 'Delmål bekräftat · ' + formatInsightsDate(dayKey(goals[0].confirmed_at));
     }
   }
-  return { summary: labels.join(' · '), memory, walkHighlight, logComplete: Boolean(complete), trainingComplete: Boolean(training) };
+  const logSummary = logCount ? logCount === 1 ? '1 loggning' : logCount + ' loggningar' : '';
+  const trainingSummary = trainingLabels.join(' · ');
+  const summary = [logSummary, trainingSummary].filter(Boolean).join(' · ');
+  return { summary, logCount, trainingSummary, memory, walkHighlight, dailyLogs,
+    logComplete: Boolean(complete), trainingComplete: Boolean(training) };
 }
