@@ -7,7 +7,7 @@ workflows:
       app_store_connect: tassla-app-store
     environment:
       node: 24
-      xcode: 26.6
+      xcode: "27.2"
       groups:
         - tassla-mobile
       ios_signing:
@@ -39,7 +39,7 @@ workflows:
       - name: Generate iOS project
         script: |
           set -eu
-          node node_modules/expo/bin/cli prebuild --platform ios --no-install
+          node node_modules/expo/bin/cli prebuild --platform ios --clean --no-install
           cd ios
           pod install
           LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID")
@@ -53,6 +53,8 @@ workflows:
           set -o pipefail
           mkdir -p "$CM_BUILD_DIR/codemagic-logs"
           xcode-project build-ipa --workspace "$CM_BUILD_DIR/ios/$XCODE_WORKSPACE" --scheme "$XCODE_SCHEME" 2>&1 | tee "$CM_BUILD_DIR/codemagic-logs/xcode-build-ipa.log"
+      - name: Verify iOS SDK in the signed IPA
+        script: python3 tools/verify-ios-sdk.py "$CM_BUILD_DIR/build/ios/ipa"
     artifacts:
       - build/ios/ipa/*.ipa
       - codemagic-logs/*.log
@@ -72,7 +74,7 @@ workflows:
       app_store_connect: tassla-app-store
     environment:
       node: 24
-      xcode: 26.6
+      xcode: "27.2"
       groups:
         - tassla-mobile
       ios_signing:
@@ -85,6 +87,7 @@ workflows:
         CI: "1"
         EXPO_PUBLIC_TASSLA_REVIEW_CONTENT: "false"
         TASSLA_BUILD_CHANNEL: "public"
+        APP_STORE_APPLE_ID: "6819067309"
     scripts:
       - name: Install locked dependencies
         script: |
@@ -103,10 +106,13 @@ workflows:
       - name: Generate iOS project
         script: |
           set -eu
-          node node_modules/expo/bin/cli prebuild --platform ios --no-install
+          node node_modules/expo/bin/cli prebuild --platform ios --clean --no-install
           cd ios
           pod install
-          agvtool new-version -all "$PROJECT_BUILD_NUMBER"
+          LATEST=$(app-store-connect get-latest-testflight-build-number "$APP_STORE_APPLE_ID")
+          NEXT=$((LATEST + 1))
+          echo "Using build number $NEXT"
+          agvtool new-version -all "$NEXT"
       - name: Apply signing profiles
         script: xcode-project use-profiles
       - name: Build signed application
@@ -114,6 +120,8 @@ workflows:
           set -o pipefail
           mkdir -p "$CM_BUILD_DIR/codemagic-logs"
           xcode-project build-ipa --workspace "$CM_BUILD_DIR/ios/$XCODE_WORKSPACE" --scheme "$XCODE_SCHEME" 2>&1 | tee "$CM_BUILD_DIR/codemagic-logs/xcode-build-ipa.log"
+      - name: Verify iOS SDK in the signed IPA
+        script: python3 tools/verify-ios-sdk.py "$CM_BUILD_DIR/build/ios/ipa"
     artifacts:
       - build/ios/ipa/*.ipa
       - codemagic-logs/*.log

@@ -44,14 +44,16 @@ Authentication → URL Configuration → Redirect URLs: lägg till exakt `tassla
 Använd Supabases befintliga standardmall för magic link. Standardtjänsten begränsar vilka mottagare som får mejl; använd en tillåten egen projektadress för utvecklingsprovet. För fler testare behövs SMTP och dess konfiguration. PKCE-länken måste öppnas på samma appinstallation som begärde den.
 
 ## Codemagic till intern TestFlight
-`codemagic.yaml` är en förberedd, ännu inte körd konfiguration. Den har inga automatiska Git-triggers. En manuellt startad körning laddar upp bygget till App Store Connect men begär varken extern betagranskning eller App Store-publicering.
+`codemagic.yaml` definierar två manuellt startade flöden utan Git-triggers. Båda använder Xcode 27.2 och genererar iOS från Expo 57 med `ios.enableSceneSupport` i `expo-build-properties`. Båda laddar upp till App Store Connect. `tassla-ios-public` stannar efter uppladdningen och `tassla-ios` begär dessutom TestFlight-granskning. [Codemagics publiceringsflöde](https://docs.codemagic.io/yaml-publishing/distribution/)
 
-1. Anslut detta GitHub-projekt i Codemagic. Konfigurationsfil och lockfile behöver finnas i den branch du väljer att bygga; Codex har inte pushat något.
+1. Anslut detta GitHub-projekt i Codemagic. Välj grenen med rättningar för build 93 och kontrollera commit före start.
 2. Lägg till din App Store Connect API-integration med namnet `tassla-app-store`, eller ändra referensen till ditt befintliga namn. Lägg in distributionscertifikat och App Store-provisioningprofil för `com.erimaliab.tassla` i Codemagic.
 3. Skapa variabelgruppen `tassla-mobile` med de två `EXPO_PUBLIC_SUPABASE_*`-variablerna. Lägg inte OPENAI_API_KEY eller privilegierade Supabase-nycklar i gruppen. Lokala `.env` följer inte med Git.
-4. Kontrollera att apposten i App Store Connect använder samma bundle-ID. Byggets nummer måste vara högre än eventuella tidigare uppladdningar; workflow använder Codemagics `PROJECT_BUILD_NUMBER`.
-5. Starta `tassla-ios` manuellt. Om genererat workspace/scheme skiljer sig från `Tassla`, justera de två namnen efter byggloggen. Native byggning/signering kan inte verifieras på denna Windows-dator.
+4. Kontrollera att apposten i App Store Connect använder samma bundle-ID.
+5. Starta `tassla-ios-public` manuellt för intern testning. Välj `tassla-ios` om du också vill begära betagranskning. Om genererat workspace/scheme skiljer sig från `Tassla`, justera de två namnen efter byggloggen. Native byggning/signering kan inte verifieras på denna Windows-dator.
 6. Lägg den färdigbehandlade versionen till dig själv som intern TestFlight-testare och installera.
+
+Båda flödena väljer nästa byggnummer från TestFlight. Kör ett flöde åt gången och vänta tills uppladdningen syns hos Apple före nästa bygge. Båda flödena kontrollerar DTSDKName i appens Info.plist i varje färdig IPA före uppladdning. Saknad IPA, okänt SDK och iOS SDK före 27 stoppar bygget. Vid första signerade Xcode 27.2-bygget, kontrollera att arkivet visar iOS SDK 27.2 och att kallstart går hela vägen från startbild till användbar app. Prova inloggningsretur, notifieringsöppning från avslutad och bakgrundad app, vanlig förgrundsåtergång samt PDF-delning. [Ändring och lokal verifiering](../tasks/dev/IOS-XCODE27-01.md)
 
 ## Telefonchecklista – återstår att köra
 - Begär länk från appen och öppna mejlet på samma iPhone: kall och varm appstart.

@@ -463,7 +463,8 @@ export async function setRoutineDayCompletion(
   try {
     const query = client.from('dog_daily_routine_days').update({ completed_item_ids: desired })
       .eq('dog_id', row.dog_id).eq('id', row.id).eq('routine_id', row.routine_id).eq('date_key', row.date_key)
-      .eq('completed_item_ids', expected);
+      // PostgREST compares a jsonb value. Passing an array directly produces an empty or comma-joined filter.
+      .eq('completed_item_ids', JSON.stringify(expected));
     const result = await withRequestDeadline(async (signal) => await query.retry(false).abortSignal(signal)
       .select(DAILY_ROUTINE_DAY_COLUMNS).maybeSingle());
     if (!result.error && isDailyRoutineDay(result.data) && sameRoutineDayDefinition(result.data, row)

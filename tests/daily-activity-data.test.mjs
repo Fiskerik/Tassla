@@ -415,3 +415,33 @@ function localClient(handler) {
 }
 
 function jsonResponse(value, status = 200) { return Response.json(value, { status }); }
+
+test('routine check and undo compare JSONB arrays without stringifying the PATCH body', async () => {
+  const first = checklist[0].id;
+  const second = '88888888-8888-4888-8888-888888888888';
+  const snapshot = [...checklist, { id: second, label: 'Vatten' }];
+  const day = (ids) => ({
+    ...routineDay, checklist_snapshot: snapshot, completed_item_ids: ids,
+    completed_at: ids.length === 2 ? '2026-10-13T08:15:00.000Z' : null,
+  });
+  for (const [before, item, checked, after] of [
+    [[], second, true, [second]],
+    [[second], first, true, [first, second]],
+    [[first, second], first, false, [second]],
+    [[second], second, false, []],
+  ]) {
+    const { client, requests } = localClient(() => jsonResponse(day(after)));
+    try {
+      const result = await data.setRoutineDayCompletion(client, day(before), item, checked);
+      assert.equal(requests.length, 1);
+      const [{ method, url, body }] = requests;
+      assert.equal(method, 'PATCH');
+      assert.deepEqual(body, { completed_item_ids: after });
+      for (const field of ['id', 'dog_id', 'routine_id', 'date_key']) {
+        assert.equal(url.searchParams.get(field), 'eq.' + routineDay[field]);
+      }
+      assert.equal(url.searchParams.get('completed_item_ids'), 'eq.' + JSON.stringify(before));
+      assert.deepEqual(result, { status: 'saved', value: day(after) });
+    } finally { await client.auth.dispose(); }
+  }
+});
