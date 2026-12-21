@@ -6,9 +6,7 @@ const root = process.env.TASSLA_SQL_TOOLS ?? '/tmp/tassla-sql-tools';
 const { PGlite } = await import(pathToFileURL(path.join(root, 'node_modules/@electric-sql/pglite/dist/index.js')).href);
 const source = fileURLToPath(new URL('../supabase', import.meta.url));
 const baseline = process.env.TASSLA_SQL_BASELINE ?? source;
-const db = new PGlite();
-try {
-  await db.exec(`
+const bootstrap = `
     create role anon nologin;
     create role authenticated nologin;
     create role service_role nologin;
@@ -21,7 +19,23 @@ try {
       select coalesce(nullif(current_setting('request.jwt.claim.sub', true), ''), auth.jwt()->>'sub')::uuid
     $$;
     grant usage on schema auth to authenticated;
-  `);
+  `;
+
+// The original daily-activity probe targets the schema before the single
+// published version constraint. Keep that contract in its own empty database.
+const legacy = new PGlite();
+try {
+  await legacy.exec(bootstrap);
+  for (const migration of ['202610040001_foundation.sql', '202610130001_daily_activities.sql']) {
+    await legacy.exec(await readFile(path.join(baseline, 'migrations', migration), 'utf8'));
+  }
+  await legacy.exec(await readFile(path.join(baseline, 'tests/daily-activities.sql'), 'utf8'));
+  console.log('PASS daily-activities.sql on original daily schema');
+} finally { await legacy.close(); }
+
+const db = new PGlite();
+try {
+  await db.exec(bootstrap);
   const files = new Map();
   for (const dir of new Set([baseline, source])) {
     for (const file of await readdir(path.join(dir, 'migrations'))) {

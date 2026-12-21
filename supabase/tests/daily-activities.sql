@@ -103,7 +103,7 @@ begin
   insert into public.dog_daily_routines(id,dog_id,label)
     values('60000000-0000-4000-8000-000000000003','20000000-0000-4000-8000-000000000001','Delete cascade routine');
   insert into public.dog_daily_routine_days(id,dog_id,routine_id,date_key,time_zone)
-    values('70000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000003','60000000-0000-4000-8000-000000000003',local_today,'UTC');
+    values('70000000-0000-4000-8000-000000000002','20000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000003',local_today,'UTC');
   delete from public.dog_daily_routines where id='60000000-0000-4000-8000-000000000003';
   if exists(select 1 from public.dog_daily_routine_days where id='70000000-0000-4000-8000-000000000002') then raise exception 'routine deletion did not cascade daily selection'; end if;
 
@@ -190,13 +190,17 @@ do $$ begin
 end $$;
 reset role;
 
+select set_config('request.jwt.claims','{"sub":"10000000-0000-4000-8000-000000000001","role":"authenticated"}',true);
+-- A separate routine keeps the UTC and Los Angeles fixtures distinct when the dates coincide.
+insert into public.dog_daily_routines(id,dog_id,label) values
+  ('60000000-0000-4000-8000-000000000004','20000000-0000-4000-8000-000000000001','Timezone probe');
 -- Seed historical rows as synthetic maintenance data, bypassing only current-day guards.
 alter table public.dog_daily_routine_days disable trigger guard_daily_routine_day;
 alter table public.dog_daily_training_selections disable trigger guard_daily_training_selection;
 insert into public.dog_daily_routine_days(id,dog_id,routine_id,date_key,time_zone) values
   ('70000000-0000-4000-8000-000000000030','20000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000001',((clock_timestamp() at time zone 'UTC')::date-30),'UTC'),
   ('70000000-0000-4000-8000-000000000031','20000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000001',((clock_timestamp() at time zone 'UTC')::date-29),'UTC'),
-  ('70000000-0000-4000-8000-000000000032','20000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000001',((clock_timestamp() at time zone 'America/Los_Angeles')::date-30),'America/Los_Angeles'),
+  ('70000000-0000-4000-8000-000000000032','20000000-0000-4000-8000-000000000001','60000000-0000-4000-8000-000000000004',((clock_timestamp() at time zone 'America/Los_Angeles')::date-30),'America/Los_Angeles'),
   ('70000000-0000-4000-8000-000000000033','20000000-0000-4000-8000-000000000002','60000000-0000-4000-8000-000000000002',((clock_timestamp() at time zone 'UTC')::date-29),'UTC');
 insert into public.dog_daily_training_selections(id,dog_id,program_version_id,step_id,date_key,time_zone) values
   ('80000000-0000-4000-8000-000000000030','20000000-0000-4000-8000-000000000001','40000000-0000-4000-8000-000000000002','50000000-0000-4000-8000-000000000004',((clock_timestamp() at time zone 'America/Los_Angeles')::date-30),'America/Los_Angeles');
