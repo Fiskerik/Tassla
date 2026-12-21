@@ -272,15 +272,6 @@ export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, poll
     {week && onOpenWeek ? <HomeWeek evening={evening} pending={quickLog?.mutation?.status === 'pending'} week={week} name={dog.name} onPress={onOpenWeek}
       showWalk={showTrainingReflection || reflection?.label !== 'Promenad'} /> : null}
 
-    {onJourney && <MotionPressable accessibilityRole="button" accessibilityLabel={'Dagens fokus. ' + focus.title + '. Öppna vår vecka och minnen'}
-      onPress={onJourney} style={styles.dayFocus}>
-      <View style={styles.greeting}>
-        <Text style={styles.focusTitle}>Dagens fokus · {focus.stage}</Text>
-        <Text style={styles.body}>{focus.prompt}</Text>
-        <Text style={styles.focusLink}>Vår vecka och minnen</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.primary} />
-    </MotionPressable>}
     <Card variant="home" accessibilityLabel="Dagens uppgifter">
       {showTasks && checklistCoverage === 'complete' ? <VerticalProgress testID="home-vertical-progress" done={checklistCompleted} total={checklistTotal}
         accessibilityLabel={`${checklistCompleted} av ${checklistTotal} dagsuppgifter klara`} /> : null}
@@ -382,6 +373,16 @@ export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, poll
         <DestinationTile destination="knowledge" compact variant="home" onPress={() => onGo('knowledge')} />
       </View>
     </View>}
+
+    {onJourney && <MotionPressable accessibilityRole="button" accessibilityLabel={'Dagens fokus. ' + focus.title + '. Öppna vår vecka och minnen'}
+      onPress={onJourney} style={styles.dayFocus}>
+      <View style={styles.greeting}>
+        <Text style={styles.focusTitle}>Dagens fokus · {focus.stage}</Text>
+        <Text style={styles.body}>{focus.prompt}</Text>
+        <Text style={styles.focusLink}>Vår vecka och minnen</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.primary} />
+    </MotionPressable>}
 
     <Card variant="home" accessibilityLabel={tipLabel} onPress={contentState !== 'ready' ? undefined : relevantContent ? () => onOpenContent(relevantContent.id)
       : suggestedTraining ? () => onOpenTrainingJourney?.(suggestedTraining.programId, suggestedTraining.stepId)
