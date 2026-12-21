@@ -21,13 +21,14 @@ const appDestinations: readonly DestinationRowData[] = [
   { id: 'account', icon: 'account', title: 'Konto och support', detail: 'Betainfo, support och kontoval' },
 ];
 
-export function MoreScreen({ dogName, birthDate, today = localDate(), onOpenDevelopment, onNavigate, onStartGuide, signOutError, signingOut, onSignOut }: {
+export function MoreScreen({ dogName, birthDate, today = localDate(), onOpenDevelopment, onNavigate, onStartGuide, onFamily, signOutError, signingOut, onSignOut }: {
   dogName: string;
   birthDate?: string;
   today?: string;
   onOpenDevelopment?: () => void;
   onNavigate: (destination: Destination) => void;
   onStartGuide: () => void;
+  onFamily?: () => void;
   signOutError: boolean;
   signingOut: boolean;
   onSignOut: () => void;
@@ -57,6 +58,13 @@ export function MoreScreen({ dogName, birthDate, today = localDate(), onOpenDeve
       </MotionPressable>}
     </View>
     <View style={styles.group}>
+      {onFamily && <MotionPressable accessibilityRole="button" accessibilityLabel="Familjeprofil" onPress={onFamily}
+        style={({ pressed }) => [styles.row, styles.rowDivider, pressed && styles.pressed]}>
+        <Ionicons name="people-outline" size={tokens.size.iconMd} color={tokens.colors.primary} />
+        <View style={styles.copy}><Text style={styles.title}>Familjeprofil</Text>
+          <Text style={styles.detail}>Dela dagen, bjud in eller gå med</Text></View>
+        <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} />
+      </MotionPressable>}
       {dogDestinations.map((row, index) => <DestinationRow key={row.id} {...row}
         last={index === dogDestinations.length - 1} onPress={() => onNavigate(row.id)} />)}
     </View>

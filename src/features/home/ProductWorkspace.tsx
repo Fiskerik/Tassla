@@ -1,6 +1,6 @@
 import { buildDailyTrainingOptions } from './daily-training-options';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
-import { Alert, AppState, BackHandler } from 'react-native';
+import { Alert, AppState, BackHandler, Modal } from 'react-native';
 import * as ExpoCrypto from 'expo-crypto';
 import * as Notifications from 'expo-notifications';
 import { progressionAnalyticsEvent } from '../../analytics/training-progression-events';
@@ -160,6 +160,9 @@ import { useAuth } from '../account/AuthProvider';
 import { NotificationSettingsScreen } from '../notifications/NotificationSettingsScreen';
 import { AccountSettingsScreen } from '../account/AccountSettingsScreen';
 import { BetaInfoScreen } from '../account/BetaInfoScreen';
+import { MemoryAlbum } from './MemoryAlbum';
+import { JourneyWeekScreen } from './JourneyWeekScreen';
+import { FamilyScreen } from '../family/FamilyScreen';
 import { MoreScreen } from '../more/MoreScreen';
 import { StartGuide } from '../onboarding/StartGuide';
 import { requestAccountDeletion, resetAccountDeletionMarker, type AccountDeleteResult, type AccountDeletionUnlockResult } from '../account/account-delete';
@@ -281,6 +284,8 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   initialStartGuideVisible?: boolean;
   onInitialStartGuideOpened?: () => void;
 }) {
+  const [weekOpen, setWeekOpen] = useState(false);
+  const [familyOpen, setFamilyOpen] = useState(false);
   const [navigation, setNavigation] = useState<{ page: ProductPage; previousPage: ProductPage }>(() => ({ page: initialPage, previousPage: 'home' }));
   const navigationPageRef = useRef<ProductPage>(initialPage);
   const [logView, setLogView] = useState<'today' | 'overview'>('today');
@@ -3780,6 +3785,18 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     refreshing={page === 'home' || page === 'progress' ? dailyRefreshing : page === 'log' && logView === 'today' ? logRefreshing : page === 'log' && logView === 'overview' ? insightsState.status === 'loading' || logRefreshing : false}
     onRefresh={page === 'home' || page === 'progress' ? () => { void reloadDailyActivity(true, false); } : page === 'log' && logView === 'today' ? () => { void reloadEvents('refresh'); } : page === 'log' && logView === 'overview' ? refreshInsightsAndEvents : undefined}
     refreshAccessibilityLabel={page === 'log' && logView === 'overview' ? 'Uppdatera insikter' : page === 'log' ? 'Uppdatera loggen' : 'Uppdatera Hem'}>
+    {page === 'home' && weekOpen && <Modal visible presentationStyle="fullScreen" onRequestClose={() => setWeekOpen(false)}>
+      <AppScreen>
+        <JourneyWeekScreen key={currentSelectionKey} dog={dog} history={journeyHistory} today={homeToday}
+          programs={visibleTrainingState === 'ready' ? training.programs : []} onBack={() => setWeekOpen(false)}
+          onOpenInsights={() => { setWeekOpen(false); navigateMainTab('log'); changeInsightsPeriod('week'); changeLogView('overview'); }}
+          onOpenDevelopment={() => {
+            setWeekOpen(false); setDevelopmentFocus({ selectionKey: currentSelectionKey, returnPage: 'home' });
+            setPage('development');
+          }} onOpenTraining={() => { setWeekOpen(false); navigateMainTab('training'); }}
+          memories={<MemoryAlbum key={currentSelectionKey} client={client} dogId={dog.id} />} />
+      </AppScreen>
+    </Modal>}
     <Dialog visible={Boolean(profileExitDialog)} title={pendingProfileExitPrompt?.title ?? 'Lämna hundprofilen?'}
       confirmLabel="Lämna utan att spara" cancelLabel="Fortsätt redigera" confirmVariant="destructive"
       onRequestClose={() => setProfileExitDialog(null)} onConfirm={confirmProfileExit}>
@@ -3875,6 +3892,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       onRemoveTrainingFromDay={(row) => { void runDailyMutation(`remove-training:${row.id}`, () => removeTrainingSelection(client, row)); }}
       onGoTraining={() => navigateMainTab('training')} />;
     if (page === 'home') return <HomeScreen
+      onJourney={() => setWeekOpen(true)}
       history={journeyHistory}
       onOpenWeek={() => {
         navigateMainTab('log');
@@ -4096,7 +4114,13 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
         onCloseStep={returnToSource} onContinue={returnToSource} onResetProgram={(program) => { void resetProgram(program); }}
         onRetry={() => { void retryTraining(); }} />;
     }
-    if (page === 'more') return <MoreScreen dogName={dog.name} birthDate={dog.birth_date} today={homeToday}
+    if (page === 'more' && familyOpen) return <FamilyScreen client={client}
+      ownerDog={{ dogId: dog.id, dogName: dog.name, role: 'owner' }} onClose={() => {
+        setFamilyOpen(false);
+        void reloadEvents('refresh');
+        void reloadDailyActivity(true, false);
+      }} />;
+    if (page === 'more') return <MoreScreen onFamily={() => setFamilyOpen(true)} dogName={dog.name} birthDate={dog.birth_date} today={homeToday}
       onOpenDevelopment={() => {
         setDevelopmentFocus({ selectionKey: currentSelectionKey, returnPage: 'more' });
         setPage('development');

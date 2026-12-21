@@ -13,10 +13,14 @@ insert into public.dog_memberships(dog_id, user_id) values
   ('20000000-0000-4000-8000-000000000071', '10000000-0000-4000-8000-000000000071'),
   ('20000000-0000-4000-8000-000000000072', '10000000-0000-4000-8000-000000000072');
 
+-- Recreate one historical untyped row in this rolled-back fixture only.
+alter table public.dog_events disable trigger dog_event_accident_kinds_guard;
+insert into public.dog_events(id, dog_id, actor_id, event_type, occurred_at, accident_kinds) values
+  ('50000000-0000-4000-8000-000000000073', '20000000-0000-4000-8000-000000000071', '10000000-0000-4000-8000-000000000071', 'accident', pg_catalog.clock_timestamp() - interval '1 day', null);
+alter table public.dog_events enable trigger dog_event_accident_kinds_guard;
 insert into public.dog_events(id, dog_id, actor_id, event_type, occurred_at, accident_kinds) values
   ('50000000-0000-4000-8000-000000000071', '20000000-0000-4000-8000-000000000071', '10000000-0000-4000-8000-000000000071', 'walk', pg_catalog.clock_timestamp() - interval '2 months', null),
   ('50000000-0000-4000-8000-000000000072', '20000000-0000-4000-8000-000000000071', '10000000-0000-4000-8000-000000000071', 'pee', pg_catalog.clock_timestamp() - interval '2 days', null),
-  ('50000000-0000-4000-8000-000000000073', '20000000-0000-4000-8000-000000000071', '10000000-0000-4000-8000-000000000071', 'accident', pg_catalog.clock_timestamp() - interval '1 day', null),
   ('50000000-0000-4000-8000-000000000074', '20000000-0000-4000-8000-000000000071', '10000000-0000-4000-8000-000000000071', 'accident', pg_catalog.clock_timestamp() - interval '1 day', array['poop']::text[]),
   ('50000000-0000-4000-8000-000000000075', '20000000-0000-4000-8000-000000000071', '10000000-0000-4000-8000-000000000071', 'sleep', pg_catalog.clock_timestamp() - interval '1 day', null),
   ('50000000-0000-4000-8000-000000000076', '20000000-0000-4000-8000-000000000071', '10000000-0000-4000-8000-000000000071', 'awake', pg_catalog.clock_timestamp() - interval '12 hours', null),

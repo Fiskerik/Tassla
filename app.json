@@ -14,6 +14,7 @@
       ["expo-build-properties", { "ios": { "enableSceneSupport": true } }],
       ["expo-notifications", { "defaultChannel": "tassla-reminders-v1" }],
       "expo-image",
+      ["expo-image-picker", { "photosPermission": "Välj en bild till hundens privata minne.", "cameraPermission": false, "microphonePermission": false }],
       ["expo-font", {
         "fonts": [
           "./assets/fonts/nunito/Nunito-Regular.ttf",

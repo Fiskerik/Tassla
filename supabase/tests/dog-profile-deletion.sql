@@ -84,8 +84,6 @@ insert into public.training_steps(id,program_version_id,step_key,position,title,
 update public.content_versions set status='published', reviewed_at=clock_timestamp(),
   review_reference='synthetic dog deletion probe', published_at=clock_timestamp()
 where id='9a000000-0000-4000-8000-000000000001';
-insert into public.training_progress(dog_id,program_version_id,step_id) values
-  ('93000000-0000-4000-8000-000000000001','9a000000-0000-4000-8000-000000000001','9b000000-0000-4000-8000-000000000001');
 insert into public.dog_checklist_progress(dog_id,template_id,item_key) values
   ('93000000-0000-4000-8000-000000000001','review-v1:first-days','quiet-start');
 insert into public.dog_checklist_custom_items(id,dog_id,template_id,title) values
@@ -107,6 +105,9 @@ insert into public.dog_daily_training_selections(id,dog_id,program_version_id,st
   ('9f000000-0000-4000-8000-000000000003','93000000-0000-4000-8000-000000000001','9a000000-0000-4000-8000-000000000001',
    '9b000000-0000-4000-8000-000000000001',(clock_timestamp() at time zone 'UTC')::date,'UTC');
 
+-- Select the step before recording its completion.
+insert into public.training_progress(dog_id,program_version_id,step_id) values
+  ('93000000-0000-4000-8000-000000000001','9a000000-0000-4000-8000-000000000001','9b000000-0000-4000-8000-000000000001');
 insert into public.training_journeys(id,dog_id,program_version_id,active_step_id,last_operation_id) values
   ('a0000000-0000-4000-8000-000000000001','93000000-0000-4000-8000-000000000001','9a000000-0000-4000-8000-000000000001',
    '9b000000-0000-4000-8000-000000000001','a0000000-0000-4000-8000-000000000002');

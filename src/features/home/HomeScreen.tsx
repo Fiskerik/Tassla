@@ -1,3 +1,4 @@
+import { dayFocus } from './journey-week-detail';
 import { HomeWeek } from './HomeWeek';
 import { mondayOf, weekHighlights, type JourneyHistory } from './journey-week';
 import { HomeQuickLog, type HomeLogActions } from './HomeQuickLog';
@@ -48,7 +49,7 @@ export type HomeDailyFixtureItem = {
   routineLabel?: string;
 };
 
-export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, publishedFaqs = [], content, contentState, events, logState = 'loading', logPendingOrUnknown = false, trainingState = 'loading', nextStep, reviewTrainingStep = false, today: todayValue,
+export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, poll, publishedFaqs = [], content, contentState, events, logState = 'loading', logPendingOrUnknown = false, trainingState = 'loading', nextStep, reviewTrainingStep = false, today: todayValue,
   onOpenDogProfile, onOpenDevelopment,
   dailyFixture, dailyState = 'hidden', dailyDateKey = '', dailyScopeKey, dailyActivities = [], routineTemplates = [], routineDaySkips = [], dailyTrainingOptions = [], dailyTrainingOptionsState = 'ready',
   dailyRefreshing = false, dailyRefreshError = false,
@@ -68,6 +69,7 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
   today?: string;
   history?: JourneyHistory;
   onOpenWeek?: () => void;
+  onJourney?: () => void;
   quickLog?: HomeLogActions;
   poll?: PollConfig;
   publishedFaqs?: readonly PublishedFaq[];
@@ -155,6 +157,7 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
   const now = new Date();
   const evening = now.getHours() < 5 || now.getHours() >= 18;
   const today = todayValue ?? localDate();
+  const focus = dayFocus(dog, today);
   const age = automaticDogAge(dog.birth_date, today);
   const week = history && history.dogId === dog.id ? weekHighlights(history, mondayOf(today), today) : null;
   const relevantContent = contentState === 'ready'
@@ -269,6 +272,15 @@ export function HomeScreen({ dog, history, onOpenWeek, quickLog, poll, published
     {week && onOpenWeek ? <HomeWeek evening={evening} pending={quickLog?.mutation?.status === 'pending'} week={week} name={dog.name} onPress={onOpenWeek}
       showWalk={showTrainingReflection || reflection?.label !== 'Promenad'} /> : null}
 
+    {onJourney && <MotionPressable accessibilityRole="button" accessibilityLabel={'Dagens fokus. ' + focus.title + '. Öppna vår vecka och minnen'}
+      onPress={onJourney} style={styles.dayFocus}>
+      <View style={styles.greeting}>
+        <Text style={styles.focusTitle}>Dagens fokus · {focus.stage}</Text>
+        <Text style={styles.body}>{focus.prompt}</Text>
+        <Text style={styles.focusLink}>Vår vecka och minnen</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.primary} />
+    </MotionPressable>}
     <Card variant="home" accessibilityLabel="Dagens uppgifter">
       {showTasks && checklistCoverage === 'complete' ? <VerticalProgress testID="home-vertical-progress" done={checklistCompleted} total={checklistTotal}
         accessibilityLabel={`${checklistCompleted} av ${checklistTotal} dagsuppgifter klara`} /> : null}
@@ -555,6 +567,9 @@ function milestonesLabel(count: number): string {
 
 const portraitSize = 118;
 const styles = StyleSheet.create({
+  dayFocus: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: tokens.spacing.lg, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.selectedSurface },
+  focusTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary, marginBottom: 4 },
+  focusLink: { ...tokens.typography.caption, color: tokens.colors.primary, fontWeight: '700', marginTop: 6 },
   page: { gap: tokens.spacing.lg, paddingTop: tokens.spacing.xs, paddingBottom: tokens.layout.sectionGap, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
   identity: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
   greeting: { flex: 1, minWidth: 0, minHeight: tokens.size.quickLogCompactHeight, justifyContent: 'center' },

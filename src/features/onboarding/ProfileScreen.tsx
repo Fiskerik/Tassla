@@ -1,3 +1,5 @@
+import { familyService } from '../family/family-service';
+import { FamilyScreen } from '../family/FamilyScreen';
 import { DogArticleProfileFields } from './DogArticleProfileFields';
 import { validCalendarDate, type DogSex } from '../../content/article-targeting';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
@@ -43,6 +45,7 @@ export function ProfileScreen({ client, ownerId, accountGeneration, isCurrentAcc
   onCancel?: (result: { kind: 'discard' } | { kind: 'resume'; snapshot: DogCreationRecoverySnapshot }) => void;
   onClearRecoverySnapshot?: () => void;
 }) {
+  const [familyOpen, setFamilyOpen] = useState(false);
   const validRecoverySnapshot = recoverySnapshot?.ownerId === ownerId && recoverySnapshot.accountGeneration === accountGeneration
     ? recoverySnapshot : null;
   const initialDraft = validRecoverySnapshot?.draft ?? { name: '', breedId: '', birthDate: '', kennelCode: '', sourceSelected: false };
@@ -375,6 +378,17 @@ export function ProfileScreen({ client, ownerId, accountGeneration, isCurrentAcc
   const sourceNeedsAttention = sourceSelected || saveState === 'invalidCode' || saveState === 'sourceUnconfirmed';
   const sourceSummary = sourceSelected ? 'Koppling vald' : kennelCode ? 'Kod inläst · inte kopplad' : null;
   const showRestartWarning = requestWasSent;
+  const checkedFamily = useRef(false);
+  useEffect(() => {
+    if (mode !== 'initial' || requestWasSent || recoveryChecking || busy || name || breedId || birthDate || familyOpen || checkedFamily.current) return;
+    let active = true;
+    void familyService(client).dogs().then(shared => {
+      if (!active || !isCurrentAccount(ownerId, accountGeneration)) return;
+      checkedFamily.current = true;
+      if (shared.length) setFamilyOpen(true);
+    }).catch(() => undefined);
+    return () => { active = false; };
+  }, [mode, requestWasSent, recoveryChecking, busy, name, breedId, birthDate, familyOpen, client, ownerId, accountGeneration, isCurrentAccount]);
   const invalidHomecoming = expectedHomecomingDate.trim() !== '' && !validCalendarDate(expectedHomecomingDate.trim());
   const showOptionalFields = optionalExpanded;
 
@@ -393,6 +407,10 @@ export function ProfileScreen({ client, ownerId, accountGeneration, isCurrentAcc
           <Ionicons name="close" size={tokens.size.iconMd} color={tokens.colors.textPrimary} />
         </Pressable> : null}
       </View>
+      {mode === 'initial' && !requestWasSent && <>
+        <QuietButton title="Familjeprofil · Gå med eller se delade hundar" disabled={busy || recoveryChecking} onPress={() => { checkedFamily.current = true; setFamilyOpen(true); }} />
+        {familyOpen && <FamilyScreen client={client} onClose={() => setFamilyOpen(false)} />}
+      </>}
       <View style={styles.profileCard}>
       <FormField label="Hundens namn" editable={!busy} onChangeText={(value) => { setName(value); markEdited(); }} onSubmitEditing={() => Keyboard.dismiss()} placeholder="Till exempel Nala" returnKeyType="done" value={name} />
       <BreedPickerField

@@ -79,7 +79,7 @@ export function AccountSettingsScreen({
     if (busy || unlockFlight.current || !markerReady || markerState !== 'clear' || terminal) return;
     Alert.alert(
       'Radera konto?',
-      'Det här tar bort ditt konto och data som hör till det, bland annat hundprofil, vardagslogg, hälsouppgifter, planerade poster, träningsframsteg och användningsattribution. Dina lokala påminnelseval och Tasslas egna notiser städas separat.',
+      'Det här tar bort ditt konto och data som hör till det, bland annat hundprofil, vardagslogg, hälsouppgifter, planerade poster, träningsframsteg, privata minnen och användningsattribution. Även dina loggar i delade hundprofiler raderas. Andras hundprofiler finns kvar. Dina lokala påminnelseval och Tasslas egna notiser städas separat.',
       [
         { text: 'Avbryt', style: 'cancel' },
         { text: 'Fortsätt', onPress: () => confirmDeletionFinally() },
