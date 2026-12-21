@@ -571,10 +571,17 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   }, [analyticsConsent, analyticsService, page]);
   useEffect(() => {
     if (page !== 'home' && page !== 'checklist' && page !== 'training' && !(page === 'log' && logView === 'overview')) return undefined;
-    const refreshClock = () => setDailyClock(new Date());
-    const interval = setInterval(refreshClock, 30_000);
+    // Align ticks with the wall clock so Stockholm midnight is always a refresh boundary.
+    let timer: ReturnType<typeof setTimeout>;
+    const refreshClock = () => {
+      clearTimeout(timer);
+      const now = new Date();
+      setDailyClock(now);
+      timer = setTimeout(refreshClock, 30_000 - (now.getTime() % 30_000));
+    };
+    timer = setTimeout(refreshClock, 0);
     const subscription = AppState.addEventListener('change', (state) => { if (state === 'active') refreshClock(); });
-    return () => { clearInterval(interval); subscription.remove(); };
+    return () => { clearTimeout(timer); subscription.remove(); };
   }, [logView, page]);
   const currentHealthHistoryLifetime = `${dog.id}:${session?.user.id ?? ''}`;
   const currentLogLifetime = `${session?.user.id ?? 'signed-out'}:${accountGeneration}:${dog.id}`;

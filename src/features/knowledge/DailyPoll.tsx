@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
 import { PanResponder, Platform, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { BottomSheet, Button } from '../../components/ui';
+import { HorizontalGestureRegion } from '../../components/ui/MainSwipeNavigation';
+import { Button } from '../../components/ui';
 import { MotionPressable, ScreenTransition } from '../../components/ui/Motion';
 import { tokens } from '../../theme/tokens';
 import { formatInsightsDate, shiftLocalDateKey } from '../puppy-log/insights-model';
@@ -31,10 +32,11 @@ export function DailyPoll({ day, request, preview }: PollConfig) {
   async function load(answer?: number) {
     if (!request || pending.current) return;
     pending.current = true;
+    if (answer !== undefined) setChoice(answer);
     setStatus(answer === undefined ? 'reading' : 'sending');
     try {
       const next = await request(current, answer);
-      if (next.day !== current || next.voted) setChoice(null);
+      if (next.day !== current || next.voted || answer === undefined) setChoice(null);
       if (next.day !== current) setViewingResults(false);
       setState(next);
       setStatus('idle');
@@ -45,22 +47,30 @@ export function DailyPoll({ day, request, preview }: PollConfig) {
     }
   }
 
-  return <>
-    <MotionPressable testID="daily-poll" accessibilityRole="button"
-      accessibilityLabel={'Dagens fråga. ' + today.title + '. Visa frågan och resultaten'}
-      onPress={() => { setOpen(true); setPrevious(false); setViewingResults(false); setChoice(null); void load(); }}
-      style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
+  function toggle() {
+    setOpen(!open);
+    setPrevious(false);
+    if (!open) {
+      setViewingResults(false);
+      setChoice(null);
+      void load();
+    }
+  }
+
+  return <View style={styles.card} testID="poll-card">
+    <MotionPressable testID="daily-poll" accessibilityRole="button" accessibilityState={{ expanded: open }} aria-expanded={open}
+      accessibilityLabel={heading + '. ' + question.title}
+      accessibilityHint={open ? 'Fäll ihop frågan' : 'Visa svarsalternativ och resultat'}
+      onPress={toggle} style={({ pressed }) => [styles.header, pressed && styles.pressed]}>
       <View style={styles.row}>
         <Ionicons name="chatbubbles-outline" size={22} color={ink} />
-        <Text style={styles.kicker}>Dagens fråga</Text>
-        <Ionicons name="chevron-forward" size={20} color={ink} />
+        <Text style={styles.kicker}>{heading}</Text>
+        {open ? <Text style={styles.meta}>{formatInsightsDate(question.day)}{preview ? ' · Testdata' : ''}</Text> : null}
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={ink} />
       </View>
-      <Text style={styles.cardTitle}>{today.title}</Text>
+      <Text style={styles.cardTitle}>{question.title}</Text>
     </MotionPressable>
-    {open ? <BottomSheet visible title={heading} onRequestClose={() => setOpen(false)} scrollToTopKey={question.day + (viewingResults || state?.voted ? '-results' : '')}
-      footer={request && !previous && !viewingResults && state && !state.voted && (status === 'idle' || status === 'sending') ?
-        <Button label="Rösta" accessibilityLabel="Rösta" disabled={choice === null}
-          loading={status === 'sending'} onPress={() => { if (choice !== null) void load(choice); }} /> : null}>
+    {open ? <HorizontalGestureRegion>
       <View testID="poll-content" style={gestureStyle} {...swipe.panHandlers}>
         <View style={styles.tabs} accessibilityRole="tablist">
           {[true, false].map((yesterday) => {
@@ -76,8 +86,6 @@ export function DailyPoll({ day, request, preview }: PollConfig) {
         </View>
         <ScreenTransition axis="x" transitionKey={question.day} direction={previous ? 'backward' : 'forward'}>
           <View style={styles.group}>
-            <Text style={styles.meta}>{formatInsightsDate(question.day)}{preview ? ' · Testdata' : ''}</Text>
-            <Text accessibilityRole="header" style={styles.title}>{question.title}</Text>
             {!request ? <Text style={styles.meta}>{previous ? 'Inga resultat har publicerats.' : 'Omröstningen är inte öppen.'}</Text>
               : status === 'reading' ? <Text style={styles.meta}>Hämtar frågan …</Text>
               : status === 'error' || status === 'uncertain' ? <View style={styles.group}>
@@ -88,24 +96,27 @@ export function DailyPoll({ day, request, preview }: PollConfig) {
               : state?.voted || viewingResults ? <>
                 {state?.voted ? <View style={styles.confirmation}>
                   <Ionicons name="checkmark-circle" size={24} color={tokens.colors.primary} />
-                  <Text accessibilityLiveRegion="polite" style={styles.optionText}>Din röst är räknad. Röstspärren tas bort efter svensk midnatt.</Text>
+                  <Text accessibilityLiveRegion="polite" style={styles.optionText}>Din röst är räknad.</Text>
                 </View> : null}
                 <Results today counts={state?.currentResults ?? null} options={question.options} />
                 {!state?.voted ? <Button variant="secondary" label="Tillbaka till frågan"
                   accessibilityLabel="Tillbaka till frågan" onPress={() => setViewingResults(false)} /> : null}
               </> : <>
+                <Text accessibilityLiveRegion="polite" style={styles.meta}>
+                  {status === 'sending' ? 'Skickar ditt svar …' : 'Tryck på ett svar för att rösta. Du kan bara rösta en gång.'}
+                </Text>
                 <View accessibilityRole="radiogroup" style={styles.answers}>
                   {question.options.map((option, i) => <MotionPressable key={option} accessibilityRole="radio"
-                    accessibilityState={{ checked: choice === i, disabled: status === 'sending' }} accessibilityLabel={option}
-                    disabled={status === 'sending'} onPress={() => setChoice(i)}
+                    accessibilityState={{ checked: choice === i, disabled: status === 'sending' }} accessibilityLabel={option} accessibilityHint="Rösta direkt och visa resultatet"
+                    disabled={status === 'sending'} onPress={() => void load(i)}
                     style={({ pressed }) => [styles.option, choice === i && styles.chosen, pressed && styles.pressed]}>
-                    <Ionicons name={choice === i ? 'radio-button-on' : 'radio-button-off'} size={21} color={ink} />
+                    <Ionicons name={choice === i ? 'checkmark-circle' : 'ellipse-outline'} size={21} color={ink} />
                     <Text style={styles.optionText}>{option}</Text>
                   </MotionPressable>)}
                 </View>
                 <MotionPressable accessibilityRole="button" accessibilityLabel="Övrigt eller vet ej. Visa svar utan att rösta"
                   disabled={status === 'sending'} accessibilityState={{ disabled: status === 'sending' }}
-                  onPress={() => { setChoice(null); setViewingResults(true); }}
+                  onPress={() => setViewingResults(true)}
                   style={({ pressed }) => [styles.option, styles.skip, pressed && styles.pressed]}>
                   <Ionicons name="eye-outline" size={21} color={ink} />
                   <View style={styles.skipLabel}>
@@ -114,13 +125,13 @@ export function DailyPoll({ day, request, preview }: PollConfig) {
                   </View>
                   <Ionicons name="chevron-forward" size={18} color={ink} />
                 </MotionPressable>
-                <Text style={styles.notice}>En röst per konto och dag. Svaret räknas separat och kan inte ändras.</Text>
+                <Text style={styles.notice}>Ny fråga varje dag kl. 00.00 svensk tid.</Text>
               </>}
           </View>
         </ScreenTransition>
       </View>
-    </BottomSheet> : null}
-  </>;
+    </HorizontalGestureRegion> : null}
+  </View>;
 }
 
 function Results({ counts, options, today = false }: { today?: boolean; counts: number[] | null; options: string[] }) {
@@ -146,11 +157,12 @@ const lavender = tokens.colors.destination.knowledge.surface;
 const styles = StyleSheet.create({
   group: { gap: tokens.spacing.sm },
   answers: { gap: tokens.spacing.sm },
-  card: { padding: tokens.layout.cardPadding, gap: tokens.spacing.sm, backgroundColor: lavender, borderRadius: tokens.radius.lg },
+  card: { borderRadius: tokens.radius.lg, overflow: 'hidden', backgroundColor: tokens.colors.surface },
+  header: { padding: tokens.layout.cardPadding, gap: tokens.spacing.sm, backgroundColor: lavender },
+  body: { padding: tokens.layout.cardPadding, gap: tokens.spacing.md },
   row: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   kicker: { ...tokens.typography.caption, color: ink, textTransform: 'uppercase', fontWeight: '700', letterSpacing: 0.6, flex: 1 },
   cardTitle: { ...tokens.typography.label, color: ink },
-  title: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
   notice: { ...tokens.typography.smallCaption, color: tokens.colors.textSecondary },
   meta: { ...tokens.typography.caption, color: tokens.colors.textSecondary },
   tabs: { flexDirection: 'row', backgroundColor: lavender, borderRadius: tokens.radius.full, padding: 3 },
@@ -170,4 +182,4 @@ const styles = StyleSheet.create({
 });
 
 // Keep vertical browser scrolling while reserving horizontal drags for the question.
-const gestureStyle = Platform.OS === 'web' ? { ...styles.group, touchAction: 'pan-y' } : styles.group;
+const gestureStyle = Platform.OS === 'web' ? { ...styles.body, touchAction: 'pan-y' } : styles.body;
