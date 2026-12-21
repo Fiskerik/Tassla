@@ -187,8 +187,9 @@ test('open feedback has no competing milestone or step navigation action', () =>
 });
 
 test('confirmed exercise status is concise, confirmation does not duplicate a success toast, and both directions share navigation styling', () => {
-  assert.match(screen, /accessibilityLabel="Delmål markerat som klart"/);
-  assert.match(screen, /styles\.confirmedMilestone\}>Klart<\/Text>/);
+  assert.match(screen, /suggestion\?\.kind === 'advance' \? .Nästa övning ·/);
+  assert.match(screen, /suggestion\?\.kind === 'discover' \? .Prova ett nytt program ·/);
+  assert.doesNotMatch(screen, /styles\.confirmedMilestone\}>Klart<\/Text>/);
   assert.match(screen, /accessibilityLabel=\{`Ångra färdigmarkering för \$\{selectedStep\?\.title \?\? stepId\}`\}/);
   assert.match(screen, /styles\.undoLabel\}>Ångra<\/Text>/);
   assert.match(screen, /setSuccessMessage\(action\.kind === 'confirm_step' \|\| action\.kind === 'record_session' \? '' : confirmation\)/);

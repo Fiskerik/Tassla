@@ -9,6 +9,7 @@ import {
   emptyTrainingProgression,
   progressionForProgram,
   trainingProgressionPresentation,
+  trainingFollowUp,
   type PendingTrainingProgression,
   type TrainingProgressionAction,
   type TrainingProgressionWorkspace,
@@ -136,6 +137,8 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
   const pendingProgressionsRef = useRef(pendingProgressions);
   const visiblePrograms = reviewMode ? programs.map((program) => ({ ...program, currentAgeBreedMatch: true, completedStepIds: reviewCompleted[program.id] ?? program.completedStepIds })) : programs;
   const openProgram = visiblePrograms.find((program) => program.id === openProgramId) ?? null;
+  const programSaving = Boolean(openProgram && (busyStepKey === `journey:${openProgram.id}`
+    || pendingProgressions[openProgram.id]?.status === 'pending'));
   const currentResetProgram = resetTarget ? visiblePrograms.find((program) => program.id === resetTarget.program.id) : null;
   const resetTargetIsCurrent = Boolean(resetTarget && !focusStep && currentResetProgram && openProgramId === resetTarget.program.id
     && programResetFingerprint(currentResetProgram) === resetTarget.fingerprint);
@@ -212,9 +215,18 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
   const overviewNextExercise = nextExercise?.kind === 'continue' ? nextExercise
     : ageWeeks === null ? null : pickNextExercise(ageMatchedPrograms);
   const overviewHeroProgram = overviewNextExercise ? visiblePrograms.find((program) => program.id === overviewNextExercise.programId) : undefined;
-  const overviewProgram = continuationProgram ?? overviewHeroProgram;
+  function followUpFor(program: PublishedTrainingProgram, view: ReturnType<typeof trainingProgressionPresentation>) {
+    if (progressionState !== 'ready' || reviewMode) return null;
+    const unavailable = new Set([...Object.keys(pendingProgressions), ...paused.map((entry) => entry.versionId)]);
+    return trainingFollowUp(progression, program, view, ageWeeks === null ? [] : programs, unavailable);
+  }
+  const followUp = continuationProgram && continuationView && !continuationProgressUnavailable
+    ? followUpFor(continuationProgram, continuationView) : null;
+  const discovery = followUp?.kind === 'discover' ? visiblePrograms.find((entry) => entry.id === followUp.programId) : null;
+  const advance = followUp?.kind === 'advance';
+  const overviewProgram = discovery ?? continuationProgram ?? overviewHeroProgram;
   const trainingHeroImageSource = overviewProgram ? trainingImageSources[trainingProgramImage(overviewProgram).key] : trainingImageSources.generic;
-  const overviewStep = continuationStep ?? overviewProgram?.steps.find((step) => step.id === overviewNextExercise?.stepId);
+  const overviewStep = followUp ? overviewProgram?.steps.find((step) => step.id === followUp.stepId) : continuationStep ?? overviewProgram?.steps.find((step) => step.id === overviewNextExercise?.stepId);
   const overviewJourney = continuationJourney && continuationProgram?.id === overviewProgram?.id ? continuationJourney : null;
   const overviewPending = Boolean(overviewProgram && (pendingProgressions[overviewProgram.id] || busyStepKey === `journey:${overviewProgram.id}`));
   const overviewSaving = Boolean(overviewProgram && (pendingProgressions[overviewProgram.id]?.status === 'pending' || busyStepKey === `journey:${overviewProgram.id}`));
@@ -230,7 +242,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     ? Math.max(0, Math.min(1, overviewJourneyView.confirmedMilestones / overviewProgram.steps.length)) : 0;
   const overviewCountLabel = overviewJourneyView && overviewProgram
     ? journeyStepProgressLabel(overviewJourneyView.confirmedMilestones, overviewProgram.steps.length)
-    : overviewProgram ? exerciseProgressLabel(overviewProgram) : '';
+    : discovery ? '' : overviewProgram ? exerciseProgressLabel(overviewProgram) : '';
   const overviewVisibleCount = overviewCountLabel.replace(' bekräftade', '');
   const overviewStatus = overviewPending ? overviewSaving ? 'Sparar ändringen…' : 'Ändringen behöver kontrolleras'
     : overviewProgressUnavailable ? 'Framstegen kunde inte visas'
@@ -241,20 +253,19 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       : overviewPaused ? `Pausad · ${overviewCountLabel}` : overviewCountLabel;
   const canContinueJourney = overviewJourneyView?.journey && overviewJourneyView.activeStepId === overviewStep?.id;
   const opensExerciseOnly = overviewReadOnly || (!canContinueJourney && overviewNextExercise?.kind !== 'start');
-  const overviewCompleted = overviewJourneyView?.allMilestonesConfirmed;
-  const overviewStepDone = overviewJourneyView?.currentStepConfirmed;
   const overviewHeading = overviewPending || overviewProgressUnavailable ? 'TRÄNINGSRESA'
     : overviewPaused ? 'PAUSAD TRÄNING'
-      : overviewCompleted ? 'PROGRAMMET KLART'
-        : overviewStepDone ? 'STEGET KLART'
-          : overviewJourneyView?.currentStepSessions ? 'PASS SPARAT' : 'NÄSTA ÖVNING';
+      : discovery ? 'PROVA ETT NYTT PROGRAM'
+        : followUp?.kind === 'repeat' || (!advance && overviewJourneyView?.currentStepSessions) ? 'ÖVA VIDARE' : 'NÄSTA ÖVNING';
   const overviewActionLabel = overviewMustOpen ? 'Öppna träningen'
-    : overviewStepDone ? 'Öva igen'
+    : advance ? 'Fortsätt'
+    : discovery ? 'Visa övning'
+    : followUp?.kind === 'repeat' || overviewJourneyView?.currentStepSessions ? 'Öva igen'
       : opensExerciseOnly ? 'Öppna övning'
         : canContinueJourney ? 'Fortsätt träna' : 'Börja träna';
   const alternativePrograms = ageMatchedPrograms.filter((program) => program.id !== overviewProgram?.id);
   const overviewAccessibilityLabel = overviewProgram && overviewStep
-    ? `${overviewCompleted ? 'Programmet klart. ' : ''}${overviewActionLabel}: ${overviewStep.title}, ${overviewProgram.title}. ${overviewAccessibleStatus}${overviewJourneyView ? `, ${journeySessionCountLabel(overviewJourneyView.loggedSessions)}` : ''}`
+    ? `${overviewActionLabel}: ${overviewStep.title}, ${overviewProgram.title}. ${overviewAccessibleStatus}${overviewJourneyView ? `, ${journeySessionCountLabel(overviewJourneyView.loggedSessions)}` : ''}`
     : 'Öppna träningen. Inga övningar tillgängliga ännu.';
   const consumeCompletionAnimation = useCallback((key: string) => {
     setAnimateCompleteTarget((current) => current?.key === key ? null : current);
@@ -361,7 +372,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
         setAwaitingProgressionRefresh({ programId, fingerprint: previousFingerprint, navigation: action.kind === 'next' || action.kind === 'back' ? action.kind : undefined, sourceStepId: action.kind === 'next' || action.kind === 'back' ? action.stepId : undefined });
       }
       setSuccessMessage(action.kind === 'confirm_step' || action.kind === 'record_session' ? '' : confirmation);
-      if (action.kind === 'confirm_step') setSavedSession(null);
+      if (action.kind === 'confirm_step' || awaitRefresh) setSavedSession(null);
       if (action.kind === 'record_session') {
         setSavedSession({ programId, stepId: action.stepId, feedback: action.feedback });
         setOpenProgramId(programId);
@@ -393,7 +404,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
         setAwaitingProgressionRefresh({ programId, fingerprint: previousFingerprint, operationId: pendingOperation?.operationId, navigation: action?.kind === 'next' || action?.kind === 'back' ? action.kind : undefined, sourceStepId: action?.kind === 'next' || action?.kind === 'back' ? action.stepId : undefined });
       }
       setSuccessMessage(action?.kind === 'confirm_step' || action?.kind === 'record_session' ? '' : progressionRetrySuccessMessage(action));
-      if (action?.kind === 'confirm_step') setSavedSession(null);
+      if (action?.kind === 'confirm_step' || awaitRefresh) setSavedSession(null);
       if (action?.kind === 'record_session') {
         setSavedSession({ programId, stepId: action.stepId, feedback: action.feedback });
         setOpenProgramId(programId);
@@ -439,9 +450,24 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     </View>;
   }
 
+  function renderDiscovery(suggestion: NonNullable<ReturnType<typeof trainingFollowUp>>) {
+    return <Button label={`Prova ${suggestion.stepTitle}`} accessibilityLabel={`Prova ${suggestion.stepTitle} i ${suggestion.programTitle}`}
+      disabled={Boolean(busyStepKey)} onPress={() => {
+        setOpenProgramId(suggestion.programId);
+        setSelection({ programId: suggestion.programId, stepId: suggestion.stepId });
+      }} />;
+  }
+
+  function advanceJourney(program: PublishedTrainingProgram, stepId: string) {
+    if (busyStepKey || !onApplyProgression || pendingProgressions[program.id]) return;
+    setOpenProgramId(program.id);
+    void submitProgressionAction(program.id, { kind: 'next', programVersionId: program.id, stepId }, 'Nästa steg är sparat.');
+  }
+
   function renderJourneyOverview(program: PublishedTrainingProgram, showBanner = true) {
     if (reviewMode && isReviewTrainingProgram(program.id)) return null;
     const view = trainingProgressionPresentation(progression, program.id, program.steps);
+    const suggestion = followUpFor(program, view);
     const pendingOperation = pendingProgressions[program.id];
     const busy = busyStepKey === `journey:${program.id}`;
     const waitingForRefresh = awaitingProgressionRefresh?.programId === program.id
@@ -474,11 +500,14 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
         <Text style={styles.body}>Den sparade träningsresan finns kvar, men det publicerade programmet kan inte öppnas just nu.</Text>
       </View> : <View style={styles.journeyCard}>
         <View style={styles.journeySummaryLine}>
-          <Ionicons name={view.journey.state === 'paused' ? 'play-circle-outline' : view.allMilestonesConfirmed ? 'checkmark-circle' : 'navigate-circle-outline'} size={tokens.size.iconMd} color={tokens.colors.training.accent} />
-          <Text style={styles.journeySummaryText}>{view.allMilestonesConfirmed || view.journey.state === 'paused'
-            ? `${view.stateLabel} · ${view.loggedSessions} pass`
-            : journeySessionCountLabel(view.loggedSessions)} · {view.confirmedMilestones}/{program.steps.length} delmål</Text>
+          <Ionicons name={view.journey.state === 'paused' ? 'play-circle-outline' : 'navigate-circle-outline'} size={tokens.size.iconMd} color={tokens.colors.training.accent} />
+          <Text style={styles.journeySummaryText}>{view.journey.state === 'paused' ? 'Pausad · ' : ''}
+            {journeySessionCountLabel(view.loggedSessions)} · {view.confirmedMilestones}/{program.steps.length} delmål</Text>
         </View>
+        {suggestion?.kind === 'advance' && view.activeStepId ? <Button label={`Nästa · ${suggestion.stepTitle}`}
+          accessibilityLabel={`Fortsätt med ${suggestion.stepTitle}`} disabled={Boolean(busyStepKey) || !onApplyProgression}
+          onPress={() => advanceJourney(program, view.activeStepId!)} /> : null}
+        {suggestion?.kind === 'discover' ? renderDiscovery(suggestion) : null}
         {view.allMilestonesConfirmed && !busy ? <>
           <Button variant="tertiary" label="Visa alla program" accessibilityLabel="Visa alla träningsprogram"
             onPress={() => { setOpenProgramId(null); setSelectedView('all'); }} />
@@ -513,6 +542,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     const lastPassWentWell = latestSessionForStep?.feedback === 'worked_as_planned';
     const currentMilestone = currentProgression.milestones.find((item) => item.step_id === stepId);
     const milestone = Boolean(currentMilestone);
+    const suggestion = followUpFor(program, view);
     return <View style={styles.journeySection} testID={`training-journey-step-${program.id}-${stepId}`}>
       {progressionMessage?.programId === program.id && pendingOperation?.status !== 'unknown' && !feedbackPickerOpen
         ? <Text accessibilityLiveRegion="polite" style={styles.progressionMessage}>{progressionMessage.message}</Text> : null}
@@ -554,10 +584,10 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
         {!feedbackPickerOpen && currentMilestone && pendingOperation?.action.kind === 'undo_step' ? <Text accessibilityLiveRegion="polite" style={styles.noteCompact}>Sparar ändringen…</Text> : null}
         {!feedbackPickerOpen && currentMilestone && pendingOperation?.action.kind !== 'undo_step' ? <View style={styles.milestonePrompt}>
           <View style={styles.confirmedMilestoneRow}>
-            <View style={styles.confirmedBadge}>
-              <Ionicons name="checkmark-circle" size={tokens.size.iconSm} color={tokens.colors.training.accent} accessibilityElementsHidden />
-              <Text accessibilityRole="text" accessibilityLabel="Delmål markerat som klart" accessibilityLiveRegion="polite" style={styles.confirmedMilestone}>Klart</Text>
-            </View>
+            <Text accessibilityLiveRegion="polite" style={styles.confirmedMilestone}>
+              {suggestion?.kind === 'advance' ? `Nästa övning · ${suggestion.stepTitle}`
+                : suggestion?.kind === 'discover' ? `Prova ett nytt program · ${suggestion.programTitle}` : 'Öva igen i egen takt'}
+            </Text>
             <MotionPressable accessibilityRole="button" accessibilityLabel={`Ångra färdigmarkering för ${selectedStep?.title ?? stepId}`}
               accessibilityHint="Ångrar bekräftelsen av delmålet." accessibilityState={{ disabled: Boolean(busyStepKey) || !onApplyProgression, busy }}
               disabled={Boolean(busyStepKey) || !onApplyProgression}
@@ -590,6 +620,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
             </>}
           </MotionPressable> : null}
         </View> : null}
+        {!feedbackPickerOpen && !pendingOperation && suggestion?.kind === 'discover' ? renderDiscovery(suggestion) : null}
         {!feedbackPickerOpen && milestone ? <Button variant="tertiary" compact label="Logga ett pass till" accessibilityLabel="Logga ett träningspass till för det här steget" disabled={Boolean(busyStepKey) || !onApplyProgression}
           onPress={() => { setFeedbackDraft(null); setFeedbackPickerOpen(true); }} /> : null}
       </> : <View style={styles.emptyCard}>
@@ -819,7 +850,12 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       <Button variant="tertiary" label="Stäng" accessibilityLabel="Stäng meddelandet om övningen" onPress={() => setInitialStepUnavailable(false)} />
     </View> : null}
     {openProgram
-      ? <AppBar mode="Back" title={openProgram.title} onAction={() => { setResetTarget(null); setOpenProgramId(null); }} variant="compact" />
+      ? <AppBar mode="Back" title={openProgram.title} disabled={programSaving} onAction={() => {
+          if (programSaving) return;
+          setAwaitingProgressionRefresh(null);
+          setResetTarget(null);
+          setOpenProgramId(null);
+        }} variant="compact" />
       : selectedView === 'recommended'
         ? <Text accessibilityRole="header" style={[styles.screenTitle, compactOverview && styles.compactScreenTitle]}>Träning</Text>
         : <AppBar mode="Back" title="Träning" actionLabel="Tillbaka till Träning" onAction={() => setSelectedView('recommended')} variant="compact" />}
@@ -833,7 +869,8 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
         ? <View style={styles.emptyCard}><Text style={styles.emptyTitle}>Inga övningar tillgängliga ännu</Text><Text style={styles.body}>Övningarna visas här när de är färdiga.</Text></View>
         : stepRows(openProgram)}
       <View style={styles.programActions}>
-        <MotionPressable accessibilityRole="button" accessibilityLabel={`Läs om ${openProgram.title} och dess källor`} onPress={() => { setSourceMessage(''); setSelection({ programId: openProgram.id, stepId: '' }); }} style={({ pressed }) => [styles.programInfoAction, pressed && styles.pressed]}>
+        <MotionPressable accessibilityRole="button" accessibilityLabel={`Läs om ${openProgram.title} och dess källor`} disabled={programSaving} accessibilityState={{ disabled: programSaving }}
+          onPress={() => { setAwaitingProgressionRefresh(null); setSourceMessage(''); setSelection({ programId: openProgram.id, stepId: '' }); }} style={({ pressed }) => [styles.programInfoAction, pressed && styles.pressed]}>
           <Ionicons name="information-circle-outline" size={tokens.size.iconSm} color={tokens.colors.training.accent} />
           <Text style={styles.programInfoLabel}>Om programmet</Text>
         </MotionPressable>
@@ -848,9 +885,10 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     </> : <>
       {selectedView === 'recommended' ? <View style={[styles.editorialOverview, compactOverview && styles.compactEditorialOverview]} testID="training-recommended-view">
         {overviewProgram && overviewStep ? <MotionPressable testID="training-continue-card" accessibilityRole="button" accessibilityLabel={overviewAccessibilityLabel}
-          accessibilityHint={overviewProgram && overviewStep && !overviewMustOpen ? `Öppnar ${overviewStep.title} i ${overviewProgram.title}.` : 'Öppnar träningsöversikten.'}
+          accessibilityHint={advance ? 'Byter aktivt steg och öppnar övningen.' : overviewProgram && overviewStep && !overviewMustOpen ? `Öppnar ${overviewStep.title} i ${overviewProgram.title}.` : 'Öppnar träningsöversikten.'}
           onPress={() => overviewProgram && overviewStep
-            ? overviewMustOpen ? setOpenProgramId(overviewProgram.id) : setSelection({ programId: overviewProgram.id, stepId: overviewStep.id })
+            ? advance && overviewJourneyView?.activeStepId && !overviewMustOpen ? advanceJourney(overviewProgram, overviewJourneyView.activeStepId)
+              : overviewMustOpen ? setOpenProgramId(overviewProgram.id) : setSelection({ programId: overviewProgram.id, stepId: overviewStep.id })
             : setSelectedView('all')}
           style={({ pressed }) => [styles.heroCard, pressed && styles.pressed]}>
           {!heroTextBeforeImage ? <OverviewImage source={trainingHeroImageSource} icon="school-outline" style={[styles.heroPhotoFrame, compactOverview && styles.compactHeroPhotoFrame]} testID="training-hero-image" /> : null}
@@ -1259,8 +1297,7 @@ const styles = StyleSheet.create({
   milestonePromptHeading: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
   milestoneTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
   confirmedMilestoneRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: tokens.spacing.sm },
-  confirmedBadge: { minHeight: tokens.size.touchMin - tokens.spacing.xs * 2, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.training.continueSurface },
-  confirmedMilestone: { ...tokens.typography.caption, color: tokens.colors.training.accent, fontWeight: '700' },
+  confirmedMilestone: { flex: 1, ...tokens.typography.caption, color: tokens.colors.training.accent, fontWeight: '700' },
   undoAction: { minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.sm, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.training.continueSurface },
   undoLabel: { ...tokens.typography.label, color: tokens.colors.training.accent },
   savedSessionCard: { gap: tokens.spacing.sm, padding: tokens.spacing.md, borderRadius: tokens.radius.md, backgroundColor: tokens.colors.training.continueSurface },

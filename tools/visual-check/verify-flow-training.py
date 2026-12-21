@@ -250,7 +250,7 @@ with sync_playwright() as playwright:
     assert visible_primary_button_count() <= 1, "saved-session state must keep at most one primary action"
     capture("positive-session-offers-explicit-milestone-375x844")
     page.get_by_role("button", name="Bekräfta delmålet för Utforska i egen takt").click()
-    expect(page.get_by_text("Klart", exact=True).first).to_be_visible()
+    expect(page.get_by_text(re.compile("^Nästa övning ·|^Prova ett nytt program ·|^Öva igen i egen takt")).first).to_be_visible()
     expect(page.get_by_text("Delmålet är bekräftat av dig.", exact=True)).to_have_count(0)
     next_action = page.get_by_role("button", name="Fortsätt till nästa träningssteg")
     expect(next_action).to_be_visible()
@@ -284,7 +284,7 @@ with sync_playwright() as playwright:
     failed_confirm_operations = page.evaluate("window.__tasslaTrainingProgressionOperations")
     assert len(failed_confirm_operations) == 1 and failed_confirm_operations[0]["action"]["kind"] == "confirm_step", "failed confirmation should remain the same explicit action"
     confirm_action.click()
-    expect(page.get_by_text("Klart", exact=True)).to_be_visible()
+    expect(page.get_by_text(re.compile("^Nästa övning ·|^Prova ett nytt program ·|^Öva igen i egen takt"))).to_be_visible()
     expect(page.get_by_text("Delmålet är bekräftat av dig.", exact=True)).to_have_count(0)
     confirmed_next = page.get_by_role("button", name="Fortsätt till nästa träningssteg")
     expect(confirmed_next).to_have_text(re.compile("^Nästa"))
@@ -304,7 +304,7 @@ with sync_playwright() as playwright:
     capture("confirmed-current-exercise-375x844")
     for width, height, suffix in [(430, 844, "430x844"), (375, 667, "375x667")]:
         page.set_viewport_size({"width": width, "height": height})
-        expect(page.get_by_text("Klart", exact=True)).to_be_visible()
+        expect(page.get_by_text(re.compile("^Nästa övning ·|^Prova ett nytt program ·|^Öva igen i egen takt"))).to_be_visible()
         expect(confirmed_next).to_have_text(re.compile("^Nästa"))
         expect(previous_action).to_contain_text("Föregående")
         expect(page.get_by_test_id("training-exercise-banner")).to_be_visible()
@@ -340,7 +340,7 @@ with sync_playwright() as playwright:
     assert len(unknown_confirm_operations) == 1 and unknown_confirm_operations[0]["action"]["kind"] == "confirm_step", "unknown confirmation should create one pending action"
     unknown_confirm_id = unknown_confirm_operations[0]["operationId"]
     unknown_confirm_modal.get_by_role("button", name="Kontrollera samma träningsändring igen").click()
-    expect(unknown_confirm_modal.get_by_text("Klart", exact=True)).to_be_visible()
+    expect(unknown_confirm_modal.get_by_text(re.compile("^Nästa övning ·|^Prova ett nytt program ·|^Öva igen i egen takt"))).to_be_visible()
     retried_confirm_operations = page.evaluate("window.__tasslaTrainingProgressionOperations")
     assert len(retried_confirm_operations) == 2 and retried_confirm_operations[-1]["operationId"] == unknown_confirm_id, "unknown confirmation retry must reuse its operation ID"
     assert retried_confirm_operations[-1]["action"] == retried_confirm_operations[0]["action"], "unknown confirmation retry must preserve the exact payload"
@@ -490,12 +490,11 @@ with sync_playwright() as playwright:
 
     page.goto(f"{base}?screen=home&progression=confirmed")
     saved_journey = page.get_by_test_id("home-training-journey")
-    expect(saved_journey).to_contain_text("1 loggat pass")
-    expect(saved_journey).to_contain_text("1 delmål bekräftat av dig")
-    page.get_by_role("button", name=re.compile(f"Fortsätt träningsresan: {home_journey_program}")).click()
-    expect(page.get_by_test_id("center-modal-bottom-sheet").get_by_role("heading", name="Utforska i egen takt", exact=True)).to_be_visible()
+    expect(saved_journey).to_contain_text("Nästa övning")
+    saved_journey.click()
+    expect(page.get_by_role("button", name=re.compile("^Fortsätt med "))).to_be_visible()
     capture("home-opens-exact-version-430x844")
-    results.append("Home shows separate confirmed totals and opens the same saved program version")
+    results.append("Home suggests the next step and opens the saved program version")
 
     page.goto(f"{base}?screen=home&progression=unavailable")
     expect(page.get_by_text("1 loggat pass", exact=True)).to_be_visible()
@@ -509,7 +508,7 @@ with sync_playwright() as playwright:
     expect(page.get_by_text("Träningsresan kunde inte hämtas. Inga framsteg visas som sparade.", exact=True)).to_be_visible()
     expect(page.get_by_text("1 loggat pass", exact=False)).to_have_count(0)
     page.get_by_role("button", name="Kontrollera träningsresan igen").click()
-    expect(page.get_by_test_id("home-training-journey")).to_contain_text("1 loggat pass")
+    expect(page.get_by_test_id("home-training-journey")).to_contain_text("Nästa övning")
     results.append("Home read failure does not display cached journey numbers as confirmed")
 
     page.goto(f"{base}?screen=training&trainingScenario={initial_scenario}")

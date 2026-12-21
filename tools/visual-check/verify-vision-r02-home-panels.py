@@ -1384,31 +1384,27 @@ def verify_progress_views(browser) -> None:
         page.on('pageerror', lambda error: page_errors.append(str(error)))
         page.goto(progress_url(completed=2), wait_until='networkidle')
         expect(page.get_by_test_id('daily-progress-screen')).to_be_visible()
-        completed_heading = page.get_by_test_id('daily-progress-group-complete')
-        remaining_heading = page.get_by_test_id('daily-progress-group-remaining')
-        expect(completed_heading).to_have_text('Klart idag')
-        expect(remaining_heading).to_have_text('Kvar idag')
+        expect(page.get_by_text('Klart idag', exact=True)).to_have_count(0)
+        expect(page.get_by_text('Kvar idag', exact=True)).to_have_count(0)
         progress_bar = page.get_by_role('progressbar', name='2 av 5 dagsuppgifter klara', exact=True)
         expect(progress_bar).to_be_visible()
-        box = page.get_by_test_id('daily-progress-summary').bounding_box()
+        box = page.get_by_test_id('daily-progress-summary-progress').bounding_box()
         track = page.get_by_test_id('daily-progress-bar-track').bounding_box()
         fill = page.get_by_test_id('daily-progress-bar-fill').bounding_box()
         summary_count = page.get_by_test_id('daily-progress-count')
         expect(summary_count).to_have_text('2 av 5')
-        completed_y = completed_heading.bounding_box()['y']
-        remaining_y = remaining_heading.bounding_box()['y']
         training_status = page.get_by_test_id('daily-training-status-checkbox')
         training_status_box = training_status.bounding_box()
         expect(page.get_by_text('Dagens lista är klar', exact=True)).to_have_count(0)
         record(f'Progress uses a compact 40% bar and shared 2/5 list at {width}px',
                box is not None and box['height'] < 110 and track is not None and fill is not None
-               and abs(fill['width'] / track['width'] - 0.4) < 0.03 and completed_y < remaining_y
+               and abs(fill['width'] / track['width'] - 0.4) < 0.03
                and page.get_by_text('Kissa', exact=True).is_visible(),
-               {'summary': box, 'track': track, 'fill': fill, 'completed_y': completed_y, 'remaining_y': remaining_y})
-        record(f'Environment-training status is a square 20pt checkbox at {width}px',
+               {'summary': box, 'track': track, 'fill': fill})
+        record(f'Environment-training status is a round 20pt marker at {width}px',
                training_status_box is not None and abs(training_status_box['width'] - 20) <= 1
                and abs(training_status_box['height'] - 20) <= 1
-               and training_status.evaluate('(element) => parseFloat(getComputedStyle(element).borderRadius) < element.getBoundingClientRect().width / 2'),
+               and training_status.evaluate('(element) => parseFloat(getComputedStyle(element).borderRadius) >= element.getBoundingClientRect().width / 2'),
                {'checkbox': training_status_box})
         record(f'Progress does not invent completion timestamps at {width}px',
                page.get_by_text('07:12', exact=True).count() == 0 and page.get_by_text('08:45', exact=True).count() == 0)
@@ -1439,19 +1435,19 @@ def verify_progress_views(browser) -> None:
     page.goto(progress_url(completed=5), wait_until='networkidle')
     full_bar = page.get_by_role('progressbar', name='5 av 5 dagsuppgifter klara', exact=True)
     expect(full_bar).to_be_visible()
-    expect(page.get_by_test_id('daily-progress-complete-note')).to_be_visible()
+    expect(page.get_by_test_id('daily-progress-complete-note')).to_have_count(0)
     expect(page.get_by_test_id('daily-progress-group-remaining')).to_have_count(0)
-    expect(page.get_by_text('5 aktiviteter markerade som klara idag.', exact=True)).to_be_visible()
+    expect(page.get_by_test_id('daily-progress-count')).to_have_text('5 av 5')
     training_check = page.get_by_test_id('daily-training-status-checkmark')
     expect(page.get_by_text('Miljöträning – nya ljud', exact=True)).to_be_visible()
     expect(training_check).to_have_count(1)
     track = page.get_by_test_id('daily-progress-bar-track').bounding_box()
     fill = page.get_by_test_id('daily-progress-bar-fill').bounding_box()
-    record('100% bar fills and the factual completion note appears only when complete',
+    record('100% bar fills without a second completion summary',
            track is not None and fill is not None and abs(fill['width'] / track['width'] - 1) < 0.01
            and training_check.is_visible())
     page.screenshot(path=str(OUT / 'progress-complete-375.png'), full_page=True)
-    page.get_by_test_id('daily-progress-complete-note').scroll_into_view_if_needed()
+    training_check.scroll_into_view_if_needed()
     page.screenshot(path=str(OUT / 'progress-complete-bottom-375.png'), full_page=True)
     page.close()
     verify_progress_additional_states(browser)
@@ -1606,7 +1602,7 @@ def verify_progress_additional_states(browser) -> None:
 
     page = browser.new_page(viewport={'width': 375, 'height': 876})
     page.goto(progress_url(completed=5), wait_until='networkidle')
-    complete_note = page.get_by_test_id('daily-progress-complete-note')
+    complete_note = page.get_by_role('button', name='Visa dagens uppgifter', exact=True)
     complete_note.scroll_into_view_if_needed()
     nav = page.get_by_role('tablist', name='Huvudmeny').bounding_box()
     note = complete_note.bounding_box()

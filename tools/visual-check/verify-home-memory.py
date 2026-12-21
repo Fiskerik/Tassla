@@ -14,7 +14,7 @@ with sync_playwright() as p:
         page.on('pageerror',lambda error: errors.append(str(error)))
         page.goto(base + f'/?screen=home&homeScenario=reflection-training&trainingScenario=unstarted&progression=empty&state={state}')
         card = page.get_by_test_id('home-reflection')
-        expect(card.get_by_text('Delmål · Utforska i egen takt · 26 oktober', exact=True)).to_be_visible()
+        expect(card.get_by_text('Utforska i egen takt · 26 oktober', exact=True)).to_be_visible()
         expect(card.get_by_role('progressbar')).to_have_count(0)
         card.scroll_into_view_if_needed()
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -26,8 +26,8 @@ with sync_playwright() as p:
             page.screenshot(path=str(out / 'synthetic-milestone-bottom.png'))
         if state == 'ready' and width == 375:
             page.get_by_role('button',name=re.compile('Senaste delmål.*Utforska i egen takt.*Öppna Träning')).click()
-            modal = page.get_by_test_id('center-modal-bottom-sheet')
-            expect(modal.get_by_role('heading',name='Utforska i egen takt',exact=True)).to_be_visible()
+            detail = page.get_by_test_id('training-exercise-page')
+            expect(detail.get_by_role('heading',name='Utforska i egen takt',exact=True)).to_be_visible()
         results.append(f'{width}x{height} {state}: verified milestone visible; source opens exact exercise where exercised')
         page.close()
     page = browser.new_page(viewport={'width':375,'height':844})
@@ -39,9 +39,9 @@ with sync_playwright() as p:
     results.append('Missing source step gives explicit unavailable state, not a different exercise')
     page.goto(base+'/?screen=home&homeScenario=reflection-fallback&state=empty&ageExample=week20')
     empty=page.get_by_test_id('home-reflection')
-    expect(empty.get_by_text('Inget bekräftat att visa här just nu. Öppna Logga.',exact=True)).to_be_visible()
-    empty.scroll_into_view_if_needed();page.screenshot(path=str(out/'synthetic-empty-375.png'))
-    results.append('Empty history is neutral and opens Logga')
+    expect(empty).to_have_count(0)
+    page.screenshot(path=str(out/'synthetic-empty-375.png'))
+    results.append('Empty history has no redundant status row')
     page.close();browser.close()
 assert not errors, errors
 (out/'results.json').write_text(json.dumps({'results':results,'page_errors':errors,

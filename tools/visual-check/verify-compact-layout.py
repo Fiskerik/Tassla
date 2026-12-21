@@ -68,7 +68,7 @@ with sync_playwright() as playwright:
         fit_on_screen(page, page.get_by_role("button", name=name, exact=True))
     fit_on_screen(page, page.get_by_test_id("training-hero-action"))
     expect(page.get_by_test_id("training-continue-card")).to_have_attribute(
-        "aria-label", re.compile(r"^Fortsätt träna.*1 av 3 delmål bekräftade")
+        "aria-label", re.compile(r"^Fortsätt: Prova en kort beröring.*1 av 3 delmål bekräftade")
     )
     indicator = page.get_by_test_id("training-hero-progress-track").bounding_box()
     status = page.get_by_text("1 av 3 delmål", exact=True).bounding_box()

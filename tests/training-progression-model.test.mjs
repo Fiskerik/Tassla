@@ -164,3 +164,31 @@ test('program completion requires every distinct published step for the same jou
   assert.equal(paused.canStartOrResume, true);
   assert.equal(view([a]).allMilestonesConfirmed, false, 'undo removes the derived completion status');
 });
+
+test('a confirmed step suggests exactly one transition, then a fresh matched program or repetition', () => {
+  const active = { ...journeyA, active_step_id: 'a' };
+  const milestone = (id) => ({ journey_id: active.id, dog_id: dogId, program_version_id: versionA, step_id: id });
+  const workspace = { journeys: [active], sessions: [], milestones: [milestone('a')] };
+  const program = { id: versionA, title: 'Första', steps: [{ id: 'a', title: 'Ett' }, { id: 'b', title: 'Två' }] };
+  const fresh = { id: versionB, title: 'Andra', currentAgeBreedMatch: true, completedStepIds: [], steps: [{ id: 'c', title: 'Tre' }] };
+  const action = (candidate = fresh, blocked = new Set(), allow = true) =>
+    model.latestHomeTrainingSummary(workspace, [program, candidate], blocked, allow).followUp;
+  assert.deepEqual(action(), { kind: 'advance', programId: versionA, programTitle: 'Första', stepId: 'b', stepTitle: 'Två' });
+  assert.equal(action(fresh, new Set([versionA])), null);
+  active.state = 'paused';
+  assert.equal(action(), null);
+  active.state = 'active';
+  active.active_step_id = 'b';
+  assert.equal(action(), null);
+  workspace.milestones.push(milestone('b'));
+  assert.deepEqual(action(), { kind: 'discover', programId: versionB, programTitle: 'Andra', stepId: 'c', stepTitle: 'Tre' });
+  for (const result of [action({ ...fresh, currentAgeBreedMatch: false }), action({ ...fresh, completedStepIds: ['c'] }),
+    action(fresh, new Set([versionB])), action(fresh, new Set(), false), action({ ...fresh, steps: [] })]) {
+    assert.equal(result.kind, 'repeat');
+    assert.equal(result.stepId, 'b');
+  }
+  workspace.journeys.push({ ...journeyB, updated_at: '2026-10-01' });
+  assert.equal(action().kind, 'repeat');
+  workspace.milestones.pop();
+  assert.equal(action(), null);
+});

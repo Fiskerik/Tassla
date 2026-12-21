@@ -80,10 +80,17 @@ with sync_playwright() as p:
 
     cases = [
         ('active', '0 av 3 delmål', 'Fortsätt träna', '0 pass loggade', 0),
-        ('confirmed', '1 av 3 delmål', 'Öva igen', '1 pass loggat', 1),
-        ('complete', '3 av 3 delmål', 'Öva igen', '3 pass loggade', 3),
+        ('confirmed', '1 av 3 delmål', 'Fortsätt', '1 pass loggat', 1),
         ('paused', '0 av 3 delmål', 'Öppna träningen', '0 pass loggade', 0),
     ]
+    page = browser.new_page(viewport={'width': 393, 'height': 852})
+    page.goto(base + '?screen=training&trainingScenario=unstarted&progression=complete')
+    card = page.get_by_test_id('training-continue-card')
+    expect(card).to_contain_text('Hitta varandra')
+    expect(card).not_to_contain_text('3 av 3 delmål')
+    card.click()
+    expect(page.get_by_test_id('training-exercise-page')).to_contain_text('Hitta varandra')
+    page.close()
     for scenario, visible_progress, action, sessions, confirmed_segments in cases:
         page = browser.new_page(viewport={'width': 375, 'height': 844})
         page.on('pageerror', lambda error: errors.append(str(error)))
@@ -104,6 +111,13 @@ with sync_playwright() as p:
         assert actual_image.evaluate('(element) => element.complete && element.naturalWidth > 0'), 'hero photograph did not decode'
         card.scroll_into_view_if_needed()
         page.screenshot(path=str(out / f'{scenario}-375.png'))
+        if scenario == 'confirmed':
+            expect(card).to_contain_text('Prova en kort beröring')
+            card.click()
+            detail = page.get_by_test_id('training-exercise-page')
+            expect(detail.get_by_test_id('training-exercise-step-position')).to_have_text('Steg 2/3')
+            expect(detail.get_by_role('button', name='Logga ett träningspass för Prova en kort beröring')).to_be_enabled()
+            assert page.evaluate('window.__tasslaTrainingProgressionOperations.map(item => item.action.kind)') == ['next']
         if scenario == 'paused':
             card.click()
             expect(page.get_by_role('heading', name='Trygg hantering i små steg', exact=True)).to_be_visible()

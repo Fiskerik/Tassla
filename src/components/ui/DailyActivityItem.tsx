@@ -82,7 +82,7 @@ function HomeDailyActivityItem({ label, kind = 'routine', trainingStatusShape = 
   const rowLabel = accessibilityLabel + (kind === 'training' ? `, ${completed ? 'klar' : 'inte klar'}, öppna Träning` : '');
   const routineItemLabel = routineLabel ? `Rutin ${routineLabel}, punkt ${label}` : `Egen rutin: ${label}`;
   const routineCheckbox = <View accessibilityElementsHidden style={[styles.homeCheckbox, completed && styles.homeCheckboxChecked]}>
-    {completed ? <Ionicons name="checkmark" size={tokens.size.iconSm} color={tokens.colors.onPrimary} /> : null}
+    {completed ? <View style={styles.tick} /> : null}
   </View>;
 
   if (kind === 'training') return <View style={styles.homeRowWrap}>
@@ -95,14 +95,14 @@ function HomeDailyActivityItem({ label, kind = 'routine', trainingStatusShape = 
         ]}>
           {completed
             ? <Ionicons testID="daily-training-status-checkmark" name="checkmark"
-              size={trainingStatusShape === 'square' ? tokens.size.iconSm : tokens.size.iconMd + tokens.spacing.xs} color={tokens.colors.onPrimary} />
+              size={trainingStatusShape === 'square' ? tokens.size.iconSm : tokens.size.iconMd + tokens.spacing.xs} color={tokens.colors.home.greenStrong} />
             : trainingStatusShape === 'square'
               ? <Ionicons testID="daily-training-status-training-icon" name="school-outline" size={tokens.size.iconSm - tokens.spacing.xs} color={tokens.colors.home.textMuted} />
               : null}
         </View>
       </View>
       <View style={styles.homeCopy}>
-        <Text style={[styles.homeLabel, completed && styles.completedTrainingLabel]}>{label}</Text>
+        <Text style={[styles.homeLabel, completed && styles.completedLabel]}>{label}</Text>
         {status ? <Text accessibilityRole={statusError ? 'alert' : undefined} accessibilityLiveRegion="polite" style={[styles.homeStatus, statusError && styles.homeError]}>{status}</Text> : null}
       </View>
       <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
@@ -124,7 +124,7 @@ function HomeDailyActivityItem({ label, kind = 'routine', trainingStatusShape = 
         {showRoutineIcon && icon ? <ThemedIcon name={icon} tone={dailyRoutineChecklistIconTone(icon)} size="medium"
           testID={`checklist-routine-icon-${icon}`} style={styles.checklistRoutineIcon} /> : null}
         <View style={styles.homeCopy}>
-          <Text style={styles.homeLabel}>{label}</Text>
+          <Text style={[styles.homeLabel, completed && styles.completedLabel]}>{label}</Text>
           {status ? <Text accessibilityRole={statusError ? 'alert' : undefined} accessibilityLiveRegion="polite" style={[styles.homeStatus, statusError && styles.homeError]}>{status}</Text> : null}
         </View>
         <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
@@ -149,15 +149,16 @@ const styles = StyleSheet.create({
   homeDetailTarget: { flex: 1, minWidth: 0, minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', paddingRight: tokens.spacing.xs },
   checklistRoutineIcon: { marginRight: tokens.spacing.sm },
   homeTrainingRow: { minHeight: tokens.size.touchMin, alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', paddingRight: tokens.spacing.xs },
-  homeCheckbox: { width: tokens.size.homeCheckbox, height: tokens.size.homeCheckbox, borderWidth: 2, borderColor: tokens.colors.home.textMuted, borderRadius: tokens.spacing.xs, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.home.card },
-  homeCheckboxChecked: { borderColor: tokens.colors.home.greenStrong, backgroundColor: tokens.colors.home.greenStrong },
+  homeCheckbox: { width: tokens.size.homeCheckbox, height: tokens.size.homeCheckbox, borderWidth: 1.5, borderColor: tokens.colors.home.textMuted, borderRadius: tokens.radius.full, alignItems: 'center', justifyContent: 'center' },
+  homeCheckboxChecked: { borderWidth: 0, backgroundColor: tokens.colors.selectedSurface },
+  tick: { width: 6, height: 11, marginBottom: 2, borderRightWidth: 2, borderBottomWidth: 2, borderColor: tokens.colors.home.greenStrong, transform: [{ rotate: '45deg' }] },
   homeTrainingStatusCell: { width: tokens.size.touchMin, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center' },
   homeTrainingStatusSquareCell: { alignItems: 'flex-start', paddingLeft: tokens.spacing.sm },
   homeTrainingStatus: { width: tokens.size.homeCheckbox + tokens.spacing.sm, height: tokens.size.homeCheckbox + tokens.spacing.sm, borderWidth: 2, borderColor: tokens.colors.home.textMuted, borderRadius: tokens.radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.home.card },
-  homeTrainingStatusChecked: { borderColor: tokens.colors.home.greenStrong, backgroundColor: tokens.colors.home.greenStrong },
+  homeTrainingStatusChecked: { borderWidth: 0, backgroundColor: tokens.colors.selectedSurface },
   homeCopy: { flex: 1, minWidth: 0, gap: tokens.spacing.xs / 2 },
   homeLabel: { ...tokens.typography.caption, color: tokens.colors.home.text, fontWeight: '500', flexShrink: 1 },
-  completedTrainingLabel: { color: tokens.colors.home.textMuted },
+  completedLabel: { color: tokens.colors.home.textMuted },
   homeStatus: { ...tokens.typography.caption, color: tokens.colors.textSecondary, flexShrink: 1 },
   homeError: { color: tokens.colors.danger },
   pressed: { backgroundColor: tokens.colors.selectedSurface },

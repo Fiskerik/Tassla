@@ -1860,8 +1860,6 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   const calendarDataMonth = calendarDataIsCurrent ? logCalendarData.key.slice(calendarKeyPrefix.length) : '';
   const nextProgram = training.programs.find((program) => program.steps.some((step) => !program.completedStepIds.includes(step.id)));
   const nextStep = nextProgram?.steps.find((step) => !nextProgram.completedStepIds.includes(step.id));
-  const trainingProgressionSummary = training.progressionState === 'ready'
-    ? latestHomeTrainingSummary(training.progression, training.programs) : null;
   const progressionPendingPrefix = `${currentTrainingOwnerDogScope}:`;
   const progressionPendingByVersion = Object.fromEntries(Object.entries(pendingTrainingProgressions)
     .filter(([key]) => key.startsWith(progressionPendingPrefix))
@@ -1878,6 +1876,8 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     ...training.progression.journeys.filter((journey) => journey.state === 'paused').map((journey) => journey.program_version_id),
     ...training.paused.map((entry) => entry.versionId),
   ]);
+  const trainingProgressionSummary = visibleTrainingState === 'ready' && training.progressionState === 'ready'
+    ? latestHomeTrainingSummary(training.progression, training.programs, unavailableSuggestionVersions, age !== null) : null;
   const nextTrainingSuggestion = selectNextHomeTraining(training.programs, unavailableSuggestionVersions);
   const dailyTrainingOptionsState = dailyTrainingForView?.progressionState === 'ready' && Object.keys(progressionPendingByVersion).length === 0 ? 'ready' : 'error';
   const dailyTrainingOptions: HomeDailyTrainingOption[] = dailyStateForView === 'ready' && dailyDateKey && dailyTrainingForView

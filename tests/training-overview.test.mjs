@@ -149,7 +149,7 @@ test('safety-critical behavior remains guarded: exercise page, ordered completio
 
 test('every program and exercise is reachable: overview opens a program, a program opens each exercise, sources stay available', () => {
   assert.match(screen, /onPress=\{\(\) => setOpenProgramId\(program\.id\)\}/);
-  assert.match(screen, /<AppBar mode="Back" title=\{openProgram\.title\} onAction=\{\(\) => \{ setResetTarget\(null\); setOpenProgramId\(null\); \}\}/);
+  assert.match(screen, /<AppBar mode="Back" title=\{openProgram\.title\} disabled=\{programSaving\} onAction=\{\(\) => \{\s*if \(programSaving\) return;\s*setAwaitingProgressionRefresh\(null\);\s*setResetTarget\(null\);\s*setOpenProgramId\(null\);/);
   assert.match(screen, /accessibilityLabel=\{`Läs om \$\{openProgram\.title\} och dess källor`\}/);
   assert.equal(screen.match(/setSelection\(\{ programId: program\.id, stepId: step\.id \}\)/g)?.length, 3,
     'recommendation rows and upcoming rows open their exact exercise');

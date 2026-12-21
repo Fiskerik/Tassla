@@ -20,7 +20,7 @@ export function HomeWeek({ week, name, evening, showWalk, pending, onPress }: {
   const title = 'Din vecka med ' + name;
   const linkColor = evening ? editorial.colors.gold : tokens.colors.primary;
   const summary = pending ? 'Uppdaterar veckan …' : week.summary || (week.logComplete && week.trainingComplete
-    ? 'Här syns era loggningar och träningspass' : 'Se veckans historik i Insikter');
+    ? 'Här syns era loggningar och träningspass' : '');
   const detail = pending || !week.summary ? '' : !week.logComplete ? 'Loggen är inte komplett'
     : !week.trainingComplete ? 'Träningshistorik saknas' : showWalk ? week.walkHighlight : '';
   const counts = pending ? null : week.dailyLogs;
@@ -45,7 +45,7 @@ export function HomeWeek({ week, name, evening, showWalk, pending, onPress }: {
         </View>
       </View>
     </View>
-    <View style={[styles.recap, compact && styles.stacked]}>
+    {hasChart || summary ? <View style={[styles.recap, compact && styles.stacked]}>
       <View style={[styles.copy, compact && styles.wide]}>
         {hasChart ? <Text style={styles.metric}>
           <Text style={styles.number}>{week.logCount}</Text> {week.logCount === 1 ? 'loggning' : 'loggningar'}
@@ -65,7 +65,7 @@ export function HomeWeek({ week, name, evening, showWalk, pending, onPress }: {
           </View>;
         })}
       </View> : null}
-    </View>
+    </View> : null}
   </MotionPressable>;
 }
 

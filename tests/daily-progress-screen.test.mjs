@@ -36,13 +36,8 @@ test('compact bar and full list render from the same complete daily selector', (
   assert.match(screen, /const readyWithActivities = progress\.coverage === 'complete'/);
   assert.match(screen, /complete: state === 'ready' && readyWithActivities/);
   assert.match(screen, /<ProgressBarSummary completed=\{progress\.completedCount\} total=\{progress\.totalCount\}/);
-  assert.match(screen, /const activityRows = \[/);
-  assert.match(screen, /completedActivities\.map\(renderActivity\)/);
-  assert.match(screen, /remainingActivities\.map\(renderActivity\)/);
-  assert.match(screen, /<View style=\{styles\.activityList\}>\s*\{activityRows\}/);
-  assert.match(screen, /<Text key="completed-heading" testID="daily-progress-group-complete"[\s\S]*?Klart idag/);
-  assert.match(screen, /key="remaining-heading" testID="daily-progress-group-remaining"[\s\S]*?Kvar idag/);
-  assert.match(screen, /completedActivities\.length > 0[\s\S]*?Inget klart ännu\./);
+  assert.match(screen, /progress\.activities\.map\(renderActivity\)/);
+  assert.doesNotMatch(screen, /Klart idag|Kvar idag|Inget klart ännu|klara idag med/);
   assert.doesNotMatch(screen, /sectionCount|Dagens aktiviteter<\/Text>/);
   assert.match(screen, /accessibilityLabel=\{`\$\{completed\} av \$\{total\} dagsuppgifter klara`\} accessibilityHint=\{`Dagens aktiviteter med \$\{dogName\}`\}/);
   assert.match(screen, /styles\.summaryCopy\} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants"/);
@@ -64,9 +59,9 @@ test('loading, unknown, partial, error and empty states never present a 0/0 bar'
   assert.doesNotMatch(screen, /0 av 0|0\/0/);
 });
 
-test('completion note is factual and appears only when every selected activity is complete', () => {
-  assert.match(screen, /progress\.completedCount === progress\.totalCount \? <View testID="daily-progress-complete-note"/);
-  assert.match(screen, /\{progress\.totalCount\} \{progress\.totalCount === 1 \? 'aktivitet markerad' : 'aktiviteter markerade'\} som klara idag\./);
+test('completion stays in the single progress summary without redundant status cards', () => {
+  assert.doesNotMatch(screen, /daily-progress-complete-note|Dagens lista är klar/);
+  assert.match(screen, /testID="daily-progress-count"[^>]*>\{completed\} av \{total\}/);
   assert.doesNotMatch(screen, /tryggare|bättre|duktig|weeklyGoal|veckans mål/i);
 });
 

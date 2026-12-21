@@ -64,7 +64,24 @@ export interface TrainingProgressionResult {
   milestone_id: string | null;
 }
 
+type TrainingOption = {
+  id: string;
+  title: string;
+  steps: readonly { id: string; title: string }[];
+  currentAgeBreedMatch?: boolean;
+  completedStepIds?: readonly string[];
+};
+
+export type TrainingFollowUp = {
+  kind: 'advance' | 'discover' | 'repeat';
+  programId: string;
+  programTitle: string;
+  stepId: string;
+  stepTitle: string;
+};
+
 export interface HomeTrainingProgressionSummary {
+  followUp: TrainingFollowUp | null;
   journey: TrainingJourney;
   programTitle: string | null;
   activeStepTitle: string | null;
@@ -173,9 +190,40 @@ export function trainingProgressionPresentation(
   };
 }
 
+/** Never skip a step or treat an older activity check as a confirmed milestone. */
+export function trainingFollowUp(
+  workspace: TrainingProgressionWorkspace,
+  program: TrainingOption,
+  view: TrainingProgressionPresentation,
+  candidates: readonly TrainingOption[],
+  unavailable: ReadonlySet<string>,
+): TrainingFollowUp | null {
+  if (!view.canLogSession || !view.currentStepConfirmed || unavailable.has(program.id)
+    || view.journey?.program_version_id !== program.id) return null;
+  const index = program.steps.findIndex((step) => step.id === view.activeStepId);
+  const current = program.steps[index];
+  if (!current || new Set(program.steps.map((step) => step.id)).size !== program.steps.length) return null;
+  const next = program.steps[index + 1];
+  if (view.canGoNext && next?.id.trim() && next.title.trim()
+    && !progressionForProgram(workspace, program.id).milestones.some((row) => row.step_id === next.id)) {
+    return { kind: 'advance', programId: program.id, programTitle: program.title, stepId: next.id, stepTitle: next.title };
+  }
+  if (view.allMilestonesConfirmed) {
+    const fresh = candidates.find((candidate) => candidate.currentAgeBreedMatch === true
+      && candidate.id !== program.id && !unavailable.has(candidate.id)
+      && candidate.completedStepIds?.length === 0 && candidate.steps[0]?.id.trim() && candidate.steps[0].title.trim()
+      && !workspace.journeys.some((row) => row.program_version_id === candidate.id));
+    if (fresh) return { kind: 'discover', programId: fresh.id, programTitle: fresh.title,
+      stepId: fresh.steps[0].id, stepTitle: fresh.steps[0].title };
+  }
+  return { kind: 'repeat', programId: program.id, programTitle: program.title, stepId: current.id, stepTitle: current.title };
+}
+
 export function latestHomeTrainingSummary(
   workspace: TrainingProgressionWorkspace,
-  programs: readonly { id: string; title: string; steps: readonly { id: string; title: string }[] }[],
+  programs: readonly TrainingOption[],
+  unavailable: ReadonlySet<string> = new Set(),
+  allowDiscovery = true,
 ): HomeTrainingProgressionSummary | null {
   const journey = [...workspace.journeys].sort((left, right) =>
     right.updated_at.localeCompare(left.updated_at)
@@ -187,6 +235,7 @@ export function latestHomeTrainingSummary(
   const view = trainingProgressionPresentation({ ...workspace, journeys: [journey] }, journey.program_version_id, program?.steps ?? []);
   return {
     journey,
+    followUp: program ? trainingFollowUp(workspace, program, view, allowDiscovery ? programs : [], unavailable) : null,
     programTitle: program?.title ?? null,
     activeStepTitle: step?.title ?? null,
     loggedSessions: view.loggedSessions,

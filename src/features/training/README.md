@@ -68,7 +68,7 @@ Kör node --test tests/training-step-presentation.test.mjs och därefter tools/v
 
 ## Repetition och avslut
 
-trainingProgressionPresentation räknar bekräftade steg för aktuell hund, resa och version. PublishedTrainingScreen visar **Programmet klart** när alla programmets delmål är bekräftade. Positionen styr vilken övning som går att logga och ångra. En bock ersätter aktiv markering när steget är bekräftat. Öva igen öppnar instruktionen utan att nollställa något. Föregående och Nästa flyttar positionen för att logga en annan övning. Sparade pass och bekräftade delmål är separata även efter repetition.
+trainingProgressionPresentation räknar bekräftade steg för aktuell hund, resa och version. Hem och Träning föreslår nästa övning när det aktiva delmålet är bekräftat. Positionen flyttas först när användaren väljer att fortsätta. Efter sista delmålet visas ett nytt matchande program om det finns, annars en möjlighet att öva igen. Positionen styr vilken övning som går att logga och ångra. En bock ersätter aktiv markering när steget är bekräftat. Öva igen öppnar instruktionen utan att nollställa något. Föregående och Nästa flyttar positionen för att logga en annan övning. Sparade pass och bekräftade delmål är separata även efter repetition.
 
 Kör verify-training-completion.py och verify-training-session-flow.py i tools/visual-check mot samma lokala server som ovan. Fixturen använder syntetiska pass. Verifiera riktiga konton och iOS separat.
 

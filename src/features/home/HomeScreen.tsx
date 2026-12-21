@@ -182,14 +182,18 @@ export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, poll
     && trainingJourneyDisplay.summary.journey.state !== 'paused'
     && trainingJourneyDisplay.summary.programTitle && trainingJourneyDisplay.summary.activeStepTitle && onOpenTrainingJourney
     ? trainingJourneyDisplay.summary : null;
+  const followUp = compactJourney?.followUp;
+  const trainingAction = followUp?.kind === 'advance' ? 'Nästa övning' : followUp?.kind === 'discover' ? 'Prova ett nytt program'
+    : followUp?.kind === 'repeat' ? 'Öva igen' : 'Fortsätt träna';
   const pausedJourney = trainingJourneyDisplay.summary?.journey.state === 'paused'
     && !trainingJourneyDisplay.pending && trainingJourneyDisplay.summary.programTitle && onOpenTrainingJourney
     ? trainingJourneyDisplay.summary : null;
   const showJustNowTraining = Boolean(contentState === 'ready' && nextStep && trainingState === 'ready' && !suggestedTraining);
   const hasJustNowAction = contentState === 'ready' && Boolean(relevantContent || suggestedTraining || showJustNowTraining);
   const reflection = logState === 'ready' && !logPendingOrUnknown ? latestHomeReflection(events, dog.id) : null;
-  const showTrainingReflection = Boolean(trainingReflection && onOpenTrainingJourney);
-  const reflectionMessage = showTrainingReflection && trainingReflection ? `${trainingReflection.kind === 'milestone' ? 'Delmål' : 'Tränat'} · ${trainingReflection.label} · ${trainingReflection.date}` : logState === 'loading' ? 'Historiken hämtas.' : logState === 'error'
+  const showTrainingReflection = Boolean(trainingReflection && onOpenTrainingJourney
+    && trainingReflection.programVersionId !== compactJourney?.journey.program_version_id);
+  const reflectionMessage = showTrainingReflection && trainingReflection ? `${trainingReflection.label} · ${trainingReflection.date}` : logState === 'loading' ? 'Historiken hämtas.' : logState === 'error'
     ? 'Historiken kunde inte hämtas just nu.' : logPendingOrUnknown ? 'En ändring i loggen behöver kontrolleras.' : reflection
       ? `${reflection.label} · ${reflection.date}` : 'Ingen sparad aktivitet att visa.';
 
@@ -427,13 +431,14 @@ export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, poll
     </Card> : null}
 
     {compactJourney ? <Card variant="home"
-      onPress={() => onOpenTrainingJourney?.(compactJourney.journey.program_version_id, compactJourney.journey.active_step_id)}
-      accessibilityLabel={`${compactJourney.allMilestonesConfirmed ? 'Programmet klart. Öva igen' : 'Fortsätt träningsresan'}: ${compactJourney.programTitle}, ${compactJourney.activeStepTitle}. ${loggedSessionsLabel(compactJourney.loggedSessions)}, ${milestonesLabel(compactJourney.confirmedMilestones)}.`}>
+      onPress={() => onOpenTrainingJourney?.(followUp?.programId ?? compactJourney.journey.program_version_id,
+        followUp?.kind === 'advance' ? undefined : followUp?.stepId ?? compactJourney.journey.active_step_id)}
+      accessibilityLabel={`${trainingAction}: ${followUp?.stepTitle ?? compactJourney.activeStepTitle}, ${followUp?.programTitle ?? compactJourney.programTitle}`}>
       <View style={styles.compactJourneyRow} testID="home-training-journey">
         <Ionicons name="paw" size={tokens.size.iconSm} color={tokens.colors.home.greenStrong} accessibilityElementsHidden />
         <View style={styles.compactJourneyCopy}>
-          <Text style={styles.compactJourneyTitle} numberOfLines={2}>{compactJourney.allMilestonesConfirmed ? 'Programmet klart · Öva igen' : compactJourney.activeStepTitle}</Text>
-          <Text style={styles.compactJourneyMeta} numberOfLines={2}>{compactJourney.programTitle} · {loggedSessionsLabel(compactJourney.loggedSessions)} · {milestonesLabel(compactJourney.confirmedMilestones)}</Text>
+          <Text style={styles.compactJourneyTitle}>{followUp?.stepTitle ?? compactJourney.activeStepTitle}</Text>
+          <Text style={styles.compactJourneyMeta}>{trainingAction} · {followUp?.programTitle ?? compactJourney.programTitle}</Text>
         </View>
         <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
       </View>

@@ -1,14 +1,12 @@
 import { EditorialImage as Image } from '../../components/ui/EditorialImage';
 import { AccessibilityInfo, ActivityIndicator, Animated, Easing, StyleSheet, Text, View } from 'react-native';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { AppBar, Button, Card, DailyActivityItem, Skeleton } from '../../components/ui';
+import { AppBar, Button, DailyActivityItem, Skeleton } from '../../components/ui';
 import { MessageCard } from '../../components/AppPrimitives';
 import type { DailyRoutineDay } from './daily-activity-data';
 import { dailyProgressRingFill, selectDailyProgress, type DailyProgressSourceState, type HomeDailyActivity } from './daily-activity-model';
 import { checklistDateLabel } from './DailyChecklistScreen';
 import { tokens } from '../../theme/tokens';
-import { editorial } from '../../theme/editorial';
 import { useReducedMotionPreference } from '../../components/ui/Motion';
 import { createDailyRingMotionIntent } from './daily-ring-motion';
 
@@ -36,8 +34,6 @@ export function DailyProgressScreen({ dogName, dateKey, scopeKey = '', state, ac
 }) {
   const progress = selectDailyProgress(activities, state);
   const readyWithActivities = progress.coverage === 'complete';
-  const completedActivities = progress.activities.filter((item) => item.completed);
-  const remainingActivities = progress.activities.filter((item) => !item.completed);
   const motionPreference = useReducedMotionPreference();
   const [motionIntent] = useState(createDailyRingMotionIntent);
   const [progressMotion, setProgressMotion] = useState<{ id: number; from: number; to: number } | null>(null);
@@ -82,16 +78,6 @@ export function DailyProgressScreen({ dogName, dateKey, scopeKey = '', state, ac
       onRetry={itemMutation ? (onRetryMutation ?? (readbackError ? onRetry : undefined)) : undefined} />;
   }
 
-  const activityRows = [
-    <Text key="completed-heading" testID="daily-progress-group-complete" style={styles.completedSectionTitle} accessibilityRole="header">Klart idag</Text>,
-    ...(completedActivities.length > 0
-      ? completedActivities.map(renderActivity)
-      : [<Text key="completed-empty" style={styles.emptyCompleted}>Inget klart ännu.</Text>]),
-    ...(remainingActivities.length > 0
-      ? [<Text key="remaining-heading" testID="daily-progress-group-remaining" style={styles.sectionTitle} accessibilityRole="header">Kvar idag</Text>, ...remainingActivities.map(renderActivity)]
-      : []),
-  ];
-
   const dateLabel = checklistDateLabel(dateKey);
   return <View style={styles.page} testID="daily-progress-screen">
     <AppBar mode="Back" title="Dagens framsteg" actionLabel="Tillbaka till Hem" onAction={onBack} variant="compact" />
@@ -103,20 +89,11 @@ export function DailyProgressScreen({ dogName, dateKey, scopeKey = '', state, ac
       <View testID="daily-progress-summary" style={styles.summaryCard}>
         <ProgressBarSummary completed={progress.completedCount} total={progress.totalCount} dogName={dogName}
           motion={progressMotion} reduced={!motionPreference.ready || motionPreference.reduced} preferenceRevision={motionPreferenceRevision} />
-      </View>
-      <Card variant="home">
         <View style={styles.activityList}>
-          {activityRows}
+          {progress.activities.map(renderActivity)}
         </View>
-      </Card>
-      {progress.completedCount === progress.totalCount ? <View testID="daily-progress-complete-note" style={styles.completeNote}>
-        <View style={styles.completeNoteIcon}><Ionicons name="sparkles-outline" size={tokens.size.iconMd} color={tokens.colors.warning} accessibilityElementsHidden /></View>
-        <View style={styles.completeNoteCopy}>
-          <Text style={styles.completeNoteTitle} accessibilityRole="header">Dagens lista är klar</Text>
-          <Text style={styles.completeNoteText}>{progress.totalCount} {progress.totalCount === 1 ? 'aktivitet markerad' : 'aktiviteter markerade'} som klara idag.</Text>
-        </View>
-      </View> : null}
-      <Button variant="tertiary" label="Visa dagens uppgifter" accessibilityLabel="Visa dagens uppgifter" onPress={onOpenChecklist} />
+      </View>
+      <Button variant="tertiary" label="Visa listan" accessibilityLabel="Visa dagens uppgifter" onPress={onOpenChecklist} />
     </> : null}
 
     {progress.coverage === 'loading' ? <View style={styles.loadingState}>
@@ -172,7 +149,7 @@ function ProgressBarSummary({ completed, total, dogName, motion, reduced, prefer
     accessibilityValue={{ min: 0, max: total, now: completed }} style={styles.summaryProgress} testID="daily-progress-summary-progress">
     <View style={styles.summaryCopy} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <Text testID="daily-progress-count" style={styles.summaryCount}>{completed} av {total}</Text>
-      <Text testID="daily-progress-summary-label" style={styles.summaryLabel}>klara idag med {dogName}</Text>
+      <Text testID="daily-progress-summary-label" style={styles.summaryLabel}>{dogName}</Text>
     </View>
     <View testID="daily-progress-bar-track" style={styles.progressTrack}>
       <Animated.View testID="daily-progress-bar-fill" accessible={false} style={[styles.progressFill, { width: fraction.interpolate({ inputRange: [0, 1], outputRange: ['0%', '100%'] }) }]} />
@@ -183,22 +160,14 @@ function ProgressBarSummary({ completed, total, dogName, motion, reduced, prefer
 const styles = StyleSheet.create({
   page: { gap: tokens.spacing.md, paddingBottom: tokens.spacing.xl, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
   dateHeading: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, textAlign: 'left' },
-  summaryCard: { padding: tokens.spacing.md, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.home.card },
+  summaryCard: { padding: tokens.spacing.md, gap: tokens.spacing.md, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.home.card },
   summaryProgress: { gap: tokens.spacing.sm },
   summaryCopy: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: tokens.spacing.sm },
   summaryCount: { ...tokens.typography.label, color: tokens.colors.home.text },
   summaryLabel: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, textAlign: 'right', flexShrink: 1 },
   progressTrack: { height: tokens.size.progress, borderRadius: tokens.radius.full, overflow: 'hidden', backgroundColor: tokens.colors.home.progressTrack },
   progressFill: { height: '100%', borderRadius: tokens.radius.full, backgroundColor: tokens.colors.home.greenStrong },
-  sectionTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink, flex: 1 },
-  completedSectionTitle: { ...editorial.typography.cardTitle, color: tokens.colors.home.greenStrong, flex: 1 },
-  emptyCompleted: { ...tokens.typography.caption, color: tokens.colors.home.textMuted, paddingVertical: tokens.spacing.sm },
   activityList: { gap: tokens.spacing.xs },
-  completeNote: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md, padding: tokens.spacing.md, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.warningSurface },
-  completeNoteIcon: { width: tokens.size.chipLg, height: tokens.size.chipLg, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.md, backgroundColor: tokens.colors.home.card },
-  completeNoteCopy: { flex: 1, gap: tokens.spacing.xs / 2 },
-  completeNoteTitle: { ...tokens.typography.label, color: tokens.colors.home.text },
-  completeNoteText: { ...tokens.typography.caption, color: tokens.colors.warning },
   loadingState: { gap: tokens.spacing.md },
   loadingImage: { height: tokens.size.developmentHeroHeight * 0.62, borderRadius: tokens.radius.lg, overflow: 'hidden' },
   loadingImagePhoto: { width: '100%', height: '100%' },
