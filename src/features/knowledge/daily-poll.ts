@@ -1,6 +1,6 @@
 import { shiftLocalDateKey } from '../puppy-log/insights-model.ts';
 
-// v1 is immutable. A different order, choice or cycle length needs a new RPC version.
+// v2 is immutable. A different order, choice or cycle length needs a new RPC version.
 const questions = [
   ['Vad gör din hund helst på promenaden?', 'Nosar länge', 'Håller högt tempo', 'Spanar på omgivningen'],
   ['Vilken stund tillsammans gillar du mest?', 'Morgonrundan', 'Lekstunden', 'Kvällsmyset'],
@@ -21,18 +21,18 @@ const questions = [
   ['Hur brukar ni välja promenadväg?', 'En favorit i repris', 'En ny väg', 'Hunden får välja'],
   ['Vad packar du helst för en hundutflykt?', 'En favoritleksak', 'En filt', 'Något gott'],
   ['Vad är mest typiskt för din hund?', 'Nyfiken upptäckare', 'Lugn livsnjutare', 'Busig kompis'],
-  ['Vilken årstid gillar du bäst med hund?', 'Vår', 'Sommar', 'Höst', 'Vinter'],
+  ['Hur tar ni er oftast till en ny promenadplats?', 'Till fots', 'Med bil', 'Med buss eller tåg'],
   ['När tar ni helst en längre runda?', 'På morgonen', 'Mitt på dagen', 'På kvällen'],
   ['Var trivs din hund bäst när du läser?', 'Alldeles intill', 'På sin egen plats', 'Där det händer något'],
   ['Hur ser drömhelgen med hund ut?', 'Stugliv', 'Hemma i lugn och ro', 'En dagsutflykt'],
   ['Vad vill du lära dig mer om som hundägare?', 'Hundens kroppsspråk', 'Lek och aktivering', 'Vardagsrutiner'],
-  ['Vad är svårast att hålla fritt från hundhår?', 'Kläderna', 'Soffan', 'Bilen', 'Vi slipper hundhår'],
+  ['Vad är svårast att hålla fritt från hundhår?', 'Kläderna', 'Soffan', 'Bilen'],
   ['Hur ser din hunds sovstil ut?', 'Hopkurad', 'Utsträckt', 'Med tassarna i vädret'],
   ['Hur ofta pratar du med din hund på promenaden?', 'Hela tiden', 'Ibland', 'Vi går mest i tystnad'],
   ['Vad gör hunden när du tar fram kopplet?', 'Kommer direkt', 'Väntar lugnt', 'Blir alldeles sprallig'],
   ['Vilken hundpryl använder du mest ute?', 'Godisväskan', 'Reflexerna', 'Långlinan'],
   ['Vilken del av hundlivet överraskade dig mest?', 'Hur mycket jag lär mig', 'Hur ofta jag skrattar', 'Hur vardagen förändras'],
-] as const;
+] as const satisfies readonly (readonly [string, string, string, string])[];
 
 export function pollForDay(day: string) {
   const offset = (Date.parse(day + 'T00:00:00Z') - Date.UTC(2026, 11, 1)) / 86400000;
@@ -42,19 +42,22 @@ export function pollForDay(day: string) {
   return { day, index, title, options };
 }
 
-export type PollState = { day: string; voted: boolean; results: number[] | null };
+export type PollState = { day: string; voted: boolean; currentResults: number[] | null; results: number[] | null };
 export type PollRequest = (day: string, choice?: number) => Promise<PollState>;
 
 export function parsePoll(value: unknown): PollState {
   if (!value || typeof value !== 'object') throw new Error('Missing poll');
-  const { day, voted, results } = value as Partial<PollState>;
+  const { day, voted, currentResults, results } = value as Partial<PollState>;
   if (typeof day !== 'string' || typeof voted !== 'boolean') throw new Error('Invalid poll');
   pollForDay(day);
-  if (results === null) return { day, voted, results: null };
-  const yesterday = pollForDay(shiftLocalDateKey(day, -1));
-  if (!Array.isArray(results) || results.length !== yesterday.options.length
+  return { day, voted, currentResults: parseTotals(currentResults), results: parseTotals(results) };
+}
+
+function parseTotals(results: unknown): number[] | null {
+  if (results === null) return null;
+  if (!Array.isArray(results) || results.length !== 3
     || !results.every((n) => Number.isSafeInteger(n) && n >= 0 && n <= 2147483647)) throw new Error('Invalid totals');
-  return { day, voted, results: results.reduce((sum, n) => sum + n, 0) >= 5 ? results : null };
+  return results.reduce((sum, n) => sum + n, 0) >= 5 ? results : null;
 }
 
 export function percentages(counts: number[]) {

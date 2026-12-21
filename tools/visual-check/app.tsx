@@ -1,4 +1,4 @@
-import { pollForDay, parsePoll } from '../../src/features/knowledge/daily-poll';
+import { parsePoll } from '../../src/features/knowledge/daily-poll';
 import phaseBundle from '../../docs/content/knowledge-phase-checklists-v1.json';
 import { CHECKLIST_TEMPLATES } from '../../src/features/knowledge/checklist-content';
 import {DailyActivityItem} from '../../src/components/ui/DailyActivityItem';
@@ -348,9 +348,9 @@ function App(){
      pollVotes.current.add(day);
      if (pollScenario === 'uncertain') throw new Error('Simulated lost response');
    }
-   const size = pollForDay(shiftFixtureDate(day, -1)).options.length;
-   const results = pollScenario === 'few' ? [2,1,1,0] : [13,8,4,3];
-   return parsePoll({day, voted: pollVotes.current.has(day), results: results.slice(0, size)});
+   const few = pollScenario === 'few';
+   return parsePoll({day, voted: pollVotes.current.has(day),
+     currentResults: few ? null : [8,4,3], results: few ? null : [13,8,4]});
  }
  const [motionOverlay,setMotionOverlay]=useState(false);
  Object.assign(window,{__tasslaMotionOverlay:setMotionOverlay});

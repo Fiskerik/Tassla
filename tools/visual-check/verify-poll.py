@@ -9,7 +9,7 @@ out.mkdir(parents=True, exist_ok=True)
 errors = []
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path=os.environ.get('TASSLA_UI_CHROMIUM'))
-    for width, height in [(390, 844), (375, 667), (402, 874), (430, 932)]:
+    for width, height in [(393, 852), (390, 844), (375, 667), (402, 874), (430, 932)]:
         page = browser.new_page(viewport={'width': width, 'height': height}, has_touch=True, locale='sv-SE')
         page.on('pageerror', lambda error: errors.append(str(error)))
         page.set_default_timeout(3900)
@@ -44,7 +44,18 @@ with sync_playwright() as pw:
         expect(vote).to_be_disabled()
         box = vote.bounding_box()
         assert box['y'] + box['height'] <= height
+        expect(page.get_by_role('radio')).to_have_count(3)
         capture('today')
+        preview = page.get_by_role('button', name='Övrigt eller vet ej. Visa svar utan att rösta')
+        back = page.get_by_role('button', name='Tillbaka till frågan')
+        page.get_by_role('radio').last.click()
+        preview.click()
+        expect(by_id('poll-results')).to_contain_text('15 svar')
+        expect(vote).to_have_count(0)
+        expect(by_id('poll-content')).not_to_contain_text('Din röst är räknad')
+        capture('preview')
+        back.click()
+        expect(vote).to_be_disabled()
         swipe(True)
         expect(by_id('poll-results')).to_be_visible()
         capture('yesterday')
@@ -64,6 +75,11 @@ with sync_playwright() as pw:
         expect(vote).to_have_count(0)
         if width == 390:
             open_poll('few')
+            preview.click()
+            expect(by_id('poll-content')).to_contain_text('när minst fem har svarat')
+            expect(by_id('poll-results')).to_have_count(0)
+            back.click()
+            expect(vote).to_be_disabled()
             page.get_by_role('tab', name='Igår, visa resultat').click()
             expect(by_id('poll-content')).to_contain_text('Minst fem behövs')
             expect(by_id('poll-results')).to_have_count(0)

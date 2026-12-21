@@ -12,6 +12,7 @@ export type PollConfig = { day: string; scope: string; request?: PollRequest; pr
 export function DailyPoll({ day, request, preview }: PollConfig) {
   const [open, setOpen] = useState(false);
   const [previous, setPrevious] = useState(false);
+  const [viewingResults, setViewingResults] = useState(false);
   const [choice, setChoice] = useState<number | null>(null);
   const [state, setState] = useState<PollState | null>(null);
   const [status, setStatus] = useState<'idle' | 'reading' | 'sending' | 'uncertain' | 'error'>('idle');
@@ -34,6 +35,7 @@ export function DailyPoll({ day, request, preview }: PollConfig) {
     try {
       const next = await request(current, answer);
       if (next.day !== current || next.voted) setChoice(null);
+      if (next.day !== current) setViewingResults(false);
       setState(next);
       setStatus('idle');
     } catch {
@@ -45,8 +47,8 @@ export function DailyPoll({ day, request, preview }: PollConfig) {
 
   return <>
     <MotionPressable testID="daily-poll" accessibilityRole="button"
-      accessibilityLabel={'Dagens fråga. ' + today.title + '. Visa frågan och gårdagens resultat'}
-      onPress={() => { setOpen(true); setPrevious(false); setChoice(null); void load(); }}
+      accessibilityLabel={'Dagens fråga. ' + today.title + '. Visa frågan och resultaten'}
+      onPress={() => { setOpen(true); setPrevious(false); setViewingResults(false); setChoice(null); void load(); }}
       style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
       <View style={styles.row}>
         <Ionicons name="chatbubbles-outline" size={22} color={ink} />
@@ -55,8 +57,8 @@ export function DailyPoll({ day, request, preview }: PollConfig) {
       </View>
       <Text style={styles.cardTitle}>{today.title}</Text>
     </MotionPressable>
-    {open ? <BottomSheet visible title={heading} onRequestClose={() => setOpen(false)} scrollToTopKey={question.day}
-      footer={request && !previous && state && !state.voted && (status === 'idle' || status === 'sending') ?
+    {open ? <BottomSheet visible title={heading} onRequestClose={() => setOpen(false)} scrollToTopKey={question.day + (viewingResults || state?.voted ? '-results' : '')}
+      footer={request && !previous && !viewingResults && state && !state.voted && (status === 'idle' || status === 'sending') ?
         <Button label="Rösta" accessibilityLabel="Rösta" disabled={choice === null}
           loading={status === 'sending'} onPress={() => { if (choice !== null) void load(choice); }} /> : null}>
       <View testID="poll-content" style={gestureStyle} {...swipe.panHandlers}>
@@ -83,10 +85,15 @@ export function DailyPoll({ day, request, preview }: PollConfig) {
                   ? 'Vi vet inte om din röst kom fram. Kontrollera innan du röstar igen.' : 'Kunde inte hämta omröstningen.'}</Text>
                 <Button variant="secondary" label="Kontrollera" accessibilityLabel="Kontrollera omröstningen" onPress={() => void load()} />
               </View> : previous ? <Results counts={state?.results ?? null} options={question.options} />
-              : state?.voted ? <View style={styles.confirmation}>
-                <Ionicons name="checkmark-circle" size={24} color={tokens.colors.primary} />
-                <Text accessibilityLiveRegion="polite" style={styles.optionText}>Din röst är räknad. Vi rensar röstspärren efter svensk midnatt. Resultatet visas i morgon vid minst fem svar.</Text>
-              </View> : <>
+              : state?.voted || viewingResults ? <>
+                {state?.voted ? <View style={styles.confirmation}>
+                  <Ionicons name="checkmark-circle" size={24} color={tokens.colors.primary} />
+                  <Text accessibilityLiveRegion="polite" style={styles.optionText}>Din röst är räknad. Röstspärren tas bort efter svensk midnatt.</Text>
+                </View> : null}
+                <Results today counts={state?.currentResults ?? null} options={question.options} />
+                {!state?.voted ? <Button variant="secondary" label="Tillbaka till frågan"
+                  accessibilityLabel="Tillbaka till frågan" onPress={() => setViewingResults(false)} /> : null}
+              </> : <>
                 <View accessibilityRole="radiogroup" style={styles.answers}>
                   {question.options.map((option, i) => <MotionPressable key={option} accessibilityRole="radio"
                     accessibilityState={{ checked: choice === i, disabled: status === 'sending' }} accessibilityLabel={option}
@@ -96,7 +103,18 @@ export function DailyPoll({ day, request, preview }: PollConfig) {
                     <Text style={styles.optionText}>{option}</Text>
                   </MotionPressable>)}
                 </View>
-                <Text style={styles.notice}>En frivillig röst per konto och dag. Vi räknar svaret separat. Din röst kan inte ändras.</Text>
+                <MotionPressable accessibilityRole="button" accessibilityLabel="Övrigt eller vet ej. Visa svar utan att rösta"
+                  disabled={status === 'sending'} accessibilityState={{ disabled: status === 'sending' }}
+                  onPress={() => { setChoice(null); setViewingResults(true); }}
+                  style={({ pressed }) => [styles.option, styles.skip, pressed && styles.pressed]}>
+                  <Ionicons name="eye-outline" size={21} color={ink} />
+                  <View style={styles.skipLabel}>
+                    <Text style={styles.cardTitle}>Övrigt / vet ej</Text>
+                    <Text style={styles.meta}>Visa svar utan att rösta</Text>
+                  </View>
+                  <Ionicons name="chevron-forward" size={18} color={ink} />
+                </MotionPressable>
+                <Text style={styles.notice}>En röst per konto och dag. Svaret räknas separat och kan inte ändras.</Text>
               </>}
           </View>
         </ScreenTransition>
@@ -105,11 +123,13 @@ export function DailyPoll({ day, request, preview }: PollConfig) {
   </>;
 }
 
-function Results({ counts, options }: { counts: number[] | null; options: string[] }) {
+function Results({ counts, options, today = false }: { today?: boolean; counts: number[] | null; options: string[] }) {
   const shares = percentages(counts ?? []);
-  if (!counts || !shares.length) return <Text style={styles.meta}>För få svar för att visa ett resultat. Minst fem behövs.</Text>;
+  if (!counts || !shares.length) return <Text accessibilityLiveRegion="polite" style={styles.meta}>
+    {today ? 'Resultatet visas när minst fem har svarat. Titta gärna in igen senare.' : 'För få svar för att visa ett resultat. Minst fem behövs.'}
+  </Text>;
   return <View style={styles.group} testID="poll-results">
-    <Text style={styles.meta}>Så svarade deltagarna · {counts.reduce((sum, n) => sum + n, 0)} svar</Text>
+    <Text style={styles.meta}>{today ? 'Resultat hittills' : 'Så svarade deltagarna'} · {counts.reduce((sum, n) => sum + n, 0)} svar</Text>
     {options.map((option, i) => <View key={option} accessible accessibilityLabel={option + ', ' + shares[i] + ' procent'}>
       <View style={styles.row}>
         <Text style={styles.optionText}>{option}</Text>
@@ -117,7 +137,7 @@ function Results({ counts, options }: { counts: number[] | null; options: string
       </View>
       <View style={styles.track}><View style={[styles.fill, { width: `${shares[i]}%` }]} /></View>
     </View>)}
-    <Text style={styles.meta}>Omröstningen är avslutad. Svaren speglar deltagarnas erfarenheter.</Text>
+    <Text style={styles.meta}>{today ? 'Resultatet uppdateras efter vart femte svar. Slutresultatet visas i morgon.' : 'Omröstningen är avslutad. Svaren speglar deltagarnas erfarenheter.'}</Text>
   </View>;
 }
 
@@ -141,6 +161,8 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.68 },
   option: { flexDirection: 'row', alignItems: 'center', padding: tokens.spacing.md, gap: tokens.spacing.sm, minHeight: tokens.size.touchMin, borderWidth: 1, borderColor: tokens.colors.border, borderRadius: tokens.radius.md },
   optionText: { ...tokens.typography.label, color: tokens.colors.textPrimary, flex: 1 },
+  skip: { backgroundColor: lavender, borderColor: lavender },
+  skipLabel: { flex: 1 },
   chosen: { borderColor: ink, backgroundColor: lavender },
   confirmation: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, padding: tokens.spacing.md, backgroundColor: tokens.colors.successSurface, borderRadius: tokens.radius.md },
   track: { height: 8, marginTop: tokens.spacing.xs, backgroundColor: lavender, borderRadius: tokens.radius.full },
