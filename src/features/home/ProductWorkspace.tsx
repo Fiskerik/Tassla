@@ -4032,7 +4032,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     if (page === 'development' && session?.user.id) return <DevelopmentCatalogScreen
       history={journeyHistory}
       journey={{
-        breed: breedName, waiting: waitingForDog, choice: trainingChoice,
+        breed: breedName, expectedArrival: validCalendarDate(dog.expected_homecoming_date) ? dog.expected_homecoming_date : null, choice: trainingChoice,
         programs: journeyHistory.training ? rankedPrograms : [],
         unavailable: new Set([...unavailableSuggestionVersions, ...training.progression.journeys
           .filter((row) => row.state === 'maintenance' || trainingProgressionPresentation(training.progression,

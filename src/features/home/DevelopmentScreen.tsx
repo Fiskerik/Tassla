@@ -20,7 +20,7 @@ import type { ChecklistContext, ChecklistTemplate } from '../knowledge/checklist
 import { formatInsightsDate } from '../puppy-log/insights-model';
 import { ageWeek, weekHighlights, type JourneyHistory } from './journey-week';
 import type { PublishedTrainingProgram } from '../../data/workspace-data';
-import { breedTrack, programGuide, tracks, trainingPath, type Track } from '../training/personal-programs';
+import { automaticTrack, programGuide, tracks, trainingPath, type Track } from '../training/personal-programs';
 import { weekSources, weekTheme } from './weekly-journey';
 import { developmentTitle } from './development-title';
 
@@ -28,7 +28,7 @@ type GuideState = 'loading' | 'ready' | 'error';
 
 type PersonalJourney = {
   breed: string;
-  waiting: boolean;
+  expectedArrival?: string | null;
   choice: Track | null;
   programs: readonly PublishedTrainingProgram[];
   unavailable: ReadonlySet<string>;
@@ -166,7 +166,7 @@ export function DevelopmentScreen({ journey, history, dogName, birthDate, today,
 function PersonalPath({ journey, dogName }: { journey: PersonalJourney; dogName: string }) {
   const { breed, choice, programs, unavailable, onChoose, onOpen } = journey;
   const [expanded, setExpanded] = useState(false);
-  const automatic = breedTrack(breed);
+  const automatic = automaticTrack(programs, breed, unavailable);
   const options = (Object.keys(tracks) as Track[]).filter(key => trainingPath(programs, key, unavailable).length);
   const track = choice && options.includes(choice) ? choice
     : automatic && options.includes(automatic) ? automatic : null;
@@ -215,7 +215,8 @@ function JourneyWeeks({ journey, dogName, birthDate, today, current, templates, 
 }) {
   const [selected, setSelected] = useState(current);
   const { start, end, prompt } = ageWeek(birthDate, selected);
-  const theme = weekTheme(selected, journey?.waiting);
+  const waiting = Boolean(journey?.expectedArrival && journey.expectedArrival >= (selected === current ? today : start));
+  const theme = weekTheme(selected, waiting);
   const past = selected < current;
   const future = selected > current;
   const phase = developmentPhase(templates, selected, 'by_age');
@@ -259,7 +260,7 @@ function JourneyWeeks({ journey, dogName, birthDate, today, current, templates, 
     {selected !== current ? <Button variant="tertiary" label="Till den här veckan" accessibilityLabel="Till den här veckan"
       onPress={() => setSelected(current)} /> : null}
   </View>
-    {!past && !future && journey && !journey.waiting && <PersonalPath journey={journey} dogName={dogName} />}
+    {!past && !future && journey && !waiting && <PersonalPath journey={journey} dogName={dogName} />}
   </>;
 }
 

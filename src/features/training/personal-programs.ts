@@ -86,3 +86,11 @@ export function trainingPath<T extends OverviewProgram>(programs: readonly T[], 
   if (track && !available.some(p => programGuide(p.id)?.interest === track)) return [];
   return available.slice(0, 3);
 }
+
+/** Keep the age-specific starting point visible before optional breed suggestions. */
+export function automaticTrack(programs: readonly OverviewProgram[], breed: string, unavailable: ReadonlySet<string>) {
+  const first = trainingPath(programs, null, unavailable)[0];
+  const interest = first && programGuide(first.id)?.interest;
+  if (interest === 'puppy' || interest === 'senior') return null;
+  return breedTrack(breed);
+}

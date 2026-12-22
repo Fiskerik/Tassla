@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { weekTheme } from '../src/features/home/weekly-journey.ts';
-import { breedTrack, eligible, personalPrograms, programGuide, trainingPath } from '../src/features/training/personal-programs.ts';
+import { automaticTrack, breedTrack, eligible, personalPrograms, programGuide, trainingPath } from '../src/features/training/personal-programs.ts';
 import { trainingImageForVersion, trainingProgramImage } from '../src/features/training/training-program-image.ts';
 
 const catalog = JSON.parse(readFileSync(new URL('../src/features/training/journey-programs.json', import.meta.url), 'utf8'));
@@ -47,6 +47,10 @@ test('no guesses for unknown or mixed breeds, manual choice wins without alterin
   assert.equal(programGuide(ranked(20)[0].id).interest, 'retrieve');
   assert.equal(programGuide(ranked(8)[0].id).interest, 'puppy');
   assert.equal(programGuide(ranked(400)[0].id).interest, 'senior');
+  assert.equal(automaticTrack(ranked(400), 'Labrador', new Set()), null);
+  assert.equal(automaticTrack(ranked(400), 'Labrador', new Set([programs[8].id])), 'retrieve');
+  assert.equal(automaticTrack(ranked(20), 'Labrador', new Set()), 'retrieve');
+  assert.equal(automaticTrack(ranked(8), 'Pudel', new Set()), null);
   assert.deepEqual(programs.map(p => p.id),catalog.map(p => p.versionId));
   assert.ok(programs.every(p => p.currentAgeBreedMatch));
 });
