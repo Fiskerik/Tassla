@@ -6,7 +6,10 @@ import { AppBar } from '../../components/ui/AppBar';
 import { PrimaryButton, QuietButton } from '../../components/AppPrimitives';
 import { tokens } from '../../theme/tokens';
 import { dayFocus, journeyWeekDetail } from './journey-week-detail';
-import type { JourneyHistory } from './journey-week';
+import { mondayOf, type JourneyHistory } from './journey-week';
+import { homeAgeInWeeks } from './home-today';
+import { weekTheme } from './weekly-journey';
+import { smartInsight } from '../puppy-log/smart-insights';
 
 const checkIns = [
   ['Härligt', 'Vilken stund vill du minnas? Spara ett minne längre ned om du vill.'],
@@ -22,8 +25,16 @@ export function JourneyWeekScreen({ dog, today, history, programs, onBack, onOpe
 }) {
   const [mood, setMood] = useState<number | null>(null);
   const focus = dayFocus(dog, today);
+  const theme = weekTheme(homeAgeInWeeks(dog.birth_date, today), Boolean(focus.arrival));
   const [openedAt] = useState(() => Date.now());
   const week = journeyWeekDetail(dog.id, today, history, programs, openedAt);
+  const startDate = mondayOf(today);
+  const input = {
+    events: history.events ?? [], dogId: dog.id, startDate, asOf: new Date(openedAt).toISOString(),
+    timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
+    periodLoaded: history.dogId === dog.id && week.logCount != null,
+  };
+  const insight = smartInsight({ ...input, chart: 'potty' }) ?? smartInsight({ ...input, chart: 'sleep' });
   return <>
     <AppBar mode="Back" title="Vår vecka" onAction={onBack} />
     <View style={[s.card, s.focus]}>
@@ -31,6 +42,10 @@ export function JourneyWeekScreen({ dog, today, history, programs, onBack, onOpe
       {focus.arrival && <Text style={s.body}>{focus.arrival}</Text>}
       <Text accessibilityRole="header" style={s.heading}>{focus.title}</Text>
       <Text style={s.body}>{focus.prompt}</Text>
+      {theme && <>
+        <Text style={s.label}>{theme.title}</Text>
+        <Text style={s.body}>{theme.action}</Text>
+      </>}
       <QuietButton title="Se utvecklingen" onPress={onOpenDevelopment} />
     </View>
     <View style={s.card}>
@@ -44,6 +59,11 @@ export function JourneyWeekScreen({ dog, today, history, programs, onBack, onOpe
         Samma dagar förra veckan registrerade ni {week.comparison.previous}.</Text>}
       {week.trainingSummary ? <Text style={s.body}>{week.trainingSummary}</Text> : null}
       {week.training && <Text style={s.label}>{week.training.kind === 'milestone' ? 'Delmål' : 'Träningspass'} · {week.training.label} · {week.training.date}</Text>}
+      {insight && <View style={[s.card, s.focus]}>
+        <Text style={s.caption}>Smarta insikter</Text>
+        <Text style={s.label}>{insight.title}</Text>
+        <Text style={s.body}>{insight.summary}</Text>
+      </View>}
       <PrimaryButton title="Öppna veckans insikter" onPress={onOpenInsights} />
       <QuietButton title="Gå till träningen" onPress={onOpenTraining} />
     </View>

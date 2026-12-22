@@ -1,5 +1,5 @@
 import { ScrollView, StyleSheet, Text, View, ActivityIndicator, useWindowDimensions } from 'react-native';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Button, Card, IconChip, SupportScreenHeader, Tabs } from '../../components/ui';
 import { MotionPressable, ScreenTransition } from '../../components/ui/Motion';
@@ -7,6 +7,7 @@ import { PrimaryButton } from '../../components/AppPrimitives';
 import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
 import { LOG_EVENT_LABELS, type LogEvent } from './log-model';
+import { smartInsight, type SmartInsight } from './smart-insights';
 import { insightEventMatches, insightPeriodLoaded, loadedInsightEvents } from './insights-events';
 import {
   formatInsightsMonth,
@@ -89,7 +90,7 @@ export function InsightsScreen({
     : formatInsightsMonth(data.observedThroughLocal.slice(0, 7)) + ' pågår';
   const totals = data ? insightVisibleTotals(data.days) : null;
   const historyEntries = data?.period === 'since_first_log' ? historyMonthEntries(data) : null;
-  const periodEvents = data && eventsAvailable ? loadedInsightEvents(events, data) : [];
+  const periodEvents = useMemo(() => data && eventsAvailable ? loadedInsightEvents(events, data) : [], [data, events, eventsAvailable]);
   const filteredEvents = eventFilter && eventFilter !== 'all' ? periodEvents.filter((event) => insightEventMatches(event, eventFilter)) : periodEvents;
   const recentEvents = filteredEvents.slice(0, visibleCount);
   const activeChartDays = data?.days.filter((day) => chart === 'sleep'
@@ -99,6 +100,17 @@ export function InsightsScreen({
   const sparsePeriod = data !== null && data.period !== 'since_first_log'
     && (data.period === 'week' || data.period === 'month' ? activeChartDays < 3 : activeChartDays === 0);
   const periodLoaded = Boolean(data && eventsAvailable && insightPeriodLoaded(loadedThrough, data, hasMore));
+
+  const canCompareDays = (data?.period === 'week' || data?.period === 'month') && activeChartDays >= 3;
+  const pattern = useMemo(() => {
+    // The workspace supplies the current dog's confirmed log. Reject mixed scopes.
+    const dogId = periodEvents[0]?.dogId;
+    if (!canCompareDays || !data?.periodStartLocal || !dogId || periodEvents.some((event) => event.dogId !== dogId)) return null;
+    return smartInsight({
+      events: periodEvents, dogId, timezone: data.timezone, startDate: data.periodStartLocal,
+      asOf: data.asOf, periodLoaded, chart,
+    });
+  }, [canCompareDays, chart, data, periodEvents, periodLoaded]);
 
   return <View style={styles.screen}>
     <SupportScreenHeader title="Insikter" onBack={onBack} backLabel={backLabel} flush trailing={
@@ -134,11 +146,24 @@ export function InsightsScreen({
         <Text style={styles.rangeLabel}>{range}</Text>
         <Text style={styles.coverageLabel}>{periodStatus}</Text>
       </View> : null}
-      {!eventFilter && totals && data.days.length > 0 ? <View style={styles.observation} accessible accessibilityRole="text"
-        accessibilityLabel={insightObservation(data, chart)}>
-        <Ionicons name="sparkles-outline" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
-        <Text style={styles.observationText}>{insightObservation(data, chart)}</Text>
-      </View> : null}
+      {!eventFilter && totals && data.days.length > 0 ? pattern
+        ? <SmartObservation key={`${period}:${chart}:${data.asOf}`} pattern={pattern} dogName={dogName}
+          events={periodEvents} timezone={data.timezone} onOpenEvent={onOpenEvent} />
+        : <View style={styles.observation}>
+          <Ionicons name="sparkles-outline" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+          <View style={styles.observationCopy}>
+            <Text style={styles.observationText}>{insightObservation(data, chart)}</Text>
+            {canCompareDays && eventsAvailable && !periodLoaded && onLoadMore ? <>
+              <Text style={styles.insightBody}>{loadMoreError ? 'Fler tider kunde inte hämtas.'
+                : 'Hämta hela perioden för att jämföra tider.'}</Text>
+              <Button variant="tertiary" label={loadingMore ? 'Hämtar…' : loadMoreError ? 'Försök igen' : 'Hämta fler tider'}
+                accessibilityLabel="Hämta fler tider för smarta insikter" disabled={loadingMore} loading={loadingMore} onPress={onLoadMore} />
+            </> : sparsePeriod && data.period !== 'today' ? <Text style={styles.insightBody}>
+              {chart === 'sleep' ? 'Logga sömn eller uppvaknanden under minst tre dagar för att jämföra tider.'
+                : 'Logga kiss eller bajs under minst tre dagar för att jämföra tider.'}
+            </Text> : null}
+          </View>
+        </View> : null}
 
       {data.period === 'since_first_log' && data.days.length === 0 ? <Card>
         <View style={styles.emptyIcon}><Ionicons name="bar-chart-outline" size={tokens.size.iconMd} color={tokens.colors.primary} /></View>
@@ -164,16 +189,7 @@ export function InsightsScreen({
               : filteredEvents.length === 0 ? eventFilter === 'all' ? 'Inga hämtade händelser i perioden.' : 'Inga hämtade händelser av den här typen.'
               : `Visar ${recentEvents.length} av ${filteredEvents.length} hämtade händelser.`}</Text>
             <ScreenTransition testID="insights-rows" transitionKey={eventFilter} opacityFrom={0.75}>
-              {recentEvents.map((event) => {
-                const time = new Intl.DateTimeFormat('sv-SE', { timeZone: data.timezone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(new Date(event.occurredAt));
-                return <MotionPressable key={event.id} accessibilityRole="button" accessibilityLabel={`Öppna ${LOG_EVENT_LABELS[event.type]}, ${time}`}
-                  onPress={() => onOpenEvent(event)} style={({ pressed }) => [styles.eventRow, pressed && styles.pressed]}>
-                  <IconChip category={event.type} variant="rev02-log" size="medium" accidentKinds={event.accidentKinds} />
-                  <Text style={styles.eventLabel}>{LOG_EVENT_LABELS[event.type]}</Text>
-                  <Text style={styles.eventTime}>{time}</Text>
-                  <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden />
-                </MotionPressable>;
-              })}
+              <EventRows events={recentEvents} timezone={data.timezone} onOpenEvent={onOpenEvent} />
             </ScreenTransition>
             {eventsAvailable && filteredEvents.length > visibleCount ? <Button variant="tertiary" label="Visa fler händelser" accessibilityLabel="Visa fler händelser" onPress={() => setVisibility({ period, count: visibleCount + 8 })} /> : null}
             {eventsAvailable && filteredEvents.length <= visibleCount && !periodLoaded && onLoadMore ? <Button variant="tertiary"
@@ -225,6 +241,57 @@ export function InsightsScreen({
         </ScreenTransition>
       </>}
     </> : null}
+  </View>;
+}
+
+interface EventRowsProps {
+  events: readonly LogEvent[];
+  timezone: string;
+  onOpenEvent: (event: LogEvent) => void;
+}
+
+function EventRows({ events, timezone, onOpenEvent }: EventRowsProps) {
+  const format = new Intl.DateTimeFormat('sv-SE', { timeZone: timezone, day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return <>{events.map((event) => {
+    const time = format.format(new Date(event.occurredAt));
+    const label = event.type === 'accident' && event.accidentKinds?.length
+      ? `Olycka · ${event.accidentKinds.map((kind) => LOG_EVENT_LABELS[kind].toLowerCase()).join(' och ')}` : LOG_EVENT_LABELS[event.type];
+    return <MotionPressable key={event.id} accessibilityRole="button" accessibilityLabel={`Öppna ${LOG_EVENT_LABELS[event.type]}, ${time}${event.type === 'accident' ? ', ' + label : ''}`}
+      onPress={() => onOpenEvent(event)} style={({ pressed }) => [styles.eventRow, pressed && styles.pressed]}>
+      <IconChip category={event.type} variant="rev02-log" size="medium" accidentKinds={event.accidentKinds} />
+      <Text style={styles.eventLabel}>{label}</Text>
+      <Text style={styles.eventTime}>{time}</Text>
+      <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.textSecondary} accessibilityElementsHidden />
+    </MotionPressable>;
+  })}</>;
+}
+
+function SmartObservation({ pattern, dogName, events, timezone, onOpenEvent }: EventRowsProps & {
+  pattern: SmartInsight;
+  dogName: string;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const action = expanded ? 'Dölj tider' : 'Visa tider';
+  const matches = events.filter((event) => pattern.eventIds.includes(event.id));
+  return <View style={styles.smartObservation}>
+    <MotionPressable accessibilityRole="button" accessibilityState={{ expanded }}
+      accessibilityLabel={`Smarta insikter för ${dogName}. ${pattern.title}. ${pattern.summary} ${action}`}
+      onPress={() => setExpanded(!expanded)} style={({ pressed }) => [styles.patternHeader, pressed && styles.pressed]}>
+      <View style={styles.patternLabel}>
+        <Ionicons name="sparkles" size={tokens.size.iconSm} color={tokens.colors.warning} accessibilityElementsHidden />
+        <Text style={styles.patternName}>Smarta insikter · {dogName}</Text>
+      </View>
+      <Text style={styles.observationText}>{pattern.title}</Text>
+      <Text style={styles.insightBody}>{pattern.summary}</Text>
+      <View style={styles.patternLabel}>
+        <Text style={styles.patternLink}>{action}</Text>
+        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={tokens.size.iconSm} color={tokens.colors.warning} accessibilityElementsHidden />
+      </View>
+    </MotionPressable>
+    {expanded ? <View style={styles.patternDetails}>
+      <Text style={styles.insightBody}>{pattern.basis}</Text>
+      <EventRows events={matches} timezone={timezone} onOpenEvent={onOpenEvent} />
+    </View> : null}
   </View>;
 }
 
@@ -339,7 +406,15 @@ const styles = StyleSheet.create({
   rangeLabel: { ...tokens.typography.label, color: editorial.colors.ink },
   coverageLabel: { ...tokens.typography.smallCaption, color: tokens.colors.textSecondary, flexShrink: 1 },
   observation: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.sm, borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.selectedSurface },
-  observationText: { ...tokens.typography.label, color: editorial.colors.ink, flex: 1 },
+  observationCopy: { flex: 1, gap: tokens.spacing.xs },
+  observationText: { ...tokens.typography.label, color: editorial.colors.ink },
+  insightBody: { ...tokens.typography.caption, color: editorial.colors.ink },
+  smartObservation: { borderRadius: tokens.radius.lg, backgroundColor: tokens.colors.warningSurface },
+  patternHeader: { gap: tokens.spacing.xs, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.sm, minHeight: tokens.size.touchMin },
+  patternLabel: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.xs },
+  patternName: { ...tokens.typography.caption, fontWeight: '700', color: tokens.colors.warning, flex: 1 },
+  patternLink: { ...tokens.typography.caption, fontWeight: '700', color: tokens.colors.warning },
+  patternDetails: { padding: tokens.spacing.md, backgroundColor: tokens.colors.surface, borderRadius: tokens.radius.lg },
   loadingState: { minHeight: tokens.size.touchMin + tokens.spacing.md, flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.md },
   body: { ...tokens.typography.body, color: tokens.colors.textSecondary },
   cardTitle: { ...editorial.typography.cardTitle, color: editorial.colors.ink },

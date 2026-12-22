@@ -18,6 +18,7 @@ import {
 import { completeReviewTrainingStep, completeTrainingStepForMode, isReviewTrainingProgram, resetReviewTrainingProgram, unmarkReviewTrainingStep, unmarkTrainingStepForMode } from './review-training-state';
 import { tokens } from '../../theme/tokens';
 import { MotionPressable, useReducedMotion } from '../../components/ui/Motion';
+import { programGuide } from './personal-programs';
 import { allProgramsComplete, completedCount, exerciseCountLabel, pickNextExercise, programStatus, programStatusWord, programsWithProgress, recommendedPrograms, sortPrograms, stepStates } from './training-overview';
 import { buildTrainingTimeline } from './training-timeline-model';
 import { trainingInstructionPreview } from './training-instruction';
@@ -190,10 +191,13 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
   const nextStep = selectedProgram?.steps.find((step) => !selectedProgram.completedStepIds.includes(step.id));
   const journeyProgramIds = new Set(progression.journeys.map((journey) => journey.program_version_id));
   const sortedPrograms = sortPrograms(visiblePrograms);
-  const ageMatchedPrograms = recommendedPrograms(visiblePrograms).filter((program) => !journeyProgramIds.has(program.id));
+  const available = (program: PublishedTrainingProgram) => !journeyProgramIds.has(program.id)
+    && !paused.some((row) => row.versionId === program.id) && !pendingProgressions[program.id];
+  const ageMatchedPrograms = recommendedPrograms(visiblePrograms).filter(available);
   const minePrograms = sortPrograms([...new Map([...programsWithProgress(visiblePrograms), ...visiblePrograms.filter((program) => journeyProgramIds.has(program.id))]
     .map((program) => [program.id, program])).values()]);
-  const nextExercise = pickNextExercise(sortedPrograms);
+  const nextExercise = pickNextExercise(sortedPrograms.filter((program) =>
+    program.currentAgeBreedMatch !== false && available(program)));
   const allComplete = allProgramsComplete(visiblePrograms);
   const heroProgram = nextExercise ? visiblePrograms.find((program) => program.id === nextExercise.programId) : undefined;
   const latestJourney = progressionState === 'ready' ? [...progression.journeys].sort((left, right) =>
@@ -464,6 +468,14 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     void submitProgressionAction(program.id, { kind: 'next', programVersionId: program.id, stepId }, 'Nästa steg är sparat.');
   }
 
+  function renderGoal(program: PublishedTrainingProgram) {
+    const guide = programGuide(program.id);
+    return guide ? <View>
+      <Text style={styles.stepMeta}>{guide.ages}</Text>
+      <Text style={styles.body}><Text style={styles.goalLabel}>Mål  </Text>{guide.goal}</Text>
+    </View> : null;
+  }
+
   function renderJourneyOverview(program: PublishedTrainingProgram, showBanner = true) {
     if (reviewMode && isReviewTrainingProgram(program.id)) return null;
     const view = trainingProgressionPresentation(progression, program.id, program.steps);
@@ -476,7 +488,8 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
       {showBanner ? <View style={styles.journeyBanner} testID="training-journey-banner">
         <ProgramImage program={program} />
       </View> : null}
-{progressionState === 'error' ? <View style={styles.emptyCard}>
+      {showBanner && renderGoal(program)}
+      {progressionState === 'error' ? <View style={styles.emptyCard}>
         <Text style={styles.body}>Träningsresan kunde inte hämtas just nu. Aktivitetsmarkeringarna finns kvar.</Text>
         <Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta träningsresan igen" onPress={onRetry} />
       </View> : waitingForRefresh ? <View style={styles.emptyCard}><Text style={styles.body}>Ändringen är sparad. Läs in träningsresan igen.</Text><Button variant="tertiary" label="Hämta igen" accessibilityLabel="Hämta träningsresan igen" onPress={() => { setAwaitingProgressionRefresh(null); onRetry(); }} /></View> : pendingOperation?.status === 'unknown' ? <View style={styles.emptyCard}>
@@ -792,7 +805,10 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
     <TrainingStepTransition motionKey={selectedExerciseMotionKey} scope={`${selectedProgram.id}:${selectedStep?.id ?? ''}`}>
       <View style={styles.exerciseContent}>
         {waitingForSelectedRefresh && progressionState !== 'ready' ? <View style={styles.emptyCard}><Text style={styles.body}>Träningsresan kunde inte hämtas.</Text><Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta träningsresan igen" onPress={() => { setAwaitingProgressionRefresh(null); onRetry(); }} /></View> : waitingForSelectedRefresh ? <View style={styles.emptyCard}><Text style={styles.body}>Ändringen är sparad. Läs in träningsresan igen.</Text><Button variant="tertiary" label="Hämta igen" accessibilityLabel="Hämta träningsresan igen" onPress={() => { setAwaitingProgressionRefresh(null); onRetry(); }} /></View> : <>
-          {!selectedStep ? <Text style={styles.exerciseTitle}>{selectedProgram?.title}</Text> : null}
+          {!selectedStep ? <>
+            <Text style={styles.exerciseTitle}>{selectedProgram?.title}</Text>
+            {renderGoal(selectedProgram)}
+          </> : null}
           {selectedStep && selectedTimelineEntry ? <View style={styles.exerciseProgress}>
             <View style={styles.exerciseSummary}>
               <Text testID="training-exercise-step-position" style={styles.timelineStatus}>Steg {selectedTimelineEntry.index + 1}/{selectedProgram?.steps.length ?? 0}</Text>
@@ -1002,6 +1018,7 @@ export function PublishedTrainingScreen({ ageWeeks, programs, paused, busyStepKe
                 <Text style={styles.programTitle}>{program.title}</Text>
                 <Text style={styles.programStatus}>{word}</Text>
               </View>
+              {renderGoal(program)}
               <Text style={styles.stepMeta}>{exerciseCountLabel(program.steps.length)}</Text>
               {unresolved || unavailable ? <Text style={styles.stepMeta}>{progressLabel}</Text> : journeyProgress ? <>
                 <Progress value={program.steps.length > 0 ? journeyProgress.confirmedMilestones / program.steps.length * 100 : 0}
@@ -1275,6 +1292,7 @@ const styles = StyleSheet.create({
   pausedCard: { backgroundColor: tokens.colors.training.card, borderRadius: tokens.radius.md, paddingHorizontal: tokens.spacing.md, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border },
   emptyCard: { marginTop: tokens.spacing.md, padding: tokens.spacing.lg, backgroundColor: tokens.colors.training.card, borderRadius: tokens.radius.md, borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, gap: tokens.spacing.xs },
   emptyTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
+  goalLabel: { fontWeight: '700', color: tokens.colors.primary },
   programTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary, flex: 1, flexShrink: 1 },
   exerciseTitle: { ...tokens.typography.heading, color: tokens.colors.textPrimary },
   body: { ...tokens.typography.body, color: tokens.colors.textPrimary },

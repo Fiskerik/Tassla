@@ -60,17 +60,17 @@ export function dayFocus(dog: Profile, today: string) {
   const options = prompts[group];
   const day = Date.parse(today + 'T00:00:00Z') / 86_400_000;
   const [title, prompt] = options[Number.isFinite(day) ? ((day % options.length) + options.length) % options.length : 0];
-  const base = { age: age?.label ?? null, stage, arrival, title, prompt };
+  const base = { age: age?.label ?? null, stage, arrival, title, prompt, special: false };
   if (!age || waiting) return base;
   if (today === addMonthsClamped(birth, 12)) {
-    return { ...base, title: 'Ett år idag!', prompt: 'Vilket minne från det första året vill du spara till nästa födelsedag?' };
+    return { ...base, special: true, title: 'Ett år idag!', prompt: 'Vilket minne från det första året vill du spara till nästa födelsedag?' };
   }
   const transition = addMonthsClamped(birth, 6);
   if (today === transition) {
-    return { ...base, title: 'Sex månader idag', prompt: 'Nu visar Tassla unghundstiden. Vad vill du ta med dig från valptiden?' };
+    return { ...base, special: true, title: 'Sex månader idag', prompt: 'Nu visar Tassla unghundstiden. Vad vill du ta med dig från valptiden?' };
   }
   if (today === shiftLocalDateKey(transition, -1)) {
-    return { ...base, title: 'Snart sex månader', prompt: 'I morgon börjar unghundstiden i Tassla. Välj ett minne från valptiden.' };
+    return { ...base, special: true, title: 'Snart sex månader', prompt: 'I morgon börjar unghundstiden i Tassla. Välj ett minne från valptiden.' };
   }
   return base;
 }

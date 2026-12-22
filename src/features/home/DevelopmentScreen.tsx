@@ -19,11 +19,25 @@ import { ContentSources } from '../knowledge/ContentSources';
 import type { ChecklistContext, ChecklistTemplate } from '../knowledge/checklist-model';
 import { formatInsightsDate } from '../puppy-log/insights-model';
 import { ageWeek, weekHighlights, type JourneyHistory } from './journey-week';
+import type { PublishedTrainingProgram } from '../../data/workspace-data';
+import { breedTrack, programGuide, tracks, trainingPath, type Track } from '../training/personal-programs';
+import { weekSources, weekTheme } from './weekly-journey';
 import { developmentTitle } from './development-title';
 
 type GuideState = 'loading' | 'ready' | 'error';
 
-export function DevelopmentScreen({ history, dogName, birthDate, today, guides, guidesState, phaseTemplates = [], phaseState = 'loading', onRetryPhases, onBack, backLabel = 'Tillbaka till Hem', onOpenGuide, onRetryGuides }: {
+type PersonalJourney = {
+  breed: string;
+  waiting: boolean;
+  choice: Track | null;
+  programs: readonly PublishedTrainingProgram[];
+  unavailable: ReadonlySet<string>;
+  onChoose: (choice: Track | null) => void;
+  onOpen: (programId: string) => void;
+};
+
+export function DevelopmentScreen({ journey, history, dogName, birthDate, today, guides, guidesState, phaseTemplates = [], phaseState = 'loading', onRetryPhases, onBack, backLabel = 'Tillbaka till Hem', onOpenGuide, onRetryGuides }: {
+  journey?: PersonalJourney;
   history?: JourneyHistory;
   dogName: string;
   birthDate: string | null;
@@ -75,7 +89,7 @@ export function DevelopmentScreen({ history, dogName, birthDate, today, guides, 
         ageLabelVisible={ageLabelVisible} onShowAge={() => setAgeLabelVisible(true)} /> : null}
       {!age ? <Text style={styles.unknownAgeText}>Ålder visas när ett giltigt födelsedatum finns.</Text> : null}
     </View>
-    {birthDate && ageWeeks !== null ? <JourneyWeeks key={birthDate + today} birthDate={birthDate} today={today}
+    {birthDate && ageWeeks !== null ? <JourneyWeeks journey={journey} dogName={dogName} key={birthDate + today} birthDate={birthDate} today={today}
       current={ageWeeks} templates={phaseState === 'ready' ? phaseTemplates : []} history={history} /> : null}
     <View style={styles.guideSection} testID="development-guides">
       <Text style={styles.sectionTitle} accessibilityRole="header">Läs vidare</Text>
@@ -149,11 +163,59 @@ export function DevelopmentScreen({ history, dogName, birthDate, today, guides, 
   </View>;
 }
 
-function JourneyWeeks({ birthDate, today, current, templates, history }: {
+function PersonalPath({ journey, dogName }: { journey: PersonalJourney; dogName: string }) {
+  const { breed, choice, programs, unavailable, onChoose, onOpen } = journey;
+  const [expanded, setExpanded] = useState(false);
+  const automatic = breedTrack(breed);
+  const options = (Object.keys(tracks) as Track[]).filter(key => trainingPath(programs, key, unavailable).length);
+  const track = choice && options.includes(choice) ? choice
+    : automatic && options.includes(automatic) ? automatic : null;
+  const path = trainingPath(programs, track, unavailable);
+  if (!path.length) return null;
+  return <View style={styles.path} testID="personal-path">
+    <View style={styles.journeyHeading}>
+      <Text style={[styles.sectionTitle, styles.phaseToggleCopy]}>Träning för {dogName}</Text>
+      {options.length > 0 && <MotionPressable accessibilityRole="button" accessibilityState={{ expanded }}
+        accessibilityLabel="Välj träningsintresse" onPress={() => setExpanded(!expanded)} style={styles.contextChoice}>
+        <Text style={styles.weekKicker}>{expanded ? 'Stäng' : 'Välj fokus'}</Text>
+      </MotionPressable>}
+    </View>
+    {expanded && <View style={styles.interests}>
+      {([null, ...options] as (Track | null)[]).map(key =>
+        <MotionPressable key={key ?? 'auto'} accessibilityRole="button" accessibilityState={{ selected: choice === key }}
+          onPress={() => { onChoose(key); setExpanded(false); }}
+          style={[styles.contextChoice, choice === key && styles.contextSelected]}>
+          <Text style={[styles.contextText, choice === key && styles.contextTextSelected]}>{key ? tracks[key].label : 'Automatiskt'}</Text>
+        </MotionPressable>)}
+    </View>}
+    {track && <>
+      <Text style={styles.weekKicker}>{choice === track ? 'Ditt val' : 'Rasförslag · ' + breed} · {tracks[track].label}</Text>
+      <Text style={styles.pathCopy}>{tracks[track].tip}</Text>
+    </>}
+    {path.map((program, i) => {
+      const guide = programGuide(program.id)!;
+      return <MotionPressable key={program.id} accessibilityRole="button" onPress={() => onOpen(program.id)}
+        accessibilityLabel={program.title + '. ' + guide.ages + '. Mål. ' + guide.goal}
+        style={({ pressed }) => [styles.pathRow, pressed && styles.guidePressed]}>
+        <View style={styles.step}><Text style={styles.stepNumber}>{i + 1}</Text></View>
+        <View style={styles.phaseToggleCopy}>
+          <Text style={styles.weekTitle}>{program.title}</Text>
+          <Text style={styles.phaseSummary}>{guide.ages}</Text>
+          {i === 0 && <Text style={styles.pathCopy}>{guide.goal}</Text>}
+        </View>
+        <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+      </MotionPressable>;
+    })}
+  </View>;
+}
+
+function JourneyWeeks({ journey, dogName, birthDate, today, current, templates, history }: {
+  journey?: PersonalJourney; dogName: string;
   birthDate: string; today: string; current: number; templates: readonly ChecklistTemplate[]; history?: JourneyHistory;
 }) {
   const [selected, setSelected] = useState(current);
   const { start, end, prompt } = ageWeek(birthDate, selected);
+  const theme = weekTheme(selected, journey?.waiting);
   const past = selected < current;
   const future = selected > current;
   const phase = developmentPhase(templates, selected, 'by_age');
@@ -161,7 +223,7 @@ function JourneyWeeks({ birthDate, today, current, templates, history }: {
   const recap = history && !future ? weekHighlights(history, start, past ? end : today) : null;
   const max = current + 4;
 
-  return <View style={styles.journey} testID="journey-weeks">
+  return <><View style={styles.journey} testID="journey-weeks">
     <View style={styles.journeyHeading}>
       <Ionicons name="paw-outline" size={20} color={tokens.colors.primary} accessibilityElementsHidden />
       <Text style={styles.sectionTitle} accessibilityRole="header">Min hundresa</Text>
@@ -185,16 +247,20 @@ function JourneyWeeks({ birthDate, today, current, templates, history }: {
     <ScreenTransition transitionKey={String(selected)} testID="journey-week-detail">
       <View style={styles.weekDetail}>
         <Text style={styles.weekKicker}>{past ? 'Tillbakablick' : future ? 'En titt framåt' : 'Just nu'}</Text>
-        <Text style={styles.weekFocus}>{past ? recap?.memory || prompt : focus?.title || prompt}</Text>
+        {theme && <Text style={styles.sectionTitle}>{theme.title}</Text>}
+        {theme && !past && <Text style={styles.pathCopy}>{theme.why}</Text>}
+        <Text style={styles.weekFocus}>{past ? recap?.memory || prompt : theme?.action || focus?.title || prompt}</Text>
         {recap?.summary ? <Text style={styles.weekDate}>{recap.summary}</Text> : null}
-        {focus && !past ? <ContentSources sources={phase?.sources ?? []} onOpenSource={(url) => {
+        {(theme || focus) && !past ? <ContentSources sources={theme ? weekSources : phase?.sources ?? []} onOpenSource={(url) => {
           void Linking.openURL(url).catch(() => Alert.alert('Källan kunde inte öppnas', 'Försök igen senare.'));
         }} /> : null}
       </View>
     </ScreenTransition>
     {selected !== current ? <Button variant="tertiary" label="Till den här veckan" accessibilityLabel="Till den här veckan"
       onPress={() => setSelected(current)} /> : null}
-  </View>;
+  </View>
+    {!past && !future && journey && !journey.waiting && <PersonalPath journey={journey} dogName={dogName} />}
+  </>;
 }
 
 function AgeTimeline({ progress, currentAge, stage, ageLabelVisible, onShowAge }: { progress: number; currentAge: string; stage: 'VALP' | 'UNGHUND'; ageLabelVisible: boolean; onShowAge: () => void }) {
@@ -268,6 +334,11 @@ function formatStage(stage: 'VALP' | 'UNGHUND' | 'VUXEN'): string {
 }
 
 const styles = StyleSheet.create({
+  path: { backgroundColor: tokens.colors.home.card, borderRadius: tokens.radius.lg, padding: tokens.layout.cardPadding, gap: tokens.spacing.sm },
+  pathRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: tokens.colors.selectedSurface, paddingTop: tokens.spacing.md, paddingBottom: tokens.spacing.xs },
+  pathCopy: { ...tokens.typography.caption, color: tokens.colors.textPrimary },
+  interests: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
   journey: { backgroundColor: tokens.colors.destination.training.surface, borderRadius: tokens.radius.lg, padding: tokens.layout.cardPadding, gap: tokens.spacing.sm },
   journeyHeading: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   weekNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },

@@ -74,6 +74,7 @@ import {
 } from '../../data/workspace-data';
 import {
   latestHomeTrainingSummary,
+  trainingProgressionPresentation,
   sameTrainingProgressionAction,
   type PendingTrainingProgression,
   type TrainingProgressionAction,
@@ -161,6 +162,8 @@ import { NotificationSettingsScreen } from '../notifications/NotificationSetting
 import { AccountSettingsScreen } from '../account/AccountSettingsScreen';
 import { BetaInfoScreen } from '../account/BetaInfoScreen';
 import { MemoryAlbum } from './MemoryAlbum';
+import { personalPrograms, type Track } from '../training/personal-programs';
+import { validCalendarDate } from '../../content/article-targeting';
 import { JourneyWeekScreen } from './JourneyWeekScreen';
 import { FamilyScreen } from '../family/FamilyScreen';
 import { MoreScreen } from '../more/MoreScreen';
@@ -475,6 +478,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   const [trainingError, setTrainingError] = useState('');
   const [busyStepKey, setBusyStepKey] = useState<string | null>(null);
   const [pendingTrainingProgressions, setPendingTrainingProgressions] = useState<Record<string, PendingTrainingProgression>>({});
+  const [trainingChoices, setTrainingChoices] = useState<Record<string, Track | null>>({});
   const [trainingProgramFocus, setTrainingProgramFocus] = useState<{ scope: string; programId: string; stepId?: string } | null>(null);
   const [dailySnapshot, setDailySnapshot] = useState<DailyActivitySnapshot | null>(null);
   const [dailyTrainingSnapshot, setDailyTrainingSnapshot] = useState<TrainingWorkspaceSnapshot | null>(null);
@@ -1858,7 +1862,12 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   const calendarKeyPrefix = `${currentLogLifetime}:${calendarTimeZone}:`;
   const calendarDataIsCurrent = logCalendarData.key.startsWith(calendarKeyPrefix);
   const calendarDataMonth = calendarDataIsCurrent ? logCalendarData.key.slice(calendarKeyPrefix.length) : '';
-  const nextProgram = training.programs.find((program) => program.steps.some((step) => !program.completedStepIds.includes(step.id)));
+  const waitingForDog = validCalendarDate(dog.expected_homecoming_date) && dog.expected_homecoming_date >= homeToday;
+  const trainingChoice = trainingChoices[currentTrainingOwnerDogScope] ?? null;
+  const breedName = breeds.find((breed) => breed.id === dog.breed_id)?.name ?? '';
+  const rankedPrograms = useMemo(() => personalPrograms(training.programs, age, breedName, trainingChoice, waitingForDog),
+    [training.programs, age, breedName, trainingChoice, waitingForDog]);
+  const nextProgram = rankedPrograms.filter((program) => program.currentAgeBreedMatch).find((program) => program.steps.some((step) => !program.completedStepIds.includes(step.id)));
   const nextStep = nextProgram?.steps.find((step) => !nextProgram.completedStepIds.includes(step.id));
   const progressionPendingPrefix = `${currentTrainingOwnerDogScope}:`;
   const progressionPendingByVersion = Object.fromEntries(Object.entries(pendingTrainingProgressions)
@@ -1877,8 +1886,8 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     ...training.paused.map((entry) => entry.versionId),
   ]);
   const trainingProgressionSummary = visibleTrainingState === 'ready' && training.progressionState === 'ready'
-    ? latestHomeTrainingSummary(training.progression, training.programs, unavailableSuggestionVersions, age !== null) : null;
-  const nextTrainingSuggestion = selectNextHomeTraining(training.programs, unavailableSuggestionVersions);
+    ? latestHomeTrainingSummary(training.progression, rankedPrograms, unavailableSuggestionVersions, age !== null && !waitingForDog) : null;
+  const nextTrainingSuggestion = selectNextHomeTraining(rankedPrograms, unavailableSuggestionVersions);
   const dailyTrainingOptionsState = dailyTrainingForView?.progressionState === 'ready' && Object.keys(progressionPendingByVersion).length === 0 ? 'ready' : 'error';
   const dailyTrainingOptions: HomeDailyTrainingOption[] = dailyStateForView === 'ready' && dailyDateKey && dailyTrainingForView
     ? buildDailyTrainingOptions(dog.id, dailyTrainingForView.programs, dailyTrainingForView.progression,
@@ -4022,6 +4031,20 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     />;
     if (page === 'development' && session?.user.id) return <DevelopmentCatalogScreen
       history={journeyHistory}
+      journey={{
+        breed: breedName, waiting: waitingForDog, choice: trainingChoice,
+        programs: journeyHistory.training ? rankedPrograms : [],
+        unavailable: new Set([...unavailableSuggestionVersions, ...training.progression.journeys
+          .filter((row) => row.state === 'maintenance' || trainingProgressionPresentation(training.progression,
+            row.program_version_id, rankedPrograms.find((p) => p.id === row.program_version_id)?.steps ?? []).allMilestonesConfirmed)
+          .map((row) => row.program_version_id)]),
+        onChoose: (choice) => setTrainingChoices((prev) => ({ ...prev, [currentTrainingOwnerDogScope]: choice })),
+        onOpen: (programId) => {
+          if (currentSelectionKeyRef.current !== currentSelectionKey || unavailableSuggestionVersions.has(programId)) return;
+          setTrainingProgramFocus({ scope: currentSelectionKey, programId });
+          navigateMainTab('training');
+        },
+      }}
       key={currentSelectionKey}
       client={client}
       ownerId={session.user.id}
@@ -4070,7 +4093,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
         <MessageCard tone="error">{trainingError}</MessageCard>
         <PrimaryButton title="Försök igen" onPress={() => { void retryTraining(); }} />
       </>}
-      {visibleTrainingState === 'ready' && <PublishedTrainingScreen ageWeeks={age} programs={training.programs} paused={training.paused}
+      {visibleTrainingState === 'ready' && <PublishedTrainingScreen ageWeeks={age} programs={rankedPrograms} paused={training.paused}
         reviewMode={reviewContentEnabled && training.programs.some((program) => program.id.startsWith('review-v1:training:'))}
         busyStepKey={busyStepKey} error={trainingError} onCompleteStep={completeStep} onUnmarkStep={unmarkStep}
         progression={training.progression} progressionState={training.progressionState}

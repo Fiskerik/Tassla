@@ -4,6 +4,7 @@ import { mondayOf, weekHighlights, type JourneyHistory } from './journey-week';
 import { HomeQuickLog, type HomeLogActions } from './HomeQuickLog';
 import { DailyPoll, type PollConfig } from '../knowledge/DailyPoll';
 import { DailyTips } from '../knowledge/DailyTips';
+import { weekTheme } from './weekly-journey';
 import { homeAgeInWeeks } from './home-today';
 import { VerticalProgress } from '../../components/ui/VerticalProgress';
 import { usePageStart } from '../../components/AppPrimitives';
@@ -158,6 +159,7 @@ export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, poll
   const evening = now.getHours() < 5 || now.getHours() >= 18;
   const today = todayValue ?? localDate();
   const focus = dayFocus(dog, today);
+  const theme = focus.arrival || focus.special ? null : weekTheme(homeAgeInWeeks(dog.birth_date, today));
   const age = automaticDogAge(dog.birth_date, today);
   const week = history && history.dogId === dog.id ? weekHighlights(history, mondayOf(today), today) : null;
   const relevantContent = contentState === 'ready'
@@ -378,11 +380,11 @@ export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, poll
       </View>
     </View>}
 
-    {onJourney && <MotionPressable accessibilityRole="button" accessibilityLabel={'Dagens fokus. ' + focus.title + '. Öppna vår vecka och minnen'}
+    {onJourney && <MotionPressable accessibilityRole="button" accessibilityLabel={(theme?.title ?? focus.title) + '. ' + (theme?.action ?? focus.prompt) + '. Öppna vår vecka och minnen'}
       onPress={onJourney} style={styles.dayFocus}>
       <View style={styles.greeting}>
-        <Text style={styles.focusTitle}>Dagens fokus · {focus.stage}</Text>
-        <Text style={styles.body}>{focus.prompt}</Text>
+        <Text style={styles.focusTitle}>{theme?.title ?? focus.title} · {focus.stage}</Text>
+        <Text style={styles.body}>{theme?.action ?? focus.prompt}</Text>
         <Text style={styles.focusLink}>Vår vecka och minnen</Text>
       </View>
       <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.primary} />
