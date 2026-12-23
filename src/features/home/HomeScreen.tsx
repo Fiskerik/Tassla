@@ -2,7 +2,7 @@ import { dayFocus } from './journey-week-detail';
 import { HomeWeek } from './HomeWeek';
 import { mondayOf, weekHighlights, type JourneyHistory } from './journey-week';
 import { HomeQuickLog, type HomeLogActions } from './HomeQuickLog';
-import { DailyPoll, type PollConfig } from '../knowledge/DailyPoll';
+import { DailyTrivia } from '../knowledge/DailyTrivia';
 import { DailyTips } from '../knowledge/DailyTips';
 import { weekTheme } from './weekly-journey';
 import { homeAgeInWeeks } from './home-today';
@@ -50,7 +50,7 @@ export type HomeDailyFixtureItem = {
   routineLabel?: string;
 };
 
-export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, poll, publishedFaqs = [], content, contentState, events, logState = 'loading', logPendingOrUnknown = false, trainingState = 'loading', nextStep, reviewTrainingStep = false, today: todayValue,
+export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, trivia, publishedFaqs = [], content, contentState, events, logState = 'loading', logPendingOrUnknown = false, trainingState = 'loading', nextStep, reviewTrainingStep = false, today: todayValue,
   onOpenDogProfile, onOpenDevelopment,
   dailyFixture, dailyState = 'hidden', dailyDateKey = '', dailyScopeKey, dailyActivities = [], routineTemplates = [], routineDaySkips = [], dailyTrainingOptions = [], dailyTrainingOptionsState = 'ready',
   dailyRefreshing = false, dailyRefreshError = false,
@@ -72,7 +72,7 @@ export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, poll
   onOpenWeek?: () => void;
   onJourney?: () => void;
   quickLog?: HomeLogActions;
-  poll?: PollConfig;
+  trivia?: { day: string; scope: string };
   publishedFaqs?: readonly PublishedFaq[];
   events: readonly LogEvent[];
   healthHistory?: readonly HealthHistoryRecord[];
@@ -492,7 +492,7 @@ export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, poll
         <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
       </MotionPressable> : null}
 
-    {poll ? <DailyPoll key={poll.scope + poll.day} {...poll} /> : null}
+    {trivia ? <DailyTrivia key={trivia.scope + trivia.day} day={trivia.day} /> : null}
     <DailyTips key={dog.id + today} today={today} published={publishedFaqs} ageWeeks={homeAgeInWeeks(dog.birth_date, today)}
       beforeHome={Boolean(dog.expected_homecoming_date && dog.expected_homecoming_date > today)} />
     {showHistory ? <MotionPressable onPress={() => {

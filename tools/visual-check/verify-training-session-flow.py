@@ -98,6 +98,8 @@ with sync_playwright() as p:
         image=detail.get_by_test_id('training-exercise-banner')
         title=detail.get_by_role('heading',name='Prova en kort beröring',exact=True)
         before=[image.bounding_box(),title.bounding_box()]
+        confirm = detail.get_by_role('button',name='Bekräfta delmålet för Prova en kort beröring').bounding_box()
+        assert 44 <= confirm['width'] < width * .7 and confirm['height'] >= 44
         shot(page,f'reading-{label}')
         detail.get_by_role('button',name=re.compile('^Logga ett träningspass (för|till)')).scroll_into_view_if_needed()
         after=[image.bounding_box(),title.bounding_box()]
@@ -112,6 +114,8 @@ with sync_playwright() as p:
         expect(card.get_by_text('Prova en kort beröring',exact=True)).to_be_visible()
         expect(card.get_by_role('button',name='Bekräfta delmålet för Prova en kort beröring')).to_be_visible()
         assert [x['action']['kind'] for x in ops(page)]==['record_session']
+        confirm = card.get_by_role('button',name='Bekräfta delmålet för Prova en kort beröring').bounding_box()
+        assert 44 <= confirm['width'] < width * .7 and confirm['height'] >= 44
         shot(page,f'pass-saved-{label}')
         card.get_by_role('button',name='Bekräfta delmålet för Prova en kort beröring').click()
         expect(card).to_have_count(0)

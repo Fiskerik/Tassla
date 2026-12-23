@@ -137,7 +137,6 @@ import { KnowledgeScreen } from '../knowledge/KnowledgeScreen';
 import { checklistMemoryScope, keepChecklistMemoryForScope, updateChecklistMemory, type PendingChecklistMemory } from '../knowledge/checklist-intent';
 import { checklistReadCacheScope, clearChecklistReadCache, keepChecklistReadCacheForScope } from '../knowledge/checklist-data';
 import { CHECKLIST_DESTINATION_ID, FAQ_DESTINATION_ID, REVIEW_TRAINING_GUIDES, REVIEW_TRAINING_PROGRAMS } from '../knowledge/review-content';
-import { pollRequest } from '../knowledge/poll-api';
 import { HomeScreen, type HomeDailyTrainingOption } from './HomeScreen';
 import { selectNextHomeTraining } from './home-training-suggestion';
 import { DevelopmentCatalogScreen } from './DevelopmentCatalogScreen';
@@ -3917,11 +3916,9 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       }}
       quickLog={{ onAdd: addEvent, busy: logBusy, mutation: quickLogMutation, onRetry: retryLogMutation,
         onCancel: cancelLogMutation, onUndo: (id) => { void undoQuickLog(id); } }}
-      poll={session?.user.id ? {
+      trivia={session?.user.id ? {
         scope: session.user.id + ':' + accountGeneration,
         day: localDateKeyAt(dailyClock, 'Europe/Stockholm') ?? homeToday,
-        request: process.env.EXPO_PUBLIC_TASSLA_DAILY_POLL_ENABLED === 'true'
-          ? pollRequest(client, () => isCurrentAccount(session.user.id, accountGeneration)) : undefined,
       } : undefined}
       publishedFaqs={visibleFaqState === 'ready' ? visibleFaqItems : []}
       dog={dog}

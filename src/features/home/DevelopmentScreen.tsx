@@ -1,5 +1,6 @@
 import { EditorialImage as Image } from '../../components/ui/EditorialImage';
-import { useMemo, useState } from 'react';
+import { useId, useMemo, useState } from 'react';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { Alert, Linking, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { AppBar, Button, Skeleton } from '../../components/ui';
@@ -11,7 +12,7 @@ import { ThemedIcon } from '../../components/ui/ThemedIcon';
 import type { HomeContent } from '../../data/app-data';
 import { tokens } from '../../theme/tokens';
 import { editorial } from '../../theme/editorial';
-import { automaticDogAge } from '../onboarding/dog';
+import { automaticDogAge, type AutomaticDogAge } from '../onboarding/dog';
 import { homeAgeInWeeks } from './home-today';
 import { readingReason } from '../../content/reading-priority';
 import { developmentPhase } from './development-content';
@@ -53,44 +54,16 @@ export function DevelopmentScreen({ journey, history, dogName, birthDate, today,
   onRetryGuides: () => void;
 }) {
   const age = useMemo(() => automaticDogAge(birthDate, today), [birthDate, today]);
-  const ageProgress = useMemo(() => age && age.stage !== 'VUXEN' ? progressToAdultStage(birthDate, today) : null, [age, birthDate, today]);
   const [context, setContext] = useState<ChecklistContext>('by_age');
   const [phaseSuggestionsExpanded, setPhaseSuggestionsExpanded] = useState(false);
-  const [ageLabelVisible, setAgeLabelVisible] = useState(true);
-  const [heroWidth, setHeroWidth] = useState(0);
-  const [bubbleWidth, setBubbleWidth] = useState<number>(tokens.size.developmentAgeMarkerWidth);
   const ageWeeks = homeAgeInWeeks(birthDate, today);
   const phase = developmentPhase(phaseTemplates, ageWeeks, context);
 
   return <View style={styles.page} testID="development-screen">
-    <View style={styles.heroSection}>
-      <AppBar mode="Back" title={developmentTitle(dogName)} actionLabel={backLabel} onAction={onBack} variant="compact" titleVariant="screen" />
-
-      <View style={styles.hero} testID="development-hero" onLayout={(event) => setHeroWidth(event.nativeEvent.layout.width)}>
-        <Ionicons name="paw-outline" size={tokens.size.chipLg} color={editorial.colors.gold} accessibilityElementsHidden />
-        <Image source={age?.stage === 'VUXEN' ? require('../../../assets/images/dog-welcome.jpg')
-          : require('../../../assets/images/development-hero-puppy-black-tan-forest-wide.jpg')} style={styles.heroImage} resizeMode="cover"
-          accessible={false} accessibilityElementsHidden importantForAccessibility="no" />
-        {age?.stage === 'VUXEN' ? <View testID="development-age-label" accessible accessibilityLabel={`${age.label} · Vuxen`} style={[styles.ageOverlay, styles.ageOverlayPosition]}>
-          <Text style={styles.ageBubbleText}>{age.label} · Vuxen</Text>
-        </View> : null}
-        {ageProgress !== null && age && age.stage !== 'VUXEN' && ageLabelVisible ? <MotionPressable
-          testID="development-age-pill" accessibilityRole="button"
-          accessibilityLabel={`Dölj åldersmarkeringen ${age.label}. Fas ${formatStage(age.stage)}.`}
-          accessibilityHint="Döljer åldersetiketten. Tryck sedan på markören för att visa den igen."
-          onLayout={(event) => setBubbleWidth(event.nativeEvent.layout.width)}
-          onPress={() => setAgeLabelVisible(false)}
-          style={[styles.ageBubbleTouch, { left: Math.max(0, Math.min(Math.max(0, heroWidth - bubbleWidth),
-            tokens.spacing.md + tokens.size.touchMin / 2 + Math.max(0, heroWidth - 2 * tokens.spacing.md - tokens.size.touchMin) * ageProgress - bubbleWidth / 2)) }]}>
-          <View style={styles.ageOverlay}><Text style={styles.ageBubbleText}>{age.label} · {formatStage(age.stage)}</Text></View>
-        </MotionPressable> : null}
-      </View>
-      {ageProgress !== null && age && age.stage !== 'VUXEN' ? <AgeTimeline progress={ageProgress} currentAge={age.label} stage={age.stage}
-        ageLabelVisible={ageLabelVisible} onShowAge={() => setAgeLabelVisible(true)} /> : null}
-      {!age ? <Text style={styles.unknownAgeText}>Ålder visas när ett giltigt födelsedatum finns.</Text> : null}
-    </View>
-    {birthDate && ageWeeks !== null ? <JourneyWeeks journey={journey} dogName={dogName} key={birthDate + today} birthDate={birthDate} today={today}
-      current={ageWeeks} templates={phaseState === 'ready' ? phaseTemplates : []} history={history} /> : null}
+    <AppBar mode="Back" title={developmentTitle(dogName)} actionLabel={backLabel} onAction={onBack} variant="compact" titleVariant="screen" />
+    {age && birthDate && ageWeeks !== null ? <JourneyWeeks journey={journey} dogName={dogName} key={birthDate + today}
+      birthDate={birthDate} today={today} currentAge={age} current={ageWeeks} templates={phaseState === 'ready' ? phaseTemplates : []} history={history} />
+      : <Text style={styles.unknownAgeText}>Ålder visas när ett giltigt födelsedatum finns.</Text>}
     <View style={styles.guideSection} testID="development-guides">
       <Text style={styles.sectionTitle} accessibilityRole="header">Läs vidare</Text>
       {guidesState === 'loading' ? <View style={styles.loadingGuides}>
@@ -168,28 +141,34 @@ function PersonalPath({ journey, dogName }: { journey: PersonalJourney; dogName:
   const [expanded, setExpanded] = useState(false);
   const automatic = automaticTrack(programs, breed, unavailable);
   const options = (Object.keys(tracks) as Track[]).filter(key => trainingPath(programs, key, unavailable).length);
-  const track = choice && options.includes(choice) ? choice
-    : automatic && options.includes(automatic) ? automatic : null;
+  const selected = choice && options.includes(choice) ? choice : null;
+  const track = selected ?? (automatic && options.includes(automatic) ? automatic : null);
+  const focusLabel = selected ? tracks[selected].label : 'Automatiskt';
   const path = trainingPath(programs, track, unavailable);
   if (!path.length) return null;
   return <View style={styles.path} testID="personal-path">
-    <View style={styles.journeyHeading}>
-      <Text style={[styles.sectionTitle, styles.phaseToggleCopy]}>Träning för {dogName}</Text>
-      {options.length > 0 && <MotionPressable accessibilityRole="button" accessibilityState={{ expanded }}
-        accessibilityLabel="Välj träningsintresse" onPress={() => setExpanded(!expanded)} style={styles.contextChoice}>
-        <Text style={styles.weekKicker}>{expanded ? 'Stäng' : 'Välj fokus'}</Text>
-      </MotionPressable>}
-    </View>
-    {expanded && <View style={styles.interests}>
-      {([null, ...options] as (Track | null)[]).map(key =>
-        <MotionPressable key={key ?? 'auto'} accessibilityRole="button" accessibilityState={{ selected: choice === key }}
-          onPress={() => { onChoose(key); setExpanded(false); }}
-          style={[styles.contextChoice, choice === key && styles.contextSelected]}>
-          <Text style={[styles.contextText, choice === key && styles.contextTextSelected]}>{key ? tracks[key].label : 'Automatiskt'}</Text>
-        </MotionPressable>)}
+    <Text style={styles.sectionTitle} accessibilityRole="header">Träning för {dogName}</Text>
+    {options.length > 0 && <View style={styles.focusMenu}>
+      <MotionPressable testID="focus-toggle" accessibilityRole="button" accessibilityState={{ expanded }} aria-expanded={expanded}
+        accessibilityLabel={`Välj fokus, ${focusLabel}`} onPress={() => setExpanded(!expanded)}
+        style={({ pressed }) => [styles.focusRow, pressed && styles.guidePressed]}>
+        <Text style={styles.phaseSummary}>Fokus</Text>
+        <Text style={[styles.weekKicker, styles.focusValue]}>{focusLabel}</Text>
+        <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />
+      </MotionPressable>
+      {expanded && [null, ...options].map(key => {
+        const active = selected === key;
+        const label = key ? tracks[key].label : 'Automatiskt';
+        return <MotionPressable key={key ?? 'auto'} accessibilityRole="button" accessibilityLabel={label}
+          accessibilityState={{ selected: active }} aria-selected={active} onPress={() => { onChoose(key); setExpanded(false); }}
+          style={({ pressed }) => [styles.focusRow, styles.focusOption, active && styles.focusActive, pressed && styles.guidePressed]}>
+          <Text style={active ? styles.weekKicker : styles.pathCopy}>{label}</Text>
+          {active && <Ionicons name="checkmark" size={tokens.size.iconSm} color={tokens.colors.primary} accessibilityElementsHidden />}
+        </MotionPressable>;
+      })}
     </View>}
     {track && <>
-      <Text style={styles.weekKicker}>{choice === track ? 'Ditt val' : 'Rasförslag · ' + breed} · {tracks[track].label}</Text>
+      {!selected && <Text style={styles.weekKicker}>Rasförslag · {breed} · {tracks[track].label}</Text>}
       <Text style={styles.pathCopy}>{tracks[track].tip}</Text>
     </>}
     {path.map((program, i) => {
@@ -209,12 +188,38 @@ function PersonalPath({ journey, dogName }: { journey: PersonalJourney; dogName:
   </View>;
 }
 
-function JourneyWeeks({ journey, dogName, birthDate, today, current, templates, history }: {
+function JourneyPhoto({ adult }: { adult: boolean }) {
+  const id = 'journey' + useId().replace(/[^a-zA-Z0-9]/g, '');
+  const surface = tokens.colors.destination.training.surface;
+  return <View style={styles.journeyPhoto} pointerEvents="none" testID="development-hero"
+    accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Image source={adult ? require('../../../assets/images/dog-welcome.jpg')
+      : require('../../../assets/images/development-hero-puppy-black-tan-forest-wide.jpg')} style={[styles.heroImage, !adult && styles.puppyPhoto]} />
+    <Svg style={StyleSheet.absoluteFill} width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" accessible={false}>
+      <Defs>
+        <LinearGradient id={id} x1="0%" y1="0%" x2="0%" y2="100%">
+          <Stop offset="0" stopColor={surface} stopOpacity={0} />
+          <Stop offset="0.35" stopColor={surface} stopOpacity={0.18} />
+          <Stop offset="1" stopColor={surface} />
+        </LinearGradient>
+      </Defs>
+      <Rect width="100" height="100" fill={`url(#${id})`} />
+    </Svg>
+  </View>;
+}
+
+function JourneyWeeks({ journey, dogName, birthDate, today, currentAge, current, templates, history }: {
+  currentAge: AutomaticDogAge;
   journey?: PersonalJourney; dogName: string;
   birthDate: string; today: string; current: number; templates: readonly ChecklistTemplate[]; history?: JourneyHistory;
 }) {
   const [selected, setSelected] = useState(current);
   const { start, end, prompt } = ageWeek(birthDate, selected);
+  const [ageLabelVisible, setAgeLabelVisible] = useState(true);
+  const adult = currentAge.stage === 'VUXEN';
+  const ageProgress = adult ? null : progressToAdultStage(birthDate, today);
+  const selectedAge = selected === current ? null : automaticDogAge(birthDate, start);
+  const ageLabel = (selectedAge ? 'Nu ' : '') + currentAge.label + ' · ' + formatStage(currentAge.stage);
   const waiting = Boolean(journey?.expectedArrival && journey.expectedArrival >= (selected === current ? today : start));
   const theme = weekTheme(selected, waiting);
   const past = selected < current;
@@ -225,10 +230,21 @@ function JourneyWeeks({ journey, dogName, birthDate, today, current, templates, 
   const max = current + 4;
 
   return <><View style={styles.journey} testID="journey-weeks">
+    <JourneyPhoto adult={adult} />
     <View style={styles.journeyHeading}>
       <Ionicons name="paw-outline" size={20} color={tokens.colors.primary} accessibilityElementsHidden />
       <Text style={styles.sectionTitle} accessibilityRole="header">Min hundresa</Text>
     </View>
+    {adult ? <View testID="development-age-label" style={styles.ageOverlay}>
+      <Text style={styles.ageBubbleText}>{ageLabel}</Text>
+    </View> : ageLabelVisible && <MotionPressable testID="development-age-pill" accessibilityRole="button"
+      accessibilityLabel={`Dölj åldersmarkeringen ${ageLabel}`}
+      accessibilityHint="Tryck på markören för att visa åldern igen."
+      onPress={() => setAgeLabelVisible(false)} style={styles.ageBubbleTouch}>
+      <View style={styles.ageOverlay}><Text style={styles.ageBubbleText}>{ageLabel}</Text></View>
+    </MotionPressable>}
+    {ageProgress !== null && currentAge.stage !== 'VUXEN' && <AgeTimeline progress={ageProgress} currentAge={currentAge.label}
+      stage={currentAge.stage} ageLabelVisible={ageLabelVisible} onShowAge={() => setAgeLabelVisible(true)} />}
     <View style={styles.weekNav}>
       <MotionPressable accessibilityRole="button" accessibilityLabel="Föregående vecka" disabled={!selected}
         accessibilityState={{ disabled: !selected }} onPress={() => setSelected(selected - 1)}
@@ -236,7 +252,7 @@ function JourneyWeeks({ journey, dogName, birthDate, today, current, templates, 
         <Ionicons name="chevron-back" size={20} color={tokens.colors.primary} />
       </MotionPressable>
       <View style={styles.weekCenter} accessibilityLiveRegion="polite">
-        <Text style={styles.weekTitle}>{selected === 1 ? '1 vecka' : selected + ' veckor'}</Text>
+        {selectedAge && <Text style={styles.weekTitle}>{selectedAge.label}</Text>}
         <Text style={styles.weekDate}>{formatInsightsDate(start)} – {formatInsightsDate(end, true)}</Text>
       </View>
       <MotionPressable accessibilityRole="button" accessibilityLabel="Nästa vecka" disabled={selected >= max}
@@ -339,24 +355,28 @@ const styles = StyleSheet.create({
   pathRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: tokens.colors.selectedSurface, paddingTop: tokens.spacing.md, paddingBottom: tokens.spacing.xs },
   pathCopy: { ...tokens.typography.caption, color: tokens.colors.textPrimary },
-  interests: { flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spacing.xs },
-  journey: { backgroundColor: tokens.colors.destination.training.surface, borderRadius: tokens.radius.lg, padding: tokens.layout.cardPadding, gap: tokens.spacing.sm },
+  focusMenu: { borderWidth: tokens.size.stroke, borderColor: tokens.colors.border, borderRadius: tokens.radius.md, overflow: 'hidden' },
+  focusRow: { minHeight: tokens.size.touchMin, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
+    gap: tokens.spacing.sm, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.xs },
+  focusValue: { flex: 1, textAlign: 'right' },
+  focusOption: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: tokens.colors.border },
+  focusActive: { backgroundColor: tokens.colors.selectedSurface },
+  journey: { overflow: 'hidden', backgroundColor: tokens.colors.destination.training.surface, borderRadius: tokens.radius.lg, padding: tokens.layout.cardPadding, gap: tokens.spacing.sm },
   journeyHeading: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm },
   weekNav: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   arrow: { width: tokens.size.touchMin, height: tokens.size.touchMin, borderRadius: tokens.radius.full, backgroundColor: tokens.colors.surface, alignItems: 'center', justifyContent: 'center' },
   weekCenter: { flex: 1, alignItems: 'center' },
   weekTitle: { ...tokens.typography.label, color: tokens.colors.textPrimary },
-  weekDate: { ...tokens.typography.caption, color: tokens.colors.textSecondary, textAlign: 'center' },
+  weekDate: { ...tokens.typography.caption, color: tokens.colors.textPrimary, textAlign: 'center' },
   weekFocus: { ...tokens.typography.body, color: tokens.colors.textPrimary },
   weekDetail: { gap: tokens.spacing.xs },
   weekKicker: { ...tokens.typography.caption, color: tokens.colors.primary, fontWeight: '700' },
   page: { gap: tokens.spacing.sm, paddingBottom: tokens.spacing.xl, marginHorizontal: -tokens.layout.pageInset, paddingHorizontal: tokens.layout.pageInset, backgroundColor: tokens.colors.home.canvas },
-  heroSection: { alignSelf: 'stretch' },
-  hero: { marginTop: tokens.spacing.md, position: 'relative', alignSelf: 'stretch', alignItems: 'center', justifyContent: 'center', aspectRatio: tokens.size.developmentHeroAspectRatio, borderRadius: tokens.radius.lg, overflow: 'hidden', backgroundColor: editorial.colors.moss },
-  heroImage: { position: 'absolute', width: '100%', height: '100%' },
-  ageBubbleTouch: { position: 'absolute', bottom: tokens.spacing.sm, minHeight: tokens.size.touchMin, minWidth: tokens.size.developmentAgeMarkerWidth, maxWidth: '100%', alignItems: 'center', justifyContent: 'center' },
+  journeyPhoto: { position: 'absolute', top: 0, right: 0, width: '100%', aspectRatio: tokens.size.developmentHeroAspectRatio },
+  heroImage: { ...StyleSheet.absoluteFill, opacity: 0.18 },
+  puppyPhoto: { transform: [{ scaleX: -1 }] },
+  ageBubbleTouch: { alignSelf: 'flex-start', minHeight: tokens.size.touchMin, minWidth: tokens.size.touchMin, justifyContent: 'center' },
   ageOverlay: { alignSelf: 'flex-start', minHeight: tokens.size.chipMd, paddingHorizontal: tokens.spacing.md, paddingVertical: tokens.spacing.xs, borderRadius: tokens.radius.full, alignItems: 'center', justifyContent: 'center', backgroundColor: tokens.colors.home.developmentAgeOverlay },
-  ageOverlayPosition: { position: 'absolute', left: tokens.spacing.md, bottom: tokens.spacing.md },
   markerToggle: { position: 'absolute', top: 0, alignItems: 'center', justifyContent: 'center' },
   markerToggleDot: { borderWidth: 2, borderColor: tokens.colors.home.card, backgroundColor: tokens.colors.home.greenStrong },
   ageBubbleText: { ...tokens.typography.smallCaption, fontWeight: '700', color: tokens.colors.onPrimary },

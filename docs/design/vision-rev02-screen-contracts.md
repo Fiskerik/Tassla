@@ -190,3 +190,11 @@ Frågerutan är ett avgränsat undantag från utfällning på Hem. Ett svar i ta
 ### Detaljvyer, startguide och inloggning · TASSLA-UI-23
 
 [Granskning 20 december](../tasks/dev/TASSLA-UI-23.md). Bakåtknappen ligger i en rund yta om minst 44 punkter till vänster om en vänsterställd rubrik. Mål för återgång finns i knappens tillgängliga namn. Utrymme till höger kan användas för information och uppdatering. Tassla-passets kryss behåller sin stängfunktion. Samma rubrikläge förenklar igenkänning vid byte mellan huvudflikar och fördjupning. Inloggningsbilden följer originalets proportioner. På Hem ger närmare sektioner och en kortare inbjudan till guiden plats för de fyra snabbvalen vid normal text.
+
+## Panel 1, 2 och 6 · 2026-12-23
+
+Ägarens bilder och uppdrag i HOME-TRIVIA-23 och TRAIN-CLARITY-23 ändrar tidigare detaljkrav.
+
+- Hem ersätter omröstningen i TASSLA-POLL-18 med ett lokalt quiz. Tre val ger facit, en förklaring och en källa direkt. Igår och Idag kan användas utan nätverk.
+- Utveckling låter Min hundresa börja direkt under sidtiteln. En tonad bakgrundsbild ersätter det fristående porträttet för att ge övningarna plats. Ålder och fas följer dagens datum. Vid bläddring visas även den valda veckans ålder och datum. Valp och unghund behåller tidslinjen. Fokus fälls ut i en kolumn och visar en bock vid valt alternativ.
+- Träning visar en grön bock och Klart vid bekräftat avslut. Status och tidslinje föregår förslag på nästa program. I övningen kommer sparbeskedet vid stegräknaren. Loggning och separat delmålsbekräftelse får företräde framför de mindre navigationsknapparna.

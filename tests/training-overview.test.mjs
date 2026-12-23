@@ -111,7 +111,7 @@ test('the editorial overview presents the next exercise, alternatives, and clear
   const shortcutsIndex = screen.indexOf('testID="training-program-links"');
   const pageTitleIndex = screen.indexOf('style={[styles.screenTitle, compactOverview');
   const continuationIndex = screen.indexOf('testID="training-recommended-view"');
-  const recommendationIndex = screen.indexOf('Prova något nytt');
+  const recommendationIndex = screen.indexOf('Prova något nytt', continuationIndex);
   assert.ok(pageTitleIndex >= 0 && shortcutsIndex >= 0 && continuationIndex >= 0 && pageTitleIndex < continuationIndex && continuationIndex < heroIndex && heroIndex < shortcutsIndex && shortcutsIndex < recommendationIndex,
     'the next exercise comes first, with secondary destinations before recommendations');
   assert.match(screen, /accessibilityLabel=\{overviewAccessibilityLabel\}/,

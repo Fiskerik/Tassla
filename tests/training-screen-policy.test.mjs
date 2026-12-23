@@ -114,7 +114,9 @@ test('program and active step counts ignore sessions for another dog, version or
 test('returning owners can see saved sessions separately from milestone confirmation', () => {
   assert.match(screen, /overviewJourneyView && overviewJourneyView\.loggedSessions > 0\s*\? .+journeySessionCountLabel\(overviewJourneyView\.loggedSessions\)/);
   assert.match(screen, /selectedActiveExercise && !selectedOperation && !compactExerciseStage[\s\S]*?training-step-sessions[\s\S]*?journeySessionCountLabel\(selectedJourneyView\.currentStepSessions\)/);
-  assert.equal(screen.match(/<Button label="Bekräfta delmål"/g)?.length, 2);
+  assert.equal(screen.match(/<MilestoneButton accessibilityLabel=/g)?.length, 2);
+  assert.match(screen, /milestoneButton: \{ alignSelf: 'flex-start', minHeight: tokens\.size\.touchMin/);
+  assert.match(screen, /styles\.milestoneButtonText\}>Bekräfta delmål/);
 });
 
 test('session feedback is concise and only the latest positive pass offers an explicit milestone confirmation', () => {
@@ -127,14 +129,14 @@ test('session feedback is concise and only the latest positive pass offers an ex
   assert.match(screen, /case 'record_session': return 'Träningspasset är loggat\.'/);
   assert.match(screen, /lastPassWentWell && view\.canConfirmStep/);
   assert.match(screen, /testID="training-milestone-ready"/);
-  assert.match(screen, /Bekräfta delmålet om övningens mål känns uppnått/);
+  assert.equal(screen.match(/Är övningens mål uppnått\?/g)?.length, 2);
   assert.match(screen, /if \(value\) \{\s*setSuccessMessage\(''\);\s*setProgressionMessage\(null\);/);
   assert.match(screen, /selectedStep && !feedbackPickerOpen && !selectedJourneyView\?\.journey \? <View style=\{styles\.legacySection\}/);
   assert.doesNotMatch(screen, /Spara återkopplingen för träningspasset/);
   assert.match(screen, /const selectedActiveExercise = Boolean\(selectedProgram && selectedStep && selectedJourneyView\?\.journey/);
   assert.match(screen, /const selectedSessionLogEligible = Boolean\(selectedActiveExercise && selectedProgram && selectedJourneyView/);
   assert.match(screen, /selectedJourneyView\.currentStepSessions === 0 && !selectedJourneyView\.currentStepConfirmed/,
-    'the pinned initial action does not compete with a confirmed milestone or next action');
+    'the initial logging action does not compete with a confirmed milestone or next action');
   assert.match(screen, /feedbackStageOpen = Boolean\(feedbackPickerOpen[\s\S]*?pendingProgressions\[selectedProgram\.id\]\?\.status !== 'unknown'/,
     'pending save keeps its compact stage while an unknown save exits to the exact-operation check');
   assert.match(screen, /selectedSessionRecoveryOpen = Boolean\(selectedActiveExercise && selectedOperation\?\.status === 'unknown'[\s\S]*?selectedOperation\.action\.kind === 'record_session' && selectedOperation\.action\.stepId === selectedStep\?\.id/);
@@ -144,11 +146,13 @@ test('session feedback is concise and only the latest positive pass offers an ex
     'feedback and exact-operation recovery use the existing reduced-motion-aware step transition');
   assert.match(screen, /selectedStep && !compactExerciseStage \? <TrainingInstruction/,
     'unknown record recovery stays compact so its same-operation check remains reachable');
-  assert.match(screen, /\{\(selectedSessionLogEligible \|\| feedbackStageOpen\) && selectedProgram && selectedStep \? <View style=\{styles\.feedbackFooter\}>/);
+  assert.match(screen, /\{feedbackStageOpen && selectedProgram && selectedStep \? <View style=\{styles\.feedbackFooter\}>/);
   assert.match(screen, /testID="training-exercise-page"[\s\S]*?<AppBar mode="Back"[\s\S]*?<TrainingStepTransition[\s\S]*?styles\.feedbackFooter/,
     'the page shows navigation, exercise and actions within one scroll region');
   assert.match(screen, /<Button label="Logga träningspass" accessibilityLabel=\{`Logga ett träningspass för \$\{selectedStep\.title\}`\}/);
-  assert.match(screen, /feedbackStageOpen \? <>[\s\S]*?Spara pass[\s\S]*?Avbryt[\s\S]*?: <Button label="Logga träningspass"/);
+  assert.match(screen, /feedbackStageOpen && selectedProgram && selectedStep[\s\S]*?Spara pass[\s\S]*?Avbryt/);
+  assert.match(screen, /selectedSessionLogEligible && selectedStep \? <Button label="Logga träningspass"[\s\S]*?styles\.journeyActions/);
+  assert.match(screen, /styles\.exerciseProgress[\s\S]*?<Toast visible=\{Boolean\(successMessage\)[\s\S]*?selectedStep && !compactExerciseStage \? <TrainingInstruction[\s\S]*?renderJourneyExercise\(selectedProgram/);
   assert.match(screen, /accessibilityLabel="Avbryt passloggning"/);
   assert.match(screen, /selectedStep && !compactExerciseStage \? <TrainingInstruction/);
   assert.match(screen, /!pendingProgressions\[selectedProgram\.id\] && !busyStepKey/,
@@ -183,20 +187,22 @@ test('a journey has no pause or maintenance controls and only paused journeys of
 });
 
 test('open feedback has no competing milestone or step navigation action', () => {
-  assert.match(screen, /!feedbackPickerOpen \? <View style=\{styles\.journeyActions\}>/);
+  assert.match(screen, /!feedbackPickerOpen && \(view\.canGoBack \|\| view\.canGoNext\) \? <View style=\{styles\.journeyActions\}>/);
 });
 
 test('confirmed exercise status is concise, confirmation does not duplicate a success toast, and both directions share navigation styling', () => {
-  assert.match(screen, /suggestion\?\.kind === 'advance' \? .Nästa övning ·/);
-  assert.match(screen, /suggestion\?\.kind === 'discover' \? .Prova ett nytt program ·/);
+  assert.match(screen, /view\.allMilestonesConfirmed \? 'Programmet är klart' : 'Delmål bekräftat'/);
+  assert.match(screen, /suggestion\?\.kind === 'advance' && view\.activeStepId [^\n]+Nästa ·/);
+  assert.match(screen, /testID="training-journey-timeline"[\s\S]*?completed \? <View[\s\S]*?suggestion\?\.kind === 'discover' \? renderDiscovery\(suggestion\)[\s\S]*?Visa alla program/);
+  assert.equal(screen.match(/<ProgramStatus word=\{word\} complete=\{Boolean\(journeyProgress\?\.allMilestonesConfirmed && journey\?\.state !== 'paused'\)\}/g)?.length, 2);
   assert.doesNotMatch(screen, /styles\.confirmedMilestone\}>Klart<\/Text>/);
   assert.match(screen, /accessibilityLabel=\{`Ångra färdigmarkering för \$\{selectedStep\?\.title \?\? stepId\}`\}/);
-  assert.match(screen, /styles\.undoLabel\}>Ångra<\/Text>/);
+  assert.match(screen, /styles\.undoLabel\}>Ångra delmål<\/Text>/);
   assert.match(screen, /setSuccessMessage\(action\.kind === 'confirm_step' \|\| action\.kind === 'record_session' \? '' : confirmation\)/);
   assert.match(screen, /setSuccessMessage\(action\?\.kind === 'confirm_step' \|\| action\?\.kind === 'record_session' \? '' : progressionRetrySuccessMessage\(action\)\)/);
   assert.match(screen, /journeyActions: \{ flexDirection: 'row', flexWrap: 'wrap'/);
   assert.equal(screen.match(/styles\.journeyNavAction,/g)?.length, 2);
-  assert.match(screen, /journeyNavAction: \{ flexGrow: 1, flexBasis: 140, minHeight: tokens\.size\.buttonHeight/);
+  assert.match(screen, /journeyNavAction: \{ minHeight: tokens\.size\.touchMin, minWidth: tokens\.size\.touchMin/);
   assert.match(screen, /accessibilityLabel="Backa till föregående träningssteg"[\s\S]*?styles\.journeyNavText\}>Föregående<\/Text>/);
   assert.match(screen, /accessibilityLabel="Fortsätt till nästa träningssteg"[\s\S]*?styles\.journeyNavText\}>Nästa<\/Text>/);
   assert.match(screen, /testID="training-exercise-banner"/);

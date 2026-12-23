@@ -1,6 +1,5 @@
 import journeyCatalog from '../../src/features/training/journey-programs.json';
 import { personalPrograms, type Track } from '../../src/features/training/personal-programs';
-import { parsePoll } from '../../src/features/knowledge/daily-poll';
 import phaseBundle from '../../docs/content/knowledge-phase-checklists-v1.json';
 import { CHECKLIST_TEMPLATES } from '../../src/features/knowledge/checklist-content';
 import {DailyActivityItem} from '../../src/components/ui/DailyActivityItem';
@@ -347,18 +346,6 @@ function App(){
  if(new URLSearchParams(location.search).get('feedbackProbe')==='true')return <ConfirmationFeedbackFixture/>;
  const params=new URLSearchParams(location.search);const state=params.get('state')||'ready';const firstDayMode=params.get('firstDay')==='true';const logScenario=params.get('logScenario')||'ready';const calendarScenario=params.get('calendarScenario')||'loading';const usesSplitLogFixture=['split-day','split-day-error'].includes(logScenario);const insightsPaged=['insights-paged','insights-local-older'].includes(logScenario);const insightsMany=logScenario==='insights-many';const insightsScenarios=['smart','insights','insights-sparse','insights-empty'].includes(logScenario);const reviewFixtureEnabled=process.env.EXPO_PUBLIC_TASSLA_REVIEW_CONTENT==='true';
  const [fixtureDate,setFixtureDate]=useState(today);
- const pollVotes = React.useRef(new Set<string>());
- const pollScenario = params.get('poll');
- async function requestFixturePoll(day: string, choice?: number) {
-   if (pollScenario === 'error') throw new Error('Simulated read error');
-   if (choice !== undefined && !pollVotes.current.has(day)) {
-     pollVotes.current.add(day);
-     if (pollScenario === 'uncertain') throw new Error('Simulated lost response');
-   }
-   const few = pollScenario === 'few';
-   return parsePoll({day, voted: pollVotes.current.has(day),
-     currentResults: few ? null : [8,4,3], results: few ? null : [13,8,4]});
- }
  const [motionOverlay,setMotionOverlay]=useState(false);
  Object.assign(window,{__tasslaMotionOverlay:setMotionOverlay});
  const [fixtureChecklistPlanFocus,setFixtureChecklistPlanFocus]=useState(false);
@@ -588,7 +575,7 @@ function App(){
  {page==='metrics-fixture'?<OnboardingMetricsChoice client={profileClient as never} ownerId="00000000-0000-4000-8000-000000000002" accountGeneration={1} isCurrentAccount={isFixtureAccountCurrent} hasReferral />:null}
  {page==='action-menu-contract'?<ActionMenuContractFixture/>:null}
  {page==='home'?<HomeScreen today={fixtureDate}
-  poll={{day:fixtureDate, scope:'synthetic', request:pollScenario === 'off' ? undefined : requestFixturePoll, preview:pollScenario !== 'off'}}
+  trivia={{day:fixtureDate, scope:'synthetic'}}
   history={{dogId:dog.id, events: state==='ready'?logEvents:null, hasMore:logHasMore, loadedThrough:null, training:{sessions:[],milestones:[],journeys:[]}}}
   onOpenWeek={()=>{setFixtureInsightsPeriod('week');setFixtureLogView('overview');setPage('log');}}
   quickLog={{ busy: false, mutation, onRetry: retryLogFixture, onCancel: () => setMutation(null),
