@@ -1,3 +1,5 @@
+import { WeeklyTrainingSuggestion } from '../training/WeeklyTrainingSuggestion';
+import type { WeeklyTrainingPlan } from '../training/weekly-training';
 import { EditorialImage as Image } from '../../components/ui/EditorialImage';
 import { useId, useMemo, useState } from 'react';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
@@ -34,7 +36,8 @@ type PersonalJourney = {
   programs: readonly PublishedTrainingProgram[];
   unavailable: ReadonlySet<string>;
   onChoose: (choice: Track | null) => void;
-  onOpen: (programId: string) => void;
+  plan?: WeeklyTrainingPlan | null;
+  onOpen: (programId: string, stepId?: string) => void;
 };
 
 export function DevelopmentScreen({ journey, history, dogName, birthDate, today, guides, guidesState, phaseTemplates = [], phaseState = 'loading', onRetryPhases, onBack, backLabel = 'Tillbaka till Hem', onOpenGuide, onRetryGuides }: {
@@ -144,8 +147,9 @@ function PersonalPath({ journey, dogName }: { journey: PersonalJourney; dogName:
   const selected = choice && options.includes(choice) ? choice : null;
   const track = selected ?? (automatic && options.includes(automatic) ? automatic : null);
   const focusLabel = selected ? tracks[selected].label : 'Automatiskt';
-  const path = trainingPath(programs, track, unavailable);
-  if (!path.length) return null;
+  const path = trainingPath(programs, track, unavailable)
+    .filter((program) => program.id !== journey.plan?.programId);
+  if (!path.length && !options.length) return null;
   return <View style={styles.path} testID="personal-path">
     <Text style={styles.sectionTitle} accessibilityRole="header">Träning för {dogName}</Text>
     {options.length > 0 && <View style={styles.focusMenu}>
@@ -167,10 +171,11 @@ function PersonalPath({ journey, dogName }: { journey: PersonalJourney; dogName:
         </MotionPressable>;
       })}
     </View>}
-    {track && <>
+    {track && path.length > 0 && <>
       {!selected && <Text style={styles.weekKicker}>Rasförslag · {breed} · {tracks[track].label}</Text>}
       <Text style={styles.pathCopy}>{tracks[track].tip}</Text>
     </>}
+    {!path.length && <Text style={styles.pathCopy}>Övningen för det här valet visas under Nästa träningspass.</Text>}
     {path.map((program, i) => {
       const guide = programGuide(program.id)!;
       return <MotionPressable key={program.id} accessibilityRole="button" onPress={() => onOpen(program.id)}
@@ -273,6 +278,8 @@ function JourneyWeeks({ journey, dogName, birthDate, today, currentAge, current,
         }} /> : null}
       </View>
     </ScreenTransition>
+    {!waiting && !past && selected <= current + 1 && journey?.plan &&
+      <WeeklyTrainingSuggestion plan={journey.plan} preview={future} onOpen={journey.onOpen} />}
     {selected !== current ? <Button variant="tertiary" label="Till den här veckan" accessibilityLabel="Till den här veckan"
       onPress={() => setSelected(current)} /> : null}
   </View>

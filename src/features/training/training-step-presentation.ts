@@ -1,4 +1,20 @@
 import { parseTrainingInstruction, type TrainingInstructionBlock } from './training-instruction.ts';
+import type { TrainingSessionFeedback } from './training-progression.ts';
+
+const feedbackHeadings: Record<TrainingSessionFeedback, string> = {
+  practice_more: 'Gör det lättare',
+  paused_early: 'Trygg träning',
+  worked_as_planned: 'Tecken på framsteg',
+};
+
+export function splitTrainingGuidance(blocks: TrainingInstructionBlock[], feedback: TrainingSessionFeedback | null) {
+  const start = feedback ? blocks.findIndex((block) => block.type === 'heading' && block.text === feedbackHeadings[feedback]) : -1;
+  if (start < 0) return { guidance: [], remaining: blocks };
+  let end = start + 1;
+  while (end < blocks.length && blocks[end].type !== 'heading') end++;
+  if (end === start + 1) return { guidance: [], remaining: blocks };
+  return { guidance: blocks.slice(start, end), remaining: [...blocks.slice(0, start), ...blocks.slice(end)] };
+}
 
 const handlingHelp = 'Vid ihållande oro eller svår hantering, be veterinär om vägledning.';
 const handlingSafety = 'Börja när hunden är lugn. Avbryt vid obehag och gör nästa försök lättare.';

@@ -72,8 +72,16 @@ type TrainingOption = {
   completedStepIds?: readonly string[];
 };
 
-export type TrainingFollowUp = {
-  kind: 'advance' | 'discover' | 'repeat';
+export const trainingFeedbackAction: Record<TrainingSessionFeedback, string> = {
+  worked_as_planned: 'Följ upp delmålet',
+  practice_more: 'Öva igen',
+  paused_early: 'Fortsätt i er takt',
+};
+
+export type TrainingFollowUp = (
+  | { kind: 'advance' | 'discover' | 'repeat' }
+  | { kind: 'adapt'; feedback: TrainingSessionFeedback }
+) & {
   programId: string;
   programTitle: string;
   stepId: string;
@@ -105,6 +113,7 @@ export interface TrainingProgressionPresentation {
   confirmedMilestones: number;
   allMilestonesConfirmed: boolean;
   currentStepSessions: number;
+  currentStepFeedback: TrainingSessionFeedback | null;
   currentStepConfirmed: boolean;
   canStartOrResume: boolean;
   canLogSession: boolean;
@@ -133,6 +142,23 @@ export function progressionForProgram(
   };
 }
 
+function latestStepFeedback(sessions: readonly TrainingSession[]): TrainingSessionFeedback | null {
+  let latest = -Infinity;
+  let feedback: TrainingSessionFeedback | null = null;
+  for (const session of sessions) {
+    const time = Date.parse(session.performed_at);
+    // Never infer success when two different answers cannot be ordered.
+    if (!Number.isFinite(time)) return null;
+    if (time > latest) {
+      latest = time;
+      feedback = session.feedback;
+    } else if (time === latest && feedback !== session.feedback) {
+      feedback = null;
+    }
+  }
+  return feedback && Object.hasOwn(trainingFeedbackAction, feedback) ? feedback : null;
+}
+
 export function trainingProgressionPresentation(
   workspace: TrainingProgressionWorkspace,
   programVersionId: string,
@@ -150,6 +176,7 @@ export function trainingProgressionPresentation(
       confirmedMilestones: 0,
       allMilestonesConfirmed: false,
       currentStepSessions: 0,
+      currentStepFeedback: null,
       currentStepConfirmed: false,
       canStartOrResume: steps.length > 0,
       canLogSession: false,
@@ -166,7 +193,8 @@ export function trainingProgressionPresentation(
   const confirmedStepIds = new Set(selected.milestones.filter((milestone) => stepIds.has(milestone.step_id)).map((milestone) => milestone.step_id));
   const allMilestonesConfirmed = steps.length > 0 && stepIds.size === steps.length
     && steps.every((step) => Boolean(step.id.trim()) && confirmedStepIds.has(step.id));
-  const currentStepSessions = selected.sessions.filter((session) => session.step_id === journey.active_step_id).length;
+  const stepSessions = selected.sessions.filter((session) => session.step_id === journey.active_step_id);
+  const currentStepFeedback = latestStepFeedback(stepSessions);
   const currentStepConfirmed = selected.milestones.some((milestone) => milestone.step_id === journey.active_step_id);
   const canPractice = journey.state !== 'paused' && stepIndex >= 0;
   return {
@@ -177,11 +205,12 @@ export function trainingProgressionPresentation(
     loggedSessions: selected.sessions.length,
     confirmedMilestones: confirmedStepIds.size,
     allMilestonesConfirmed,
-    currentStepSessions,
+    currentStepSessions: stepSessions.length,
+    currentStepFeedback,
     currentStepConfirmed,
     canStartOrResume: journey.state === 'paused' && stepIndex >= 0,
     canLogSession: canPractice,
-    canConfirmStep: canPractice && currentStepSessions > 0 && !currentStepConfirmed,
+    canConfirmStep: canPractice && currentStepFeedback === 'worked_as_planned' && !currentStepConfirmed,
     canRepeat: canPractice,
     canGoBack: canPractice && stepIndex > 0,
     canGoNext: canPractice && currentStepConfirmed && stepIndex < steps.length - 1,
@@ -198,11 +227,16 @@ export function trainingFollowUp(
   candidates: readonly TrainingOption[],
   unavailable: ReadonlySet<string>,
 ): TrainingFollowUp | null {
-  if (!view.canLogSession || !view.currentStepConfirmed || unavailable.has(program.id)
+  if (!view.canLogSession || unavailable.has(program.id)
     || view.journey?.program_version_id !== program.id) return null;
   const index = program.steps.findIndex((step) => step.id === view.activeStepId);
   const current = program.steps[index];
   if (!current || new Set(program.steps.map((step) => step.id)).size !== program.steps.length) return null;
+  if (!view.currentStepConfirmed) {
+    if (!view.currentStepFeedback || !current.id.trim() || !current.title.trim()) return null;
+    return { kind: 'adapt', feedback: view.currentStepFeedback, programId: program.id, programTitle: program.title,
+      stepId: current.id, stepTitle: current.title };
+  }
   const next = program.steps[index + 1];
   if (view.canGoNext && next?.id.trim() && next.title.trim()
     && !progressionForProgram(workspace, program.id).milestones.some((row) => row.step_id === next.id)) {

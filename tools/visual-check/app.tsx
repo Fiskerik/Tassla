@@ -1,3 +1,5 @@
+import { weeklyTrainingPlan } from '../../src/features/training/weekly-training';
+import { JourneyWeekScreen } from '../../src/features/home/JourneyWeekScreen';
 import journeyCatalog from '../../src/features/training/journey-programs.json';
 import { personalPrograms, type Track } from '../../src/features/training/personal-programs';
 import phaseBundle from '../../docs/content/knowledge-phase-checklists-v1.json';
@@ -184,6 +186,7 @@ const publicTrainingFixture:PublishedTrainingProgram[]=[
 function trainingScenarioFixture(scenario:string,reviewMode:boolean):PublishedTrainingProgram[]{
  if(scenario==='motion-long')return trainingScenarioFixture('unstarted',reviewMode).map((program,index)=>index===0?{...program,steps:program.steps.map((step,i)=>({...step,instruction:`## Mål\nSyntetiskt läsprov för steg ${i+1}.\n\n## Steg för steg\n${Array.from({length:12},(_,n)=>`${n+1}. Provtext för läsbarhet och scrollposition i övning ${i+1}.`).join('\n')}`}))}:program);
  if(scenario==='images'){const items=[...trainingScenarioFixture('feedback',reviewMode),...trainingScenarioFixture('recall-draft',reviewMode)];return new URLSearchParams(location.search).get('imageOrder')==='tail'?[...items.slice(2),...items.slice(0,2)]:items;}
+ if(scenario==='adaptive')return trainingScenarioFixture('journey',false).slice(-journeyCatalog.length);
  if(scenario==='journey')return [...trainingScenarioFixture('images',false), ...journeyCatalog.map(p=>({
   id:p.versionId,content_id:p.versionId.replace(/^72/,'71'),version:1,title:p.title,body:p.body,sources:p.sources,
   is_ai_generated:true,currentAgeBreedMatch:true,completedStepIds:[],completedAtByStepId:{},
@@ -419,6 +422,10 @@ function App(){
  const [developmentArticle,setDevelopmentArticle]=useState(false);
  const [phaseError,setPhaseError]=useState(params.get('phaseError')==='true');
  const [readingError,setReadingError]=useState(params.get('readingError')==='true');
+ const fixturePlan = trainingScenario==='adaptive' && progressionReadState==='ready' && !Object.keys(pendingProgressions).length
+  ? weeklyTrainingPlan({dogId:dog.id,weeks:homeAgeInWeeks(dog.birth_date,fixtureDate),history:trainingProgression,
+     summary:latestHomeTrainingSummary(trainingProgression,trainingPrograms),programs:trainingPrograms,now:Date.now()}) : null;
+ const openTrainingPlan=(programId?:string,stepId?:string)=>{setTrainingProgramFocus(programId?{programId,stepId}:null);setPage('training')};
  const main=page==='development'||(page==='knowledge'&&developmentArticle)?developmentTab(devOrigin,profileOrigin):
   ['home','log','training','knowledge'].includes(page)?page:page==='profile'||page==='profile-edit'?profileOrigin:['checklist','progress','home-training-detail','workspace-retention','start-guide'].includes(page)?'home':'more';
  const showFixtureGuide=startGuideVisible&&isMainTabDestination(page)&&!(page==='log'&&fixtureLogView==='overview')&&!(page==='knowledge'&&knowledgeDetailOpen);
@@ -563,10 +570,14 @@ function App(){
  {page==='auth-callback'?<AuthCallbackView mode={params.get('callbackScenario')==='error'?'error':params.get('callbackScenario')==='preview'?'preview':'pending'} pendingMessage={params.get('callbackScenario')==='returned'?'Vi slutför inloggningen…':'Vänta medan länken öppnas…'} onReturn={()=>go('home')}/>:null}
  </>:<AppScreen scrollKey={page==='checklist'?'checklist-flow':page==='health'?'health-flow':page==='planned'&&healthFocus?'planned-health-health-source':page} preserveScrollKey={page==='checklist'||page==='home-training-detail'?'checklist-flow':page==='health'||(page==='planned'&&healthFocus)?'health-flow':undefined} footer={<>{showFixtureGuide?<StartGuide activeTab={main} expanded={startGuideExpanded} onExpand={()=>setStartGuideExpanded(true)} onNavigate={go} onClose={()=>{setStartGuideVisible(false);setStartGuideExpanded(false);}}/>:null}<BottomNav active={main} guideHintActive={showFixtureGuide} onChange={go}/></>}>{showRoutineNotSelected?<RoutineNotSelectedNotice notice={{ownerId:'fixture-owner',accountGeneration:1,dogId:params.get('noticeDog')==='current'?dog.id:'fixture-dog',dogName:params.get('noticeDog')==='current'?dog.name:'Doos',routineId:'fixture-routine',routineName:'Morgonrutin',dateKey:'2026-11-05',timeZone:'Europe/Stockholm'}} activeDogId={dog.id} dogAvailable={params.get('noticeDog')!=='missing'} onHome={page==='home'} onOpen={page==='home'&&params.get('noticeDog')==='current'?()=>{setNoticeOpenManager(true);setPage('checklist');}:undefined} onDismiss={()=>setShowRoutineNotSelected(false)}/>:null}<MainSwipeNavigation enabled={isMainTabDestination(page)&&!(page==='knowledge'&&knowledgeDetailOpen)} onSwipe={direction=>{const destination=nextMainTabDestination(page,direction);if(destination)navigateMainTab(destination);}}><ScreenTransition transitionKey={page} direction={transitionDirection} axis="x" distance={transitionDistance} duration={transitionDuration} opacityFrom={transitionOpacityFrom}>
  {page==='workspace-retention'?<WorkspaceRetentionFixture review={reviewFixtureEnabled}/>:null}
- {page==='development'?<DevelopmentScreen journey={trainingScenario==='journey'?{
+ {page==='training-week'?<JourneyWeekScreen dog={dog} today={fixtureDate} programs={trainingPrograms}
+   history={{dogId:dog.id,events:[],hasMore:false,loadedThrough:null,training:trainingProgression}}
+   onBack={()=>setPage('home')} onOpenInsights={()=>setPage('log')} onOpenDevelopment={()=>setPage('development')}
+   trainingPlan={fixturePlan} onOpenTraining={openTrainingPlan} />:null}
+ {page==='development'?<DevelopmentScreen journey={['journey','adaptive'].includes(trainingScenario)?{
     choice,onChoose:choose,breed:'Labrador retriever',expectedArrival:params.get('expectedArrival'),unavailable:new Set(),
     programs:personalPrograms(trainingPrograms,homeAgeInWeeks(dog.birth_date,fixtureDate),'Labrador retriever',choice,false),
-    onOpen:programId=>{setTrainingProgramFocus({programId});setPage('training')},
+    plan:fixturePlan,onOpen:openTrainingPlan,
   }:undefined} history={{dogId:dog.id, events:state==='ready'?logEvents:null,hasMore:logHasMore,loadedThrough:null,training:null}} dogName={dog.name} birthDate={dog.birth_date} today={fixtureDate} guides={empty?[]:content.filter(row=>row.contentType==='article'||row.contentType==='guide').slice(0,2)}
   guidesState={readingError?'error':'ready'} phaseTemplates={phaseVisualFixture} phaseState={phaseError?'error':'ready'}
   backLabel={devOrigin==='profile'?'Tillbaka till Hundprofil':devOrigin==='more'?'Tillbaka till Mer':'Tillbaka till Hem'}
@@ -575,6 +586,7 @@ function App(){
  {page==='metrics-fixture'?<OnboardingMetricsChoice client={profileClient as never} ownerId="00000000-0000-4000-8000-000000000002" accountGeneration={1} isCurrentAccount={isFixtureAccountCurrent} hasReferral />:null}
  {page==='action-menu-contract'?<ActionMenuContractFixture/>:null}
  {page==='home'?<HomeScreen today={fixtureDate}
+  onJourney={trainingScenario==='adaptive'?()=>setPage('training-week'):undefined}
   trivia={{day:fixtureDate, scope:'synthetic'}}
   history={{dogId:dog.id, events: state==='ready'?logEvents:null, hasMore:logHasMore, loadedThrough:null, training:{sessions:[],milestones:[],journeys:[]}}}
   onOpenWeek={()=>{setFixtureInsightsPeriod('week');setFixtureLogView('overview');setPage('log');}}

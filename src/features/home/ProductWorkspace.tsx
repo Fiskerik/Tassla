@@ -163,6 +163,7 @@ import { BetaInfoScreen } from '../account/BetaInfoScreen';
 import { MemoryAlbum } from './MemoryAlbum';
 import { personalPrograms, type Track } from '../training/personal-programs';
 import { validCalendarDate } from '../../content/article-targeting';
+import { weeklyTrainingPlan } from '../training/weekly-training';
 import { JourneyWeekScreen } from './JourneyWeekScreen';
 import { FamilyScreen } from '../family/FamilyScreen';
 import { MoreScreen } from '../more/MoreScreen';
@@ -1886,6 +1887,17 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   ]);
   const trainingProgressionSummary = visibleTrainingState === 'ready' && training.progressionState === 'ready'
     ? latestHomeTrainingSummary(training.progression, rankedPrograms, unavailableSuggestionVersions, age !== null && !waitingForDog) : null;
+  const trainingPlan = (weekOpen || page === 'development') && !waitingForDog && !busyStepKey && !trainingError
+    ? weeklyTrainingPlan({ dogId: dog.id, weeks: age, summary: trainingProgressionSummary,
+      history: journeyHistory.training, programs: rankedPrograms, now: new Date().getTime() }) : null;
+
+  function openWeeklyTraining(programId?: string, stepId?: string) {
+    if (currentSelectionKeyRef.current !== currentSelectionKey || (programId && unavailableSuggestionVersions.has(programId))) return;
+    if (programId) setTrainingProgramFocus({ scope: currentSelectionKey, programId, stepId });
+    setWeekOpen(false);
+    navigateMainTab('training');
+  }
+
   const nextTrainingSuggestion = selectNextHomeTraining(rankedPrograms, unavailableSuggestionVersions);
   const dailyTrainingOptionsState = dailyTrainingForView?.progressionState === 'ready' && Object.keys(progressionPendingByVersion).length === 0 ? 'ready' : 'error';
   const dailyTrainingOptions: HomeDailyTrainingOption[] = dailyStateForView === 'ready' && dailyDateKey && dailyTrainingForView
@@ -3808,7 +3820,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
           onOpenDevelopment={() => {
             setWeekOpen(false); setDevelopmentFocus({ selectionKey: currentSelectionKey, returnPage: 'home' });
             setPage('development');
-          }} onOpenTraining={() => { setWeekOpen(false); navigateMainTab('training'); }}
+          }} trainingPlan={trainingPlan} onOpenTraining={openWeeklyTraining}
           memories={<MemoryAlbum key={currentSelectionKey} client={client} dogId={dog.id} />} />
       </AppScreen>
     </Modal>}
@@ -4036,11 +4048,8 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
             row.program_version_id, rankedPrograms.find((p) => p.id === row.program_version_id)?.steps ?? []).allMilestonesConfirmed)
           .map((row) => row.program_version_id)]),
         onChoose: (choice) => setTrainingChoices((prev) => ({ ...prev, [currentTrainingOwnerDogScope]: choice })),
-        onOpen: (programId) => {
-          if (currentSelectionKeyRef.current !== currentSelectionKey || unavailableSuggestionVersions.has(programId)) return;
-          setTrainingProgramFocus({ scope: currentSelectionKey, programId });
-          navigateMainTab('training');
-        },
+        plan: trainingPlan,
+        onOpen: openWeeklyTraining,
       }}
       key={currentSelectionKey}
       client={client}

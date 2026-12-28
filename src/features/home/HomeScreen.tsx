@@ -30,7 +30,7 @@ import { latestHomeReflection, type TrainingReflection } from './home-reflection
 import { DailyActivityManagerSheet } from './DailyActivityManagerSheet';
 import { firstDayRoutineItemId } from './routine-first-day';
 import type { RoutineDraft, RoutineDraftConflict, RoutineDraftRecovery } from './daily-activity-recovery';
-import { homeTrainingJourneyDisplay, type HomeTrainingProgressionSummary, type PendingTrainingProgression } from '../training/training-progression';
+import { homeTrainingJourneyDisplay, trainingFeedbackAction, type HomeTrainingProgressionSummary, type PendingTrainingProgression } from '../training/training-progression';
 
 import type { HomeDailyTrainingOption } from './daily-training-options';
 
@@ -186,6 +186,7 @@ export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, triv
     ? trainingJourneyDisplay.summary : null;
   const followUp = compactJourney?.followUp;
   const trainingAction = followUp?.kind === 'advance' ? 'Nästa övning' : followUp?.kind === 'discover' ? 'Prova ett nytt program'
+    : followUp?.kind === 'adapt' ? trainingFeedbackAction[followUp.feedback]
     : followUp?.kind === 'repeat' ? 'Öva igen' : 'Fortsätt träna';
   const pausedJourney = trainingJourneyDisplay.summary?.journey.state === 'paused'
     && !trainingJourneyDisplay.pending && trainingJourneyDisplay.summary.programTitle && onOpenTrainingJourney

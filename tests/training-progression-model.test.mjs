@@ -192,3 +192,71 @@ test('a confirmed step suggests exactly one transition, then a fresh matched pro
   workspace.milestones.pop();
   assert.equal(action(), null);
 });
+
+const adaptiveProgram = { id: versionA, title: 'Program', steps: [
+  { id: journeyA.active_step_id, title: 'Aktiv' }, { id: 'later', title: 'Senare' },
+] };
+const positive = { id: 'positive', dog_id: dogId, journey_id: journeyA.id, program_version_id: versionA,
+  step_id: journeyA.active_step_id, feedback: 'worked_as_planned', performed_at: '2026-10-24T13:00:00+02:00' };
+
+test('only the latest saved answer for this exact exercise drives both entrances and the manual prompt', () => {
+  for (const [feedback, label] of [['practice_more', 'Öva igen'], ['paused_early', 'Fortsätt i er takt'],
+    ['worked_as_planned', 'Följ upp delmålet']]) {
+    const latest = { ...positive, id: 'latest', feedback, performed_at: '2026-10-24T11:01:00Z' };
+    const other = [{ dog_id: 'other' }, { journey_id: 'other' }, { program_version_id: versionB }, { step_id: 'later' }]
+      .map((fields) => ({ ...positive, ...fields, feedback: 'paused_early', performed_at: '2026-10-24T15:00:00Z' }));
+    const workspace = { journeys: [journeyA], sessions: Object.freeze([latest, ...other, positive]), milestones: [] };
+    const view = model.trainingProgressionPresentation(workspace, versionA, adaptiveProgram.steps);
+    const home = model.latestHomeTrainingSummary(workspace, [adaptiveProgram]);
+    assert.deepEqual(home.followUp, model.trainingFollowUp(workspace, adaptiveProgram, view, [], new Set()));
+    assert.equal(home.followUp.kind, 'adapt');
+    assert.equal(home.followUp.stepId, journeyA.active_step_id);
+    assert.equal(home.followUp.feedback, feedback);
+    assert.equal(model.trainingFeedbackAction[home.followUp.feedback], label);
+    assert.equal(view.currentStepSessions, 2);
+    assert.equal(view.canConfirmStep, feedback === 'worked_as_planned');
+    assert.equal(view.canGoNext, false);
+    assert.equal(view.currentStepConfirmed, false);
+    assert.equal(model.latestHomeTrainingSummary(workspace, [adaptiveProgram], new Set([versionA])).followUp, null);
+  }
+});
+
+test('ambiguous answers and paused journeys offer no adaptive action, confirmed milestones retain priority', () => {
+  const other = { ...positive, id: 'other', feedback: 'practice_more' };
+  const workspace = { journeys: [journeyA], sessions: [], milestones: [] };
+  const suggestion = () => model.latestHomeTrainingSummary(workspace, [adaptiveProgram]).followUp;
+  for (const sessions of [[], [positive, other], [other, positive], [positive, { ...other, performed_at: 'invalid' }],
+    [{ ...other, feedback: 'unknown' }]]) {
+    workspace.sessions = sessions;
+    assert.equal(suggestion(), null);
+    assert.equal(model.trainingProgressionPresentation(workspace, versionA, adaptiveProgram.steps).canConfirmStep, false);
+  }
+  workspace.sessions = [other];
+  workspace.journeys = [{ ...journeyA, state: 'paused' }];
+  assert.equal(suggestion(), null);
+  workspace.journeys = [journeyA];
+  workspace.milestones = [{ journey_id: journeyA.id, dog_id: dogId, program_version_id: versionA, step_id: journeyA.active_step_id }];
+  assert.equal(suggestion().kind, 'advance');
+});
+
+test('priority guidance preserves the entire section once, with a fallback for missing or empty headings', async () => {
+  const { splitTrainingGuidance, presentTrainingInstruction } = await import('../src/features/training/training-step-presentation.ts');
+  const blocks = presentTrainingInstruction('Test', `## Du behöver
+Start
+## Gör det lättare
+Ett
+
+1. Två
+2. Tre
+## Trygg träning
+Stopp
+## Tecken på framsteg`).blocks;
+  const { guidance, remaining } = splitTrainingGuidance(Object.freeze(blocks), 'practice_more');
+  assert.deepEqual(guidance, blocks.slice(2, 5));
+  assert.deepEqual(remaining, [...blocks.slice(0, 2), ...blocks.slice(5)]);
+  assert.deepEqual(splitTrainingGuidance(blocks, 'paused_early').guidance, blocks.slice(5, 7));
+  for (const feedback of ['worked_as_planned', null]) {
+    assert.deepEqual(splitTrainingGuidance(blocks, feedback), { guidance: [], remaining: blocks });
+  }
+  assert.deepEqual(splitTrainingGuidance(remaining, 'practice_more'), { guidance: [], remaining });
+});

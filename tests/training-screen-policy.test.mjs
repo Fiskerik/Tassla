@@ -127,7 +127,9 @@ test('session feedback is concise and only the latest positive pass offers an ex
   assert.match(screen, /Spara pass/);
   assert.match(screen, /progressionMessage\?\.programId === program\.id \? <Text accessibilityLiveRegion="polite" style=\{styles\.progressionMessage\}/);
   assert.match(screen, /case 'record_session': return 'Träningspasset är loggat\.'/);
-  assert.match(screen, /lastPassWentWell && view\.canConfirmStep/);
+  assert.match(screen, /view\.canConfirmStep && !pendingOperation \? <View style=\{styles\.milestonePrompt\}/);
+  assert.match(screen, /view\.activeStepId === savedSession\.stepId && view\.canConfirmStep/);
+  assert.match(screen, /current\.activeStepId !== savedSession\.stepId \|\| !current\.canConfirmStep/);
   assert.match(screen, /testID="training-milestone-ready"/);
   assert.equal(screen.match(/Är övningens mål uppnått\?/g)?.length, 2);
   assert.match(screen, /if \(value\) \{\s*setSuccessMessage\(''\);\s*setProgressionMessage\(null\);/);
@@ -179,7 +181,7 @@ test('session feedback is concise and only the latest positive pass offers an ex
 
 test('a journey has no pause or maintenance controls and only paused journeys offer resume', () => {
   assert.match(screen, /view\.canStartOrResume \? <>[\s\S]*?Återupptas vid: \{view\.activeStepTitle\}\.[\s\S]*?<Button label="Fortsätt med nästa övning"/);
-  assert.match(screen, /journeyView\?\.journey && !journeyView\.canLogSession \? 'Visa övning' : repeat \? 'Öva igen' : 'Öva nu'/);
+  assert.match(screen, /journeyView\?\.journey && !journeyView\.canLogSession \? 'Visa övning' : repeat \? repeatLabel : 'Öva nu'/);
   assert.doesNotMatch(screen, /label="Pausa träningsresan"/);
   assert.doesNotMatch(screen, /label="Sätt träningsresan i underhåll"/);
   assert.doesNotMatch(screen, /label="Pausa"/);

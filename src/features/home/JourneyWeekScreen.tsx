@@ -1,3 +1,5 @@
+import { WeeklyTrainingSuggestion } from '../training/WeeklyTrainingSuggestion';
+import type { WeeklyTrainingPlan } from '../training/weekly-training';
 import { useState, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { OwnedDog } from '../../data/app-data';
@@ -18,10 +20,11 @@ const checkIns = [
 ];
 
 export function JourneyWeekScreen({ dog, today, history, programs, onBack, onOpenInsights, onOpenDevelopment,
-  onOpenTraining, memories }: {
+  onOpenTraining, trainingPlan, memories }: {
   dog: OwnedDog; today: string; history: JourneyHistory; programs: readonly PublishedTrainingProgram[];
   onBack: () => void; onOpenInsights: () => void; onOpenDevelopment: () => void;
-  onOpenTraining: () => void; memories?: ReactNode;
+  trainingPlan?: WeeklyTrainingPlan | null;
+  onOpenTraining: (programId?: string, stepId?: string) => void; memories?: ReactNode;
 }) {
   const [mood, setMood] = useState<number | null>(null);
   const focus = dayFocus(dog, today);
@@ -47,6 +50,7 @@ export function JourneyWeekScreen({ dog, today, history, programs, onBack, onOpe
         <Text style={s.body}>{theme.action}</Text>
       </>}
       <QuietButton title="Se utvecklingen" onPress={onOpenDevelopment} />
+      {trainingPlan && <WeeklyTrainingSuggestion plan={trainingPlan} onOpen={onOpenTraining} />}
     </View>
     <View style={s.card}>
       <Text style={s.caption}>{week.period}</Text>
@@ -65,7 +69,7 @@ export function JourneyWeekScreen({ dog, today, history, programs, onBack, onOpe
         <Text style={s.body}>{insight.summary}</Text>
       </View>}
       <PrimaryButton title="Öppna veckans insikter" onPress={onOpenInsights} />
-      <QuietButton title="Gå till träningen" onPress={onOpenTraining} />
+      {!trainingPlan && <QuietButton title="Gå till träningen" onPress={() => onOpenTraining()} />}
     </View>
     <View style={s.card}>
       <Text accessibilityRole="header" style={s.heading}>Hur känns vardagen idag?</Text>
