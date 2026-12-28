@@ -381,12 +381,12 @@ export function HomeScreen({ dog, history, onOpenWeek, onJourney, quickLog, triv
       </View>
     </View>}
 
-    {onJourney && <MotionPressable accessibilityRole="button" accessibilityLabel={(theme?.title ?? focus.title) + '. ' + (theme?.action ?? focus.prompt) + '. Öppna vår vecka och minnen'}
+    {onJourney && <MotionPressable accessibilityRole="button" accessibilityLabel={(theme?.title ?? focus.title) + '. ' + (theme?.action ?? focus.prompt) + '. Öppna veckorapport och minnen'}
       onPress={onJourney} style={styles.dayFocus}>
       <View style={styles.greeting}>
         <Text style={styles.focusTitle}>{theme?.title ?? focus.title} · {focus.stage}</Text>
         <Text style={styles.body}>{theme?.action ?? focus.prompt}</Text>
-        <Text style={styles.focusLink}>Vår vecka och minnen</Text>
+        <Text style={styles.focusLink}>Veckorapport och minnen</Text>
       </View>
       <Ionicons name="chevron-forward" size={tokens.size.iconSm} color={tokens.colors.primary} />
     </MotionPressable>}

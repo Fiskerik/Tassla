@@ -164,6 +164,7 @@ import { MemoryAlbum } from './MemoryAlbum';
 import { personalPrograms, type Track } from '../training/personal-programs';
 import { validCalendarDate } from '../../content/article-targeting';
 import { weeklyTrainingPlan } from '../training/weekly-training';
+import { reportTrainingGoal } from './weekly-report';
 import { JourneyWeekScreen } from './JourneyWeekScreen';
 import { FamilyScreen } from '../family/FamilyScreen';
 import { MoreScreen } from '../more/MoreScreen';
@@ -1899,6 +1900,10 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   }
 
   const nextTrainingSuggestion = selectNextHomeTraining(rankedPrograms, unavailableSuggestionVersions);
+  const reportPlan = trainingPlan ?? (weekOpen && !waitingForDog && !busyStepKey && !trainingError
+    ? reportTrainingGoal({ dogId: dog.id, history: journeyHistory.training, programs: rankedPrograms,
+      summary: trainingProgressionSummary, blocked: unavailableSuggestionVersions, suggestion: nextTrainingSuggestion })
+    : null);
   const dailyTrainingOptionsState = dailyTrainingForView?.progressionState === 'ready' && Object.keys(progressionPendingByVersion).length === 0 ? 'ready' : 'error';
   const dailyTrainingOptions: HomeDailyTrainingOption[] = dailyStateForView === 'ready' && dailyDateKey && dailyTrainingForView
     ? buildDailyTrainingOptions(dog.id, dailyTrainingForView.programs, dailyTrainingForView.progression,
@@ -3816,11 +3821,13 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       <AppScreen>
         <JourneyWeekScreen key={currentSelectionKey} dog={dog} history={journeyHistory} today={homeToday}
           programs={visibleTrainingState === 'ready' ? training.programs : []} onBack={() => setWeekOpen(false)}
+          onOpenLog={() => { setWeekOpen(false); navigateMainTab('log'); changeLogView('today'); }}
           onOpenInsights={() => { setWeekOpen(false); navigateMainTab('log'); changeInsightsPeriod('week'); changeLogView('overview'); }}
           onOpenDevelopment={() => {
             setWeekOpen(false); setDevelopmentFocus({ selectionKey: currentSelectionKey, returnPage: 'home' });
             setPage('development');
-          }} trainingPlan={trainingPlan} onOpenTraining={openWeeklyTraining}
+          }} trainingPlan={reportPlan} onOpenTraining={openWeeklyTraining}
+          loadingMore={loadingMore} loadMoreError={loadMoreError} onLoadMore={() => { void loadMoreEvents(); }}
           memories={<MemoryAlbum key={currentSelectionKey} client={client} dogId={dog.id} />} />
       </AppScreen>
     </Modal>}
@@ -3921,11 +3928,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
     if (page === 'home') return <HomeScreen
       onJourney={() => setWeekOpen(true)}
       history={journeyHistory}
-      onOpenWeek={() => {
-        navigateMainTab('log');
-        changeInsightsPeriod('week');
-        changeLogView('overview');
-      }}
+      onOpenWeek={() => setWeekOpen(true)}
       quickLog={{ onAdd: addEvent, busy: logBusy, mutation: quickLogMutation, onRetry: retryLogMutation,
         onCancel: cancelLogMutation, onUndo: (id) => { void undoQuickLog(id); } }}
       trivia={session?.user.id ? {

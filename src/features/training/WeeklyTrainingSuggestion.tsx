@@ -7,10 +7,11 @@ import type { WeeklyTrainingPlan } from './weekly-training';
 type Props = {
   plan: WeeklyTrainingPlan;
   preview?: boolean;
+  hideReason?: boolean;
   onOpen: (programId: string, stepId?: string) => void;
 };
 
-export function WeeklyTrainingSuggestion({ plan, preview, onOpen }: Props) {
+export function WeeklyTrainingSuggestion({ plan, preview, hideReason, onOpen }: Props) {
   if (preview && !plan.preview) return null;
   return <View style={styles.section} testID={preview ? 'training-week-preview' : 'training-week-plan'}>
     <View style={styles.heading}>
@@ -18,7 +19,7 @@ export function WeeklyTrainingSuggestion({ plan, preview, onOpen }: Props) {
       <Text style={styles.label}>{preview ? 'Träning nästa vecka' : 'Nästa träningspass'}</Text>
     </View>
     <Text accessibilityRole="header" style={styles.title}>{plan.title}</Text>
-    <Text style={styles.detail}>{preview ? plan.preview : plan.reason}</Text>
+    {(preview || !hideReason) && <Text style={styles.detail}>{preview ? plan.preview : plan.reason}</Text>}
     {!preview && plan.guidance && <View style={styles.guidance}>
       <Text style={styles.label}>{plan.guidance.label}</Text>
       <Text style={styles.advice}>{plan.guidance.text}</Text>

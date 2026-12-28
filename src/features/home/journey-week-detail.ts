@@ -75,49 +75,66 @@ export function dayFocus(dog: Profile, today: string) {
   return base;
 }
 
-// Compare the same finished weekdays only. Sparse logging cannot support a comparison.
-function walkComparison(history: JourneyHistory, monday: string, today: string, now: number) {
-  if (!history.events || today < shiftLocalDateKey(monday, 2)) return null;
+// Compare only completed local days with entries in both periods. Counts refer to logs.
+const routines = [
+  ['walk', 'Promenader'], ['food', 'Måltider'], ['sleep', 'Sömnmarkeringar'],
+] as const;
+
+function routineComparisons(history: JourneyHistory, monday: string, lastDay: string, now: number) {
+  const events = history.events;
+  if (!events || lastDay <= monday) return [];
   const previous = shiftLocalDateKey(monday, -7);
-  const yesterday = shiftLocalDateKey(today, -1);
-  const previousEnd = shiftLocalDateKey(yesterday, -7);
-  const currentDays = weekHighlights(history, monday, yesterday, now).dailyLogs;
+  const previousEnd = shiftLocalDateKey(lastDay, -7);
+  const currentDays = weekHighlights(history, monday, lastDay, now).dailyLogs;
   const previousDays = weekHighlights(history, previous, previousEnd, now).dailyLogs;
-  if (!currentDays?.every(Boolean) || !previousDays?.every(Boolean)) return null;
-  const currentWalks = new Set<string>();
-  const previousWalks = new Set<string>();
-  for (const event of history.events) {
-    if (event.type !== 'walk' || event.dogId !== history.dogId || !(Date.parse(event.occurredAt) <= now)) continue;
-    const date = localDateTimeParts(event.occurredAt).date;
-    if (date >= monday && date <= yesterday) currentWalks.add(event.id);
-    if (date >= previous && date <= previousEnd) previousWalks.add(event.id);
-  }
-  if (!currentWalks.size || !previousWalks.size) return null;
-  const through = ['mån', 'tis', 'ons', 'tors', 'fre', 'lör'][currentDays.length - 1];
-  return { period: 'Mån–' + through, current: currentWalks.size, previous: previousWalks.size };
+  if (!currentDays?.every(Boolean) || !previousDays?.every(Boolean)) return [];
+  const through = ['mån', 'tis', 'ons', 'tors', 'fre', 'lör', 'sön'][currentDays.length - 1];
+  return routines.flatMap(([type, label]) => {
+    const current = new Set<string>();
+    const prior = new Set<string>();
+    for (const event of events) {
+      if (event.type !== type || event.dogId !== history.dogId || !(Date.parse(event.occurredAt) <= now)) continue;
+      const date = localDateTimeParts(event.occurredAt).date;
+      if (date >= monday && date <= lastDay) current.add(event.id);
+      if (date >= previous && date <= previousEnd) prior.add(event.id);
+    }
+    if (!current.size || !prior.size) return [];
+    return [{ type, label, period: 'Mån–' + through, current: current.size, previous: prior.size }];
+  });
 }
 
 export function journeyWeekDetail(dogId: string, today: string, history: JourneyHistory,
-  programs: readonly PublishedTrainingProgram[], now: number) {
-  const monday = mondayOf(today);
-  const period = monday === today ? formatInsightsDate(today) : formatInsightsDate(monday) + ' – ' + formatInsightsDate(today);
-  const scoped = history.dogId === dogId ? history : { ...history, events: null, training: null };
-  const week = weekHighlights(scoped, monday, today, now);
+  programs: readonly PublishedTrainingProgram[], now: number, previous = false) {
+  const start = shiftLocalDateKey(mondayOf(today), previous ? -7 : 0);
+  const end = previous ? shiftLocalDateKey(start, 6) : today;
+  const lastComplete = previous ? end : shiftLocalDateKey(end, -1);
+  const period = (start === end ? '' : formatInsightsDate(start, start.slice(0,4) !== end.slice(0,4)) + ' – ') + formatInsightsDate(end, true);
+  const sameDog = history.dogId === dogId;
+  const source = sameDog ? history.training : null;
   const inWeek = (timestamp: string) => {
     if (!(Date.parse(timestamp) <= now)) return false;
     const date = localDateTimeParts(timestamp).date;
-    return date >= monday && date <= today;
+    return date >= start && date <= end;
   };
-  const training = scoped.training ? latestTrainingReflection({
-    journeys: scoped.training.journeys,
-    sessions: scoped.training.sessions.filter((item) => inWeek(item.performed_at)),
-    milestones: scoped.training.milestones.filter((item) => inWeek(item.confirmed_at)),
-  }, programs, dogId, new Set(), new Date(now)) : null;
+  const belongs = (row: { dog_id: string; journey_id: string; program_version_id: string }) =>
+    row.dog_id === dogId && source?.journeys.some(journey => journey.id === row.journey_id
+      && journey.dog_id === dogId && journey.program_version_id === row.program_version_id);
+  const training = source ? {
+    journeys: source.journeys,
+    sessions: [...new Map(source.sessions.filter(row => belongs(row) && inWeek(row.performed_at)).map(row => [row.id, row])).values()],
+    milestones: [...new Map(source.milestones.filter(row => belongs(row) && inWeek(row.confirmed_at)).map(row => [row.id, row])).values()],
+  } : null;
+  const scoped = { ...history, training, events: sameDog && history.events
+    ? history.events.filter(row => row.dogId === dogId && row.origin !== 'example') : null };
+  const week = weekHighlights(scoped, start, end, now);
+  const reflection = training ? latestTrainingReflection(training, programs, dogId, new Set(), new Date(now)) : null;
+  const changes = week.logComplete ? routineComparisons(scoped, start, lastComplete, now) : [];
   return {
-    period, loggedDays: week.dailyLogs?.filter(Boolean).length ?? null,
+    period, start, end, loggedDays: week.dailyLogs?.filter(Boolean).length ?? null,
     logCount: week.logCount, walkHighlight: week.walkHighlight,
-    comparison: week.logComplete ? walkComparison(scoped, monday, today, now) : null,
+    changes, comparison: changes.find(item => item.type === 'walk') ?? null,
+    sessions: training?.sessions.length ?? null, milestones: training?.milestones.length ?? null,
     trainingSummary: week.trainingComplete ? week.trainingSummary : null,
-    training: training && { kind: training.kind, label: training.label, date: training.date },
+    training: reflection && { kind: reflection.kind, label: reflection.label, date: reflection.date },
   };
 }

@@ -29,7 +29,7 @@ export function HomeWeek({ week, name, evening, showWalk, pending, onPress }: {
   const chartLabel = hasChart ? 'Loggningar per dag. ' + counts.map((count, i) => days[i] + ' ' + count).join(', ') : '';
   const caption = hasChart && week.trainingSummary ? week.trainingSummary : detail;
   return <MotionPressable testID="home-week" accessibilityRole="button"
-    accessibilityLabel={[title, summary, detail, chartLabel, 'Öppna veckans insikter'].filter(Boolean).join('. ')}
+    accessibilityLabel={[title, summary, detail, chartLabel, 'Öppna veckorapporten'].filter(Boolean).join('. ')}
     onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]}>
     <View style={[styles.hero, { backgroundColor: evening ? weekLandscape.evening.sky : weekLandscape.day.sky }]}>
       <View style={styles.landscape} pointerEvents="none" testID={evening ? 'home-week-evening' : 'home-week-day'}>
@@ -40,7 +40,7 @@ export function HomeWeek({ week, name, evening, showWalk, pending, onPress }: {
           {longName ? 'Din vecka med\n' : 'Din vecka\nmed '}{name}
         </Text>
         <View style={styles.link}>
-          <Text style={[styles.linkText, { color: linkColor }]}>Se insikter</Text>
+          <Text style={[styles.linkText, { color: linkColor }]}>Se rapport</Text>
           <Ionicons name="arrow-forward" size={tokens.size.iconSm} color={linkColor} accessibilityElementsHidden />
         </View>
       </View>

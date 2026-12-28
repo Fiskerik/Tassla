@@ -52,6 +52,7 @@ with sync_playwright() as pw:
         page.screenshot(path=out / f'guide-fit-{width}.png')
         button('Hoppa över guiden').click()
         page.get_by_test_id('home-week').click()
+        button('Se veckans insikter').click()
         check_back('Insikter').click()
         header('Logga')
 

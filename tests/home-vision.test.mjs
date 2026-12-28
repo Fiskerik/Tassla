@@ -189,7 +189,7 @@ test('the weekly illustration follows the greeting and keeps one action and a re
   assert.match(card, /'Din vecka med ' \+ name/);
   assert.equal(card.match(/<MotionPressable /g)?.length, 1);
   assert.match(card, /<WeekLandscape evening=\{evening\}/);
-  assert.match(card, /accessibilityLabel=\{\[title, summary, detail, chartLabel, 'Öppna veckans insikter'\]/);
+  assert.match(card, /accessibilityLabel=\{\[title, summary, detail, chartLabel, 'Öppna veckorapporten'\]/);
   assert.match(card, /const counts = pending \? null : week.dailyLogs/);
   assert.match(card, /counts !== null && peak > 0/);
   assert.doesNotMatch(card, /Vår vecka|numberOfLines|allowFontScaling=\{false\}/);

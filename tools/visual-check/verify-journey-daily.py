@@ -100,6 +100,7 @@ with sync_playwright() as pw:
         assert by_id('home-week').bounding_box()['y'] < by_id('home-toggle-tasks').bounding_box()['y']
         capture('week')
         by_id('home-week').click()
+        button('Se veckans insikter').click()
         expect(page.get_by_text('Insikter', exact=True).first).to_be_visible()
         capture('insights')
 

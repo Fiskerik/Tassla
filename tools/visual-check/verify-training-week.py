@@ -34,7 +34,7 @@ with sync_playwright() as pw:
             button('Spara träningspass').click()
             expect(tid('training-saved-session')).to_be_visible()
             page.get_by_role('tab',name='Hem',exact=True).click()
-            page.get_by_role('button',name=re.compile('Öppna vår vecka och minnen')).click()
+            page.get_by_role('button',name=re.compile('Öppna veckorapport och minnen')).click()
             plan = tid('training-week-plan')
             expect(plan).to_contain_text(advice)
             capture(key+'-week',plan)

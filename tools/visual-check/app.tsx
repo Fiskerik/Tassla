@@ -422,6 +422,17 @@ function App(){
  const [developmentArticle,setDevelopmentArticle]=useState(false);
  const [phaseError,setPhaseError]=useState(params.get('phaseError')==='true');
  const [readingError,setReadingError]=useState(params.get('readingError')==='true');
+ const reportDemo=params.get('reportDemo');
+ const reportRows=reportDemo==='full'?Array.from({length:18},(_,i)=>{
+   const date=shiftFixtureDate(fixtureDate,-i);
+   const item=(n:number,type:LogEventType)=>logEvent('report-'+i+'-'+n,date,n*60,type,'PRIVATE-NOTE');
+   return [item(7,'food'),item(9,'walk'),item(11,'sleep'),...(i<4?[item(12,'walk')]:[]),...(i>6?[item(13,'food')]:[])];
+ }).flat():[];
+ const reportTraining=reportDemo==='full'?initialProgressionFixture('confirmed',trainingPrograms):trainingProgression;
+ if(reportDemo==='full'){
+   reportTraining.sessions[0].performed_at=fixtureDate+'T09:30:00';
+   reportTraining.milestones[0].confirmed_at=fixtureDate+'T09:45:00';
+ }
  const fixturePlan = trainingScenario==='adaptive' && progressionReadState==='ready' && !Object.keys(pendingProgressions).length
   ? weeklyTrainingPlan({dogId:dog.id,weeks:homeAgeInWeeks(dog.birth_date,fixtureDate),history:trainingProgression,
      summary:latestHomeTrainingSummary(trainingProgression,trainingPrograms),programs:trainingPrograms,now:Date.now()}) : null;
@@ -568,12 +579,15 @@ function App(){
  {page==='sign-in'?<SignInScreenView cancelGoogleSignIn={()=>setGooglePending(false)} googlePending={googlePending} sendMagicLink={async()=>params.get('signinScenario')!=='magic-error'} signInWithGoogle={async()=>{if(params.get('signinScenario')==='google-error')return false;setGooglePending(true);return true;}} signOutWarning={params.get('signinScenario')==='signout-warning'?'Du är utloggad på den här enheten. Servern kunde inte bekräfta att sessionen har återkallats.':null} status={params.get('signinScenario')==='unavailable'?'unavailable':'signedOut'}/>:null}
  {page==='profile-create'?<ProfileScreen client={profileClient as never} ownerId="00000000-0000-4000-8000-000000000002" accountGeneration={1} isCurrentAccount={isFixtureAccountCurrent} onCreated={()=>{setPage('home');setStartGuideVisible(true);}} mode={params.get('profileMode')==='add'?'add':'initial'} onCancel={()=>setPage('home')}/>:null}
  {page==='auth-callback'?<AuthCallbackView mode={params.get('callbackScenario')==='error'?'error':params.get('callbackScenario')==='preview'?'preview':'pending'} pendingMessage={params.get('callbackScenario')==='returned'?'Vi slutför inloggningen…':'Vänta medan länken öppnas…'} onReturn={()=>go('home')}/>:null}
- </>:<AppScreen scrollKey={page==='checklist'?'checklist-flow':page==='health'?'health-flow':page==='planned'&&healthFocus?'planned-health-health-source':page} preserveScrollKey={page==='checklist'||page==='home-training-detail'?'checklist-flow':page==='health'||(page==='planned'&&healthFocus)?'health-flow':undefined} footer={<>{showFixtureGuide?<StartGuide activeTab={main} expanded={startGuideExpanded} onExpand={()=>setStartGuideExpanded(true)} onNavigate={go} onClose={()=>{setStartGuideVisible(false);setStartGuideExpanded(false);}}/>:null}<BottomNav active={main} guideHintActive={showFixtureGuide} onChange={go}/></>}>{showRoutineNotSelected?<RoutineNotSelectedNotice notice={{ownerId:'fixture-owner',accountGeneration:1,dogId:params.get('noticeDog')==='current'?dog.id:'fixture-dog',dogName:params.get('noticeDog')==='current'?dog.name:'Doos',routineId:'fixture-routine',routineName:'Morgonrutin',dateKey:'2026-11-05',timeZone:'Europe/Stockholm'}} activeDogId={dog.id} dogAvailable={params.get('noticeDog')!=='missing'} onHome={page==='home'} onOpen={page==='home'&&params.get('noticeDog')==='current'?()=>{setNoticeOpenManager(true);setPage('checklist');}:undefined} onDismiss={()=>setShowRoutineNotSelected(false)}/>:null}<MainSwipeNavigation enabled={isMainTabDestination(page)&&!(page==='knowledge'&&knowledgeDetailOpen)} onSwipe={direction=>{const destination=nextMainTabDestination(page,direction);if(destination)navigateMainTab(destination);}}><ScreenTransition transitionKey={page} direction={transitionDirection} axis="x" distance={transitionDistance} duration={transitionDuration} opacityFrom={transitionOpacityFrom}>
+ </>:<AppScreen scrollKey={page==='checklist'?'checklist-flow':page==='health'?'health-flow':page==='planned'&&healthFocus?'planned-health-health-source':page} preserveScrollKey={page==='checklist'||page==='home-training-detail'?'checklist-flow':page==='health'||(page==='planned'&&healthFocus)?'health-flow':undefined} footer={page==='training-week'?undefined:<>{showFixtureGuide?<StartGuide activeTab={main} expanded={startGuideExpanded} onExpand={()=>setStartGuideExpanded(true)} onNavigate={go} onClose={()=>{setStartGuideVisible(false);setStartGuideExpanded(false);}}/>:null}<BottomNav active={main} guideHintActive={showFixtureGuide} onChange={go}/></>}>{showRoutineNotSelected?<RoutineNotSelectedNotice notice={{ownerId:'fixture-owner',accountGeneration:1,dogId:params.get('noticeDog')==='current'?dog.id:'fixture-dog',dogName:params.get('noticeDog')==='current'?dog.name:'Doos',routineId:'fixture-routine',routineName:'Morgonrutin',dateKey:'2026-11-05',timeZone:'Europe/Stockholm'}} activeDogId={dog.id} dogAvailable={params.get('noticeDog')!=='missing'} onHome={page==='home'} onOpen={page==='home'&&params.get('noticeDog')==='current'?()=>{setNoticeOpenManager(true);setPage('checklist');}:undefined} onDismiss={()=>setShowRoutineNotSelected(false)}/>:null}<MainSwipeNavigation enabled={isMainTabDestination(page)&&!(page==='knowledge'&&knowledgeDetailOpen)} onSwipe={direction=>{const destination=nextMainTabDestination(page,direction);if(destination)navigateMainTab(destination);}}><ScreenTransition transitionKey={page} direction={transitionDirection} axis="x" distance={transitionDistance} duration={transitionDuration} opacityFrom={transitionOpacityFrom}>
  {page==='workspace-retention'?<WorkspaceRetentionFixture review={reviewFixtureEnabled}/>:null}
  {page==='training-week'?<JourneyWeekScreen dog={dog} today={fixtureDate} programs={trainingPrograms}
-   history={{dogId:dog.id,events:[],hasMore:false,loadedThrough:null,training:trainingProgression}}
-   onBack={()=>setPage('home')} onOpenInsights={()=>setPage('log')} onOpenDevelopment={()=>setPage('development')}
-   trainingPlan={fixturePlan} onOpenTraining={openTrainingPlan} />:null}
+   history={{dogId:dog.id,events:reportDemo?reportRows:logEvents,hasMore:!reportDemo&&logHasMore,loadedThrough:null,training:reportTraining}}
+   share={async message=>{if(params.has('shareError'))throw Error('fixture');Object.assign(window,{__reportShare:message});return {action:'dismissedAction'}}}
+   onBack={()=>setPage('home')} onOpenLog={()=>{setFixtureLogView('today');setPage('log')}}
+   onOpenInsights={()=>{setFixtureInsightsPeriod('week');setFixtureLogView('overview');setPage('log');}} onOpenDevelopment={()=>setPage('development')}
+   trainingPlan={reportDemo==='full'?weeklyTrainingPlan({dogId:dog.id,weeks:20,history:reportTraining,
+     summary:latestHomeTrainingSummary(reportTraining,trainingPrograms),programs:trainingPrograms,now:Date.now()}):fixturePlan} onOpenTraining={openTrainingPlan} />:null}
  {page==='development'?<DevelopmentScreen journey={['journey','adaptive'].includes(trainingScenario)?{
     choice,onChoose:choose,breed:'Labrador retriever',expectedArrival:params.get('expectedArrival'),unavailable:new Set(),
     programs:personalPrograms(trainingPrograms,homeAgeInWeeks(dog.birth_date,fixtureDate),'Labrador retriever',choice,false),
@@ -588,8 +602,9 @@ function App(){
  {page==='home'?<HomeScreen today={fixtureDate}
   onJourney={trainingScenario==='adaptive'?()=>setPage('training-week'):undefined}
   trivia={{day:fixtureDate, scope:'synthetic'}}
-  history={{dogId:dog.id, events: state==='ready'?logEvents:null, hasMore:logHasMore, loadedThrough:null, training:{sessions:[],milestones:[],journeys:[]}}}
-  onOpenWeek={()=>{setFixtureInsightsPeriod('week');setFixtureLogView('overview');setPage('log');}}
+  history={reportDemo?{dogId:dog.id,events:reportRows,hasMore:false,loadedThrough:null,training:reportTraining}
+    :{dogId:dog.id, events: state==='ready'?logEvents:null, hasMore:logHasMore, loadedThrough:null, training:{sessions:[],milestones:[],journeys:[]}}}
+  onOpenWeek={()=>setPage('training-week')}
   quickLog={{ busy: false, mutation, onRetry: retryLogFixture, onCancel: () => setMutation(null),
     onAdd: (type) => { addLogFixture(type); return true; },
     onUndo: (id) => { setLogEvents(rows => rows.filter(row => row.id !== id)); if (mutation) setMutation({...mutation, kind:'undo', status:'saved'}); } }} dog={fixtureScopeChanged?fixtureDog:homeScenario==='stale-selection'?{...dog,id:'new-dog',name:'Milo'}:dog} breed={fixtureBreed}

@@ -1,0 +1,76 @@
+"""Exercise the weekly report without opening the real platform share sheet."""
+import os
+from pathlib import Path
+from playwright.sync_api import expect, sync_playwright
+
+base = os.environ['TASSLA_UI_BASE_URL'].rstrip('/') + '/?trainingScenario=adaptive&ageExample=week20&today=2026-12-19&'
+out = Path(os.environ['TASSLA_UI_EVIDENCE'])
+out.mkdir(parents=True, exist_ok=True)
+errors = []
+with sync_playwright() as pw:
+    browser = pw.chromium.launch(executable_path=os.environ.get('TASSLA_UI_CHROMIUM'))
+    for width,height in [(393,852),(402,874),(430,932),(375,667)]:
+        page = browser.new_page(viewport={'width':width,'height':height},locale='sv-SE',reduced_motion='reduce')
+        page.on('pageerror',lambda error: errors.append(str(error)))
+        page.set_default_timeout(5000)
+        tid = page.get_by_test_id
+        button = lambda name: page.get_by_role('button',name=name,exact=True)
+        tab = lambda name: page.get_by_role('tab',name=name,exact=True)
+        def capture(name,loc=None):
+            if loc: loc.evaluate("el=>el.scrollIntoView({block:'center'})")
+            page.wait_for_timeout(320)
+            assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            page.screenshot(path=out/f'{name}-{width}.png')
+        page.goto(base+'screen=home&reportDemo=full')
+        expect(tid('home-week')).to_contain_text('Se rapport')
+        capture('home')
+        tid('home-week').click()
+        expect(tid('report-overview')).to_contain_text('Luna')
+        expect(tid('report-routines')).to_contain_text('Promenader')
+        expect(tid('report-training')).to_contain_text('Bekräftat delmål')
+        capture('report')
+        capture('training',tid('report-training'))
+        tab('Förra veckan').click()
+        expect(tid('report-overview')).to_contain_text('7 dec')
+        expect(tid('training-week-plan')).to_have_count(0)
+        capture('previous')
+        tab('Den här veckan').click()
+        tid('report-toggle-share').click()
+        expect(button('Välj mottagare')).to_be_disabled()
+        tid('share-option-training').click()
+        preview=tid('report-share-preview')
+        expect(preview).to_contain_text('Bekräftat delmål')
+        expect(preview).not_to_contain_text('Luna')
+        expect(preview).not_to_contain_text('Promenader')
+        capture('choose')
+        tid('share-option-name').click()
+        tid('share-option-goal').click()
+        text=preview.inner_text()
+        assert 'Luna' in text and 'Nästa träningsmål' in text and 'PRIVATE' not in text
+        capture('preview',button('Välj mottagare'))
+        button('Välj mottagare').click()
+        assert page.evaluate('window.__reportShare')==text
+        expect(tid('report-share')).to_be_visible()
+        tab('Förra veckan').click()
+        tid('report-toggle-share').click()
+        expect(button('Välj mottagare')).to_be_disabled()
+        tid('report-toggle-share').click()
+        tab('Den här veckan').click()
+        button('Se veckans insikter').click()
+        expect(page.get_by_text('Insikter',exact=True).first).to_be_visible()
+        page.goto(base+'screen=training-week&reportDemo=empty')
+        expect(tid('report-overview')).to_be_visible()
+        expect(tid('report-toggle-share')).to_have_count(0)
+        capture('empty')
+        button('Öppna loggen').click()
+        expect(page.get_by_text('Logga',exact=True).first).to_be_visible()
+        page.goto(base+'screen=training-week&reportDemo=full&shareError=1')
+        tid('report-toggle-share').click()
+        tid('share-option-activity').click()
+        button('Välj mottagare').click()
+        expect(page.get_by_role('alert')).to_contain_text('Försök igen')
+        expect(button('Välj mottagare')).to_be_enabled()
+        print('PASS',width,'report, history, sharing, cancel, empty, retry',flush=True)
+        page.close()
+    browser.close()
+    assert not errors,errors
