@@ -25,10 +25,10 @@ export function programStatus(program: OverviewProgram): ProgramStatus {
 
 export function programStatusWord(status: ProgramStatus): string {
   const labels: Record<ProgramStatus, string> = {
-    in_progress: 'Pågår',
-    not_started: 'Ej påbörjad',
+    in_progress: 'Pågående',
+    not_started: 'Ej startad',
     empty: 'Inga övningar',
-    complete: 'Klar',
+    complete: 'Färdig',
   };
   return labels[status];
 }

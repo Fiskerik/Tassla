@@ -40,7 +40,8 @@ test('journey overview shows one active step in a clickable timeline with a face
   assert.match(screen, /testID="training-journey-banner"/);
   assert.match(screen, /buildTrainingTimeline\(/);
   assert.match(screen, /testID="training-journey-timeline"/);
-  assert.match(screen, /accessibilityHint="Öppnar övningsinstruktionen\. Kommande steg är endast förhandsvisningar\."/);
+  assert.match(screen, /future \? 'Öppnar en förhandsvisning av övningen\.'/);
+  assert.match(screen, /if \(future && readyStepId === step\.id && activeStepId\)/);
   assert.match(screen, /training-timeline-step-\$\{step\.id\}/);
   assert.doesNotMatch(screen, /label="Öva på aktivt steg"/);
 });

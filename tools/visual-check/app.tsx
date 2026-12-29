@@ -186,6 +186,10 @@ const publicTrainingFixture:PublishedTrainingProgram[]=[
 function trainingScenarioFixture(scenario:string,reviewMode:boolean):PublishedTrainingProgram[]{
  if(scenario==='motion-long')return trainingScenarioFixture('unstarted',reviewMode).map((program,index)=>index===0?{...program,steps:program.steps.map((step,i)=>({...step,instruction:`## Mål\nSyntetiskt läsprov för steg ${i+1}.\n\n## Steg för steg\n${Array.from({length:12},(_,n)=>`${n+1}. Provtext för läsbarhet och scrollposition i övning ${i+1}.`).join('\n')}`}))}:program);
  if(scenario==='images'){const items=[...trainingScenarioFixture('feedback',reviewMode),...trainingScenarioFixture('recall-draft',reviewMode)];return new URLSearchParams(location.search).get('imageOrder')==='tail'?[...items.slice(2),...items.slice(0,2)]:items;}
+ if(scenario==='brush'){
+  const catalog=trainingScenarioFixture('adaptive',false);
+  return [catalog[7],catalog[0],catalog[1]];
+ }
  if(scenario==='adaptive')return trainingScenarioFixture('journey',false).slice(-journeyCatalog.length);
  if(scenario==='journey')return [...trainingScenarioFixture('images',false), ...journeyCatalog.map(p=>({
   id:p.versionId,content_id:p.versionId.replace(/^72/,'71'),version:1,title:p.title,body:p.body,sources:p.sources,
@@ -222,6 +226,13 @@ function trainingScenarioFixture(scenario:string,reviewMode:boolean):PublishedTr
  return source;
 }
 function initialProgressionFixture(scenario:string,programs:readonly PublishedTrainingProgram[]):TrainingProgressionWorkspace{
+ if(scenario==='mixed-programs'){
+  const first=initialProgressionFixture('confirmed-current',programs);
+  const completed=initialProgressionFixture('complete',programs.slice(2));
+  const pass={...first.sessions[0],id:'first-brush-pass',step_id:programs[0].steps[0].id};
+  return {journeys:[...first.journeys,...completed.journeys],sessions:[pass,...first.sessions,...completed.sessions],
+   milestones:[...first.milestones,...completed.milestones]};
+ }
  if(scenario==='unavailable'){
   const journey={id:'journey-withdrawn',dog_id:dog.id,program_version_id:'withdrawn-fixture-version',active_step_id:'withdrawn-fixture-step',state:'paused' as const,last_operation_id:'fixture-seed-operation',created_at:'2026-10-24T10:00:00.000Z',updated_at:'2026-10-24T10:00:00.000Z'};
   return {journeys:[journey],sessions:[{id:'fixture-withdrawn-session',journey_id:journey.id,dog_id:dog.id,program_version_id:journey.program_version_id,step_id:journey.active_step_id,operation_id:'fixture-withdrawn-session-operation',feedback:'paused_early',performed_at:'2026-10-24T10:01:00.000Z'}],milestones:[]};

@@ -115,7 +115,7 @@ test('returning owners can see saved sessions separately from milestone confirma
   assert.match(screen, /overviewJourneyView && overviewJourneyView\.loggedSessions > 0\s*\? .+journeySessionCountLabel\(overviewJourneyView\.loggedSessions\)/);
   assert.match(screen, /selectedActiveExercise && !selectedOperation && !compactExerciseStage[\s\S]*?training-step-sessions[\s\S]*?journeySessionCountLabel\(selectedJourneyView\.currentStepSessions\)/);
   assert.equal(screen.match(/<MilestoneButton accessibilityLabel=/g)?.length, 2);
-  assert.match(screen, /milestoneButton: \{ alignSelf: 'flex-start', minHeight: tokens\.size\.touchMin/);
+  assert.match(screen, /milestoneButton: \{ alignSelf: 'center', justifyContent: 'center', minHeight: tokens\.size\.touchMin/);
   assert.match(screen, /styles\.milestoneButtonText\}>Bekräfta delmål/);
 });
 
@@ -194,9 +194,14 @@ test('open feedback has no competing milestone or step navigation action', () =>
 
 test('confirmed exercise status is concise, confirmation does not duplicate a success toast, and both directions share navigation styling', () => {
   assert.match(screen, /view\.allMilestonesConfirmed \? 'Programmet är klart' : 'Delmål bekräftat'/);
-  assert.match(screen, /suggestion\?\.kind === 'advance' && view\.activeStepId [^\n]+Nästa ·/);
+  assert.match(screen, /const readyStepId = suggestion\?\.kind === 'advance' \? suggestion\.stepId : null/);
+  assert.match(screen, /future && readyStepId === step\.id && activeStepId[\s\S]*?onPress=\{\(\) => advanceJourney\(program, activeStepId\)\}/);
+  assert.doesNotMatch(screen, /<Button label=\{.Nästa ·/);
+  assert.match(screen, /if \(awaitingProgressionRefresh\?\.programId === program\.id\) return null;/);
   assert.match(screen, /testID="training-journey-timeline"[\s\S]*?completed \? <View[\s\S]*?suggestion\?\.kind === 'discover' \? renderDiscovery\(suggestion\)[\s\S]*?Visa alla program/);
-  assert.equal(screen.match(/<ProgramStatus word=\{word\} complete=\{Boolean\(journeyProgress\?\.allMilestonesConfirmed && journey\?\.state !== 'paused'\)\}/g)?.length, 2);
+  assert.match(screen, /renderProgramList\(sortedPrograms, true\)/);
+  assert.match(screen, /renderProgramList\(minePrograms, false\)/);
+  assert.match(screen, /journey\?\.state === 'paused' \? 'paused' : journeyProgress \? journeyProgress\.allMilestonesConfirmed \? 'complete' : 'in_progress'/);
   assert.doesNotMatch(screen, /styles\.confirmedMilestone\}>Klart<\/Text>/);
   assert.match(screen, /accessibilityLabel=\{`Ångra färdigmarkering för \$\{selectedStep\?\.title \?\? stepId\}`\}/);
   assert.match(screen, /styles\.undoLabel\}>Ångra delmål<\/Text>/);

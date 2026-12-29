@@ -15,7 +15,7 @@ test('program status follows only current-version completed steps and ignores un
   assert.equal(o.completedCount(prog('p', ['a', 'b'], ['a', 'gammal-id'])), 1);
   assert.equal(o.completedCount(prog('p', ['a', 'b'], ['a', 'a'])), 1, 'one current step is counted once');
   assert.equal(o.programStatus(prog('empty', [], ['stale-id'])), 'empty');
-  assert.deepEqual(['in_progress', 'not_started', 'empty', 'complete'].map(o.programStatusWord), ['Pågår', 'Ej påbörjad', 'Inga övningar', 'Klar']);
+  assert.deepEqual(['in_progress', 'not_started', 'empty', 'complete'].map(o.programStatusWord), ['Pågående', 'Ej startad', 'Inga övningar', 'Färdig']);
 });
 
 test('programs sort in progress first, then not started, then complete, keeping order within a group', () => {
@@ -148,7 +148,7 @@ test('safety-critical behavior remains guarded: exercise page, ordered completio
 });
 
 test('every program and exercise is reachable: overview opens a program, a program opens each exercise, sources stay available', () => {
-  assert.match(screen, /onPress=\{\(\) => setOpenProgramId\(program\.id\)\}/);
+  assert.match(screen, /onPress=\{\(\) => \{ setResetTarget\(null\); setOpenProgramId\(program\.id\); \}\}/);
   assert.match(screen, /<AppBar mode="Back" title=\{openProgram\.title\} disabled=\{programSaving\} onAction=\{\(\) => \{\s*if \(programSaving\) return;\s*setAwaitingProgressionRefresh\(null\);\s*setResetTarget\(null\);\s*setOpenProgramId\(null\);/);
   assert.match(screen, /accessibilityLabel=\{`Läs om \$\{openProgram\.title\} och dess källor`\}/);
   assert.equal(screen.match(/setSelection\(\{ programId: program\.id, stepId: step\.id \}\)/g)?.length, 3,
@@ -178,7 +178,8 @@ test('progress is only reset from inside a program, behind the existing confirma
   assert.match(screen, /onResetProgram\(target\.program\)/, 'public mode uses the existing program-scoped handler');
   assert.match(screen, /resetReviewTrainingProgram\(value, target\.program\.id\)/, 'review mode only changes local review progress');
   assert.match(screen, /if \(completedCount\(program\) === 0 \|\| busyStepKey \|\| resetFlight\.current\) return;/, 'empty/stale progress and an active reset cannot open another confirmation');
-  assert.match(screen, /completedCount\(program\) \/ program\.steps\.length \* 100/);
+  assert.match(screen, /completedCount\(program\) \? exerciseProgressLabel\(program\) : ''/);
+  assert.match(screen, /activity === 'complete' \? 'marked' : activity/, 'legacy activity marks never earn a milestone ribbon');
   assert.match(screen, /if \(program\.steps\.length === 0\) return ''/, 'a zero-step program does not show a misleading 0 of 0 progress label');
   const openProgramDetail = screen.slice(screen.indexOf('{openProgram ? <>'), screen.indexOf('</> : <>', screen.indexOf('{openProgram ? <>')));
   assert.doesNotMatch(openProgramDetail, /<Progress value=/, 'the detail view does not show a zero-step progress bar');
