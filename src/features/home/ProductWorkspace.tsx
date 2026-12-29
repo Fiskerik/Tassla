@@ -1900,7 +1900,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
   }
 
   const nextTrainingSuggestion = selectNextHomeTraining(rankedPrograms, unavailableSuggestionVersions);
-  const reportPlan = trainingPlan ?? (weekOpen && !waitingForDog && !busyStepKey && !trainingError
+  const reportPlan = trainingPlan ?? ((weekOpen || page === 'development') && !waitingForDog && !busyStepKey && !trainingError
     ? reportTrainingGoal({ dogId: dog.id, history: journeyHistory.training, programs: rankedPrograms,
       summary: trainingProgressionSummary, blocked: unavailableSuggestionVersions, suggestion: nextTrainingSuggestion })
     : null);
@@ -4042,6 +4042,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
       onRetryContent={() => { void retryContent(); }}
     />;
     if (page === 'development' && session?.user.id) return <DevelopmentCatalogScreen
+      albumClient={client}
       history={journeyHistory}
       journey={{
         breed: breedName, expectedArrival: validCalendarDate(dog.expected_homecoming_date) ? dog.expected_homecoming_date : null, choice: trainingChoice,
@@ -4051,7 +4052,7 @@ export function ProductWorkspace({ client, dog, onDogUpdated, ownedDogs = [dog],
             row.program_version_id, rankedPrograms.find((p) => p.id === row.program_version_id)?.steps ?? []).allMilestonesConfirmed)
           .map((row) => row.program_version_id)]),
         onChoose: (choice) => setTrainingChoices((prev) => ({ ...prev, [currentTrainingOwnerDogScope]: choice })),
-        plan: trainingPlan,
+        plan: reportPlan,
         onOpen: openWeeklyTraining,
       }}
       key={currentSelectionKey}

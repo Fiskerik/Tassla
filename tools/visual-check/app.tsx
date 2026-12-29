@@ -423,6 +423,36 @@ function App(){
  const [phaseError,setPhaseError]=useState(params.get('phaseError')==='true');
  const [readingError,setReadingError]=useState(params.get('readingError')==='true');
  const reportDemo=params.get('reportDemo');
+ const [albumClient]=useState(()=>{
+   const notes=['Vi såg havet för första gången. Luna nosade på varenda grässtrå längs stigen.', 'En hel kväll i soffan tillsammans.', 'Första gången på bussen', 'En ny kompis i parken', 'Hemma hos oss'];
+   let rows=reportDemo==='full'?notes.map((note,i)=>({id:String(i),created_at:shiftFixtureDate(fixtureDate,-(i+1)*5)+'T10:00:00',photo:null,note})):[];
+   let fail=params.has('albumError'), failOlder=params.has('olderError');
+   return {from:()=>{
+     let draft,offset=0,end=4,removing=false,id='';
+     return {
+       select(){return this},eq(k,v){if(k==='id')id=v;return this},order(){return this},retry(){return this},
+       range(a,b){offset=a;end=b;return this},insert(row){draft=row;return this},delete(){removing=true;return this},
+       abortSignal(){
+         if(removing||draft)return this;
+         if(fail){fail=false;return {error:true}}
+         if(offset && failOlder){failOlder=false;return {error:true}}
+         const data=rows.slice(offset,end+1);
+         // Use the same bundled artwork as the app to exercise an album photo without private data.
+         if(!data.some(row=>row.id==='0'))return {data};
+         return fetch(require('../../assets/images/knowledge-card-puppy-cocker-coast.jpg')).then(res=>res.blob()).then(blob=>new Promise(resolve=>{
+           const reader=new FileReader();
+           reader.onload=()=>resolve({data:data.map(row=>row.id==='0'?{...row,photo:String(reader.result).split(',')[1]}:row)});
+           reader.readAsDataURL(blob);
+         }));
+       },
+       single(){
+         if(removing){rows=rows.filter(row=>row.id!==id);return {data:{id}}}
+         const data={...draft,created_at:fixtureDate+'T11:00:00'};
+         rows.unshift(data);return {data};
+       }
+     }
+   }};
+ });
  const reportRows=reportDemo==='full'?Array.from({length:18},(_,i)=>{
    const date=shiftFixtureDate(fixtureDate,-i);
    const item=(n:number,type:LogEventType)=>logEvent('report-'+i+'-'+n,date,n*60,type,'PRIVATE-NOTE');
@@ -588,11 +618,12 @@ function App(){
    onOpenInsights={()=>{setFixtureInsightsPeriod('week');setFixtureLogView('overview');setPage('log');}} onOpenDevelopment={()=>setPage('development')}
    trainingPlan={reportDemo==='full'?weeklyTrainingPlan({dogId:dog.id,weeks:20,history:reportTraining,
      summary:latestHomeTrainingSummary(reportTraining,trainingPrograms),programs:trainingPrograms,now:Date.now()}):fixturePlan} onOpenTraining={openTrainingPlan} />:null}
- {page==='development'?<DevelopmentScreen journey={['journey','adaptive'].includes(trainingScenario)?{
+ {page==='development'?<DevelopmentScreen albumClient={albumClient as never} journey={['journey','adaptive'].includes(trainingScenario)?{
     choice,onChoose:choose,breed:'Labrador retriever',expectedArrival:params.get('expectedArrival'),unavailable:new Set(),
     programs:personalPrograms(trainingPrograms,homeAgeInWeeks(dog.birth_date,fixtureDate),'Labrador retriever',choice,false),
-    plan:fixturePlan,onOpen:openTrainingPlan,
-  }:undefined} history={{dogId:dog.id, events:state==='ready'?logEvents:null,hasMore:logHasMore,loadedThrough:null,training:null}} dogName={dog.name} birthDate={dog.birth_date} today={fixtureDate} guides={empty?[]:content.filter(row=>row.contentType==='article'||row.contentType==='guide').slice(0,2)}
+    plan:reportDemo==='full'?weeklyTrainingPlan({dogId:dog.id,weeks:20,history:reportTraining,
+      summary:latestHomeTrainingSummary(reportTraining,trainingPrograms),programs:trainingPrograms,now:Date.now()}):fixturePlan,onOpen:openTrainingPlan,
+  }:undefined} history={{dogId:dog.id, events:state==='ready'?logEvents:null,hasMore:logHasMore,loadedThrough:null,training:reportTraining}} dogName={dog.name} birthDate={dog.birth_date} today={fixtureDate} guides={empty?[]:content.filter(row=>row.contentType==='article'||row.contentType==='guide').slice(0,2)}
   guidesState={readingError?'error':'ready'} phaseTemplates={phaseVisualFixture} phaseState={phaseError?'error':'ready'}
   backLabel={devOrigin==='profile'?'Tillbaka till Hundprofil':devOrigin==='more'?'Tillbaka till Mer':'Tillbaka till Hem'}
   onBack={()=>setPage(devOrigin)} onOpenGuide={id=>{setDevelopmentArticle(true);setHomeArticle(false);setFocused(id);setPage('knowledge')}}

@@ -1,3 +1,5 @@
+import { MemoryAlbum } from './MemoryAlbum';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { WeeklyTrainingSuggestion } from '../training/WeeklyTrainingSuggestion';
 import type { WeeklyTrainingPlan } from '../training/weekly-training';
 import { EditorialImage as Image } from '../../components/ui/EditorialImage';
@@ -40,7 +42,8 @@ type PersonalJourney = {
   onOpen: (programId: string, stepId?: string) => void;
 };
 
-export function DevelopmentScreen({ journey, history, dogName, birthDate, today, guides, guidesState, phaseTemplates = [], phaseState = 'loading', onRetryPhases, onBack, backLabel = 'Tillbaka till Hem', onOpenGuide, onRetryGuides }: {
+export function DevelopmentScreen({ albumClient, journey, history, dogName, birthDate, today, guides, guidesState, phaseTemplates = [], phaseState = 'loading', onRetryPhases, onBack, backLabel = 'Tillbaka till Hem', onOpenGuide, onRetryGuides }: {
+  albumClient?: SupabaseClient;
   journey?: PersonalJourney;
   history?: JourneyHistory;
   dogName: string;
@@ -57,6 +60,9 @@ export function DevelopmentScreen({ journey, history, dogName, birthDate, today,
   onRetryGuides: () => void;
 }) {
   const age = useMemo(() => automaticDogAge(birthDate, today), [birthDate, today]);
+  // Mount the private album on first visit, then keep the draft while switching tabs.
+  const [view, setView] = useState<'week' | 'timeline' | 'return'>('week');
+  const timeline = view === 'timeline' && !!history && !!albumClient;
   const [context, setContext] = useState<ChecklistContext>('by_age');
   const [phaseSuggestionsExpanded, setPhaseSuggestionsExpanded] = useState(false);
   const ageWeeks = homeAgeInWeeks(birthDate, today);
@@ -64,78 +70,100 @@ export function DevelopmentScreen({ journey, history, dogName, birthDate, today,
 
   return <View style={styles.page} testID="development-screen">
     <AppBar mode="Back" title={developmentTitle(dogName)} actionLabel={backLabel} onAction={onBack} variant="compact" titleVariant="screen" />
-    {age && birthDate && ageWeeks !== null ? <JourneyWeeks journey={journey} dogName={dogName} key={birthDate + today}
-      birthDate={birthDate} today={today} currentAge={age} current={ageWeeks} templates={phaseState === 'ready' ? phaseTemplates : []} history={history} />
-      : <Text style={styles.unknownAgeText}>Ålder visas när ett giltigt födelsedatum finns.</Text>}
-    <View style={styles.guideSection} testID="development-guides">
-      <Text style={styles.sectionTitle} accessibilityRole="header">Läs vidare</Text>
-      {guidesState === 'loading' ? <View style={styles.loadingGuides}>
-        <Skeleton shape="row" lines={2} />
-        <Skeleton shape="row" lines={2} />
-      </View> : null}
-      {guidesState === 'error' ? <View style={styles.guideState}>
-        <MessageCard tone="error">Rekommendationerna kunde inte hämtas just nu.</MessageCard>
-        <Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta rekommenderad läsning igen" onPress={onRetryGuides} />
-      </View> : null}
-      {guidesState === 'ready' && guides.length === 0 ? <MessageCard>Ingen läsning rekommenderas just nu.</MessageCard> : null}
-      {guidesState === 'ready' && guides.length > 0 ? <View style={styles.guideList}>
-        {guides.map((guide, index) => <View key={guide.id}>
-          {index > 0 ? <View style={styles.guideDivider} /> : null}
-          <GuideRow guide={guide} reason={index === 0 ? readingReason(guide.readingMatch) : undefined}
-            onPress={() => onOpenGuide(guide.id)} />
-        </View>)}
-      </View> : null}
-    </View>
+    {albumClient && history && <View accessibilityRole="tablist" accessibilityLabel="Utveckling" style={styles.tabs}>
+      {(['Min vecka', 'Tidslinje'] as const).map((label, index) => {
+        const active = timeline === (index === 1);
+        return <MotionPressable key={label} accessibilityRole="tab" accessibilityLabel={label}
+          accessibilityState={{ selected: active }} aria-selected={active}
+          onPress={() => { if (!active) setView(index === 1 ? 'timeline' : 'return'); }}
+          style={({ pressed }) => [styles.tab, active && styles.active, pressed && styles.guidePressed]}>
+          <Text style={[styles.tabLabel, active && styles.selectedLabel]}>{label}</Text>
+        </MotionPressable>;
+      })}
+    </View>}
+    <ScreenTransition preserveChildren transitionKey={timeline ? 'timeline' : 'week'} axis="x"
+      direction={timeline ? 'forward' : 'backward'} distance={12} testID="development-content">
+      {view !== 'week' && albumClient && history && <View style={!timeline && styles.hidden}>
+        <MemoryAlbum key={history.dogId} dogId={history.dogId} client={albumClient} timeline={{
+          dogName, history, today, birthDate, expectedArrival: journey?.expectedArrival,
+          programs: journey?.programs ?? [], plan: journey?.plan, onOpen: journey?.onOpen,
+        }} />
+      </View>}
+      <View style={timeline ? styles.hidden : styles.week}>
+        {age && birthDate && ageWeeks !== null ? <JourneyWeeks journey={journey} dogName={dogName} key={birthDate + today}
+          birthDate={birthDate} today={today} currentAge={age} current={ageWeeks} templates={phaseState === 'ready' ? phaseTemplates : []} history={history} />
+          : <Text style={styles.unknownAgeText}>Ålder visas när ett giltigt födelsedatum finns.</Text>}
+        <View style={styles.guideSection} testID="development-guides">
+          <Text style={styles.sectionTitle} accessibilityRole="header">Läs vidare</Text>
+          {guidesState === 'loading' ? <View style={styles.loadingGuides}>
+            <Skeleton shape="row" lines={2} />
+            <Skeleton shape="row" lines={2} />
+          </View> : null}
+          {guidesState === 'error' ? <View style={styles.guideState}>
+            <MessageCard tone="error">Rekommendationerna kunde inte hämtas just nu.</MessageCard>
+            <Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta rekommenderad läsning igen" onPress={onRetryGuides} />
+          </View> : null}
+          {guidesState === 'ready' && guides.length === 0 ? <MessageCard>Ingen läsning rekommenderas just nu.</MessageCard> : null}
+          {guidesState === 'ready' && guides.length > 0 ? <View style={styles.guideList}>
+            {guides.map((guide, index) => <View key={guide.id}>
+              {index > 0 ? <View style={styles.guideDivider} /> : null}
+              <GuideRow guide={guide} reason={index === 0 ? readingReason(guide.readingMatch) : undefined}
+                onPress={() => onOpenGuide(guide.id)} />
+            </View>)}
+          </View> : null}
+        </View>
 
-    <View style={styles.phaseCard} testID="development-phase-suggestions">
-      <MotionPressable testID="development-phase-toggle" accessibilityRole="button" accessibilityLabel="Förslag för fasen"
-        accessibilityState={{ expanded: phaseSuggestionsExpanded }} aria-expanded={phaseSuggestionsExpanded}
-        accessibilityHint={!phaseSuggestionsExpanded && phaseState === 'ready' ? phase?.title : undefined}
-        onPress={() => setPhaseSuggestionsExpanded((expanded) => !expanded)} style={({ pressed }) => [styles.phaseToggle, pressed && styles.guidePressed]}>
-        <ThemedIcon name="sparkles-outline" tone="training" size="medium" />
-        <View style={styles.phaseToggleCopy}>
-          <Text style={styles.sectionTitle}>Förslag för fasen</Text>
-          {!phaseSuggestionsExpanded && phaseState === 'ready' && phase && <Text style={styles.phaseSummary}>{phase.title}</Text>}
+        <View style={styles.phaseCard} testID="development-phase-suggestions">
+          <MotionPressable testID="development-phase-toggle" accessibilityRole="button" accessibilityLabel="Förslag för fasen"
+            accessibilityState={{ expanded: phaseSuggestionsExpanded }} aria-expanded={phaseSuggestionsExpanded}
+            accessibilityHint={!phaseSuggestionsExpanded && phaseState === 'ready' ? phase?.title : undefined}
+            onPress={() => setPhaseSuggestionsExpanded((expanded) => !expanded)} style={({ pressed }) => [styles.phaseToggle, pressed && styles.guidePressed]}>
+            <ThemedIcon name="sparkles-outline" tone="training" size="medium" />
+            <View style={styles.phaseToggleCopy}>
+              <Text style={styles.sectionTitle}>Förslag för fasen</Text>
+              {!phaseSuggestionsExpanded && phaseState === 'ready' && phase && <Text style={styles.phaseSummary}>{phase.title}</Text>}
+            </View>
+            <Ionicons name={phaseSuggestionsExpanded ? 'chevron-up' : 'chevron-down'} size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
+          </MotionPressable>
+          {phaseSuggestionsExpanded ? <View style={styles.phaseContent}>
+            <View accessibilityRole="tablist" accessibilityLabel="Välj sammanhang" style={styles.contextChoices}>
+              {([['by_age', 'Utifrån ålder'], ['before_homecoming', 'Före hemkomst'], ['first_days', 'Första dagarna']] as const).map(([value, label]) =>
+                <MotionPressable key={value} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: context === value }}
+                  aria-selected={context === value}
+                  onPress={() => setContext(value)} style={[styles.contextChoice, context === value && styles.contextSelected]}>
+                  <Text style={[styles.contextText, context === value && styles.contextTextSelected]}>{value === 'by_age' ? 'Ålder' : label}</Text>
+                </MotionPressable>)}
+            </View>
+            <ScreenTransition transitionKey={context} testID="development-phase-transition">
+              <View style={styles.phaseBody}>
+                {phaseState === 'loading' ? <Skeleton shape="row" lines={2} /> : null}
+                {phaseState === 'error' ? <View style={styles.guideState}>
+                  <MessageCard tone="error">Förslagen kunde inte hämtas.</MessageCard>
+                  <Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta fasförslag igen" onPress={onRetryPhases ?? (() => undefined)} />
+                </View> : null}
+                {phaseState === 'ready' && phase ? <>
+                  <Text style={styles.phaseTitle}>{phase.title}</Text>
+                  {phase.items.map((item, index) => <View key={item.key} testID={`development-phase-item-${item.key}`}>
+                    {index > 0 ? <View style={styles.phaseDivider} /> : null}
+                    <View style={styles.phaseRow}>
+                      <View style={styles.step}><Text style={styles.stepNumber}>{index + 1}</Text></View>
+                      <Text style={styles.phaseItem}>{item.title}</Text>
+                    </View>
+                  </View>)}
+                  <ContentSources sources={phase.sources ?? []} onOpenSource={(url) => {
+                    void Linking.openURL(url).catch(() => Alert.alert('Källan kunde inte öppnas', 'Försök igen när anslutningen fungerar.'));
+                  }} />
+                </> : null}
+                {phaseState === 'ready' && !phase ? <Text style={styles.phaseEmpty}>
+                  {context === 'by_age' && (ageWeeks === null || ageWeeks < 8)
+                    ? 'Välj sammanhang för att se förslag.' : 'Det finns inga publicerade förslag för valet just nu.'}
+                </Text> : null}
+              </View>
+            </ScreenTransition>
+          </View> : null}
         </View>
-        <Ionicons name={phaseSuggestionsExpanded ? 'chevron-up' : 'chevron-down'} size={tokens.size.iconSm} color={tokens.colors.home.textMuted} accessibilityElementsHidden />
-      </MotionPressable>
-      {phaseSuggestionsExpanded ? <View style={styles.phaseContent}>
-        <View accessibilityRole="tablist" accessibilityLabel="Välj sammanhang" style={styles.contextChoices}>
-          {([['by_age', 'Utifrån ålder'], ['before_homecoming', 'Före hemkomst'], ['first_days', 'Första dagarna']] as const).map(([value, label]) =>
-            <MotionPressable key={value} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: context === value }}
-              aria-selected={context === value}
-              onPress={() => setContext(value)} style={[styles.contextChoice, context === value && styles.contextSelected]}>
-              <Text style={[styles.contextText, context === value && styles.contextTextSelected]}>{value === 'by_age' ? 'Ålder' : label}</Text>
-            </MotionPressable>)}
-        </View>
-        <ScreenTransition transitionKey={context} testID="development-phase-transition">
-          <View style={styles.phaseBody}>
-            {phaseState === 'loading' ? <Skeleton shape="row" lines={2} /> : null}
-            {phaseState === 'error' ? <View style={styles.guideState}>
-              <MessageCard tone="error">Förslagen kunde inte hämtas.</MessageCard>
-              <Button variant="tertiary" label="Försök igen" accessibilityLabel="Hämta fasförslag igen" onPress={onRetryPhases ?? (() => undefined)} />
-            </View> : null}
-            {phaseState === 'ready' && phase ? <>
-              <Text style={styles.phaseTitle}>{phase.title}</Text>
-              {phase.items.map((item, index) => <View key={item.key} testID={`development-phase-item-${item.key}`}>
-                {index > 0 ? <View style={styles.phaseDivider} /> : null}
-                <View style={styles.phaseRow}>
-                  <View style={styles.step}><Text style={styles.stepNumber}>{index + 1}</Text></View>
-                  <Text style={styles.phaseItem}>{item.title}</Text>
-                </View>
-              </View>)}
-              <ContentSources sources={phase.sources ?? []} onOpenSource={(url) => {
-                void Linking.openURL(url).catch(() => Alert.alert('Källan kunde inte öppnas', 'Försök igen när anslutningen fungerar.'));
-              }} />
-            </> : null}
-            {phaseState === 'ready' && !phase ? <Text style={styles.phaseEmpty}>
-              {context === 'by_age' && (ageWeeks === null || ageWeeks < 8)
-                ? 'Välj sammanhang för att se förslag.' : 'Det finns inga publicerade förslag för valet just nu.'}
-            </Text> : null}
-          </View>
-        </ScreenTransition>
-      </View> : null}
-    </View>
+      </View>
+    </ScreenTransition>
   </View>;
 }
 
@@ -358,6 +386,13 @@ function formatStage(stage: 'VALP' | 'UNGHUND' | 'VUXEN'): string {
 }
 
 const styles = StyleSheet.create({
+  tabs: { flexDirection: 'row', backgroundColor: tokens.colors.surface, borderRadius: tokens.radius.full, padding: tokens.spacing.xs },
+  tab: { flex: 1, minHeight: tokens.size.touchMin, alignItems: 'center', justifyContent: 'center', borderRadius: tokens.radius.full },
+  active: { backgroundColor: tokens.colors.primary },
+  tabLabel: { ...tokens.typography.label, color: tokens.colors.textSecondary },
+  selectedLabel: { color: tokens.colors.onPrimary },
+  hidden: { display: 'none' },
+  week: { gap: tokens.spacing.sm },
   path: { backgroundColor: tokens.colors.home.card, borderRadius: tokens.radius.lg, padding: tokens.layout.cardPadding, gap: tokens.spacing.sm },
   pathRow: { flexDirection: 'row', alignItems: 'center', gap: tokens.spacing.sm, borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: tokens.colors.selectedSurface, paddingTop: tokens.spacing.md, paddingBottom: tokens.spacing.xs },

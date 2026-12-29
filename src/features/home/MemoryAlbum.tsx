@@ -8,18 +8,26 @@ import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
 import { MessageCard, PrimaryButton, QuietButton } from '../../components/AppPrimitives';
 import { withRequestDeadline } from '../../data/workspace-data';
 import { tokens } from '../../theme/tokens';
+import { LifeTimeline, type TimelineProps } from './LifeTimeline';
+import type { Memory } from './life-timeline';
 
-type Memory = { id: string; created_at: string; note: string; photo: string | null };
+export type AlbumView = {
+  rows: readonly Memory[]; more: boolean; busy: boolean; error: string; editing: boolean; pagingError: boolean;
+  composer: React.ReactNode; loadMore: () => void;
+  remove: (id: string) => void; picture: typeof picture;
+};
 const columns = 'id,created_at,note,photo';
 const pageSize = 4;
 const picture = (photo: string) => <Image accessible accessibilityLabel="Privat minnesbild" resizeMode="contain"
   source={{ uri: 'data:image/jpeg;base64,' + photo }} style={s.photo} />;
 
-export function MemoryAlbum({ client, dogId }: { client: SupabaseClient; dogId: string }) {
+export function MemoryAlbum({ client, dogId, timeline }: {
+  client: SupabaseClient; dogId: string; timeline?: Omit<TimelineProps, 'album'>;
+}) {
   const [rows, setRows] = useState<Memory[]>([]);
   const [note, setNote] = useState('');
   const [photo, setPhoto] = useState<string | null>(null);
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState(true);
   const [error, setError] = useState('');
   const [status, setStatus] = useState('');
   const [more, setMore] = useState(false);
@@ -100,9 +108,10 @@ export function MemoryAlbum({ client, dogId }: { client: SupabaseClient; dogId: 
       }, 'Kunde inte bekräfta raderingen. Hämta minnen igen.') },
     ]);
   }
-  return <View style={s.card}>
-    <Text accessibilityRole="header" style={s.heading}>Mina minnen</Text>
-    <Text style={s.caption}>Text och eventuell bild sparas på ditt konto. Bara du ser dem, även när du delar vardagen.</Text>
+  const olderError = 'Kunde inte hämta äldre minnen.';
+  const pagingError = error === olderError;
+  const composer = <>
+    {(!timeline || editing) && <Text style={s.caption}>Text och eventuell bild sparas på ditt konto. Bara du ser dem, även när du delar vardagen.</Text>}
     {editing ? <>
       <TextInput accessibilityLabel="Skriv ett minne" multiline maxLength={280} value={note} editable={!busy}
         style={s.field} placeholder="Vad vill du komma ihåg?" onChangeText={value => { setNote(value); pendingId.current = null; }} />
@@ -115,16 +124,22 @@ export function MemoryAlbum({ client, dogId }: { client: SupabaseClient; dogId: 
       }} />
     </> : <PrimaryButton title="Nytt minne" disabled={busy} onPress={() => setEditing(true)} />}
     {status && <Text accessibilityLiveRegion="polite" style={s.caption}>{status}</Text>}
-    {error && <><MessageCard tone="error">{error}</MessageCard>
+    {error && !(timeline && pagingError) && <><MessageCard tone="error">{error}</MessageCard>
       <QuietButton disabled={busy} title="Hämta minnen igen" onPress={() => void run(() => load(0), 'Kunde inte hämta minnen.')} /></>}
+  </>;
+  const loadMore = () => void run(() => load(rows.length), olderError);
+  if (timeline) return <LifeTimeline {...timeline}
+    album={{ rows, more, busy, error, editing, pagingError, composer, loadMore, picture, remove }} />;
+  return <View style={s.card}>
+    <Text accessibilityRole="header" style={s.heading}>Mina minnen</Text>
+    {composer}
     {rows.map(row => <View key={row.id} style={s.item}>
       <Text style={s.caption}>{new Date(row.created_at).toLocaleDateString('sv-SE', { dateStyle: 'long' })}</Text>
       {row.photo && picture(row.photo)}
       <Text style={s.body}>{row.note}</Text>
       <QuietButton title="Ta bort minne" disabled={busy} onPress={() => remove(row.id)} />
     </View>)}
-    {more && <QuietButton title="Visa äldre minnen" disabled={busy}
-      onPress={() => void run(() => load(rows.length), 'Kunde inte hämta äldre minnen.')} />}
+    {more && <QuietButton title="Visa äldre minnen" disabled={busy} onPress={loadMore} />}
   </View>;
 }
 
